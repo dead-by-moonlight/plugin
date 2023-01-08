@@ -1,0 +1,10 @@
+name: DeadByMoonlight
+main: dev.gyongyosi.dbm.plugin.DbmPlugin
+version: 2.0
+author: Kikikan
+api-version: 1.19
+load: POSTWORLD
+commands:
+  dbm:
+    description: The main command
+    usage: "Type in /dbm help for the list of commands"

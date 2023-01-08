@@ -9,9 +9,9 @@
     <packaging>pom</packaging>
     <version>2.0</version>
     <modules>
-        <module>dbm-plugin</module>
+        <module>dbm-spigot-impl</module>
         <module>dbm-api</module>
-        <module>dbm-business</module>
+        <module>dbm-main</module>
     </modules>
 
     <properties>

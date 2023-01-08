@@ -1,0 +1,3 @@
+generator:
+  classname: dev.gyongyosi.dbm.main.game.worldobject.GeneratorImpl.class
+  enabled: true
