@@ -1,20 +1,27 @@
 package dev.gyongyosi.dbm.plugin.command.factory;
 
+import dev.gyongyosi.dbm.api.interfaces.game.Game;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import dev.gyongyosi.dbm.plugin.command.Executable;
+import dev.gyongyosi.dbm.plugin.command.admin.CommandReload;
+import dev.gyongyosi.dbm.plugin.game.SpigotGame;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 
 public class AdminCommandFactory implements CommandFactory{
     @Override
     public Executable makeCommand(DbmPlugin plugin, String[] args, CommandSender commandSender) {
         // TODO
-        /*if (args.length > 1) {
+        if (args.length > 1) {
             switch (args[1].toLowerCase()) {
+                case "reload":
+                    return new CommandReload(plugin);
+                    /*
                 case "start":
                     return new CommandAStart(plugin, plugin.getGame((Player) commandSender));
                 case "disable":
@@ -25,32 +32,32 @@ public class AdminCommandFactory implements CommandFactory{
                     if (args.length == 4)
                         return new CommandAToggle(plugin, true, args[2].toLowerCase(), args[3].toLowerCase());
                     break;
-                case "reload":
-                    return new CommandReload(plugin);
+
                 case "list":
                     if (args.length == 3)
                         return new CommandAList(plugin, args[2].toLowerCase());
-                    break;
+                    break;*/
             }
-        }*/
+        }
         return null;
     }
 
     @Override
     public List<String> suggestCommands(DbmPlugin plugin, Player player, String[] args) {
         List<String> list = new ArrayList<>();
-        // TODO
-        /*if (args.length == 2){
-            Optional<Game> g = plugin.getGame(player);
+
+        if (args.length == 2){
+            Optional<SpigotGame> g = plugin.getGame(player.getUniqueId());
             if (g.isPresent()){
                 list.add("start");
             }
             list.add("reload");
-            list.add("disable");
+            // TODO
+            /*list.add("disable");
             list.add("enable");
-            list.add("list");
+            list.add("list");*/
         }
-        else if (args.length == 3){
+        /*else if (args.length == 3){
             if (args[1].equalsIgnoreCase("disable") || args[1].equalsIgnoreCase("enable")){
                 list.add("gamecomponent");
                 list.add("perk");

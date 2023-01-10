@@ -49,6 +49,8 @@ public final class ArenaLoader {
         return new ArrayList<>(arenas.keySet());
     }
 
+
+    // TODO: Usage
     public static void reloadArena(String name){
         getArena(name).ifPresent(w -> {
             arenas.remove(w.getName()); plugin.removeGame(w);});

@@ -35,7 +35,7 @@ public class CommandManager implements CommandExecutor, TabCompleter {
         Executable cmd;
         cmd = factory.makeCommand(plugin, args, sender);
         if (cmd == null)
-            cmd = new CommandHelp(plugin);
+            cmd = new CommandHelp();
         cmd.execute(sender);
         return true;
     }

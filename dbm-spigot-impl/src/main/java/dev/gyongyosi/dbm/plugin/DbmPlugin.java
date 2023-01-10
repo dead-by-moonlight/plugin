@@ -99,11 +99,11 @@ public class DbmPlugin extends JavaPlugin {
     }
 
     public void reload() {
-
+        // TODO
     }
 
     public void removeGame(Arena arena) {
-
+        // TODO
     }
 
     public Optional<Arena> getArena(String arenaName) {

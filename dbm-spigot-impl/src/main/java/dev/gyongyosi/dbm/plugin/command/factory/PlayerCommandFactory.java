@@ -21,7 +21,7 @@ public class PlayerCommandFactory implements CommandFactory{
         if (args.length > 0) {
             switch (args[0].toLowerCase()) {
                 case "help":
-                    return new CommandHelp(plugin);
+                    return new CommandHelp();
                 case "play":
                     return new CommandPlay(plugin);
                 case "list":
