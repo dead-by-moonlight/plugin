@@ -14,8 +14,8 @@ public class CommonConfig {
     public CommonConfig(String configName, Map<String, Object> configMap) {
         this.configMap = Objects.requireNonNull(configMap);
         this.configName = Objects.requireNonNull(configName);
-        this.classPath = Objects.requireNonNull(configMap.get("classpath").toString());
-        this.enabled = Boolean.parseBoolean((String)Objects.requireNonNull(configMap.get("enabled")));
+        this.classPath = Objects.requireNonNull(configMap.get("classname").toString());
+        this.enabled = (boolean) Objects.requireNonNull(configMap.get("enabled"));
     }
 
     public boolean isEnabled() {
