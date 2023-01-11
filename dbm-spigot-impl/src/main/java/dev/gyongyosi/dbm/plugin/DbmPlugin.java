@@ -19,13 +19,19 @@ import dev.gyongyosi.dbm.plugin.language.LanguageFileImpl;
 import dev.gyongyosi.dbm.plugin.language.LanguageHelper;
 import dev.gyongyosi.dbm.plugin.util.ApiHelper;
 import dev.gyongyosi.dbm.plugin.util.Point;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.configuration.serialization.ConfigurationSerialization;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.java.JavaPluginLoader;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -52,6 +58,19 @@ public class DbmPlugin extends JavaPlugin {
         File f = new File(getDataFolder() + "/config/worldobjects.yml");
         if (!f.exists()) {
             saveResource("config/worldobjects.yml", true);
+        }
+
+        ItemStack i =  new ItemStack(Material.ENDER_CHEST);
+        i.setAmount(1);
+        ItemMeta im = Bukkit.getItemFactory().getItemMeta(Material.ENDER_CHEST);
+        im.setDisplayName("Test ItemStack");
+        i.setItemMeta(im);
+        YamlConfiguration a = new YamlConfiguration();
+        a.set("itemstack", i);
+        try {
+            a.save(new File(getDataFolder() + "/test.yml"));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 

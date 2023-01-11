@@ -6,7 +6,7 @@ public class WorldObjectConfig extends CommonConfig {
 
 
     public WorldObjectConfig(String configName, Map<String, Object> configMap) {
-        super(configName, configMap);
+        super("worldobjects." + configName, configMap);
     }
 
     public String getMaterial() {

@@ -11,6 +11,8 @@ public class GeneratorImpl implements Generator {
 
     private WorldObjectConfig config;
 
+
+
     @Override
     public void regressStart(double amount, double multiplier) {
 

@@ -4,6 +4,6 @@ import java.util.Map;
 
 public class GameComponentConfig extends CommonConfig {
     public GameComponentConfig(String configName, Map<String, Object> configMap) {
-        super(configName, configMap);
+        super("gamecomponents." + configName, configMap);
     }
 }

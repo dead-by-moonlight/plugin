@@ -21,12 +21,11 @@ public class ConfigLoader<T> {
         if (config == null)
             return new ArrayList<>();
 
-        List<String> rootKeys = config.keySet().stream().map(x -> x.split("\\.")[0]).toList();
+        List<String> rootKeys = config.keySet().stream().map(x -> x.split("\\.")[0]).distinct().toList();
         for (String key : rootKeys) {
             Map<String, Object> objectConfig = new HashMap<>();
-            List<String> keys = config.keySet().stream().filter(x -> x.contains(key)).toList();
+            List<String> keys = config.keySet().stream().filter(x -> x.contains(key)).filter(x -> !x.equals(key)).toList();
             keys.forEach(s -> objectConfig.put(s.substring(s.indexOf(".") + 1), config.get(s)));
-
             try {
                 configs.add(clazz.getConstructor(String.class, Map.class).newInstance(key, objectConfig));
             } catch (InstantiationException | IllegalAccessException |

@@ -14,7 +14,7 @@ public class CommonConfig {
     public CommonConfig(String configName, Map<String, Object> configMap) {
         this.configMap = Objects.requireNonNull(configMap);
         this.configName = Objects.requireNonNull(configName);
-        this.classPath = Objects.requireNonNull(configMap.get("classname").toString());
+        this.classPath = Objects.requireNonNull(configMap.get("classpath").toString());
         this.enabled = (boolean) Objects.requireNonNull(configMap.get("enabled"));
     }
 
@@ -31,11 +31,11 @@ public class CommonConfig {
     }
 
     public final String getDisplayName() {
-        return LanguageManager.getString("displayName", "Unnamed Component");
+        return LanguageManager.getString(configName + ".displayName", "Unnamed Component");
     }
 
     public final String getDescription() {
-        return LanguageManager.getString("description", "Description was not provided.");
+        return LanguageManager.getString(configName + ".description", "Description was not provided.");
     }
 
     public final Object get(String path) {
@@ -45,10 +45,10 @@ public class CommonConfig {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof CommonConfig that)) return false;
-        return getClassPath().equals(that.getClassPath());
+        return getConfigName().equals(that.getConfigName());
     }
 
     public int hashCode() {
-        return Objects.hash(getClassPath());
+        return Objects.hash(getConfigName());
     }
 }

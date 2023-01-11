@@ -5,6 +5,6 @@ import java.util.Map;
 public class PerkConfig extends CommonConfig {
 
     public PerkConfig(String configName, Map<String, Object> configMap) {
-        super(configName, configMap);
+        super("perks." + configName, configMap);
     }
 }

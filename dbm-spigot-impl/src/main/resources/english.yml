@@ -1063,4 +1063,5 @@ statuseffects:
     "off": §aThe serious damage seems to have healed. You are no longer mangled!
 worldobjects:
   generator:
-    name: Generator
+    displayName: Generator
+    description: This is what Survivors have to repair in order to escape and win the game.

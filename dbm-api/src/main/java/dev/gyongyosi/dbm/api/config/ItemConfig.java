@@ -4,6 +4,6 @@ import java.util.Map;
 
 public class ItemConfig extends CommonConfig {
     public ItemConfig(String configName, Map<String, Object> configMap) {
-        super(configName, configMap);
+        super("items." + configName, configMap);
     }
 }
