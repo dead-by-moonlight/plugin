@@ -2,23 +2,15 @@ package dev.gyongyosi.dbm.plugin;
 
 import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
 import dev.gyongyosi.dbm.api.config.ComponentOwner;
-import dev.gyongyosi.dbm.api.exception.ConstructorException;
-import dev.gyongyosi.dbm.api.interfaces.language.LanguageFile;
 import dev.gyongyosi.dbm.api.interfaces.player.Survivor;
-import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.main.game.worldobject.Chest;
-import dev.gyongyosi.dbm.main.game.worldobject.Generator;
-import dev.gyongyosi.dbm.main.game.worldobject.Hatch;
-import dev.gyongyosi.dbm.main.game.worldobject.Totem;
 import dev.gyongyosi.dbm.plugin.command.CommandManager;
 import dev.gyongyosi.dbm.plugin.event.CreatorEventHandlers;
 import dev.gyongyosi.dbm.plugin.event.KillerEventHandlers;
 import dev.gyongyosi.dbm.plugin.event.PlayerEventHandlers;
 import dev.gyongyosi.dbm.plugin.event.SurvivorEventHandlers;
 import dev.gyongyosi.dbm.plugin.game.SpigotGame;
-import dev.gyongyosi.dbm.plugin.language.LanguageFileImpl;
 import dev.gyongyosi.dbm.plugin.language.LanguageHelper;
-import dev.gyongyosi.dbm.plugin.util.ApiHelper;
+import dev.gyongyosi.dbm.plugin.util.DbmPluginHelper;
 import dev.gyongyosi.dbm.plugin.util.PermissionManager;
 import dev.gyongyosi.dbm.plugin.util.SpigotBlockCoordinate;
 import dev.gyongyosi.dbm.plugin.util.SpigotWorldObjectRecord;
@@ -63,16 +55,9 @@ public class DbmPlugin extends JavaPlugin {
             this.setEnabled(false);
             return;
         }*/
-        ComponentOwner o = ApiHelper.getComponentOwner(this);
-        try {
-            DeadByMoonlightAPI.addWorldObject(o, Generator.class);
-            DeadByMoonlightAPI.addWorldObject(o, Chest.class);
-            DeadByMoonlightAPI.addWorldObject(o, Hatch.class);
-            DeadByMoonlightAPI.addWorldObject(o, Totem.class);
-        } catch (ConstructorException e) {
-            throw new RuntimeException(e);
-        }
         langInit();
+        ComponentOwner o = DbmPluginHelper.getComponentOwner(this);
+        DeadByMoonlightAPI.registerComponentOwner(o);
         getServer().getPluginManager().registerEvents(new PlayerEventHandlers(this), this);
         getServer().getPluginManager().registerEvents(new SurvivorEventHandlers(this), this);
         getServer().getPluginManager().registerEvents(new KillerEventHandlers(this), this);
@@ -91,8 +76,6 @@ public class DbmPlugin extends JavaPlugin {
     private void langInit() {
         LanguageHelper.createAndLoadConfig(this);
         LanguageHelper.updateTextsYaml(this, "english.yml");
-        LanguageFile lf = new LanguageFileImpl(this, "english");
-        LanguageManager.addLanguageFile(lf);
     }
 
     private void addGame(String arenaName){

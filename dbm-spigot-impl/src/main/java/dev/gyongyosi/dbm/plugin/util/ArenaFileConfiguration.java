@@ -37,7 +37,7 @@ public class ArenaFileConfiguration extends YamlConfiguration {
 
     @Override
     public Map<String, Object> getValues(boolean deep) {
-        config = ApiHelper.getConfigs(super.getValues(deep));
+        config = DbmPluginHelper.createNestedMapFromMap(super.getValues(deep));
         Map<String, Object> convertedMap = new NestedLinkedHashMap();
         config.keySet().forEach(k -> convertedMap.put(k, convert(config.get(k))));
         return convertedMap;

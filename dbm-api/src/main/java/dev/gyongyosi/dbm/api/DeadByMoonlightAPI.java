@@ -1,20 +1,20 @@
 package dev.gyongyosi.dbm.api;
 
-import dev.gyongyosi.dbm.api.config.ComponentOwner;
-import dev.gyongyosi.dbm.api.config.ItemConfig;
-import dev.gyongyosi.dbm.api.config.PerkConfig;
-import dev.gyongyosi.dbm.api.config.WorldObjectConfig;
+import dev.gyongyosi.dbm.api.config.*;
 import dev.gyongyosi.dbm.api.exception.ConstructorException;
 import dev.gyongyosi.dbm.api.interfaces.game.GameComponent;
 import dev.gyongyosi.dbm.api.interfaces.game.Item;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.interfaces.perk.Perk;
 import dev.gyongyosi.dbm.api.interfaces.player.StatusEffect;
+import dev.gyongyosi.dbm.api.language.LanguageManager;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;
+import java.util.logging.Level;
 
 public class DeadByMoonlightAPI {
+    private static final Set<ComponentOwner> registeredComponentOwners = new HashSet<>();
     private static final Set<Class<? extends Perk>> perks = new HashSet<>();
     private static final List<Class<? extends Item>> items = new ArrayList<>();
     private static final Set<Class<? extends GameComponent>> gameComponents = new HashSet<>();
@@ -28,45 +28,45 @@ public class DeadByMoonlightAPI {
 
     }
 
-    /**
-     * Adds your awesome Perk to the mix!
-     * @param perkClass Your Perk's class.
-     */
-    public static void addPerk(ComponentOwner owner, Class<Perk> perkClass) throws ConstructorException {
+    private static void addPerk(ComponentOwner owner, PerkConfig perkConfig) throws ConstructorException {
         try {
+            Class<Perk> perkClass = (Class<Perk>) Class.forName(perkConfig.getClassPath());
             perkClass.getConstructor();
             perks.add(perkClass);
             componentOwnerMap.put(perkClass, owner);
+            owner.getLogger().log(Level.INFO, "Perk successfully loaded: " + perkConfig.getDisplayName());
         } catch (NoSuchMethodException e) {
-            throw new ConstructorException(perkClass.getSimpleName() + "'s empty constructor was not found.", e);
+            throw new ConstructorException(perkConfig.getClassPath() + "'s empty constructor was not found.", e);
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException(e);
         }
     }
 
-    /**
-     * Adds your super useful Item to the game.
-     * @param itemClass Your Item's class.
-     */
-    public static void addItem(ComponentOwner owner, Class<Item> itemClass) throws ConstructorException{
+    private static void addItem(ComponentOwner owner, ItemConfig itemConfig) throws ConstructorException{
         try {
+            Class<Item> itemClass = (Class<Item>) Class.forName(itemConfig.getClassPath());
             itemClass.getConstructor();
             items.add(itemClass);
             componentOwnerMap.put(itemClass, owner);
+            owner.getLogger().log(Level.INFO, "Item successfully loaded: " + itemClass.getSimpleName());
         } catch (NoSuchMethodException e) {
-            throw new ConstructorException(itemClass.getSimpleName() + "'s empty constructor was not found.", e);
+            throw new ConstructorException(itemConfig.getClassPath() + "'s empty constructor was not found.", e);
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException(e);
         }
     }
 
-    /**
-     * Adds your game-changing Game Component to the game.
-     * @param gameComponentClass Your Game Component's class.
-     */
-    public static void addGameComponent(ComponentOwner owner, Class<GameComponent> gameComponentClass) throws ConstructorException{
+    private static void addGameComponent(ComponentOwner owner, GameComponentConfig gameComponentConfig) throws ConstructorException{
         try {
+            Class<GameComponent> gameComponentClass = (Class<GameComponent>) Class.forName(gameComponentConfig.getClassPath());
             gameComponentClass.getConstructor();
             gameComponents.add(gameComponentClass);
             componentOwnerMap.put(gameComponentClass, owner);
+            owner.getLogger().log(Level.INFO, "Game Component successfully loaded: " + gameComponentConfig.getDisplayName());
         } catch (NoSuchMethodException e) {
-            throw new ConstructorException(gameComponentClass.getSimpleName() + "'s empty constructor was not found.", e);
+            throw new ConstructorException(gameComponentConfig.getClassPath() + "'s empty constructor was not found.", e);
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException(e);
         }
     }
 
@@ -74,7 +74,7 @@ public class DeadByMoonlightAPI {
      * Adds your custom Status Effect to the game.
      * @param statusEffectClass Your Status Effect's class.
      */
-    public static void addStatusEffect(ComponentOwner owner, Class<StatusEffect> statusEffectClass) throws ConstructorException{
+    private static void addStatusEffect(ComponentOwner owner, Class<StatusEffect> statusEffectClass) throws ConstructorException{
         try {
             statusEffectClass.getConstructor();
             statusEffects.add(statusEffectClass);
@@ -84,18 +84,71 @@ public class DeadByMoonlightAPI {
         }
     }
 
-    /**
-     * Adds your Arena-altering World Object to the game.
-     * @param worldObjectClass Your WorldObject's class.
-     */
-    public static void addWorldObject(ComponentOwner owner, Class<? extends WorldObject> worldObjectClass) throws ConstructorException{
+    private static void addWorldObject(ComponentOwner owner, WorldObjectConfig worldObjectConfig) throws ConstructorException{
         try {
+            Class<WorldObject> worldObjectClass = (Class<WorldObject>) Class.forName(worldObjectConfig.getClassPath());
             worldObjectClass.getConstructor();
             worldObjects.add(worldObjectClass);
             componentOwnerMap.put(worldObjectClass, owner);
+            owner.getLogger().log(Level.INFO, "World Object successfully loaded: " + worldObjectConfig.getDisplayName());
         } catch (NoSuchMethodException e) {
-            throw new ConstructorException(worldObjectClass.getSimpleName() + "'s empty constructor was not found.", e);
+            throw new ConstructorException(worldObjectConfig.getClassPath() + "'s empty constructor was not found.", e);
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException(e);
         }
+    }
+
+    public static void registerComponentOwner(ComponentOwner owner) {
+        if (registeredComponentOwners.contains(owner))
+            throw new IllegalStateException("This ComponentOwner has already been registered.");
+
+        owner.getLanguageFileList().forEach(LanguageManager::addLanguageFile);
+
+        List<PerkConfig> perkList = owner.getPerkConfigList();
+        if (perkList != null) {
+            perkList.forEach(c -> {
+                try {
+                    addPerk(owner, c);
+                } catch (ConstructorException e) {
+                    owner.getLogger().log(Level.SEVERE, "There was an error while trying to load '" + c.getConfigName() + "'.", e);
+                }
+            });
+        }
+
+        List<ItemConfig> itemList = owner.getItemConfigList();
+        if (itemList != null) {
+            itemList.forEach(c -> {
+                try {
+                    addItem(owner, c);
+                } catch (ConstructorException e) {
+                    owner.getLogger().log(Level.SEVERE, "There was an error while trying to load '" + c.getConfigName() + "'.", e);
+                }
+            });
+        }
+
+        List<GameComponentConfig> gameComponentList = owner.getGameComponentConfigList();
+        if (gameComponentList != null) {
+            gameComponentList.forEach(c -> {
+                try {
+                    addGameComponent(owner, c);
+                } catch (ConstructorException e) {
+                    owner.getLogger().log(Level.SEVERE, "There was an error while trying to load '" + c.getConfigName() + "'.", e);
+                }
+            });
+        }
+
+        List<WorldObjectConfig> worldObjectList = owner.getWorldObjectConfigList();
+        if (worldObjectList != null) {
+            worldObjectList.forEach(c -> {
+                try {
+                    addWorldObject(owner, c);
+                } catch (ConstructorException e) {
+                    owner.getLogger().log(Level.SEVERE, "There was an error while trying to load '" + c.getConfigName() + "'.", e);
+                }
+            });
+        }
+
+        registeredComponentOwners.add(owner);
     }
 
     public static Optional<ComponentOwner> getOwner(Class<?> clazz) {
