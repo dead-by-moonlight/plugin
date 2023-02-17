@@ -10,16 +10,10 @@ public class CommonConfig {
     protected final Map<String, Object> configMap;
     private final String configName;
     private final String classPath;
-    private final boolean enabled;
     public CommonConfig(String configName, Map<String, Object> configMap) {
         this.configMap = Objects.requireNonNull(configMap);
         this.configName = Objects.requireNonNull(configName);
         this.classPath = Objects.requireNonNull(configMap.get("classpath").toString());
-        this.enabled = (boolean) Objects.requireNonNull(configMap.get("enabled"));
-    }
-
-    public boolean isEnabled() {
-        return enabled;
     }
 
     public final String getConfigName() {

@@ -28,7 +28,8 @@ public final class CreatorEventHandlers implements Listener {
             return;
         CreationSession c = optional.get();
         if (c.isInTheWorld(e.getPlayer())) {
-            c.setWorldObject(e.getBlockPlaced(), e.getPlayer());
+            if (!c.setWorldObject(e.getBlockPlaced(), e.getPlayer()))
+                e.setCancelled(true);
         }
         else {
             e.getPlayer().sendMessage(LanguageHelper.getString("core.creator.wrongWorld"));
@@ -53,11 +54,21 @@ public final class CreatorEventHandlers implements Listener {
         Optional<CreationSession> c = plugin.getCreationSession(e.getPlayer().getUniqueId());
         if (c.isPresent()){
             boolean rightClick = e.getAction() == Action.RIGHT_CLICK_AIR || e.getAction() == Action.RIGHT_CLICK_BLOCK;
-            if (e.isBlockInHand()){
-                if (Objects.requireNonNull(e.getItem()).getType() == Material.TRIPWIRE_HOOK) {
-                    if (rightClick && e.getPlayer().getLocation().getBlock().getType() != Material.GLASS) {
-                        c.get().setWorldObject(e.getPlayer().getLocation().getBlock(), e.getPlayer());
-                        e.getPlayer().getLocation().getBlock().setType(Material.GLASS);
+            if (e.hasItem()){
+                Material itemMaterial = Objects.requireNonNull(e.getItem()).getType();
+                if (itemMaterial == CreationSession.SELECTION_WAND_MATERIAL) {
+                    if (e.getAction() == Action.RIGHT_CLICK_BLOCK) {
+                        c.get().selectWorldObject(e.getClickedBlock(), e.getPlayer());
+                        e.setCancelled(true);
+                    } else if (e.getAction() == Action.RIGHT_CLICK_AIR && e.getPlayer().isSneaking()) {
+                        c.get().unselectWorldObject(e.getPlayer());
+                        e.setCancelled(true);
+                    }
+                }
+                else if (itemMaterial == CreationSession.HOOK_MATERIAL) {
+                    if (rightClick && e.getPlayer().getLocation().getBlock().getType() != CreationSession.HOOK_BLOCK_MATERIAL) {
+                        c.get().setHook(e.getPlayer().getLocation(), e.getPlayer());
+                        e.getPlayer().getLocation().getBlock().setType(CreationSession.HOOK_BLOCK_MATERIAL);
                         e.setCancelled(true);
                     }
                 }

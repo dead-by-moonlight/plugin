@@ -37,9 +37,4 @@ public class ItemWrapper implements ComponentWrapper {
     public String getDescription() {
         return config.getDescription();
     }
-
-    @Override
-    public boolean isEnabled() {
-        return config.isEnabled();
-    }
 }

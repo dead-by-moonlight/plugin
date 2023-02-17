@@ -1,9 +1,10 @@
 package dev.gyongyosi.dbm.plugin.game;
 
-import dev.gyongyosi.dbm.api.interfaces.game.Arena;
 import dev.gyongyosi.dbm.api.interfaces.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.interfaces.player.Survivor;
-import dev.gyongyosi.dbm.main.game.player.GameImpl;
+import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
+import dev.gyongyosi.dbm.main.game.Game;
+import dev.gyongyosi.dbm.plugin.ArenaLoader;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import dev.gyongyosi.dbm.plugin.game.player.SpigotSurvivor;
 import dev.gyongyosi.dbm.plugin.language.LanguageHelper;
@@ -15,16 +16,14 @@ import org.bukkit.entity.Player;
 
 import java.util.*;
 
-public class SpigotGame extends GameImpl {
+public class SpigotGame extends Game {
     private final DbmPlugin dbmPlugin;
-    private final Arena arena;
     private final List<PlayerBackup> playerBackupList = new ArrayList<>();
     private final Map<Player, DbmPlayer> playerMap = new HashMap<>();
 
-    public SpigotGame(DbmPlugin dbmPlugin, Arena arena) {
-        super(dbmPlugin.getLogger());
+    public SpigotGame(DbmPlugin dbmPlugin, Map<String, Object> arenaConfiguration) {
+        super(dbmPlugin.getLogger(), arenaConfiguration);
         this.dbmPlugin = dbmPlugin;
-        this.arena = arena;
     }
 
     @Override
@@ -33,10 +32,9 @@ public class SpigotGame extends GameImpl {
     }
 
     public void joinGame(Player player) {
-        player.sendMessage("You joined the game.");
-        if (!contains(player.getUniqueId()) && getInProgress() && dbmPlugin.getGame(player.getUniqueId()).isEmpty() && !isFull() && dbmPlugin.getCreationSession(player.getUniqueId()).isEmpty()) {
+        if (!contains(player.getUniqueId()) && !getInProgress() && dbmPlugin.getGame(player.getUniqueId()).isEmpty() && !isFull() && dbmPlugin.getCreationSession(player.getUniqueId()).isEmpty()) {
             playerBackupList.add(new PlayerBackup(player.getUniqueId()));
-            player.teleport(ConvertUtil.toLocation(getArena().getLobbyCoordinate().get()).setDirection(player.getLocation().getDirection()));
+            player.teleport(ConvertUtil.toLocation(getLobbyCoordinate()).setDirection(player.getLocation().getDirection()));
             player.setGameMode(GameMode.ADVENTURE);
             player.setExp(0);
             player.setLevel(0);
@@ -90,5 +88,14 @@ public class SpigotGame extends GameImpl {
         e.restore();
         player.sendMessage(LanguageHelper.getString("core.players.left"));
         playerMap.remove(player);
+    }
+
+    public void start() {
+        try {
+            super.start(new SpigotPlayArena(dbmPlugin, ArenaLoader.getArenaConfiguration(getArenaName()), getSurvivors().size()));
+            getArena().placeBlocks();
+        } catch (InvalidArenaException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

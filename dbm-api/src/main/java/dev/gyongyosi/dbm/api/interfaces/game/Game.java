@@ -12,10 +12,12 @@ public interface Game {
     void announce(String message);
     void runEvent(Event event);
     boolean getInProgress();
-    boolean isFull();
-    Arena getArena();
+    default boolean isFull() {
+        return getMaxPlayerAmount() == getPlayerCount();
+    }
     Set<Survivor> getSurvivors();
     Optional<Killer> getKiller();
+    int getMaxPlayerAmount();
     default int getPlayerCount() {
         if (getKiller().isPresent())
             return getSurvivors().size() + 1;

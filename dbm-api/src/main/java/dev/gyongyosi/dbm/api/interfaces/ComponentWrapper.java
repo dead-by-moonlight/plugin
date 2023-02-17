@@ -7,7 +7,6 @@ public interface ComponentWrapper extends Comparable<ComponentWrapper> {
     String getId();
     String getDisplayName();
     String getDescription();
-    boolean isEnabled();
 
     @Override
     default int compareTo(ComponentWrapper other) {

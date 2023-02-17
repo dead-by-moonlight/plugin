@@ -1,73 +1,109 @@
 package dev.gyongyosi.dbm.plugin;
 
 import dev.gyongyosi.dbm.api.interfaces.game.Arena;
+import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
+import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
 import dev.gyongyosi.dbm.plugin.game.SpigotPlayArena;
 import dev.gyongyosi.dbm.plugin.util.ArenaFileConfiguration;
-import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.Bukkit;
 
 import java.io.File;
+import java.time.Instant;
 import java.util.*;
 
 public final class ArenaLoader {
 
     private static DbmPlugin plugin;
 
-    private static final Map<String, Arena> arenas = new HashMap<>();
+    private static final Map<String, Map<String, Object>> arenas = new HashMap<>();
+    private static final Map<String, String> arenaErrorMessageMap = new HashMap<>();
 
     static void initialize(DbmPlugin main) {
+        if (plugin != null) {
+            throw new IllegalStateException("ArenaLoader is already initialized.");
+        }
         plugin = main;
         arenas.clear();
         File arenaDir = new File(plugin.getDataFolder(), "arenas");
         if (!arenaDir.exists())
             arenaDir.mkdir();
-        plugin.saveResource("arena.yml", true);
-        File arenaFile = new File(plugin.getDataFolder() + "/arena.yml");
-        YamlConfiguration defaults = YamlConfiguration.loadConfiguration(arenaFile);
         for (File f : Objects.requireNonNull(arenaDir.listFiles())) {
-            if (!f.getName().contains("."))
-                continue;
-            if (!f.getName().substring(f.getName().lastIndexOf(".") + 1).equals("yml"))
-                continue;
-
-            ArenaFileConfiguration yaml = ArenaFileConfiguration.loadConfiguration(f);
-            yaml.setDefaults(defaults);
-            Arena arena = new SpigotPlayArena(plugin, yaml);
-            arenas.put(arena.getName(), arena);
+            addArena(f);
         }
-        arenaFile.delete();
     }
 
-    public static List<Arena> getArenas(){
-        return new ArrayList<>(arenas.values());
-    }
-
-    public static Optional<Arena> getArena(String name){
-        return Optional.ofNullable(arenas.get(name));
+    public static boolean isArenaLoaded(String name){
+        return arenas.containsKey(name);
     }
 
     public static List<String> getArenaNames(){
         return new ArrayList<>(arenas.keySet());
     }
 
+    public static List<Map.Entry<String, String>> getArenaErrorEntries() {
+        return new ArrayList<>(arenaErrorMessageMap.entrySet());
+    }
 
-    // TODO: Usage
     public static void reloadArena(String name){
-        getArena(name).ifPresent(w -> {
-            arenas.remove(w.getName()); plugin.removeGame(w);});
+        arenas.remove(name);
+        plugin.removeGame(name);
         File arenaDir = new File(plugin.getDataFolder(), "arenas");
-        plugin.saveResource("arena.yml", true);
-        File arenaFile = new File(plugin.getDataFolder() + "/arena.yml");
-        YamlConfiguration defaults = YamlConfiguration.loadConfiguration(arenaFile);
         for (File f : Objects.requireNonNull(arenaDir.listFiles())) {
             if (f.getName().equals(name + ".yml")) {
-                YamlConfiguration yaml = YamlConfiguration.loadConfiguration(f);
-                yaml.setDefaults(defaults);
-                Arena arena = new SpigotPlayArena(plugin, yaml);
-                arenas.put(arena.getName(), arena);
-                plugin.addGame(arena);
+                addArena(f);
                 break;
             }
         }
-        arenaFile.delete();
+    }
+
+    private static void addArena(File f) {
+        if (f.getName().endsWith(".yml")) {
+            ArenaFileConfiguration arenaFileConfiguration = ArenaFileConfiguration.loadConfiguration(f);
+            if (!Objects.equals(arenaFileConfiguration.getString("name"), f.getName().substring(0, f.getName().length() - 4))) {
+                plugin.getLogger().severe("Arena '" + f.getName() + "' could not be loaded due to invalid configuration. Error: The Arena name and file name do not match!");
+                return;
+            }
+            try {
+                Map<String, Object> map = arenaFileConfiguration.getValues(true);
+                Arena arena = new SpigotPlayArena(plugin, map, 0);
+                arenas.put(arena.getName(), map);
+                arenaErrorMessageMap.remove(arena.getName());
+            } catch (InvalidArenaException e) {
+                plugin.getLogger().severe("Arena '" + f.getName() + "' could not be loaded due to invalid configuration. Error(s):\n" + e.getMessage());
+                arenaErrorMessageMap.put(f.getName().substring(0, f.getName().length() - 4), e.getMessage());
+            }
+        }
+    }
+
+    static boolean deleteArena(String name) {
+        arenas.remove(name);
+        plugin.removeGame(name);
+        File arenaDir = new File(plugin.getDataFolder(), "arenas");
+        File arenaFile = null;
+        for (File f : Objects.requireNonNull(arenaDir.listFiles())) {
+            if (f.getName().equals(name + ".yml")) {
+                arenaFile = f;
+                break;
+            }
+        }
+        if (arenaFile == null) {
+            Bukkit.getLogger().severe("Arena deletion was unsuccessful due to an error. Arena '" + name + "' was not found.");
+            return false;
+        }
+        if (!arenaFile.renameTo(new File(plugin.getDataFolder() + "/arenas", name + "_" + Date.from(Instant.now()).getTime() + ".bak"))) {
+            Bukkit.getLogger().severe("Arena deletion was unsuccessful due to an unknown error.");
+            return false;
+        }
+        return true;
+    }
+
+    public static String getErrorMessage(String arenaName) {
+        return arenaErrorMessageMap.get(arenaName);
+    }
+
+    public static Map<String, Object> getArenaConfiguration(String arenaName) {
+        NestedLinkedHashMap map = new NestedLinkedHashMap();
+        map.putAll(arenas.get(arenaName));
+        return map;
     }
 }

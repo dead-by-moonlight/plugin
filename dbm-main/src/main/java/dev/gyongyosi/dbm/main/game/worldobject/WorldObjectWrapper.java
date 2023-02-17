@@ -5,20 +5,30 @@ import dev.gyongyosi.dbm.api.config.WorldObjectConfig;
 import dev.gyongyosi.dbm.api.interfaces.ComponentWrapper;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
+import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
+
+import java.util.Map;
 
 public class WorldObjectWrapper implements ComponentWrapper {
     private final WorldObject worldObject;
     private final WorldObjectConfig config;
     private final BlockCoordinate blockCoordinate;
-    private ComponentOwner owner;
+    private final ComponentOwner owner;
+    private final Map<String, Object> globalConfigs = new NestedLinkedHashMap();
+    private final Map<String, Object> objectConfigs = new NestedLinkedHashMap();
 
 
-    public WorldObjectWrapper(ComponentOwner componentOwner, WorldObject worldObject, BlockCoordinate blockCoordinate) {
+    public WorldObjectWrapper(ComponentOwner componentOwner, WorldObject worldObject, BlockCoordinate blockCoordinate, Map<String, Object> globalConfigs, Map<String, Object> objectConfigs) {
         this.owner = componentOwner;
         this.worldObject = worldObject;
         this.config = componentOwner.getWorldObjectConfigList().stream().filter(c -> worldObject.getClass().getName().equals(c.getClassPath())).findFirst().orElseThrow();
         this.blockCoordinate = blockCoordinate;
-        worldObject.setConfiguration(config);
+        if (globalConfigs != null)
+            this.globalConfigs.putAll(globalConfigs);
+        if (objectConfigs != null)
+            this.objectConfigs.putAll(objectConfigs);
+        // Global configs is added after instantiating the WorldObject
+        worldObject.setObjectConfiguration(objectConfigs);
     }
 
     public WorldObject getWorldObject() {
@@ -32,7 +42,7 @@ public class WorldObjectWrapper implements ComponentWrapper {
 
     @Override
     public String getId() {
-        return config.getClassPath();
+        return config.getConfigName();
     }
 
     @Override
@@ -45,12 +55,23 @@ public class WorldObjectWrapper implements ComponentWrapper {
         return config.getDescription();
     }
 
-    @Override
-    public boolean isEnabled() {
-        return config.isEnabled();
-    }
-
     public BlockCoordinate getBlockCoordinate() {
         return blockCoordinate;
+    }
+
+    public String getMaterial() {
+        return config.getMaterial();
+    }
+
+    public Map<String, Object> getGlobalConfigs() {
+        NestedLinkedHashMap map = new NestedLinkedHashMap();
+        map.putAll(globalConfigs);
+        return map;
+    }
+
+    public Map<String, Object> getObjectConfigs() {
+        NestedLinkedHashMap map = new NestedLinkedHashMap();
+        map.putAll(objectConfigs);
+        return map;
     }
 }

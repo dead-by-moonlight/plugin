@@ -1,8 +1,10 @@
 package dev.gyongyosi.dbm.plugin.util;
 
 import com.google.common.base.Preconditions;
-import dev.gyongyosi.dbm.api.util.BlockCoordinate;
+import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
+import dev.gyongyosi.dbm.api.util.Position;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -10,7 +12,6 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
@@ -26,6 +27,7 @@ public class ArenaFileConfiguration extends YamlConfiguration {
         try {
             config.load(file);
         } catch (FileNotFoundException var3) {
+            Bukkit.getLogger().log(Level.SEVERE, "Cannot find" + file, var3);
         } catch (IOException | InvalidConfigurationException var4) {
             Bukkit.getLogger().log(Level.SEVERE, "Cannot load " + file, var4);
         }
@@ -35,22 +37,22 @@ public class ArenaFileConfiguration extends YamlConfiguration {
 
     @Override
     public Map<String, Object> getValues(boolean deep) {
-        config = super.getValues(deep);
-        Map<String, Object> convertedMap = new HashMap<>();
+        config = ApiHelper.getConfigs(super.getValues(deep));
+        Map<String, Object> convertedMap = new NestedLinkedHashMap();
         config.keySet().forEach(k -> convertedMap.put(k, convert(config.get(k))));
         return convertedMap;
     }
 
     private Object convert(Object object) {
-        if (object instanceof Point p) {
-            return p.toBlockCoordinate((String)config.get("worldname"));
+        if (object instanceof Location l) {
+            return new Position(l.getWorld().getName(), l.getX(), l.getY(), l.getZ(), l.getYaw(), l.getPitch());
         }
         else if (object instanceof List<?> list) {
             if (list.isEmpty())
                 return null;
-            else if (list.get(0) instanceof Point) {
-                List<BlockCoordinate> l = new ArrayList<>();
-                list.forEach(o -> l.add(((Point)o).toBlockCoordinate((String)config.get("worldname"))));
+            else if (list.get(0) instanceof Location lo) {
+                List<Position> l = new ArrayList<>();
+                list.forEach(o -> l.add(new Position(lo.getWorld().getName(), lo.getX(), lo.getY(), lo.getZ(), lo.getYaw(), lo.getPitch())));
                 return l;
             }
         }
@@ -59,15 +61,15 @@ public class ArenaFileConfiguration extends YamlConfiguration {
     }
 
     public static void setYaml(YamlConfiguration yaml, String path, Object value) {
-        if (value instanceof BlockCoordinate b) {
-            value = new Point(b);
+        if (value instanceof Position p) {
+            value = ConvertUtil.toLocation(p);
         }
         else if (value instanceof List<?> list) {
             if (list.isEmpty())
                 value = null;
-            else if (list.get(0) instanceof BlockCoordinate) {
+            else if (list.get(0) instanceof Position) {
                 value = list.stream()
-                        .map(o -> new Point((BlockCoordinate)o))
+                        .map(o -> (ConvertUtil.toLocation((Position)o)))
                         .toList();
             }
         }

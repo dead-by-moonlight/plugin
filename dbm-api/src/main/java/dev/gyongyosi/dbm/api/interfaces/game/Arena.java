@@ -8,12 +8,8 @@ import java.util.Optional;
 
 
 public interface Arena {
-    boolean isUsable();
-    String errorMessage();
-    void spawnEverything();
-    void removeEverything();
     Optional<BlockCoordinate> getLobbyCoordinate();
-    List<BlockCoordinate> getKillerSpawnpoints();
+    BlockCoordinate getKillerSpawnpoint();
     List<BlockCoordinate> getSurvivorSpawnpoints();
     Optional<WorldObject> getWorldObject(BlockCoordinate coordinate);
     String getName();

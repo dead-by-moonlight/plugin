@@ -1,9 +1,7 @@
-package dev.gyongyosi.dbm.main.game.player;
+package dev.gyongyosi.dbm.main.game;
 
 import dev.gyongyosi.dbm.api.interfaces.event.Event;
 import dev.gyongyosi.dbm.api.interfaces.event.EventHandler;
-import dev.gyongyosi.dbm.api.interfaces.game.Arena;
-import dev.gyongyosi.dbm.api.interfaces.game.Game;
 import dev.gyongyosi.dbm.api.interfaces.game.GameComponent;
 import dev.gyongyosi.dbm.api.interfaces.game.Item;
 import dev.gyongyosi.dbm.api.interfaces.perk.Perk;
@@ -11,6 +9,7 @@ import dev.gyongyosi.dbm.api.interfaces.player.Killer;
 import dev.gyongyosi.dbm.api.interfaces.player.StatusEffect;
 import dev.gyongyosi.dbm.api.interfaces.player.Survivor;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
+import dev.gyongyosi.dbm.api.util.BlockCoordinate;
 import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
 import dev.gyongyosi.dbm.api.util.SurvivorStateEnum;
 import dev.gyongyosi.dbm.main.event.EventListener;
@@ -19,10 +18,14 @@ import java.lang.reflect.Method;
 import java.util.*;
 import java.util.logging.Logger;
 
-public abstract class GameImpl implements Game {
+public abstract class Game implements dev.gyongyosi.dbm.api.interfaces.game.Game {
     private final Logger logger;
-    private final boolean inProgress = false;
+    private final Map<String, Object> arenaConfiguration;
+    protected PlayArena arena;
+    private boolean inProgress = false;
     private Killer killer;
+    private final BlockCoordinate lobbyCoordinate;
+    private final int maxPlayerAmount;
     private final Set<GameComponent> gameComponentSet = new HashSet<>();
     private final Set<Survivor> survivorSet = new HashSet<>();
     private final Set<Item> itemSet = new HashSet<>();
@@ -32,8 +35,20 @@ public abstract class GameImpl implements Game {
     private final List<SurvivorStateEnum> interactableStates = List.of(SurvivorStateEnum.HEALTHY, SurvivorStateEnum.INJURED);
     private int survivorsQuit = 0;
 
-    public GameImpl(Logger logger) {
+    public Game(Logger logger, Map<String, Object> arenaConfiguration) {
         this.logger = logger;
+        this.arenaConfiguration = arenaConfiguration;
+        this.lobbyCoordinate = (BlockCoordinate) arenaConfiguration.get("spawnpoints.lobby");
+        this.maxPlayerAmount = (int) arenaConfiguration.get("players.maximumSurvivors") + 1;
+    }
+
+    protected final BlockCoordinate getLobbyCoordinate() {
+        return lobbyCoordinate;
+    }
+
+    @Override
+    public final int getMaxPlayerAmount() {
+        return maxPlayerAmount;
     }
 
     @Override
@@ -69,16 +84,6 @@ public abstract class GameImpl implements Game {
     @Override
     public boolean getInProgress() {
         return inProgress;
-    }
-
-    @Override
-    public boolean isFull() {
-        return false;
-    }
-
-    @Override
-    public Arena getArena() {
-        return null;
     }
 
     @Override
@@ -179,7 +184,30 @@ public abstract class GameImpl implements Game {
         return listeners;
     }
 
-    protected final void end(boolean forceful) {
 
+
+    public String getArenaName() {
+        return (String) arenaConfiguration.get("name");
+    }
+
+    protected PlayArena getArena() {
+        return arena;
+    }
+
+    public final void start(PlayArena playArena) {
+        inProgress = true;
+        arena = playArena;
+        if (!arena.isFairWorldObjectGeneration()) {
+            announce(LanguageManager.getString("core.arenaError.fairWorldObject").orElse("§eFair World Object placement was not successful with this configuration. More information can be found in the server log."));
+        }
+    }
+
+    public final void end(boolean forceful) {
+        if (inProgress) {
+            // TODO
+            arena.removeBlocks();
+            arena = null;
+            inProgress = false;
+        }
     }
 }

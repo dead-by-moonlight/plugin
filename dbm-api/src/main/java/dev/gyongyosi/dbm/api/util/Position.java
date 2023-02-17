@@ -1,8 +1,44 @@
 package dev.gyongyosi.dbm.api.util;
 
-public record Position(String worldName, double x, double y, double z, double yaw, double pitch) {
+public class Position {
 
-    public BlockCoordinate toCoordinate() {
-        return new BlockCoordinate(worldName, (int)Math.round(x), (int)Math.round(y), (int)Math.round(z), 0, 0, 0);
+    private final String worldName;
+    private final double x;
+    private final double y;
+    private final double z;
+    private final double yaw;
+    private final double pitch;
+
+    public Position(String worldName, double x, double y, double z, double yaw, double pitch) {
+        this.worldName = worldName;
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.yaw = yaw;
+        this.pitch = pitch;
+    }
+
+    public String getWorldName() {
+        return worldName;
+    }
+
+    public double getX() {
+        return x;
+    }
+
+    public double getY() {
+        return y;
+    }
+
+    public double getZ() {
+        return z;
+    }
+
+    public double getYaw() {
+        return yaw;
+    }
+
+    public double getPitch() {
+        return pitch;
     }
 }

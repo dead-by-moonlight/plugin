@@ -1,13 +1,18 @@
 package dev.gyongyosi.dbm.api.interfaces.game.worldobject;
 
-import dev.gyongyosi.dbm.api.config.WorldObjectConfig;
+import dev.gyongyosi.dbm.api.interfaces.game.GeneratingArena;
+import dev.gyongyosi.dbm.api.interfaces.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.interfaces.player.Survivor;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 public interface WorldObject {
     Set<Survivor> getSurvivors();
-    void setArenaConfiguration(Map<String, Object> configuration);
-    void setConfiguration(WorldObjectConfig worldObjectConfig);
+    default void setGlobalConfiguration(Map<String, Object> globalConfiguration) {}
+    default void setObjectConfiguration(Map<String, Object> objectConfiguration) {}
+    default boolean canSpawn(GeneratingArena generatingArena, WorldObjectRecord selectedRecord) {return true;}
+    void startInteraction(DbmPlayer player);
+    default List<String> getArenaConfigurationErrorList(final Map<String, Object> arenaConfiguration) {return null;}
 }

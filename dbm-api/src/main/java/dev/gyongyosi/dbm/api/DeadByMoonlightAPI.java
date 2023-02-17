@@ -1,6 +1,9 @@
 package dev.gyongyosi.dbm.api;
 
 import dev.gyongyosi.dbm.api.config.ComponentOwner;
+import dev.gyongyosi.dbm.api.config.ItemConfig;
+import dev.gyongyosi.dbm.api.config.PerkConfig;
+import dev.gyongyosi.dbm.api.config.WorldObjectConfig;
 import dev.gyongyosi.dbm.api.exception.ConstructorException;
 import dev.gyongyosi.dbm.api.interfaces.game.GameComponent;
 import dev.gyongyosi.dbm.api.interfaces.game.Item;
@@ -8,6 +11,7 @@ import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.interfaces.perk.Perk;
 import dev.gyongyosi.dbm.api.interfaces.player.StatusEffect;
 
+import java.lang.reflect.InvocationTargetException;
 import java.util.*;
 
 public class DeadByMoonlightAPI {
@@ -128,5 +132,55 @@ public class DeadByMoonlightAPI {
 
     public static List<Class<? extends WorldObject>> getWorldObjects() {
         return new ArrayList<>(worldObjects);
+    }
+
+    public static List<PerkConfig> getPerkConfigs() {
+        List<PerkConfig> list = new ArrayList<>();
+        DeadByMoonlightAPI.getItems().stream()
+                .map(DeadByMoonlightAPI::getOwner)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .distinct()
+                .map(ComponentOwner::getPerkConfigList)
+                .forEach(list::addAll);
+        return list;
+    }
+
+    public static List<ItemConfig> getItemConfigs() {
+        List<ItemConfig> list = new ArrayList<>();
+        DeadByMoonlightAPI.getItems().stream()
+                .map(DeadByMoonlightAPI::getOwner)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .distinct()
+                .map(ComponentOwner::getItemConfigList)
+                .forEach(list::addAll);
+        return list;
+    }
+
+    public static List<WorldObjectConfig> getWorldObjectConfigs() {
+        List<WorldObjectConfig> list = new ArrayList<>();
+        DeadByMoonlightAPI.getWorldObjects().stream()
+                .map(DeadByMoonlightAPI::getOwner)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .distinct()
+                .map(ComponentOwner::getWorldObjectConfigList)
+                .forEach(list::addAll);
+        return list;
+    }
+
+    public static List<String> getGlobalWorldObjectConfigKeys() {
+        List<String> list = new ArrayList<>();
+        DeadByMoonlightAPI.getWorldObjectConfigs().stream().map(WorldObjectConfig::getDefaultArenaGlobalConfig).map(Map::keySet).forEach(list::addAll);
+        return list;
+    }
+
+    public static <T> T instantiateObject(Class<T> clazz) {
+        try {
+            return clazz.getConstructor().newInstance();
+        } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
+            throw new RuntimeException("Couldn't instantiate class '" + clazz.getSimpleName() + "'.", e);
+        }
     }
 }

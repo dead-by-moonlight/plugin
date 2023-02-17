@@ -1,25 +1,43 @@
 package dev.gyongyosi.dbm.main.game;
 
-import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
+import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
+import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
 import dev.gyongyosi.dbm.api.util.Position;
 import dev.gyongyosi.dbm.main.util.SpawnPointTypeEnum;
-import dev.gyongyosi.dbm.main.util.WorldObjectRecord;
+import dev.gyongyosi.dbm.main.util.VariableHelper;
 
 import java.util.*;
 
-public abstract class CreateArena {
+public class CreateArena {
 
-    private final Map<String, Object> settings;
+    protected final Map<String, Object> settings;
     private final String arenaName;
     private final String worldName;
-    private final Integer minSurvivors;
 
     public CreateArena(Map<String, Object> settings) {
         this.settings = settings;
         this.arenaName = (String) settings.get("name");
         this.worldName = (String) settings.get("worldname");
-        this.minSurvivors = (Integer) settings.get("minsurvivors");
+        Integer minS = (Integer) settings.get("players.minimumSurvivors");
+        settings.put("players.minimumSurvivors", minS != null ? minS : 4);
+        Integer maxS = (Integer) settings.get("players.maximumSurvivors");
+        settings.put("players.maximumSurvivors", maxS != null ? maxS : 4);
+        this.settings.computeIfAbsent("globalConfigs", k -> new NestedLinkedHashMap());
+        updateGlobalConfigs();
+    }
+
+    private void updateGlobalConfigs() {
+        Map<String, Object> map = ((Map<String, Object>)settings.get("globalConfigs"));
+        DeadByMoonlightAPI.getWorldObjectConfigs().forEach(
+                c -> c.getDefaultArenaGlobalConfig().forEach(
+                        (k,v) -> {
+                            if (!map.containsKey(k)) {
+                                map.put(k, v);
+                            }
+                        }
+                )
+        );
     }
 
     public Optional<BlockCoordinate> getLobbyCoordinate() {
@@ -42,24 +60,43 @@ public abstract class CreateArena {
         return getCoordinates("spawnpoints." + SpawnPointTypeEnum.SURVIVOR);
     }
 
+    public List<BlockCoordinate> getExitLevers() {
+        return getCoordinates("spawnpoints." + SpawnPointTypeEnum.LEVER);
+    }
+
+    public List<Position> getHookPositions() {
+        return getPositions("hooks");
+    }
+
     public Map<String, Object> getSettings() {
         return new HashMap<>(settings);
     }
 
-    public void addSpawnpoint(BlockCoordinate coordinate, SpawnPointTypeEnum spawnPointType) {
+    public boolean addSpawnpoint(BlockCoordinate coordinate, SpawnPointTypeEnum spawnPointType) {
         if (spawnPointType == SpawnPointTypeEnum.LOBBY) {
             settings.put("spawnpoints.lobby", coordinate);
-            return;
+            return true;
         }
         List<BlockCoordinate> coordinates = getCoordinates("spawnpoints." + spawnPointType.toString().toLowerCase());
+        if (coordinates.contains(coordinate))
+            return false;
         coordinates.add(coordinate);
         settings.put("spawnpoints." + spawnPointType.toString().toLowerCase(), coordinates);
+        return true;
     }
 
-    public void removeSpawnpoint(BlockCoordinate coordinate) {
-        getCoordinates("spawnpoints." + SpawnPointTypeEnum.SURVIVOR.toString().toLowerCase()).removeIf(c -> c.equals(coordinate));
-        getCoordinates("spawnpoints." + SpawnPointTypeEnum.KILLER.toString().toLowerCase()).removeIf(c -> c.equals(coordinate));
-        getCoordinates("spawnpoints." + SpawnPointTypeEnum.LOBBY.toString().toLowerCase()).removeIf(c -> c.equals(coordinate));
+    public boolean removeSpawnpoint(BlockCoordinate coordinate) {
+        if (getCoordinates("spawnpoints." + SpawnPointTypeEnum.SURVIVOR.toString().toLowerCase()).removeIf(c -> c.equals(coordinate))) {
+            return true;
+        }
+        if (getCoordinates("spawnpoints." + SpawnPointTypeEnum.KILLER.toString().toLowerCase()).removeIf(c -> c.equals(coordinate))) {
+            return true;
+        }
+        if (coordinate.equals(getCoordinate("spawnpoints." + SpawnPointTypeEnum.LOBBY.toString().toLowerCase()))) {
+            settings.remove("spawnpoints." + SpawnPointTypeEnum.LOBBY.toString().toLowerCase());
+            return true;
+        }
+        return getCoordinates("spawnpoints." + SpawnPointTypeEnum.LEVER.toString().toLowerCase()).removeIf(c -> c.getX() == coordinate.getX() && c.getY() == coordinate.getY() && c.getZ() == coordinate.getZ());
     }
 
     private List<BlockCoordinate> getCoordinates(String path) {
@@ -69,44 +106,50 @@ public abstract class CreateArena {
         return coordinates;
     }
 
-    public void addWorldObject(Position position, Class<? extends WorldObject> worldObjectClass) {
-        String key = "worldobjects." + worldObjectClass.getName();
-        WorldObjectRecord record = new WorldObjectRecord(worldObjectClass.getName(), null, position);
-        addWorldObject(key, record);
+    private BlockCoordinate getCoordinate(String path) {
+        return (BlockCoordinate) settings.get(path.toLowerCase());
     }
 
-    public void addWorldObject(BlockCoordinate blockCoordinate, Class<? extends WorldObject> worldObjectClass) {
-        String key = "worldobjects." + worldObjectClass.getName();
-        WorldObjectRecord record = new WorldObjectRecord(worldObjectClass.getName(), blockCoordinate, null);
-        addWorldObject(key, record);
+    private List<Position> getPositions(String path) {
+        List<Position> positions = (List<Position>) settings.get(path.toLowerCase());
+        if (positions == null)
+            return new ArrayList<>();
+        return positions;
     }
 
-    private void addWorldObject(String key, WorldObjectRecord record) {
-        List<WorldObjectRecord> records = (List<WorldObjectRecord>) settings.get(key);
-        if (records == null)
-            records = new ArrayList<>();
-        records.add(record);
-        settings.put(key, records);
+    public boolean addHook(Position position) {
+        List<Position> hooks = getPositions("hooks");
+        if (hooks.contains(position))
+            return false;
+
+        if (position.getYaw() == 0)
+            position = new Position(position.getWorldName(), position.getX(), position.getY(), position.getZ(), 0.01, position.getPitch()); // To not get handled as a BlockCoordinate
+
+        hooks.add(position);
+        settings.put("hooks", hooks);
+        return true;
+    }
+
+    public boolean removeHook(Position position) {
+        List<Position> hooks = getPositions("hooks");
+        Optional<Position> pos = hooks.stream().filter(p -> (int)Math.floor(p.getX()) == (int)Math.floor(position.getX()) &&
+                (int)Math.floor(p.getY()) == (int)Math.floor(position.getY()) &&
+                (int)Math.floor(p.getZ()) == (int)Math.floor(position.getZ())).findFirst();
+        if (pos.isPresent()) {
+            hooks.remove(pos.get());
+            settings.put("hooks", hooks);
+            return true;
+        }
+        return false;
     }
 
 
-    public void removeWorldObject(BlockCoordinate blockCoordinate, Class<? extends WorldObject> worldObjectClass) {
-        String key = "worldobjects." + worldObjectClass.getName();
-        WorldObjectRecord record = new WorldObjectRecord(worldObjectClass.getName(), blockCoordinate, null);
-        removeWorldObject(key, record);
-    }
-
-    public void removeWorldObject(Position position, Class<? extends WorldObject> worldObjectClass) {
-        String key = "worldobjects." + worldObjectClass.getName();
-        WorldObjectRecord record = new WorldObjectRecord(worldObjectClass.getName(), null, position);
-        removeWorldObject(key, record);
-    }
-
-    private void removeWorldObject(String key, WorldObjectRecord record) {
-        List<WorldObjectRecord> records = (List<WorldObjectRecord>) settings.get(key);
-        if (records == null)
-            return;
-        records.remove(record);
-        settings.put(key, records);
+    public boolean setGlobalConfig(String key, String value) {
+        Map<String, Object> map = ((Map<String, Object>)settings.get("globalConfigs"));
+        if (map.containsKey(key)) {
+            map.put(key, VariableHelper.convertVariableValue(value));
+            return true;
+        }
+        return false;
     }
 }

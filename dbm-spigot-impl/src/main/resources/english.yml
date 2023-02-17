@@ -1,6 +1,6 @@
 core:
   arenaError:
-    fairGenerators: §eFair Generator placement was not successful with this configuration. Expect totally random Generator locations.
+    fairWorldObject: §eFair World Object placement was not successful with this configuration. More information can be found in the server log.
     itemsNotFound: §eThere are no Items enabled, so Chests will not spawn.
     invalidHorizontal: Horizontal distance must be a non-negative number
     invalidRepairTime: Generator Repair Time must be a positive integer
@@ -12,14 +12,21 @@ core:
     noHatches: There are no hatches set
     noHooks: There are no hooks set
     noKiller: There are no killer spawnpoints set
-    noLobby: Lobby spawnpoint doesn't exist
-    noSurvivors: There are no survivor spawnpoints set
+    noLever: There are not enough (2) exit lever spawnpoints set
+    noLobby: There is no lobby spawnpoint set
+    noSurvivors: There are not enough survivor spawnpoints set
     notEnoughChests: There are less chest spawnpoints set than the amount of chests required to spawn
     notEnoughGenerators: There are less generator spawnpoints set than the amount of generators to spawn
     notEnoughTotems: There are less than 5 totem spawn locations
+    noPlayerSettings: Minimum and/or maximum amount of Survivors are not set
+    maximumBiggerThanMinimum: The minimum amount of Survivors cannot be greater than the maximum amount of Survivors
     tooMuchGenerators: The survivors have to repair more generators than the total amount of spawned generators
+    notEnoughWorldObjects: There are less spawnpoints set than the required amount for
   commands:
     alreadyState: is already in the state you want it to be.
+    arenaDelete:
+      success: §aThe Arena was successfully deleted.
+      failure: §cAn unexpected error occurred while deleting the Arena. Please contact the server administrators.
     arenaError: '§eThis arena has not been properly set up:'
     arenaNotFound: §cThis Arena does not exist.
     arenasNotFound: §cAll of the Arenas are currently full or in progress. Please try again later.
@@ -54,7 +61,7 @@ core:
       full: Unfortunately, this Arena is full. You can't join at this time.
       items: '§eAvailable Items:'
       inProgress: Game is in progress! Please wait until it's finished.
-      join: You can join into this Arena!
+      join: Click here to join into this Arena!
       perks:
         killer: '§eAvailable Killer Perks:'
         survivor: '§eAvailable Survivor Perks:'
@@ -77,35 +84,45 @@ core:
       minSurvivors: §aRequired minimum Survivors was set to
   creator:
     items:
-      generator: Generator
       hook: Hook
-      hatch: Hatch
       survivor: Survivor Spawnpoint
       killer: Killer Spawnpoint
       lobby: Lobby Spawnpoint
-      chest: Chest
-      totem: Totem
+      wand: Selection Wand
+      lever: Exit Lever
     remove:
-      generator: §aGenerator was removed.
       hook: §aHook was removed.
-      hatch: §aHatch was removed.
       survivor: §aSurvivor spawnpoint was removed.
       killer: §aKiller spawnpoint was removed.
+      lever: §aExit Lever was removed.
       lobby: §aLobby spawnpoint was removed.
-      chest: §aChest was removed.
-      totem: §aTotem was removed.
+      worldObject: '§r§a was removed.'
+    select:
+      noConfig: §eThis WorldObject has no per-object configurations.
+      notObject: §eThis block is not a WorldObject.
+      success: §aWorldObject successfully selected and ready to be configured.
     set:
-      generator: §aGenerator was set.
       hook: §aHook was set.
-      hatch: §aHatch was set.
       survivor: §aSurvivor spawnpoint was set.
       killer: §aKiller spawnpoint was set.
+      lever: §aExit Lever was set.
       lobby: §aLobby spawnpoint was set.
-      chest: §aChest was set.
-      totem: §aTotem was set.
+      worldObject: '§r§a was set.'
+      variable:
+        global:
+          success: §aThe global variable has been successfully set.
+          failure: §eThe global variable has not been set due to an error.
+        object:
+          notSelected: §eYou have not selected a WorldObject yet.
+          success: §aThe selected WorldObject's variable has been successfully set.
+          keyError: §eThe key you provided is unknown to the selected WorldObject.
+    unselect:
+      success: §aYou have successfully removed the WorldObject from your selection.
+      failure: §eYou do not have a WorldObject selected.
     arenaCreated: §aThe Arena has been created!
     arenaReady: §aThe Arena is ready to be edited!
     ioError: §cAn unexpected IO error occurred when trying to save the file. Please contact the server administrator.
+    invalidLever: §eThis is not a valid Exit Lever placement.
     wrongWorld: §eYou are not in the world where this Arena was created!
   generator:
     blocked: §eThis Generator has been blocked by the Entity.
@@ -1065,3 +1082,12 @@ worldobjects:
   generator:
     displayName: Generator
     description: This is what Survivors have to repair in order to escape and win the game.
+  chest:
+    displayName: Chest
+    description: A Chest that Survivors can open and get Items from.
+  hatch:
+    displayName: Hatch
+    description: The Hatch which Survivors can use to escape from the Trial.
+  totem:
+    displayName: Totem
+    description: Can give unique powers to the Killer.

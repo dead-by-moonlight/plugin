@@ -1,3 +1,0 @@
-generator:
-  classpath: dev.gyongyosi.dbm.main.game.worldobject.GeneratorImpl
-  enabled: true

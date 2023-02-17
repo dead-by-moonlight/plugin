@@ -3,12 +3,13 @@ package dev.gyongyosi.dbm.plugin;
 import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
 import dev.gyongyosi.dbm.api.config.ComponentOwner;
 import dev.gyongyosi.dbm.api.exception.ConstructorException;
-import dev.gyongyosi.dbm.api.interfaces.game.Arena;
-import dev.gyongyosi.dbm.api.interfaces.game.Game;
 import dev.gyongyosi.dbm.api.interfaces.language.LanguageFile;
 import dev.gyongyosi.dbm.api.interfaces.player.Survivor;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.main.game.worldobject.GeneratorImpl;
+import dev.gyongyosi.dbm.main.game.worldobject.Chest;
+import dev.gyongyosi.dbm.main.game.worldobject.Generator;
+import dev.gyongyosi.dbm.main.game.worldobject.Hatch;
+import dev.gyongyosi.dbm.main.game.worldobject.Totem;
 import dev.gyongyosi.dbm.plugin.command.CommandManager;
 import dev.gyongyosi.dbm.plugin.event.CreatorEventHandlers;
 import dev.gyongyosi.dbm.plugin.event.KillerEventHandlers;
@@ -18,20 +19,16 @@ import dev.gyongyosi.dbm.plugin.game.SpigotGame;
 import dev.gyongyosi.dbm.plugin.language.LanguageFileImpl;
 import dev.gyongyosi.dbm.plugin.language.LanguageHelper;
 import dev.gyongyosi.dbm.plugin.util.ApiHelper;
-import dev.gyongyosi.dbm.plugin.util.Point;
-import org.bukkit.Bukkit;
-import org.bukkit.Material;
-import org.bukkit.configuration.file.YamlConfiguration;
+import dev.gyongyosi.dbm.plugin.util.PermissionManager;
+import dev.gyongyosi.dbm.plugin.util.SpigotBlockCoordinate;
+import dev.gyongyosi.dbm.plugin.util.SpigotWorldObjectRecord;
 import org.bukkit.configuration.serialization.ConfigurationSerialization;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.java.JavaPluginLoader;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -54,24 +51,8 @@ public class DbmPlugin extends JavaPlugin {
 
     @Override
     public void onLoad() {
-        ConfigurationSerialization.registerClass(Point.class);
-        File f = new File(getDataFolder() + "/config/worldobjects.yml");
-        if (!f.exists()) {
-            saveResource("config/worldobjects.yml", true);
-        }
-
-        ItemStack i =  new ItemStack(Material.ENDER_CHEST);
-        i.setAmount(1);
-        ItemMeta im = Bukkit.getItemFactory().getItemMeta(Material.ENDER_CHEST);
-        im.setDisplayName("Test ItemStack");
-        i.setItemMeta(im);
-        YamlConfiguration a = new YamlConfiguration();
-        a.set("itemstack", i);
-        try {
-            a.save(new File(getDataFolder() + "/test.yml"));
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        ConfigurationSerialization.registerClass(SpigotBlockCoordinate.class);
+        ConfigurationSerialization.registerClass(SpigotWorldObjectRecord.class);
     }
 
     @Override
@@ -84,7 +65,10 @@ public class DbmPlugin extends JavaPlugin {
         }*/
         ComponentOwner o = ApiHelper.getComponentOwner(this);
         try {
-            DeadByMoonlightAPI.addWorldObject(o, GeneratorImpl.class);
+            DeadByMoonlightAPI.addWorldObject(o, Generator.class);
+            DeadByMoonlightAPI.addWorldObject(o, Chest.class);
+            DeadByMoonlightAPI.addWorldObject(o, Hatch.class);
+            DeadByMoonlightAPI.addWorldObject(o, Totem.class);
         } catch (ConstructorException e) {
             throw new RuntimeException(e);
         }
@@ -101,6 +85,7 @@ public class DbmPlugin extends JavaPlugin {
         getCommand("dbm").setExecutor(manager);
         getCommand("dbm").setTabCompleter(manager);
         ArenaLoader.initialize(this);
+        ArenaLoader.getArenaNames().forEach(this::addGame);
     }
 
     private void langInit() {
@@ -110,32 +95,23 @@ public class DbmPlugin extends JavaPlugin {
         LanguageManager.addLanguageFile(lf);
     }
 
-    void addGame(Arena arena){
-        if (arena.isUsable()) {
-            SpigotGame g = new SpigotGame(this, arena);
-            gameList.add(g);
-        }
+    private void addGame(String arenaName){
+        SpigotGame g = new SpigotGame(this, ArenaLoader.getArenaConfiguration(arenaName));
+        gameList.add(g);
     }
 
     public void reload() {
         // TODO
     }
 
-    public void removeGame(Arena arena) {
-        // TODO
+    public void removeGame(String arenaName) {
+        gameList.stream().filter(g -> g.getArenaName().equals(arenaName)).forEach(g -> g.end(true));
+        gameList.removeIf(g -> g.getArenaName().equals(arenaName));
     }
 
-    public Optional<Arena> getArena(String arenaName) {
-        for (Arena a : ArenaLoader.getArenas()) {
-            if (a.getName().equals(arenaName))
-                return Optional.of(a);
-        }
-        return Optional.empty();
-    }
-
-    public Optional<SpigotGame> getGame(Arena arena) {
+    public Optional<SpigotGame> getGame(String arenaName) {
         for (SpigotGame g : gameList) {
-            if (g.getArena().equals(arena))
+            if (g.getArenaName().equals(arenaName))
                 return Optional.of(g);
         }
         return Optional.empty();
@@ -157,10 +133,6 @@ public class DbmPlugin extends JavaPlugin {
         return new ArrayList<>(gameList);
     }
 
-    public boolean removeGame(Game game) {
-        return gameList.remove(game);
-    }
-
     public void joinCreationSession(Player player, String arenaName) {
         Optional<CreationSession> optional = getCreationSession(arenaName);
         optional.ifPresentOrElse(creationSession -> creationSession.joinSession(player), () -> createAndJoinCreationSession(player, arenaName));
@@ -174,6 +146,10 @@ public class DbmPlugin extends JavaPlugin {
         return creationSessionList.stream().filter(x -> x.isPlayerEditing(uuid)).findFirst();
     }
 
+    public List<CreationSession> getCreationSessionList() {
+        return new ArrayList<>(creationSessionList);
+    }
+
     private void createAndJoinCreationSession(Player player, String arenaName) {
         CreationSession c = new CreationSession(this, player, arenaName);
         creationSessionList.add(c);
@@ -181,6 +157,20 @@ public class DbmPlugin extends JavaPlugin {
 
     public void refreshCreationSessions() {
         List<CreationSession> emptySessions = creationSessionList.stream().filter(x -> x.getUuids().size() == 0).toList();
-        emptySessions.forEach(creationSessionList::remove);
+        emptySessions.stream()
+                .map(CreationSession::getArenaName)
+                .filter(ArenaLoader::isArenaLoaded)
+                .forEach(this::addGame);
+        creationSessionList.removeAll(emptySessions);
+    }
+
+    public boolean deleteArena(Player p, String name) {
+        if (PermissionManager.hasCreatorPermissions(p)) {
+            Optional<CreationSession> arenaSession = getCreationSession(name);
+            if (arenaSession.isEmpty()) {
+                return ArenaLoader.deleteArena(name);
+            }
+        }
+        return false;
     }
 }

@@ -1,0 +1,27 @@
+generator:
+  classpath: dev.gyongyosi.dbm.main.game.worldobject.Generator
+  material: ENDER_CHEST
+  defaultArenaGlobalConfigs:
+    spawn:
+      amount: 7
+      horizontalDistance: 40
+      verticalDistance: 0
+    repairAmount: 5
+chest:
+  classpath: dev.gyongyosi.dbm.main.game.worldobject.Chest
+  material: CHEST
+  defaultArenaGlobalConfigs:
+    spawn:
+      amount: 3
+hatch:
+  classpath: dev.gyongyosi.dbm.main.game.worldobject.Hatch
+  material: IRON_TRAPDOOR
+  defaultArenaGlobalConfigs:
+    spawn:
+      amount: 1
+totem:
+  classpath: dev.gyongyosi.dbm.main.game.worldobject.Totem
+  material: SKELETON_SKULL
+  defaultArenaGlobalConfigs:
+    spawn:
+      amount: 5

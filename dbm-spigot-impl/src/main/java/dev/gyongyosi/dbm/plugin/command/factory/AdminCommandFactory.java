@@ -1,9 +1,9 @@
 package dev.gyongyosi.dbm.plugin.command.factory;
 
-import dev.gyongyosi.dbm.api.interfaces.game.Game;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import dev.gyongyosi.dbm.plugin.command.Executable;
 import dev.gyongyosi.dbm.plugin.command.admin.CommandReload;
+import dev.gyongyosi.dbm.plugin.command.admin.CommandStart;
 import dev.gyongyosi.dbm.plugin.game.SpigotGame;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -21,9 +21,10 @@ public class AdminCommandFactory implements CommandFactory{
             switch (args[1].toLowerCase()) {
                 case "reload":
                     return new CommandReload(plugin);
-                    /*
+
                 case "start":
-                    return new CommandAStart(plugin, plugin.getGame((Player) commandSender));
+                    return new CommandStart(plugin.getGame(((Player) commandSender).getUniqueId()).orElse(null));
+                    /*
                 case "disable":
                     if (args.length == 4)
                         return new CommandAToggle(plugin, false, args[2].toLowerCase(), args[3].toLowerCase());
