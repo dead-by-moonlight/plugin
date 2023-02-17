@@ -219,16 +219,30 @@ public class CreationSession {
     }
 
     private boolean isLeverLocationValid(Block block) {
-        Switch l = (Switch) block.getBlockData();
-        Block attached = block.getRelative(l.getFacing().getOppositeFace());
+        List<Block> blocks = getBlocksInExitGateFromLever(block).orElse(null);
+        if (blocks == null)
+            return false;
+
+        return arena.getExitLevers().stream()
+                .map(ConvertUtil::toLocation)
+                .map(Location::getBlock)
+                .map(this::getBlocksInExitGateFromLever)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .noneMatch(l -> new HashSet<>(l).containsAll(blocks));
+    }
+
+    private Optional<List<Block>> getBlocksInExitGateFromLever(Block lever) {
+        Switch l = (Switch) lever.getBlockData();
+        Block attached = lever.getRelative(l.getFacing().getOppositeFace());
         boolean isX = l.getFacing() == BlockFace.NORTH || l.getFacing() == BlockFace.SOUTH;
         Optional<Location[]> optionalBounds = getExitGateBounds(attached, isX);
         if (optionalBounds.isPresent()) {
             Location[] bounds = optionalBounds.get();
             ArrayList<Block> list = getBlocksInBounds(bounds);
-            return list.size() > 0;
+            return Optional.of(list);
         }
-        return false;
+        return Optional.empty();
     }
 
     public void removeWorldObject(Block block, Player player){
