@@ -25,18 +25,23 @@ public class ConfigLoader<T> {
                 .distinct()
                 .toList();
         for (String key : rootKeys) {
+            Map<String, Object> objectConfig;
             if (config.get(key) instanceof Map m) {
-                Map<String, Object> objectConfig = (Map<String, Object>) m;
-                try {
-                    configs.add(clazz.getConstructor(String.class, Map.class).newInstance(key, objectConfig));
-                } catch (InstantiationException | IllegalAccessException |
-                         NoSuchMethodException e) {
-                    throw new RuntimeException(e);
-                } catch (InvocationTargetException e) {
-                    throw new IllegalStateException("Could not initialize the configuration class. Please make sure the configuration file contains every required field.", e);
-                }
+                objectConfig = (Map<String, Object>) m;
             } else {
-                throw new IllegalStateException("The configuration file '" + clazz.getSimpleName() + "' has an invalid format.");
+                objectConfig = new NestedLinkedHashMap();
+                config.keySet().stream()
+                        .filter(k -> k.startsWith(key))
+                        .forEach(k -> objectConfig.put(k.substring(key.length() + 1), config.get(k)));
+            }
+
+            try {
+                configs.add(clazz.getConstructor(String.class, Map.class).newInstance(key, objectConfig));
+            } catch (InstantiationException | IllegalAccessException |
+                     NoSuchMethodException e) {
+                throw new RuntimeException(e);
+            } catch (InvocationTargetException e) {
+                throw new IllegalStateException("Could not initialize the configuration class. Please make sure the configuration file contains every required field.", e);
             }
         }
         return configs;

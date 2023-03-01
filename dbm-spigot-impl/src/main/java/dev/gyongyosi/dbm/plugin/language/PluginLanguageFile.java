@@ -13,17 +13,18 @@ import java.util.Optional;
 /**
  * Represents a language file.
  */
-public class LanguageFileImpl implements LanguageFile {
+public class PluginLanguageFile implements LanguageFile {
 
     private final JavaPlugin plugin;
     private final String language;
     private MemoryConfiguration configuration;
 
     /**
-     * Creates the LanguageFile instance of the provided plugin. If texts.yml is not found in the plugin's folder, it is created.
+     * Creates the PluginLanguageFile instance of the provided plugin.
      * @param plugin The plugin instance.
+     * @param language The language (and file name without the file extension) of the language file.
      */
-    public LanguageFileImpl(JavaPlugin plugin, String language) {
+    public PluginLanguageFile(JavaPlugin plugin, String language) {
         this.plugin = plugin;
         this.language = language;
         configuration = YamlConfiguration.loadConfiguration(getConfigFile(language));

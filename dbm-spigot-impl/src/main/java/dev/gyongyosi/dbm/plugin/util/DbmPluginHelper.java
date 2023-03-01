@@ -3,7 +3,7 @@ package dev.gyongyosi.dbm.plugin.util;
 import dev.gyongyosi.dbm.api.config.ComponentOwner;
 import dev.gyongyosi.dbm.api.interfaces.language.LanguageFile;
 import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
-import dev.gyongyosi.dbm.plugin.language.LanguageFileImpl;
+import dev.gyongyosi.dbm.plugin.language.PluginLanguageFile;
 import org.bukkit.configuration.MemorySection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -16,6 +16,50 @@ import java.util.*;
 public class DbmPluginHelper {
     private static final Map<JavaPlugin, ComponentOwner> ownerMap = new HashMap<>();
 
+    /**
+     * Creates the ComponentOwner from your JavaPlugin instance. Before calling this method, please make sure that the
+     * configuration files are in their proper places. The following structure must be used if you intend to use this method:
+     *
+     * <ul>
+     *     <li>
+     *         Inside the plugin's jar file:
+     *         <ul>
+     *             <li>
+     *                 dbm
+     *                 <ul>
+     *                     <li>gameobjects.yml (if you add custom GameObjects)</li>
+     *                     <li>items.yml (if you add custom Items)</li>
+     *                     <li>perks.yml (if you add custom Perks)</li>
+     *                     <li>worldobjects.yml (if you add custom WorldObjects)</li>
+     *                 </ul>
+     *             </li>
+     *         </ul>
+     *     </li>
+     *     <li>
+     *         Outside the plugin's jar file:
+     *         <ul>
+     *             plugins
+     *               <ul>
+     *                    <li>your-plugin's-data-folder
+     *                        <ul>
+     *                            <li>
+     *                                language
+     *                                <ul>
+     *                                    <li>english.yml</li>
+     *                                    <li>other-language-files-if-needed.yml</li>
+     *                                </ul>
+     *
+     *                    </li>
+     *                       </ul>
+     *                    </li>
+     *            </ul>
+     *         </ul>
+     *
+     *     </li>
+     * </ul>
+     * @param plugin
+     * @return
+     */
     public static ComponentOwner getComponentOwner(JavaPlugin plugin) {
         ComponentOwner o = ownerMap.get(plugin);
         if (o != null)
@@ -23,14 +67,14 @@ public class DbmPluginHelper {
 
         List<LanguageFile> list = new ArrayList<>();
 
-        File folder = new File(plugin.getDataFolder(), "language");
+        File folder = new File(plugin.getDataFolder() + "/dbm", "language");
         if (!folder.exists())
             throw new IllegalStateException(plugin.getName() + " does not have a language folder.");
 
         for (File f : folder.listFiles()) {
             if (f.getName().endsWith("yml")) {
                 String lang = f.getName().substring(0, f.getName().length() - 4);
-                LanguageFile lf = new LanguageFileImpl(plugin, lang);
+                LanguageFile lf = new PluginLanguageFile(plugin, lang);
                 list.add(lf);
             }
         }
