@@ -1,8 +1,10 @@
 package dev.gyongyosi.dbm.api.interfaces.game;
 
 import dev.gyongyosi.dbm.api.interfaces.event.Event;
+import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.interfaces.player.Killer;
 import dev.gyongyosi.dbm.api.interfaces.player.Survivor;
+import dev.gyongyosi.dbm.api.util.BlockCoordinate;
 
 import java.util.Optional;
 import java.util.Set;
@@ -18,6 +20,7 @@ public interface Game {
     Set<Survivor> getSurvivors();
     Optional<Killer> getKiller();
     int getMaxPlayerAmount();
+    Optional<WorldObject> getWorldObject(BlockCoordinate blockCoordinate);
     default int getPlayerCount() {
         if (getKiller().isPresent())
             return getSurvivors().size() + 1;
@@ -26,8 +29,9 @@ public interface Game {
     }
 
     default boolean contains(UUID uuid) {
-        if (getSurvivors().stream().filter(s -> s.getId().equals(uuid)).count() > 0)
+        if (getSurvivors().stream().anyMatch(s -> s.getId().equals(uuid)))
             return true;
         return (getKiller().isPresent() && getKiller().get().getId().equals(uuid));
     }
+    boolean updateObjective(String objectiveName, int value);
 }

@@ -1,5 +1,14 @@
 package dev.gyongyosi.dbm.api.interfaces.player;
 
-public interface Killer extends DbmPlayer{
+import dev.gyongyosi.dbm.api.util.BlockCoordinate;
+import dev.gyongyosi.dbm.api.util.Position;
+import dev.gyongyosi.dbm.api.util.reason.AlertReason;
 
+import java.util.Optional;
+
+public interface Killer extends DbmPlayer{
+    Optional<Survivor> getCarrying();
+    void alert(AlertReason reason, Position position);
+    boolean isInTerrorRadius(BlockCoordinate blockCoordinate);
+    boolean isInTerrorRadius(Position position);
 }

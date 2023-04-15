@@ -4,7 +4,6 @@ import dev.gyongyosi.dbm.api.interfaces.Toggleable;
 import dev.gyongyosi.dbm.api.interfaces.game.Game;
 import dev.gyongyosi.dbm.api.interfaces.perk.Perk;
 import dev.gyongyosi.dbm.api.interfaces.player.Aura;
-import dev.gyongyosi.dbm.api.interfaces.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.interfaces.player.StatusEffect;
 import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
 import dev.gyongyosi.dbm.main.game.perk.PerkWrapper;
@@ -12,7 +11,7 @@ import dev.gyongyosi.dbm.main.game.perk.PerkWrapper;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public abstract class DbmPlayerImpl implements DbmPlayer {
+public abstract class DbmPlayer implements dev.gyongyosi.dbm.api.interfaces.player.DbmPlayer {
 
     private static final int MAX_PERKS = 4;
     private static final long JUMP_COOLDOWN = 10;
@@ -26,8 +25,9 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
     private final Aura aura;
 
     private final PointManager pointManager;
+    private boolean ready = false;
 
-    public DbmPlayerImpl(UUID uuid, Game game, Aura aura, Toggleable pointTimer) {
+    public DbmPlayer(UUID uuid, Game game, Aura aura, Toggleable pointTimer) {
         this.uuid = uuid;
         this.game = game;
         this.aura = aura;
@@ -49,6 +49,10 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
         return perks.stream().map(PerkWrapper::getPerk).collect(Collectors.toSet());
     }
 
+    public final Set<PerkWrapper> getPerkWrappers() {
+        return new HashSet<>(perks);
+    }
+
     @Override
     public final UUID getId() {
         return uuid;
@@ -67,12 +71,28 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof DbmPlayerImpl dbmPlayer)) return false;
+        if (!(o instanceof DbmPlayer dbmPlayer)) return false;
         return uuid.equals(dbmPlayer.uuid);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(uuid);
+    }
+
+    public static void removeSavedPerks(UUID uuid) {
+        selectedPerks.remove(uuid);
+    }
+
+    public void addPerk(PerkWrapper perkWrapper) {
+        // TODO
+    }
+
+    public boolean getReady() {
+        return ready;
+    }
+
+    public void setReady(boolean ready) {
+        this.ready = ready;
     }
 }

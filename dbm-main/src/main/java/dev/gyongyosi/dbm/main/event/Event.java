@@ -1,18 +1,17 @@
 package dev.gyongyosi.dbm.main.event;
 
-import dev.gyongyosi.dbm.api.interfaces.event.Event;
 import dev.gyongyosi.dbm.api.interfaces.game.Game;
 
 import java.util.Objects;
 
-public class EventImpl implements Event, Comparable<Event> {
+public class Event implements dev.gyongyosi.dbm.api.interfaces.event.Event, Comparable<dev.gyongyosi.dbm.api.interfaces.event.Event> {
 
     private final Game game;
     private static long lastId = Long.MIN_VALUE;
     private final long id;
     private boolean isCancelled = false;
 
-    public EventImpl(Game game) {
+    public Event(Game game) {
         this.game = game;
         id = lastId++;
     }
@@ -41,7 +40,7 @@ public class EventImpl implements Event, Comparable<Event> {
     public final boolean equals(Object obj) {
         if (obj == null)
             return false;
-        if (obj instanceof Event other){
+        if (obj instanceof dev.gyongyosi.dbm.api.interfaces.event.Event other){
             return id == other.getId() && game.equals(other.getGame());
         }
         return false;
@@ -53,7 +52,7 @@ public class EventImpl implements Event, Comparable<Event> {
     }
 
     @Override
-    public int compareTo(Event o) {
+    public int compareTo(dev.gyongyosi.dbm.api.interfaces.event.Event o) {
         return Long.compare(getId(), o.getId());
     }
 }

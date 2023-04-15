@@ -2,7 +2,12 @@ package dev.gyongyosi.dbm.plugin;
 
 import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
 import dev.gyongyosi.dbm.api.config.ComponentOwner;
+import dev.gyongyosi.dbm.api.interfaces.perk.Perk;
+import dev.gyongyosi.dbm.api.interfaces.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.interfaces.player.Survivor;
+import dev.gyongyosi.dbm.api.util.DbmPlayerTypeEnum;
+import dev.gyongyosi.dbm.api.util.Pair;
+import dev.gyongyosi.dbm.main.game.perk.PerkWrapper;
 import dev.gyongyosi.dbm.plugin.command.CommandManager;
 import dev.gyongyosi.dbm.plugin.event.CreatorEventHandlers;
 import dev.gyongyosi.dbm.plugin.event.KillerEventHandlers;
@@ -10,12 +15,17 @@ import dev.gyongyosi.dbm.plugin.event.PlayerEventHandlers;
 import dev.gyongyosi.dbm.plugin.event.SurvivorEventHandlers;
 import dev.gyongyosi.dbm.plugin.game.SpigotGame;
 import dev.gyongyosi.dbm.plugin.language.LanguageHelper;
-import dev.gyongyosi.dbm.plugin.util.DbmPluginHelper;
-import dev.gyongyosi.dbm.plugin.util.PermissionManager;
-import dev.gyongyosi.dbm.plugin.util.SpigotBlockCoordinate;
-import dev.gyongyosi.dbm.plugin.util.SpigotWorldObjectRecord;
+import dev.gyongyosi.dbm.plugin.sign.Sign;
+import dev.gyongyosi.dbm.plugin.sign.SignManager;
+import dev.gyongyosi.dbm.plugin.util.*;
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.configuration.serialization.ConfigurationSerialization;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.java.JavaPluginLoader;
@@ -31,6 +41,8 @@ public class DbmPlugin extends JavaPlugin {
     private final List<SpigotGame> gameList = new ArrayList<>();
     private final List<CreationSession> creationSessionList = new ArrayList<>();
 
+    public static Material PALLET_MATERIAL = Material.OAK_FENCE_GATE;
+
     public DbmPlugin()
     {
         super();
@@ -45,6 +57,7 @@ public class DbmPlugin extends JavaPlugin {
     public void onLoad() {
         ConfigurationSerialization.registerClass(SpigotBlockCoordinate.class);
         ConfigurationSerialization.registerClass(SpigotWorldObjectRecord.class);
+        ConfigurationSerialization.registerClass(Sign.class);
     }
 
     @Override
@@ -71,6 +84,7 @@ public class DbmPlugin extends JavaPlugin {
         getCommand("dbm").setTabCompleter(manager);
         ArenaLoader.initialize(this);
         ArenaLoader.getArenaNames().forEach(this::addGame);
+        SignManager.getInstance(this);
     }
 
     private void langInit() {
@@ -85,6 +99,7 @@ public class DbmPlugin extends JavaPlugin {
 
     public void reload() {
         // TODO
+        SignManager.reset();
     }
 
     public void removeGame(String arenaName) {
@@ -155,5 +170,42 @@ public class DbmPlugin extends JavaPlugin {
             }
         }
         return false;
+    }
+
+    public PerkWrapper createPerkWrapper(Class<?> perkClass, DbmPlayer player) {
+        return new PerkWrapper(DeadByMoonlightAPI.getOwner(perkClass).orElseThrow(), (Perk) DeadByMoonlightAPI.instantiateObject(perkClass), player);
+    }
+
+    public Inventory makePerkList(boolean killer, int page){
+        List<Pair<ComponentOwner,Perk>> perkList = DeadByMoonlightAPI.getPerks().stream()
+                .map(c -> new Pair<ComponentOwner, Perk>(DeadByMoonlightAPI.getOwner(c).orElseThrow(), DeadByMoonlightAPI.instantiateObject(c)))
+                .filter(p -> (killer && p.second().canUse().contains(DbmPlayerTypeEnum.KILLER)) || (!killer && p.second().canUse().contains(DbmPlayerTypeEnum.SURVIVOR)))
+                .toList();
+
+        Inventory inv = Bukkit.createInventory(null, (perkList.size() >= 27 ? 36 : 27), LanguageHelper.getString("core.players.perkList") + (perkList.size() >= 27 ? (" " + (page+1)) : ""));
+        int currentSlot = 0;
+        for (int i = 27 * page; i < perkList.size() && currentSlot < 27; i++) {
+            Pair<ComponentOwner, Perk> p = perkList.get(i);
+            PerkWrapper perkWrapper = new PerkWrapper(p.first(), p.second(), null);
+            //if(p.isEnabled()){ TODO Enable/Disable
+            inv.setItem(currentSlot++, ConvertUtil.getPerkItem(perkWrapper));
+            //}
+        }
+        if (perkList.size() >= 27) {
+            inv.setItem(27, createWool(LanguageHelper.getString("core.players.pages.first")));
+            inv.setItem(30, createWool(LanguageHelper.getString("core.players.pages.previous")));
+            inv.setItem(32, createWool(LanguageHelper.getString("core.players.pages.next")));
+            inv.setItem(35, createWool(LanguageHelper.getString("core.players.pages.last")));
+        }
+
+        return inv;
+    }
+
+    private ItemStack createWool(String text) {
+        ItemStack i = new ItemStack(Material.WHITE_WOOL);
+        ItemMeta im = i.getItemMeta();
+        im.setDisplayName(ChatColor.WHITE + text);
+        i.setItemMeta(im);
+        return i;
     }
 }

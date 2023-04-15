@@ -254,6 +254,7 @@ core:
     full: §4[FULL]
     invalid: §4[INVALID ARENA]
     join: §2[JOIN]
+    notFound: §4[NOT FOUND]
     progress: §4[IN PROGRESS]
     signBlock: §eThere is a Join Sign on that block!
     signCreated: §aJoin Sign created.

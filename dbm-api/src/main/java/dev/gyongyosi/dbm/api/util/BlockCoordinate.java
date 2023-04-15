@@ -2,21 +2,16 @@ package dev.gyongyosi.dbm.api.util;
 
 import java.util.Objects;
 
-public class BlockCoordinate {
+public class BlockCoordinate extends Point3D{
     private final String worldName;
-    private final int x;
-    private final int y;
-    private final int z;
     private final int faceX;
     private final int faceY;
     private final int faceZ;
     private final String faceAttached;
 
     public BlockCoordinate(String worldName, int x, int y, int z, int faceX, int faceY, int faceZ, String faceAttached) {
+        super(x, y, z);
         this.worldName = worldName;
-        this.x = x;
-        this.y = y;
-        this.z = z;
         this.faceX = faceX;
         this.faceY = faceY;
         this.faceZ = faceZ;
@@ -25,18 +20,6 @@ public class BlockCoordinate {
 
     public String getWorldName() {
         return worldName;
-    }
-
-    public int getX() {
-        return x;
-    }
-
-    public int getY() {
-        return y;
-    }
-
-    public int getZ() {
-        return z;
     }
 
     public int getFaceX() {
@@ -59,11 +42,15 @@ public class BlockCoordinate {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof BlockCoordinate that)) return false;
-        return x == that.x && y == that.y && z == that.z && worldName.equals(that.worldName);
+        return super.equals(o) && worldName.equals(that.worldName);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(worldName, x, y, z);
+        return Objects.hash(worldName, getX(), getY(), getZ());
+    }
+
+    public final Position toPosition() {
+        return new Position(worldName, getX().doubleValue() + 0.5, getY().doubleValue(), getZ().doubleValue() + 0.5, 0, 0);
     }
 }

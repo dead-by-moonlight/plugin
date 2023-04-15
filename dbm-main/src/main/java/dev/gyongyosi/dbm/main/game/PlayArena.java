@@ -129,7 +129,7 @@ public abstract class PlayArena implements Arena {
         for (String key : keys) {
             String wo = key.split("\\.")[0];
             List list = (List) settings.get("worldobjects." + wo);
-            int amount = list.size();
+            int amount = list == null ? 0 : list.size();
             int requiredAmount = (int)globalWorldObjectConfig.get(wo + ".spawn.amount");
             if (amount < requiredAmount) {
                 errorMessages.add(LanguageManager.getString("core.arenaError.notEnoughWorldObjects", "There are less spawnpoints set than the required amount for") + " " + wo);

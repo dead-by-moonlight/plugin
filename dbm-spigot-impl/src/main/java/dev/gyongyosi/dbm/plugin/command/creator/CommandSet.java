@@ -7,19 +7,28 @@ import dev.gyongyosi.dbm.plugin.language.LanguageHelper;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.Map;
 import java.util.Optional;
 
 public class CommandSet implements Executable {
 
+    private static final Map<String, String> CUSTOM_KEYS = Map.of("minsurvivors", "players.minimumSurvivors",
+            "maxsurvivors", "players.maximumSurvivors");
     private final DbmPlugin plugin;
-    private final boolean isGlobal;
+    private final Boolean isGlobal;
     private final String key;
     private final String value;
 
     public CommandSet(DbmPlugin plugin, String range, String key, String value) {
         this.plugin = plugin;
-        this.isGlobal = range.equalsIgnoreCase("global");
-        this.key = key;
+        if (range != null)
+            this.isGlobal = range.equalsIgnoreCase("global");
+        else
+            this.isGlobal = null;
+        if (isGlobal != null)
+            this.key = key;
+        else
+            this.key = CUSTOM_KEYS.get(key);
         this.value = value;
     }
 
@@ -31,10 +40,12 @@ public class CommandSet implements Executable {
             sender.sendMessage(LanguageHelper.getString("core.commands.notCreating"));
         }
         else {
-            if (isGlobal) {
+            if (Boolean.TRUE.equals(isGlobal)) {
                 creationSession.get().setVariable(player, key, value);
-            } else {
+            } else if (Boolean.FALSE.equals(isGlobal)) {
                 creationSession.get().setObjectVariable(player, key, value);
+            } else {
+                creationSession.get().setSetting(key, value);
             }
         }
     }

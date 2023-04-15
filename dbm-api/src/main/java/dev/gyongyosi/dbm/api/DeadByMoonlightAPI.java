@@ -223,6 +223,18 @@ public class DeadByMoonlightAPI {
         return list;
     }
 
+    public static List<GameComponentConfig> getGameComponentConfigs() {
+        List<GameComponentConfig> list = new ArrayList<>();
+        DeadByMoonlightAPI.getGameComponents().stream()
+                .map(DeadByMoonlightAPI::getOwner)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .distinct()
+                .map(ComponentOwner::getGameComponentConfigList)
+                .forEach(list::addAll);
+        return list;
+    }
+
     public static List<String> getGlobalWorldObjectConfigKeys() {
         List<String> list = new ArrayList<>();
         DeadByMoonlightAPI.getWorldObjectConfigs().stream().map(WorldObjectConfig::getDefaultArenaGlobalConfig).map(Map::keySet).forEach(list::addAll);

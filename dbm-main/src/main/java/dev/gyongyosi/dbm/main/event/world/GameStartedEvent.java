@@ -1,10 +1,10 @@
 package dev.gyongyosi.dbm.main.event.world;
 
 import dev.gyongyosi.dbm.api.interfaces.game.Game;
-import dev.gyongyosi.dbm.main.event.EventImpl;
+import dev.gyongyosi.dbm.main.event.Event;
 import dev.gyongyosi.dbm.main.util.GameStartTypeEnum;
 
-public final class GameStartedEvent extends EventImpl {
+public final class GameStartedEvent extends Event {
 
     private final GameStartTypeEnum startType;
 

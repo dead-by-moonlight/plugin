@@ -30,6 +30,8 @@ public class CreatorCommandFactory implements CommandFactory{
                 case "set":
                     if (args.length > 4) {
                         return new CommandSet(plugin, args[2].toLowerCase(), args[3], args[4]);
+                    } else if (args.length == 4) {
+                        return new CommandSet(plugin, null, args[2], args[3]);
                     }
                     break;
                 case "finish":
@@ -67,6 +69,9 @@ public class CreatorCommandFactory implements CommandFactory{
             else if (args[1].equalsIgnoreCase("delete")) {
                 ArenaLoader.getArenaNames().stream()
                         .filter(name -> plugin.getCreationSession(name).isEmpty())
+                        .forEach(list::add);
+                ArenaLoader.getArenaErrorEntries().stream()
+                        .map(Map.Entry::getKey)
                         .forEach(list::add);
             }
             else if (args[1].equalsIgnoreCase("set")){

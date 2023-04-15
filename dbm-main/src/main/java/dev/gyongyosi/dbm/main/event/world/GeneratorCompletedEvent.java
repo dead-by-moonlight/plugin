@@ -3,12 +3,12 @@ package dev.gyongyosi.dbm.main.event.world;
 import dev.gyongyosi.dbm.api.interfaces.game.Game;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.Generator;
 import dev.gyongyosi.dbm.api.interfaces.player.Survivor;
-import dev.gyongyosi.dbm.main.event.EventImpl;
+import dev.gyongyosi.dbm.main.event.Event;
 
 import java.util.HashSet;
 import java.util.Set;
 
-public class GeneratorCompletedEvent extends EventImpl {
+public class GeneratorCompletedEvent extends Event {
 
     private final Set<Survivor> repairing;
 

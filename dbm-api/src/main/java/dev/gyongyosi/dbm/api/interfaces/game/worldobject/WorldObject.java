@@ -13,6 +13,7 @@ public interface WorldObject {
     default void setGlobalConfiguration(Map<String, Object> globalConfiguration) {}
     default void setObjectConfiguration(Map<String, Object> objectConfiguration) {}
     default boolean canSpawn(GeneratingArena generatingArena, WorldObjectRecord selectedRecord) {return true;}
+    boolean canInteract(DbmPlayer player);
     void startInteraction(DbmPlayer player);
     default List<String> getArenaConfigurationErrorList(final Map<String, Object> arenaConfiguration) {return null;}
 }

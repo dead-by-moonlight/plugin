@@ -1,6 +1,5 @@
 package dev.gyongyosi.dbm.plugin.command.creator;
 
-import dev.gyongyosi.dbm.plugin.ArenaLoader;
 import dev.gyongyosi.dbm.plugin.CreationSession;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import dev.gyongyosi.dbm.plugin.command.Executable;
@@ -25,10 +24,6 @@ public class CommandDelete implements Executable {
     public void execute(CommandSender sender) {
         Player p = (Player) sender;
         if (PermissionManager.hasCreatorPermissions(p)) {
-            if (!ArenaLoader.getArenaNames().contains(name)) {
-                p.sendMessage(LanguageHelper.getString("core.commands.arenaNotFound"));
-                return;
-            }
             Optional<CreationSession> playerSession = plugin.getCreationSession(p.getUniqueId());
             if (playerSession.isPresent()) {
                 p.sendMessage(LanguageHelper.getString("core.commands.editing"));

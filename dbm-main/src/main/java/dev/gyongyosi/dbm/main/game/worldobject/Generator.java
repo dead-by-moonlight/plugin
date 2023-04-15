@@ -3,6 +3,7 @@ package dev.gyongyosi.dbm.main.game.worldobject;
 import dev.gyongyosi.dbm.api.interfaces.game.GeneratingArena;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObjectRecord;
 import dev.gyongyosi.dbm.api.interfaces.player.DbmPlayer;
+import dev.gyongyosi.dbm.api.interfaces.player.Killer;
 import dev.gyongyosi.dbm.api.interfaces.player.Survivor;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
 
@@ -87,6 +88,16 @@ public class Generator implements dev.gyongyosi.dbm.api.interfaces.game.worldobj
     }
 
     @Override
+    public boolean canInteract(DbmPlayer player) {
+        if (player instanceof Killer k)
+            return !isRegressing() && k.getCarrying().isEmpty();
+        else if (player instanceof Survivor s)
+            return s.canInteract();
+        else
+            throw new IllegalStateException("DbmPlayer is neither a Survivor nor a Killer.");
+    }
+
+    @Override
     public void startInteraction(DbmPlayer player) {
 
     }
@@ -97,10 +108,10 @@ public class Generator implements dev.gyongyosi.dbm.api.interfaces.game.worldobj
     }
 
     private double calculateHorizontalDistance(BlockCoordinate l1, BlockCoordinate l2){
-        return Math.sqrt(Math.pow(l1.getX() - l2.getX(), 2) + Math.pow(l1.getZ() - l2.getZ(), 2));
+        return Math.sqrt(Math.pow(l1.getX().intValue() - l2.getX().intValue(), 2) + Math.pow(l1.getZ().intValue() - l2.getZ().intValue(), 2));
     }
 
     private double calculateVerticalDistance(BlockCoordinate l1, BlockCoordinate l2){
-        return Math.abs(l1.getY() - l2.getY());
+        return Math.abs(l1.getY().intValue() - l2.getY().intValue());
     }
 }

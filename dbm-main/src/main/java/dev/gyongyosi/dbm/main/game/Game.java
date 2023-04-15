@@ -1,18 +1,28 @@
 package dev.gyongyosi.dbm.main.game;
 
+import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
+import dev.gyongyosi.dbm.api.interfaces.Toggleable;
 import dev.gyongyosi.dbm.api.interfaces.event.Event;
 import dev.gyongyosi.dbm.api.interfaces.event.EventHandler;
 import dev.gyongyosi.dbm.api.interfaces.game.GameComponent;
 import dev.gyongyosi.dbm.api.interfaces.game.Item;
+import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.interfaces.perk.Perk;
-import dev.gyongyosi.dbm.api.interfaces.player.Killer;
 import dev.gyongyosi.dbm.api.interfaces.player.StatusEffect;
-import dev.gyongyosi.dbm.api.interfaces.player.Survivor;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
 import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
-import dev.gyongyosi.dbm.api.util.SurvivorStateEnum;
+import dev.gyongyosi.dbm.api.util.HealthStateEnum;
+import dev.gyongyosi.dbm.api.util.reason.AlertReasonBuilder;
+import dev.gyongyosi.dbm.api.util.reason.ReasonBuilder;
 import dev.gyongyosi.dbm.main.event.EventListener;
+import dev.gyongyosi.dbm.main.event.player.survivor.PalletDropEvent;
+import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetStunDistanceEvent;
+import dev.gyongyosi.dbm.main.event.world.WorldInitEvent;
+import dev.gyongyosi.dbm.main.game.player.DbmPlayer;
+import dev.gyongyosi.dbm.main.game.player.Killer;
+import dev.gyongyosi.dbm.main.game.player.Survivor;
+import dev.gyongyosi.dbm.main.game.worldobject.WorldObjectWrapper;
 
 import java.lang.reflect.Method;
 import java.util.*;
@@ -23,17 +33,20 @@ public abstract class Game implements dev.gyongyosi.dbm.api.interfaces.game.Game
     private final Map<String, Object> arenaConfiguration;
     protected PlayArena arena;
     private boolean inProgress = false;
-    private Killer killer;
+    private dev.gyongyosi.dbm.main.game.player.Killer killer;
     private final BlockCoordinate lobbyCoordinate;
     private final int maxPlayerAmount;
     private final Set<GameComponent> gameComponentSet = new HashSet<>();
-    private final Set<Survivor> survivorSet = new HashSet<>();
+    private final Set<dev.gyongyosi.dbm.main.game.player.Survivor> survivorSet = new HashSet<>();
     private final Set<Item> itemSet = new HashSet<>();
     private final Set<Event> runningEvents = new HashSet<>();
     private final List<EventListener> eventListeners = new ArrayList<>();
     private final List<EventListener> itemEventListeners = new ArrayList<>();
-    private final List<SurvivorStateEnum> interactableStates = List.of(SurvivorStateEnum.HEALTHY, SurvivorStateEnum.INJURED);
+    private final List<HealthStateEnum> interactableStates = List.of(HealthStateEnum.HEALTHY, HealthStateEnum.INJURED);
     private int survivorsQuit = 0;
+
+    private final Map<String, Integer> objectivesMap = new HashMap<>();
+    private final List<Toggleable> toggleableList = new ArrayList<>();
 
     public Game(Logger logger, Map<String, Object> arenaConfiguration) {
         this.logger = logger;
@@ -77,7 +90,6 @@ public abstract class Game implements dev.gyongyosi.dbm.api.interfaces.game.Game
                     }
                 }
             }
-
         }
     }
 
@@ -87,38 +99,65 @@ public abstract class Game implements dev.gyongyosi.dbm.api.interfaces.game.Game
     }
 
     @Override
-    public Set<Survivor> getSurvivors() {
+    public Set<dev.gyongyosi.dbm.api.interfaces.player.Survivor> getSurvivors() {
         return new HashSet<>(survivorSet);
     }
 
     @Override
-    public Optional<Killer> getKiller() {
+    public Optional<dev.gyongyosi.dbm.api.interfaces.player.Killer> getKiller() {
         return Optional.ofNullable(killer);
+    }
+
+    @Override
+    public Optional<WorldObject> getWorldObject(BlockCoordinate blockCoordinate) {
+        if (arena == null)
+            return Optional.empty();
+        return arena.getWorldObject(blockCoordinate);
+    }
+
+    @Override
+    public boolean updateObjective(String objectiveName, int value) {
+        boolean added = !objectivesMap.containsKey(objectiveName);
+        objectivesMap.put(objectiveName, value);
+        updateObjectivesDisplay();
+        return added;
+    }
+
+    protected Map<String, Integer> getObjectivesMap() {
+        return new HashMap<>(objectivesMap);
     }
 
     private void setupListeners() {
         eventListeners.clear();
         List<EventListener> gameObjListeners = new ArrayList<>();
         for(GameComponent gameComponent : gameComponentSet) {
-            gameObjListeners.addAll(getEventListeners(gameComponent));
+            gameObjListeners.addAll(getEventListeners(DeadByMoonlightAPI.getOwner(gameComponent.getClass()).orElseThrow().getLogger(), gameComponent));
         }
         Collections.sort(gameObjListeners);
         eventListeners.addAll(gameObjListeners);
+
+        List<EventListener> worldObjectListeners = new ArrayList<>();
+        for (WorldObjectWrapper w : arena.getWorldObjectWrapperList()) {
+            worldObjectListeners.addAll(getEventListeners(DeadByMoonlightAPI.getOwner(w.getWorldObject().getClass()).orElseThrow().getLogger(), w.getWorldObject()));
+        }
+        Collections.sort(worldObjectListeners);
+        eventListeners.addAll(worldObjectListeners);
+
         List<EventListener> playerListeners = new ArrayList<>();
         for (Survivor s : survivorSet) {
             for (StatusEffect se : s.getStatusEffects()){
-                playerListeners.addAll(getEventListeners(se));
+                playerListeners.addAll(getEventListeners(logger, se));
             }
             for (Perk p : s.getPerks()) {
-                playerListeners.addAll(getEventListeners(p));
+                playerListeners.addAll(getEventListeners(DeadByMoonlightAPI.getOwner(p.getClass()).orElseThrow().getLogger(), p));
             }
         }
         if (killer != null) {
             for (StatusEffect se : killer.getStatusEffects()){
-                playerListeners.addAll(getEventListeners(se));
+                playerListeners.addAll(getEventListeners(logger, se));
             }
             for (Perk p : killer.getPerks()) {
-                playerListeners.addAll(getEventListeners(p));
+                playerListeners.addAll(getEventListeners(DeadByMoonlightAPI.getOwner(p.getClass()).orElseThrow().getLogger(), p));
             }
         }
         Collections.sort(playerListeners);
@@ -126,19 +165,19 @@ public abstract class Game implements dev.gyongyosi.dbm.api.interfaces.game.Game
 
         itemEventListeners.clear();
         for (Item item : itemSet){
-            itemEventListeners.addAll(getEventListeners(item));
+            itemEventListeners.addAll(getEventListeners(DeadByMoonlightAPI.getOwner(item.getClass()).orElseThrow().getLogger(), item));
         }
     }
 
-    protected final boolean joinGame(Survivor survivor) {
+    protected final boolean joinGame(dev.gyongyosi.dbm.main.game.player.Survivor survivor) {
         return survivorSet.add(survivor);
     }
 
     protected final boolean leaveGame(Survivor survivor) {
         boolean r = survivorSet.remove(survivor);
-        if (getInProgress() && survivor.getState() != SurvivorStateEnum.DEAD && survivor.getState() != SurvivorStateEnum.ESCAPED) {
+        if (getInProgress() && survivor.getState() != HealthStateEnum.DEAD && survivor.getState() != HealthStateEnum.ESCAPED) {
             survivorsQuit++;
-            for (Survivor other : getSurvivors()){
+            for (Survivor other : survivorSet){
                 other.addPoints(PointCategoryEnum.SURVIVAL, 600, LanguageManager.getString("core.points.abandoned").orElse("<Text not found>"), true);
             }
             end(false);
@@ -158,15 +197,30 @@ public abstract class Game implements dev.gyongyosi.dbm.api.interfaces.game.Game
             return false;
         this.killer = null;
         if (getInProgress()) {
-            for (Survivor survivor : getSurvivors()){
-                if (survivor.getState() != SurvivorStateEnum.DEAD && survivor.getState() != SurvivorStateEnum.ESCAPED)
+            for (Survivor survivor : new HashSet<>(survivorSet)){
+                if (survivor.getState() != HealthStateEnum.DEAD && survivor.getState() != HealthStateEnum.ESCAPED)
                     survivor.escape();
             }
         }
         return true;
     }
 
-    private List<EventListener> getEventListeners(Object o) {
+    public void dropPallet(BlockCoordinate pallet, Survivor survivor) {
+        if (killer == null)
+            return;
+        GetStunDistanceEvent event = new GetStunDistanceEvent(survivor);
+        runEvent(event);
+        if (pallet.distance(killer.getLocation()).doubleValue() <= event.getValue()) {
+            survivor.stun(60, new ReasonBuilder().withBlock(pallet).build());
+        }
+        else if (killer.isInTerrorRadius(pallet)) {
+            survivor.addPoints(PointCategoryEnum.BOLDNESS, 200, LanguageManager.getString("core.points.palletDrop").orElseThrow(), true);
+        }
+        killer.alert(new AlertReasonBuilder().withBlock(pallet).withPalletDrop().withDbmPlayer(survivor).build(), pallet.toPosition());
+        runEvent(new PalletDropEvent(survivor));
+    }
+
+    private List<EventListener> getEventListeners(Logger logger, Object o) {
         List<EventListener> listeners = new ArrayList<>();
         for (Method method : o.getClass().getMethods()) {
             if (method.getParameterCount() == 1) {
@@ -177,14 +231,12 @@ public abstract class Game implements dev.gyongyosi.dbm.api.interfaces.game.Game
                         logger.warning("It seems " + o.getClass().getName() + " is trying to handle " + event.getName() + ", " +
                                 "but it didn't have the @EventHander annotation on it, so it was skipped.");
                     else
-                        listeners.add(new EventListener(event, o, method));
+                        listeners.add(new EventListener(logger, event, o, method));
                 }
             }
         }
         return listeners;
     }
-
-
 
     public String getArenaName() {
         return (String) arenaConfiguration.get("name");
@@ -195,10 +247,29 @@ public abstract class Game implements dev.gyongyosi.dbm.api.interfaces.game.Game
     }
 
     public final void start(PlayArena playArena) {
+        if (inProgress)
+            throw new IllegalStateException("The Game has already started.");
         inProgress = true;
         arena = playArena;
         if (!arena.isFairWorldObjectGeneration()) {
             announce(LanguageManager.getString("core.arenaError.fairWorldObject").orElse("§eFair World Object placement was not successful with this configuration. More information can be found in the server log."));
+        }
+
+        DeadByMoonlightAPI.getGameComponents().stream()
+                .map(gc -> (GameComponent) DeadByMoonlightAPI.instantiateObject(gc))
+                .forEach(gameComponentSet::add);
+
+        setupListeners();
+        runEvent(new WorldInitEvent(this));
+
+        var survSpawns = new ArrayList<>(arena.getSurvivorSpawnpoints());
+        for (dev.gyongyosi.dbm.main.game.player.Survivor s : survivorSet) {
+            s.teleport(survSpawns.remove(0).toPosition());
+            setGameBaseInventory(s);
+        }
+        if (killer != null) {
+            killer.teleport(arena.getKillerSpawnpoint().toPosition());
+            setGameBaseInventory(killer);
         }
     }
 
@@ -208,6 +279,23 @@ public abstract class Game implements dev.gyongyosi.dbm.api.interfaces.game.Game
             arena.removeBlocks();
             arena = null;
             inProgress = false;
+            toggleableList.stream().filter(Toggleable::isOn).forEach(Toggleable::off);
+            toggleableList.clear();
         }
+    }
+
+    protected void addToggleable(Toggleable t) {
+        toggleableList.add(t);
+    }
+
+    protected abstract void setGameBaseInventory(DbmPlayer dbmPlayer);
+    public abstract void updateObjectivesDisplay();
+
+    protected final Optional<Killer> getKillerImpl() {
+        return Optional.ofNullable(killer);
+    }
+
+    protected final Set<Survivor> getSurvivorImpls() {
+        return survivorSet;
     }
 }

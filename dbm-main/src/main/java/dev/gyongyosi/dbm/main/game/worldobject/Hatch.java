@@ -1,6 +1,7 @@
 package dev.gyongyosi.dbm.main.game.worldobject;
 
 import dev.gyongyosi.dbm.api.interfaces.player.DbmPlayer;
+import dev.gyongyosi.dbm.api.interfaces.player.Killer;
 import dev.gyongyosi.dbm.api.interfaces.player.Survivor;
 
 import java.util.List;
@@ -31,6 +32,16 @@ public class Hatch implements dev.gyongyosi.dbm.api.interfaces.game.worldobject.
     @Override
     public void setObjectConfiguration(Map<String, Object> objectConfiguration) {
 
+    }
+
+    @Override
+    public boolean canInteract(DbmPlayer player) {
+        if (player instanceof Killer)
+            return isOpen();
+        else if (player instanceof Survivor)
+            return false;
+        else
+            throw new IllegalStateException("DbmPlayer is neither a Survivor nor a Killer.");
     }
 
     @Override

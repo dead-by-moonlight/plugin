@@ -6,13 +6,17 @@ import dev.gyongyosi.dbm.api.interfaces.event.EventHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Objects;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class EventListener implements Comparable<EventListener> {
+    private final Logger logger;
     private final Class<? extends Event> event;
     private final Object object;
     private final Method method;
 
-    public EventListener(Class<? extends Event> event, Object object, Method method) {
+    public EventListener(Logger logger, Class<? extends Event> event, Object object, Method method) {
+        this.logger = logger;
         this.event = event;
         this.object = object;
         this.method = method;
@@ -36,7 +40,7 @@ public class EventListener implements Comparable<EventListener> {
             try {
                 method.invoke(object, event);
             } catch (IllegalAccessException | InvocationTargetException e) {
-                e.printStackTrace();
+                logger.log(Level.SEVERE, "There was an error while '" + object.getClass().getSimpleName() + "' was trying to handle '" + event.getClass().getSimpleName() + "'.", e);
             }
         }
     }

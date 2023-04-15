@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.api.util;
 
-public enum SurvivorStateEnum {
+public enum HealthStateEnum {
     HEALTHY,
     INJURED,
     DOWNED,

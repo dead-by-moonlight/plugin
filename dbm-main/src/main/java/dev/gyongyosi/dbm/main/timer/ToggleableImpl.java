@@ -49,11 +49,11 @@ public class ToggleableImpl implements Toggleable {
                 r.run();
             }
             if (isOn()) {
-                throw new IllegalStateException("BukkitCooldown is supposed to be off, but after executing the controllers' handlers, the cooldown is on.");
+                throw new IllegalStateException("ToggleableImpl is supposed to be off, but after executing the controllers' handlers, the cooldown is on.");
             }
             isTurningOff = false;
         } else
-            throw new IllegalStateException("The BukkitCooldown is already turning off.");
+            throw new IllegalStateException("The ToggleableImpl is already turning off.");
         if (isTimer)
             tick();
     }

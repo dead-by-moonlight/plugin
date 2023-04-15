@@ -1,5 +1,6 @@
 package dev.gyongyosi.dbm.plugin.command.admin;
 
+import dev.gyongyosi.dbm.main.util.GameStartTypeEnum;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import dev.gyongyosi.dbm.plugin.command.Executable;
 import dev.gyongyosi.dbm.plugin.game.SpigotGame;
@@ -28,6 +29,6 @@ public class CommandStart implements Executable {
             p.sendMessage(LanguageHelper.getString("core.commands.notInGame"));
             return;
         }
-        game.start();
+        game.start(GameStartTypeEnum.ADMIN);
     }
 }

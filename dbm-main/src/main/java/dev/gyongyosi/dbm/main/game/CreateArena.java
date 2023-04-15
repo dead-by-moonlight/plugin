@@ -38,6 +38,27 @@ public class CreateArena {
                         }
                 )
         );
+
+        DeadByMoonlightAPI.getGameComponentConfigs().forEach(
+                c -> {
+                    if (!map.containsKey(c.getConfigName() + ".enabled"))
+                        map.put(c.getConfigName() + ".enabled", true);
+                }
+        );
+
+        DeadByMoonlightAPI.getPerkConfigs().forEach(
+                c -> {
+                    if (!map.containsKey(c.getConfigName() + ".enabled"))
+                        map.put(c.getConfigName() + ".enabled", true);
+                }
+        );
+
+        DeadByMoonlightAPI.getItemConfigs().forEach(
+                c -> {
+                    if (!map.containsKey(c.getConfigName() + ".enabled"))
+                        map.put(c.getConfigName() + ".enabled", true);
+                }
+        );
     }
 
     public Optional<BlockCoordinate> getLobbyCoordinate() {
@@ -123,7 +144,7 @@ public class CreateArena {
             return false;
 
         if (position.getYaw() == 0)
-            position = new Position(position.getWorldName(), position.getX(), position.getY(), position.getZ(), 0.01, position.getPitch()); // To not get handled as a BlockCoordinate
+            position = new Position(position.getWorldName(), position.getX().doubleValue(), position.getY().doubleValue(), position.getZ().doubleValue(), 0.01, position.getPitch()); // To not get handled as a BlockCoordinate
 
         hooks.add(position);
         settings.put("hooks", hooks);
@@ -132,15 +153,19 @@ public class CreateArena {
 
     public boolean removeHook(Position position) {
         List<Position> hooks = getPositions("hooks");
-        Optional<Position> pos = hooks.stream().filter(p -> (int)Math.floor(p.getX()) == (int)Math.floor(position.getX()) &&
-                (int)Math.floor(p.getY()) == (int)Math.floor(position.getY()) &&
-                (int)Math.floor(p.getZ()) == (int)Math.floor(position.getZ())).findFirst();
+        Optional<Position> pos = hooks.stream().filter(p -> (int)Math.floor(p.getX().doubleValue()) == (int)Math.floor(position.getX().doubleValue()) &&
+                (int)Math.floor(p.getY().doubleValue()) == (int)Math.floor(position.getY().doubleValue()) &&
+                (int)Math.floor(p.getZ().doubleValue()) == (int)Math.floor(position.getZ().doubleValue())).findFirst();
         if (pos.isPresent()) {
             hooks.remove(pos.get());
             settings.put("hooks", hooks);
             return true;
         }
         return false;
+    }
+
+    public void setSetting(String path, Object value) {
+        settings.put(path, value);
     }
 
 

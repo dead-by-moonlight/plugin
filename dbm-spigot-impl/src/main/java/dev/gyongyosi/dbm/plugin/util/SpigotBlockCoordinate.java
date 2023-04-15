@@ -22,7 +22,7 @@ public class SpigotBlockCoordinate extends BlockCoordinate implements Configurat
     @Override
     public Map<String, Object> serialize() {
         Map<String, Object> map = new HashMap<>();
-        Location location = new Location(Bukkit.getWorld(getWorldName()), getX(), getY(), getZ());
+        Location location = new Location(Bukkit.getWorld(getWorldName()), getX().intValue(), getY().intValue(), getZ().intValue());
         map.put("location", location);
         map.put("faceX", getFaceX());
         map.put("faceY", getFaceY());

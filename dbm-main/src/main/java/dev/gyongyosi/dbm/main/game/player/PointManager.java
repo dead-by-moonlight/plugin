@@ -1,7 +1,6 @@
 package dev.gyongyosi.dbm.main.game.player;
 
 import dev.gyongyosi.dbm.api.interfaces.Toggleable;
-import dev.gyongyosi.dbm.api.interfaces.event.player.both.modifiableevent.GetPointsEvent;
 import dev.gyongyosi.dbm.api.interfaces.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.timer.ToggleableEventManager;
@@ -9,7 +8,7 @@ import dev.gyongyosi.dbm.api.util.MessageBuilder;
 import dev.gyongyosi.dbm.api.util.MessageColorEnum;
 import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
 import dev.gyongyosi.dbm.api.util.TimerEventTypeEnum;
-import dev.gyongyosi.dbm.main.event.player.both.modifiableevent.GetPointsEventImpl;
+import dev.gyongyosi.dbm.main.event.player.both.modifiableevent.GetPointsEvent;
 
 import java.util.ArrayList;
 import java.util.Locale;
@@ -51,7 +50,7 @@ public class PointManager {
         int slot = category.getPosition();
         if ((this.slot != slot || !reason.equalsIgnoreCase(lastReason)))
             reset();
-        GetPointsEvent event = new GetPointsEventImpl(dbmPlayer, category, amount);
+        dev.gyongyosi.dbm.api.interfaces.event.player.both.modifiableevent.GetPointsEvent event = new GetPointsEvent(dbmPlayer, category, amount);
         dbmPlayer.getGame().runEvent(event);
         this.slot = slot;
         this.pointCategory = category;

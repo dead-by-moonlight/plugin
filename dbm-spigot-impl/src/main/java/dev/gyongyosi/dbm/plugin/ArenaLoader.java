@@ -78,6 +78,7 @@ public final class ArenaLoader {
     static boolean deleteArena(String name) {
         arenas.remove(name);
         plugin.removeGame(name);
+        arenaErrorMessageMap.remove(name);
         File arenaDir = new File(plugin.getDataFolder(), "arenas");
         File arenaFile = null;
         for (File f : Objects.requireNonNull(arenaDir.listFiles())) {
@@ -103,6 +104,9 @@ public final class ArenaLoader {
 
     public static Map<String, Object> getArenaConfiguration(String arenaName) {
         NestedLinkedHashMap map = new NestedLinkedHashMap();
+        Map<String, Object> arenaMap = arenas.get(arenaName);
+        if (arenaMap == null)
+            return null;
         map.putAll(arenas.get(arenaName));
         return map;
     }

@@ -348,6 +348,11 @@ public class CreationSession {
         }
     }
 
+    public void setSetting(String path, Object value) {
+        arena.setSetting(path, Integer.parseInt(value.toString()));
+        // TODO: Send success message to player.
+    }
+
     /**
      * Calculates the bounds of the Exit Gate.
      * @param attached The block the Lever is attached to.

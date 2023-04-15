@@ -12,6 +12,7 @@ import java.util.UUID;
 
 public interface DbmPlayer {
     UUID getId();
+    String getDisplayName();
     Game getGame();
     Aura getAura();
     Set<Perk> getPerks();
@@ -24,5 +25,7 @@ public interface DbmPlayer {
     default void sendMessage(String text) {
         sendMessage(new MessageBuilder().setMessage(text).toMessage());
     }
+
+    boolean teleport(Position position);
 
 }

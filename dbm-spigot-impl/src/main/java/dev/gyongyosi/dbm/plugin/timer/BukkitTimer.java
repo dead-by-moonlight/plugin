@@ -5,6 +5,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.Objects;
+
 /**
  * Represents a Cooldown / Timer that uses Bukkit's scheduler.
  */
@@ -23,7 +25,7 @@ public final class BukkitTimer extends ToggleableImpl {
      */
     public BukkitTimer(JavaPlugin plugin, long time) {
         super(false);
-        this.plugin = plugin;
+        this.plugin = Objects.requireNonNull(plugin);
         this.delay = time;
     }
 
@@ -36,7 +38,7 @@ public final class BukkitTimer extends ToggleableImpl {
      */
     public BukkitTimer(JavaPlugin plugin, long delay, long tick) {
         super(true);
-        this.plugin = plugin;
+        this.plugin = Objects.requireNonNull(plugin);
         this.delay = delay;
         this.timerPeriod = tick;
     }
