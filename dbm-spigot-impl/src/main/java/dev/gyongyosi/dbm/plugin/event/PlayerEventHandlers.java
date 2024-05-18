@@ -1,24 +1,29 @@
 package dev.gyongyosi.dbm.plugin.event;
 
 import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
-import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
-import dev.gyongyosi.dbm.api.interfaces.player.Killer;
-import dev.gyongyosi.dbm.main.game.player.DbmPlayer;
-import dev.gyongyosi.dbm.main.game.player.Survivor;
+import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
+import dev.gyongyosi.dbm.api.interfaces.game.player.Killer;
+import dev.gyongyosi.dbm.api.interfaces.game.worldobject.Interactable;
+import dev.gyongyosi.dbm.api.language.LanguageManager;
+import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
+import dev.gyongyosi.dbm.api.util.BlockCoordinate;
+import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
+import dev.gyongyosi.dbm.api.util.reason.AlertReasonBuilder;
+import dev.gyongyosi.dbm.main.event.player.both.VaultEventImpl;
+import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
+import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
+import dev.gyongyosi.dbm.main.util.Cache;
 import dev.gyongyosi.dbm.plugin.CreationSession;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import dev.gyongyosi.dbm.plugin.game.SpigotGame;
 import dev.gyongyosi.dbm.plugin.game.player.SpigotKiller;
 import dev.gyongyosi.dbm.plugin.game.player.SpigotSurvivor;
-import dev.gyongyosi.dbm.plugin.language.LanguageHelper;
+import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.plugin.sign.Sign;
 import dev.gyongyosi.dbm.plugin.sign.SignManager;
 import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
 import dev.gyongyosi.dbm.plugin.util.PermissionManager;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
+import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
@@ -27,15 +32,17 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.SignChangeEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.player.PlayerCommandPreprocessEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.player.*;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 import java.util.*;
 
@@ -43,29 +50,90 @@ public final class PlayerEventHandlers implements Listener {
     private final DbmPlugin plugin;
     private final Set<Material> liquids = new HashSet<>();
 
-    public PlayerEventHandlers(DbmPlugin plugin){
+    public PlayerEventHandlers(DbmPlugin plugin) {
         this.plugin = plugin;
         liquids.add(Material.WATER);
         liquids.add(Material.LAVA);
     }
 
     @EventHandler
-    public void onDisconnect(PlayerQuitEvent e){
+    public void onMove(PlayerMoveEvent e) {
+        var pl = Cache.getPlayer(e.getPlayer().getUniqueId());
+        if (pl.isEmpty())
+            return;
+        var player = pl.get();
+        var game = ((SpigotGame) player.getGame());
+        if (!game.getInProgress())
+            return;
+
+        boolean moved = e.getTo() != null && e.getFrom().distance(e.getTo()) > 0;
+        if (moved)
+            game.updateObjectAuras(player);
+
+        Location location = moved ? e.getTo() : e.getFrom();
+        if (liquids.contains(location.getBlock().getType()) || liquids.contains(location.clone().add(0, -1, 0).getBlock().getType())) {
+            return;
+        }
+
+        Optional<SpigotSurvivor> optSurvivor = player instanceof SpigotSurvivor s ? Optional.of(s) : Optional.empty();
+        Optional<SpigotKiller> optKiller = player instanceof SpigotKiller k ? Optional.of(k) : Optional.empty();
+
+        Player p = e.getPlayer();
+        // Vault
+        Toggleable sJump = player.getJumpTimer();
+        Block vaultB;
+        vaultB = plugin.getBlockInFront(p, optSurvivor.isPresent());
+        BlockCoordinate vaultCoordinate = ConvertUtil.toBlockCoordinate(vaultB);
+        boolean isVault = plugin.isVault(vaultB) && p.getLocation().getY() - p.getLocation().getBlockY() == 0 &&
+                (
+                        (optKiller.isPresent() && vaultB.getType() != DbmPlugin.DROPPED_PALLET_MATERIAL && optKiller.get().getCarrying().isEmpty())
+                                ||
+                                (optSurvivor.isPresent() && optSurvivor.get().canInteract() && !game.isVaultBlocked(vaultCoordinate))
+                );
+        Location vaultBMiddle = vaultB.getLocation().clone().add(0.5, 0, 0.5);
+        isVault = isVault && (optSurvivor.isPresent() || e.getPlayer().getLocation().distance(vaultBMiddle) < 1); // Killer can jump through fast otherwise
+        if (isVault) {
+            p.addPotionEffect(new PotionEffect(PotionEffectType.DOLPHINS_GRACE, Integer.MAX_VALUE, 0));
+            if (e.getFrom().getY() < Objects.requireNonNull(e.getTo()).getY() && !sJump.isOn()) {
+                sJump.on();
+                Optional<Killer> killer = game.getKiller();
+                if (p.isSprinting() && killer.isPresent()) {
+                    killer.get().alert(new AlertReasonBuilder().withFastVault().withDbmPlayer(player).build(), ConvertUtil.toPosition(p.getLocation()));
+                }
+                player.getGame().runEvent(new VaultEventImpl(player, p.isSprinting(), vaultCoordinate));
+                if (player instanceof SurvivorImpl s) {
+                    s.vaultBlock(vaultCoordinate, vaultB.getType() != DbmPlugin.DROPPED_PALLET_MATERIAL);
+                    if (game.getKiller().isPresent() && game.getKiller().get().isInTerrorRadius(ConvertUtil.toPosition(p.getLocation())) && p.isSprinting())
+                        s.addPoints(PointCategoryEnum.BOLDNESS, 100, LanguageManager.getString(LanguageTextEnum.POINTS_VAULT), true);
+                }
+            }
+        } else {
+            p.removePotionEffect(PotionEffectType.DOLPHINS_GRACE);
+            if (e.getFrom().getY() < Objects.requireNonNull(e.getTo()).getY() && e.getFrom().getBlock().getType() != Material.LADDER && !p.isOnGround() && !sJump.isOn()) {
+                if (!p.teleport(e.getFrom())) {
+                    e.setCancelled(true);
+                }
+            }
+        }
+    }
+
+    @EventHandler
+    public void onDisconnect(PlayerQuitEvent e) {
         Optional<SpigotGame> g = plugin.getGame(e.getPlayer().getUniqueId());
         g.ifPresent(game -> game.leaveGame(e.getPlayer()));
         Optional<CreationSession> c = plugin.getCreationSession(e.getPlayer().getUniqueId());
         c.ifPresent(creationSession -> creationSession.leavePlayer(e.getPlayer().getUniqueId()));
-        DbmPlayer.removeSavedPerks(e.getPlayer().getUniqueId());
+        DbmPlayerImpl.removeSavedPerks(e.getPlayer().getUniqueId());
     }
 
     @EventHandler
-    public void onCommand(PlayerCommandPreprocessEvent event){
+    public void onCommand(PlayerCommandPreprocessEvent event) {
         Player p = event.getPlayer();
         Optional<SpigotGame> optG = plugin.getGame(p.getUniqueId());
         if (optG.isPresent()) {
             if (!event.getMessage().startsWith("/dbm")) {
                 event.setCancelled(true);
-                p.sendMessage(LanguageHelper.getString("core.players.commandForbidden"));
+                p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_FORBIDDEN));
             }
         }
     }
@@ -75,42 +143,40 @@ public final class PlayerEventHandlers implements Listener {
         if ("[dbm join]".equalsIgnoreCase(event.getLine(0))) {
             if (PermissionManager.hasAdminPermissions(event.getPlayer())) {
                 SignManager.getInstance(plugin).add(event.getBlock(), event.getLine(1));
-                event.getPlayer().sendMessage(LanguageHelper.getString("core.signs.signCreated"));
-            }
-            else
-                event.getPlayer().sendMessage(LanguageHelper.getString("core.commands.permission"));
+                event.getPlayer().sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.SIGNS_SIGNCREATED));
+            } else
+                event.getPlayer().sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
         }
     }
 
     @EventHandler
-    public void onSignBreak(BlockBreakEvent event){
+    public void onSignBreak(BlockBreakEvent event) {
         if (isSign(event.getBlock())) {
             if (SignManager.getInstance(plugin).isSign(event.getBlock())) {
                 Player player = event.getPlayer();
                 if (PermissionManager.hasAdminPermissions(player)) {
                     if (SignManager.getInstance(plugin).remove(event.getBlock()))
-                        event.getPlayer().sendMessage(LanguageHelper.getString("core.signs.signRemoved"));
+                        event.getPlayer().sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.SIGNS_SIGNREMOVED));
                 } else {
-                    event.getPlayer().sendMessage(LanguageHelper.getString("core.commands.permission"));
+                    event.getPlayer().sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
                     event.setCancelled(true);
                 }
             }
-        }
-        else {
-            if (SignManager.getInstance(plugin).hasSignOnIt(event.getBlock())){
-                event.getPlayer().sendMessage(ChatColor.YELLOW + "[Dead by Moonlight]" + ChatColor.WHITE + ": " + LanguageHelper.getString("core.signs.signBlock"));
+        } else {
+            if (SignManager.getInstance(plugin).hasSignOnIt(event.getBlock())) {
+                event.getPlayer().sendMessage(ChatColor.YELLOW + "[Dead by Moonlight]" + ChatColor.WHITE + ": " + LanguageManager.getString(SpigotLanguageTextEnum.SIGNS_SIGNBLOCK));
                 event.setCancelled(true);
             }
         }
     }
 
     @EventHandler
-    public void onInteract(PlayerInteractEvent e){
+    public void onInteract(PlayerInteractEvent e) {
         Optional<SpigotGame> optionalGame = plugin.getGame(e.getPlayer().getUniqueId());
-        if (optionalGame.isPresent()){
+        if (optionalGame.isPresent()) {
             SpigotGame game = optionalGame.get();
             e.setCancelled(!e.hasBlock() || e.getClickedBlock().getType() != Material.STRIPPED_OAK_WOOD);
-            if (!game.getInProgress() && e.getItem() != null && (e.getAction() == Action.RIGHT_CLICK_AIR || e.getAction() == Action.RIGHT_CLICK_BLOCK)){
+            if (!game.getInProgress() && e.getItem() != null && (e.getAction() == Action.RIGHT_CLICK_AIR || e.getAction() == Action.RIGHT_CLICK_BLOCK)) {
                 switch (e.getItem().getType()) {
                     case CHEST -> {
                         Optional<Killer> optionalKiller = game.getKiller();
@@ -121,21 +187,22 @@ public final class PlayerEventHandlers implements Listener {
                     }
                     case TRAPPED_CHEST -> e.getPlayer().openInventory(makeTeamChangeInventory());
                     case RED_WOOL, GREEN_WOOL -> e.getPlayer().openInventory(makeReadyInventory());
+                    default -> {
+                        throw new IllegalStateException("No action was defined for that item type.");
+                    }
                 }
-            }
-            else if (game.getInProgress()){
-                DbmPlayer player;
+            } else if (game.getInProgress()) {
+                DbmPlayerImpl player;
                 if (e.getHand() == EquipmentSlot.OFF_HAND)
                     return;
                 Optional<SpigotSurvivor> optionalSurvivor = game.getSpigotSurvivors().stream().filter(s -> s.getId().equals(e.getPlayer().getUniqueId())).findFirst();
                 boolean isSurvivor = false;
-                if (optionalSurvivor.isPresent()){
+                if (optionalSurvivor.isPresent()) {
                     if (!optionalSurvivor.get().canInteract())
                         return;
                     player = optionalSurvivor.get();
                     isSurvivor = true;
-                }
-                else {
+                } else {
                     Optional<SpigotKiller> optionalKiller = game.getSpigotKiller();
                     if (optionalKiller.isPresent() && optionalKiller.get().getId().equals(e.getPlayer().getUniqueId()))
                         player = optionalKiller.get();
@@ -150,32 +217,29 @@ public final class PlayerEventHandlers implements Listener {
 
                     // Pallet throw
                     if (block.getType() == DbmPlugin.PALLET_MATERIAL && isSurvivor) {
-                        Survivor s = (Survivor) player;
+                        SurvivorImpl s = (SurvivorImpl) player;
                         game.addRecoverBlock(block);
                         block.setType(Material.STRIPPED_OAK_WOOD);
                         game.dropPallet(ConvertUtil.toBlockCoordinate(block), s);
                     }
 
-                    Optional<WorldObject> optWo = game.getWorldObject(ConvertUtil.toBlockCoordinate(block));
-                    if (optWo.isEmpty())
+                    Optional<Interactable> optInt = game.getArena().getInteractable(ConvertUtil.toBlockCoordinate(block));
+                    if (optInt.isEmpty())
                         return;
 
-                    WorldObject wo = optWo.get();
-                    if (!wo.canInteract(player))
-                        return;
+                    var interactable = optInt.get();
 
-                    if (player.getLocation().distance(ConvertUtil.toBlockCoordinate(e.getClickedBlock()).toPosition()) <= Survivor.INTERACT_DISTANCE) {
-                        wo.startInteraction(player);
+                    if (player.getLocation().distance(ConvertUtil.toBlockCoordinate(e.getClickedBlock()).toPosition()) <= SurvivorImpl.INTERACT_DISTANCE) {
+                        interactable.startInteraction(player);
                     } else {
-                        player.sendMessage(LanguageHelper.getString("core.players.farAway"));
+                        player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_FARAWAY));
                     }
                 }
             }
-        }
-        else {
-            if (e.hasBlock() && e.getAction() == Action.RIGHT_CLICK_BLOCK && isSign(e.getClickedBlock())){
+        } else {
+            if (e.hasBlock() && e.getAction() == Action.RIGHT_CLICK_BLOCK && isSign(e.getClickedBlock())) {
                 if (!PermissionManager.hasPlayerPermissions(e.getPlayer())) {
-                    e.getPlayer().sendMessage(LanguageHelper.getString("core.commands.permission"));
+                    e.getPlayer().sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
                     return;
                 }
                 Optional<Sign> optSign = SignManager.getInstance(plugin).getSign(e.getClickedBlock());
@@ -188,97 +252,134 @@ public final class PlayerEventHandlers implements Listener {
     }
 
     @EventHandler
-    public void onInventoryClickEvent(InventoryClickEvent e){
+    public void onInventoryClickEvent(InventoryClickEvent e) {
         List<HumanEntity> viewers = new ArrayList<>(e.getViewers());
-        for (HumanEntity p : viewers){
-            if (p instanceof Player pl){
+        for (HumanEntity p : viewers) {
+            if (p instanceof Player pl) {
                 Optional<SpigotGame> optionalGame = plugin.getGame(pl.getUniqueId());
-                if (optionalGame.isPresent()){
+                if (optionalGame.isPresent()) {
                     SpigotGame g = optionalGame.get();
                     e.setCancelled(true);
-                    DbmPlayer player;
+                    DbmPlayerImpl player;
                     Optional<Killer> k = g.getKiller();
                     boolean isKiller = k.isPresent() && k.get().getId().equals(pl.getUniqueId());
                     if (isKiller)
-                        player = (DbmPlayer) k.get();
+                        player = (DbmPlayerImpl) k.get();
                     else
-                        player = (DbmPlayer) g.getSurvivors().stream().filter(s -> s.getId().equals(pl.getUniqueId())).findFirst().orElseThrow();
-                    if (pl.getOpenInventory().equals(e.getView())){
-                        if (!g.getInProgress()) {
-                            if (e.getCurrentItem() != null) {
-                                if (e.getCurrentItem().getType() == Material.ENCHANTED_BOOK && e.getCurrentItem().getItemMeta() != null) {
-                                    try {
-                                        Class<?> perkClass = Class.forName(e.getCurrentItem().getItemMeta().getPersistentDataContainer().get(Objects.requireNonNull(NamespacedKey.fromString("classpath")), PersistentDataType.STRING));
-                                        player.addPerk(plugin.createPerkWrapper(perkClass, player));
-                                    } catch (ClassNotFoundException ex) {
-                                        throw new RuntimeException(ex);
-                                    }
-                                }
-                                else if (e.getCurrentItem().getType() == Material.WHITE_WOOL){
-                                    int index = LanguageHelper.getString("core.players.perkList").split(" ").length;
-                                    int page = Integer.parseInt(e.getView().getTitle().split(" ")[index]);
-                                    switch (e.getSlot()) {
-                                        case 27 -> pl.openInventory(plugin.makePerkList(isKiller, 0));
-                                        case 30 -> pl.openInventory(plugin.makePerkList(isKiller, page - 1));
-                                        case 32 -> pl.openInventory(plugin.makePerkList(isKiller, page + 1));
-                                        case 35 ->
-                                                pl.openInventory(plugin.makePerkList(isKiller, (int) Math.ceil(DeadByMoonlightAPI.getPerks().size() / 27D)));
-                                    }
-                                }
-                                else if (e.getCurrentItem().getType() == Material.ENDER_CHEST)
-                                    joinSurvivor(g, pl);
-                                else if (e.getCurrentItem().getType() == Material.DIAMOND_SWORD)
-                                    joinKiller(g, pl);
-                                else if (e.getCurrentItem().getType() == Material.RED_WOOL)
-                                    player.setReady(false);
-                                else if (e.getCurrentItem().getType() == Material.GREEN_WOOL)
-                                    player.setReady(true);
+                        player = (DbmPlayerImpl) g.getSurvivors().stream().filter(s -> s.getId().equals(pl.getUniqueId())).findFirst().orElseThrow();
+                    if (pl.getOpenInventory().equals(e.getView()) && !g.getInProgress() && e.getCurrentItem() != null) {
+                        if (e.getCurrentItem().getType() == Material.ENCHANTED_BOOK && e.getCurrentItem().getItemMeta() != null) {
+                            try {
+                                Class<?> perkClass = Class.forName(e.getCurrentItem().getItemMeta().getPersistentDataContainer().get(Objects.requireNonNull(NamespacedKey.fromString("classpath")), PersistentDataType.STRING));
+                                var perk = plugin.createPerk(perkClass);
+                                perk.setDbmPlayer(player);
+                                player.addPerk(perk);
+                            } catch (ClassNotFoundException ex) {
+                                throw new IllegalStateException(ex);
                             }
-                        }
+                        } else if (e.getCurrentItem().getType() == Material.WHITE_WOOL) {
+                            int index = LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_PERKLIST).split(" ").length;
+                            int page = Integer.parseInt(e.getView().getTitle().split(" ")[index]);
+                            switch (e.getSlot()) {
+                                case 27 -> pl.openInventory(plugin.makePerkList(isKiller, 0));
+                                case 30 -> pl.openInventory(plugin.makePerkList(isKiller, page - 1));
+                                case 32 -> pl.openInventory(plugin.makePerkList(isKiller, page + 1));
+                                case 35 ->
+                                        pl.openInventory(plugin.makePerkList(isKiller, (int) Math.ceil(DeadByMoonlightAPI.getPerks().size() / 27D)));
+                                default -> {
+                                    throw new IllegalStateException("No action was defined for that slot.");
+                                }
+                            }
+                        } else if (e.getCurrentItem().getType() == Material.ENDER_CHEST)
+                            joinSurvivor(g, pl);
+                        else if (e.getCurrentItem().getType() == Material.DIAMOND_SWORD)
+                            joinKiller(g, pl);
+                        else if (e.getCurrentItem().getType() == Material.RED_WOOL)
+                            player.setReady(false);
+                        else if (e.getCurrentItem().getType() == Material.GREEN_WOOL)
+                            player.setReady(true);
                     }
                 }
             }
         }
     }
 
+    // -------- In Game Events ---------
+
+    @EventHandler
+    public void onInventoryMoveEvent(PlayerSwapHandItemsEvent e) {
+        if (plugin.getGame(e.getPlayer().getUniqueId()).isPresent()) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onItemDropEvent(PlayerDropItemEvent e) {
+        if (plugin.getGame(e.getPlayer().getUniqueId()).isPresent())
+            e.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onEntityDamage(EntityDamageEvent e) {
+        if (e.getEntity() instanceof Player) {
+            Optional<SpigotGame> g = plugin.getGame(e.getEntity().getUniqueId());
+            if (g.isPresent() && e.getCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK)
+                e.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onInventoryCloseEvent(InventoryCloseEvent e) {
+        var optPlayer = Cache.getPlayer(e.getPlayer().getUniqueId());
+        if (optPlayer.isEmpty())
+            return;
+        DbmPlayerImpl player = optPlayer.get();
+        SpigotGame game = (SpigotGame) player.getGame();
+        if (!game.getInProgress())
+            return;
+        if (player instanceof SpigotSurvivor survivor) {
+            survivor.closedInventory();
+        }
+    }
+
     private Inventory makeReadyInventory() {
-        Inventory inventory = Bukkit.createInventory(null, 9, LanguageHelper.getString("core.players.areYouReady"));
+        Inventory inventory = Bukkit.createInventory(null, 9, LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_AREYOUREADY));
         ItemStack itemStack = new ItemStack(Material.RED_WOOL);
         ItemMeta im = itemStack.getItemMeta();
-        im.setDisplayName(LanguageHelper.getString("core.players.notReady"));
+        im.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_NOTREADY));
         itemStack.setItemMeta(im);
         inventory.setItem(0, itemStack);
 
         ItemStack itemStack2 = new ItemStack(Material.GREEN_WOOL);
         ItemMeta im2 = itemStack2.getItemMeta();
-        im2.setDisplayName(LanguageHelper.getString("core.players.ready"));
+        im2.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_READY));
         itemStack2.setItemMeta(im2);
-        inventory.setItem(8,itemStack2);
+        inventory.setItem(8, itemStack2);
 
         return inventory;
     }
 
     private Inventory makeTeamChangeInventory() {
-        Inventory inventory = Bukkit.createInventory(null, 9, LanguageHelper.getString("core.players.chooseTeam"));
+        Inventory inventory = Bukkit.createInventory(null, 9, LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_CHANGETEAM));
         ItemStack itemStack = new ItemStack(Material.ENDER_CHEST);
         ItemMeta im = itemStack.getItemMeta();
-        im.setDisplayName(LanguageHelper.getString("core.players.survivor"));
+        im.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_SURVIVOR));
         itemStack.setItemMeta(im);
         inventory.setItem(0, itemStack);
 
         ItemStack itemStack2 = new ItemStack(Material.DIAMOND_SWORD);
         ItemMeta im2 = itemStack2.getItemMeta();
-        im2.setDisplayName(LanguageHelper.getString("core.players.killer"));
+        im2.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_KILLER));
         itemStack2.setItemMeta(im2);
-        inventory.setItem(8,itemStack2);
+        inventory.setItem(8, itemStack2);
 
         return inventory;
     }
 
-    private void joinSurvivor(SpigotGame game, Player p){
+    private void joinSurvivor(SpigotGame game, Player p) {
         boolean isIn = game.getSurvivors().stream().anyMatch(s -> s.getId().equals(p.getUniqueId()));
         if (isIn)
-            p.sendMessage(LanguageHelper.getString("core.players.team.fail.survivor"));
+            p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_TEAM_FAIL_SURVIVOR));
         else {
             boolean isKiller = false;
             if (game.getKiller().isPresent())
@@ -286,23 +387,23 @@ public final class PlayerEventHandlers implements Listener {
             if (isKiller) {
                 game.switchTeam(p);
             }
-            p.sendMessage(LanguageHelper.getString("core.players.team.success.survivor"));
+            p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_TEAM_SUCCESS_SURVIVOR));
         }
     }
 
     private void joinKiller(SpigotGame game, Player player) {
         if (game.getKiller().isPresent()) {
             if (game.getKiller().get().getId().equals(player.getUniqueId()))
-                player.sendMessage(LanguageHelper.getString("core.players.team.fail.killerAlreadyYou"));
+                player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_TEAM_FAIL_KILLERALREADYYOU));
             else
-                player.sendMessage(LanguageHelper.getString("core.players.team.fail.killerAlreadySelected"));
-        }
-        else {
+                player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_TEAM_FAIL_KILLERALREADYSELECTED));
+        } else {
             boolean isSurvivor = game.getSurvivors().stream().anyMatch(s -> s.getId().equals(player.getUniqueId()));
             if (isSurvivor) {
                 game.switchTeam(player);
-                player.sendMessage(LanguageHelper.getString("core.players.team.success.killer"));
-            } else throw new IllegalStateException(player.getDisplayName() + " must be a Survivor before trying to switch to Killer.");
+                player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_TEAM_SUCCESS_KILLER));
+            } else
+                throw new IllegalStateException(player.getDisplayName() + " must be a Survivor before trying to switch to Killer.");
         }
     }
 

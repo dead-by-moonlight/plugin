@@ -15,8 +15,10 @@ public @interface EventHandler {
      * Defines the priority of the event.
      * The lower this number is,
      * the later it is going to be executed.
+     *
      * @return the priority
      */
     int priority() default 0;
+
     boolean ignoreCancelled() default false;
 }

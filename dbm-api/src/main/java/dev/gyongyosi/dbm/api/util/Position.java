@@ -42,4 +42,16 @@ public class Position extends Point3D {
     public int hashCode() {
         return Objects.hash(worldName, yaw, pitch);
     }
+
+    @Override
+    public String toString() {
+        return "Position{" +
+                "x=" + getX() +
+                ", y=" + getY() +
+                ", z=" + getZ() +
+                ", pitch=" + pitch +
+                ", yaw=" + yaw +
+                ", worldName=" + worldName +
+                '}';
+    }
 }

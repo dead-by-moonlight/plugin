@@ -4,6 +4,7 @@ import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import dev.gyongyosi.dbm.plugin.command.Executable;
 import dev.gyongyosi.dbm.plugin.command.admin.CommandReload;
 import dev.gyongyosi.dbm.plugin.command.admin.CommandStart;
+import dev.gyongyosi.dbm.plugin.command.player.CommandHelp;
 import dev.gyongyosi.dbm.plugin.game.SpigotGame;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -13,17 +14,18 @@ import java.util.List;
 import java.util.Optional;
 
 
-public class AdminCommandFactory implements CommandFactory{
+public class AdminCommandFactory implements CommandFactory {
     @Override
     public Executable makeCommand(DbmPlugin plugin, String[] args, CommandSender commandSender) {
         // TODO
         if (args.length > 1) {
             switch (args[1].toLowerCase()) {
-                case "reload":
+                case "reload" -> {
                     return new CommandReload(plugin);
-
-                case "start":
+                }
+                case "start" -> {
                     return new CommandStart(plugin.getGame(((Player) commandSender).getUniqueId()).orElse(null));
+                }
                     /*
                 case "disable":
                     if (args.length == 4)
@@ -38,6 +40,9 @@ public class AdminCommandFactory implements CommandFactory{
                     if (args.length == 3)
                         return new CommandAList(plugin, args[2].toLowerCase());
                     break;*/
+                default -> {
+                    return new CommandHelp();
+                }
             }
         }
         return null;
@@ -47,9 +52,9 @@ public class AdminCommandFactory implements CommandFactory{
     public List<String> suggestCommands(DbmPlugin plugin, Player player, String[] args) {
         List<String> list = new ArrayList<>();
 
-        if (args.length == 2){
+        if (args.length == 2) {
             Optional<SpigotGame> g = plugin.getGame(player.getUniqueId());
-            if (g.isPresent()){
+            if (g.isPresent()) {
                 list.add("start");
             }
             list.add("reload");

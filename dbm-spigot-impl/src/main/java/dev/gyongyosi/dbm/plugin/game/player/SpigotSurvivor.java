@@ -1,35 +1,87 @@
 package dev.gyongyosi.dbm.plugin.game.player;
 
 import dev.gyongyosi.dbm.api.interfaces.game.Game;
+import dev.gyongyosi.dbm.api.interfaces.game.SkillCheck;
+import dev.gyongyosi.dbm.api.interfaces.game.player.Killer;
+import dev.gyongyosi.dbm.api.language.LanguageManager;
+import dev.gyongyosi.dbm.api.util.HealthStateEnum;
 import dev.gyongyosi.dbm.api.util.Message;
 import dev.gyongyosi.dbm.api.util.Position;
-import dev.gyongyosi.dbm.main.game.player.AuraImpl;
-import dev.gyongyosi.dbm.main.game.player.Survivor;
-import dev.gyongyosi.dbm.main.util.GameStartTypeEnum;
+import dev.gyongyosi.dbm.main.event.player.killer.modifiableevent.GetKillerTerrorRadiusEventImpl;
+import dev.gyongyosi.dbm.main.exception.ImplementationException;
+import dev.gyongyosi.dbm.main.game.player.HealthImpl;
+import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
-import dev.gyongyosi.dbm.plugin.game.SpigotGame;
-import dev.gyongyosi.dbm.plugin.language.LanguageHelper;
-import dev.gyongyosi.dbm.plugin.timer.BukkitTimer;
+import dev.gyongyosi.dbm.plugin.exception.PlayerNotFoundException;
+import dev.gyongyosi.dbm.plugin.game.SpigotSkillCheck;
+import dev.gyongyosi.dbm.plugin.game.player.menu.SpigotMenuManager;
+import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.EnumSet;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
-public class SpigotSurvivor extends Survivor {
+public class SpigotSurvivor extends SurvivorImpl {
     private final String displayName;
     private final PlayerInventory inventory;
+
     public SpigotSurvivor(DbmPlugin dbmPlugin, UUID uuid, Game game) {
-        super(uuid, game, new AuraImpl(), new SpigotHealth(new BukkitTimer(dbmPlugin, 40), new BukkitTimer(dbmPlugin, 0, 5)), new BukkitTimer(dbmPlugin, 40));
-        this.displayName = Objects.requireNonNull(Bukkit.getPlayer(getId())).getDisplayName();
-        this.inventory = Bukkit.getPlayer(uuid).getInventory();
-        setReady(false);
+        super(dbmPlugin.getLogger(), uuid, game);
+        setMenuManager(new SpigotMenuManager(this));
+        var player = Objects.requireNonNull(Bukkit.getPlayer(uuid));
+        this.displayName = player.getDisplayName();
+        this.inventory = player.getInventory();
+        setHealth(new SpigotHealth(this));
+    }
+
+    @Override
+    public void updateBars() {
+        Player p = Objects.requireNonNull(Bukkit.getPlayer(getId()));
+        int bleedOutProgressFoodLevel = Math.round((getHealth().getBleedOutProgress() + 0.0f) / HealthImpl.START_BLEED_OUT_VALUE * 17);
+        switch (getHealth().getState()) {
+            case DOWNED, ON_KILLER -> {
+                p.setSaturation(0f);
+                p.setFoodLevel(bleedOutProgressFoodLevel);
+            }
+            default -> {
+                p.setSaturation(1.5f);
+                p.setFoodLevel(Math.max(7, bleedOutProgressFoodLevel));
+            }
+        }
+        if (!EnumSet.of(HealthStateEnum.ON_HOOK, HealthStateEnum.HEALTHY, HealthStateEnum.DEAD).contains(getHealth().getState()))
+            updateHealthBar(p, getHealth().getHealProgress(), getHealth().getMaxHealProgress());
+        if (getGame().getKiller().isPresent())
+            updateXpBar(p);
+    }
+
+    private void updateHealthBar(Player player, double healthProgress, int maxProgress) {
+        double progress = ((healthProgress + 2) / (maxProgress + 2)) * 20;
+        if (progress > 19f && progress < 20f)
+            player.setHealth(19);
+        else
+            player.setHealth(progress);
+    }
+
+    private void updateXpBar(Player player) {
+        Optional<Killer> optionalKiller = getGame().getKiller();
+        if (optionalKiller.isPresent()) {
+            Killer killer = optionalKiller.get();
+            float distance = (float) getLocation().distance(killer.getLocation());
+            GetKillerTerrorRadiusEventImpl event = new GetKillerTerrorRadiusEventImpl(killer);
+            getGame().runEvent(event);
+            double terrorRadius = event.calculateResult();
+            if (distance <= terrorRadius) {
+                player.setExp((float) ((terrorRadius - distance) / terrorRadius));
+            }
+        }
     }
 
     @Override
@@ -38,8 +90,19 @@ public class SpigotSurvivor extends Survivor {
     }
 
     @Override
-    public void sendMessage(Message... message) {
-        Objects.requireNonNull(Bukkit.getPlayer(getId())).sendMessage(ConvertUtil.toString(message));
+    protected void sendMsg(Message... message) throws ImplementationException {
+        var player = Bukkit.getPlayer(getId());
+        if (player == null)
+            throw new PlayerNotFoundException(getId());
+        player.sendMessage(ConvertUtil.toString(message));
+    }
+
+    @Override
+    protected void sendTle(Message title, Message subtitle, int fadeIn, int stay, int fadeOut) throws ImplementationException {
+        var player = Bukkit.getPlayer(getId());
+        if (player == null)
+            throw new PlayerNotFoundException(getId());
+        player.sendTitle(ConvertUtil.toString(title), ConvertUtil.toString(subtitle), fadeIn, stay, fadeOut);
     }
 
     @Override
@@ -55,8 +118,24 @@ public class SpigotSurvivor extends Survivor {
 
     // TODO
     @Override
-    public boolean isHoldingItem() {
+    public boolean isItemInHands() {
         return false;
+    }
+
+    @Override
+    public void showSkillCheck(SkillCheck skillCheck) {
+        super.showSkillCheck(skillCheck);
+        SpigotSkillCheck sc = (SpigotSkillCheck) skillCheck;
+        sc.start();
+    }
+
+    @Override
+    protected boolean isHoldingItem() throws ImplementationException {
+        if (getItem().isEmpty()) return false;
+        Player p = Bukkit.getPlayer(getId());
+        if (p == null)
+            throw new PlayerNotFoundException(getId());
+        return p.getInventory().getItemInMainHand().equals(p.getInventory().getItem(0));
     }
 
     @Override
@@ -66,15 +145,23 @@ public class SpigotSurvivor extends Survivor {
         ItemMeta im;
         if (ready) {
             item = new ItemStack(Material.GREEN_WOOL);
-            im = item.getItemMeta();
-            im.setDisplayName(LanguageHelper.getString("core.players.ready"));
+            im = Objects.requireNonNull(item.getItemMeta());
+            im.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_READY));
         } else {
             item = new ItemStack(Material.RED_WOOL);
-            im = item.getItemMeta();
-            im.setDisplayName(LanguageHelper.getString("core.players.notReady"));
+            im = Objects.requireNonNull(item.getItemMeta());
+            im.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_NOTREADY));
         }
         item.setItemMeta(im);
         inventory.setItem(8, item);
-        ((SpigotGame)getGame()).start(GameStartTypeEnum.READY);
+    }
+
+    @Override
+    public void cleanUp() {
+        setHealth(new SpigotHealth(this));
+    }
+
+    public void closedInventory() {
+        ((SpigotMenuManager) getMenuManager()).closeInventory();
     }
 }

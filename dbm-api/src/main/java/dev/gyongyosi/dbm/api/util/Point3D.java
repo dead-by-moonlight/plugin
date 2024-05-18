@@ -17,8 +17,8 @@ public class Point3D {
     public Number distance(Point3D other) {
         return Math.sqrt(
                 (Math.pow(other.getX().doubleValue(), 2) - Math.pow(getX().doubleValue(), 2)) +
-                (Math.pow(other.getY().doubleValue(), 2) - Math.pow(getY().doubleValue(), 2)) +
-                (Math.pow(other.getZ().doubleValue(), 2) - Math.pow(getZ().doubleValue(), 2))
+                        (Math.pow(other.getY().doubleValue(), 2) - Math.pow(getY().doubleValue(), 2)) +
+                        (Math.pow(other.getZ().doubleValue(), 2) - Math.pow(getZ().doubleValue(), 2))
         );
     }
 
@@ -45,5 +45,14 @@ public class Point3D {
     @Override
     public int hashCode() {
         return Objects.hash(x, y, z);
+    }
+
+    @Override
+    public String toString() {
+        return "Point3D{" +
+                "x=" + x +
+                ", y=" + y +
+                ", z=" + z +
+                '}';
     }
 }

@@ -1,0 +1,95 @@
+package dev.gyongyosi.dbm.main.test;
+
+import dev.gyongyosi.dbm.api.interfaces.game.SkillCheck;
+import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
+import dev.gyongyosi.dbm.api.util.BlockCoordinate;
+import dev.gyongyosi.dbm.api.util.Message;
+import dev.gyongyosi.dbm.api.util.reason.SkillCheckReason;
+import dev.gyongyosi.dbm.api.util.skillcheck.SkillCheckSpeedEnum;
+import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
+import dev.gyongyosi.dbm.main.game.GameImpl;
+import dev.gyongyosi.dbm.main.game.PlayArena;
+import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.logging.Logger;
+
+public class TestGame extends GameImpl {
+    private static final Logger LOGGER = Logger.getLogger(TestGame.class.getName());
+
+    public TestGame() {
+        super(LOGGER, Map.of("spawnpoints.lobby", new BlockCoordinate("test", 0, 0, 0, 0, 0, 0, null), "players.maximumSurvivors", 4));
+        setVaultManager(new TestVaultManager());
+    }
+
+    public TestGame(Map<String, Object> arenaConfiguration) {
+        super(LOGGER, arenaConfiguration);
+    }
+
+    @Override
+    public void announce(Message message) {
+
+    }
+
+    @Override
+    public void announce(String message) {
+
+    }
+
+    @Override
+    public Optional<SkillCheck> createSkillCheck(Survivor survivor, SkillCheckReason reason, int goodSize, SkillCheckSpeedEnum speed) {
+        return Optional.empty();
+    }
+
+    @Override
+    protected PlayArena createArena() throws InvalidArenaException {
+        return null;
+    }
+
+    @Override
+    protected void finishStartArena() {
+
+    }
+
+    @Override
+    protected void setGameBaseInventory(DbmPlayerImpl dbmPlayerImpl) {
+
+    }
+
+    @Override
+    protected void setLobbyInventory(DbmPlayerImpl dbmPlayerImpl) {
+
+    }
+
+    @Override
+    public void updateObjectivesDisplay() {
+
+    }
+
+    @Override
+    protected void updateMenus() {
+
+    }
+
+    @Override
+    protected void cleanUp() {
+
+    }
+
+    @Override
+    protected int getMinimumSurvivorAmount() {
+        return 0;
+    }
+
+    private class TestVaultManager extends VaultManager {
+        public TestVaultManager() {
+            super();
+        }
+
+        @Override
+        protected void displayBlock(BlockCoordinate blockCoordinate) {
+
+        }
+    }
+}

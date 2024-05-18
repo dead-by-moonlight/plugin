@@ -20,6 +20,7 @@ public enum MessageColorEnum {
     ;
 
     private final String code;
+
     MessageColorEnum(String code) {
         this.code = code;
     }

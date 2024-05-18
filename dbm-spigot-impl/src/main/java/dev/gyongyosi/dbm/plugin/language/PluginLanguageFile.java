@@ -21,7 +21,8 @@ public class PluginLanguageFile implements LanguageFile {
 
     /**
      * Creates the PluginLanguageFile instance of the provided plugin.
-     * @param plugin The plugin instance.
+     *
+     * @param plugin   The plugin instance.
      * @param language The language (and file name without the file extension) of the language file.
      */
     public PluginLanguageFile(JavaPlugin plugin, String language) {
@@ -30,7 +31,7 @@ public class PluginLanguageFile implements LanguageFile {
         configuration = YamlConfiguration.loadConfiguration(getConfigFile(language));
     }
 
-    private File getConfigFile(String language){
+    private File getConfigFile(String language) {
         new File(plugin.getDataFolder(), "language").mkdirs();
         File file = new File(plugin.getDataFolder() + "/language/" + language + ".yml");
         if (!file.exists()) {
@@ -54,7 +55,7 @@ public class PluginLanguageFile implements LanguageFile {
     }
 
     @Override
-    public Optional<List<String>> getStringList(String path){
+    public Optional<List<String>> getStringList(String path) {
         List<String> string = configuration.getStringList(path);
         if (string.size() > 0)
             return Optional.of(string);

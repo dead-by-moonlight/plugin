@@ -1,0 +1,358 @@
+package dev.gyongyosi.dbm.main.game.player;
+
+import dev.gyongyosi.dbm.api.interfaces.game.SkillCheck;
+import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
+import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
+import dev.gyongyosi.dbm.api.language.LanguageManager;
+import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
+import dev.gyongyosi.dbm.api.util.HealthStateEnum;
+import dev.gyongyosi.dbm.api.util.MathOperationEnum;
+import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
+import dev.gyongyosi.dbm.api.util.TimerEventTypeEnum;
+import dev.gyongyosi.dbm.api.util.menu.MenuItemType;
+import dev.gyongyosi.dbm.api.util.menu.MenuSizeEnum;
+import dev.gyongyosi.dbm.api.util.reason.AlertReasonBuilder;
+import dev.gyongyosi.dbm.api.util.reason.ReasonBuilder;
+import dev.gyongyosi.dbm.api.util.reason.SkillCheckReasonBuilder;
+import dev.gyongyosi.dbm.main.event.player.survivor.HealFinishedEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetAttemptChanceEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetHealSpeedEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetSkillCheckChanceEventImpl;
+import dev.gyongyosi.dbm.main.exception.ImplementationException;
+import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
+import dev.gyongyosi.dbm.main.game.HookImpl;
+import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
+import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
+import dev.gyongyosi.dbm.main.game.menu.MenuProcessImpl;
+
+import java.util.*;
+import java.util.function.Consumer;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+public abstract class HealManager {
+    protected static final int MAX_HEAL_PROGRESS = 16;
+    private static final int MAX_UNHOOK_PROGRESS = 3;
+    private static final double HEAL_SKILL_CHECK_CHANCE = 0.07;
+    private final SurvivorImpl survivorImpl;
+    final Healers healers = new Healers();
+    private final Toggleable timer;
+    private final Toggleable selfHealTimer;
+    protected double progress = 0;
+    private double attemptProgress = 0;
+    private final MenuImpl menuImpl;
+    private final MenuProcessImpl menuProcessImpl;
+    private final Random r = new Random();
+    private final Logger logger;
+    private final List<SkillCheck> skillChecks = new ArrayList<>();
+
+    protected HealManager(Logger logger, SurvivorImpl survivorImpl) {
+        this.logger = Objects.requireNonNull(logger);
+        this.survivorImpl = Objects.requireNonNull(survivorImpl);
+        this.timer = survivorImpl.getGame().createToggleableTimer(0, 10);
+        this.timer.addRunnable(TimerEventTypeEnum.TICK, this::cooldownTickEvent);
+        this.selfHealTimer = survivorImpl.getGame().createToggleable(5);
+        this.selfHealTimer.addRunnable(TimerEventTypeEnum.TICK, () -> addSurvivor(survivorImpl));
+        menuImpl = new MenuImpl(MenuSizeEnum.ROW.getSize(), survivorImpl.getDisplayName());
+        menuProcessImpl = new MenuProcessImpl(menuImpl, s -> removeSurvivor((SurvivorImpl) s));
+        timer.on();
+        resetInventory();
+    }
+
+    public boolean addSurvivor(SurvivorImpl healer) {
+        HealthStateEnum state = survivorImpl.getHealth().getState();
+        if (!healers.contains(healer)) {
+            int limit = switch (state) {
+                case INJURED, DOWNED -> 2;
+                case ON_HOOK, ON_KILLER -> 1;
+                default -> 0;
+            };
+            if (healers.size() < limit) {
+                if (healer.equals(survivorImpl) && healers.size() > 0 && !healers.contains(survivorImpl)) {
+                    healer.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_HEAL_FAILSELF));
+                    return false;
+                } else if (!healer.equals(survivorImpl) && healers.contains(survivorImpl) && state != HealthStateEnum.DOWNED) {
+                    healer.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_HEAL_SELF));
+                    return false;
+                }
+                if (!healer.equals(survivorImpl)) {
+                    if (state == HealthStateEnum.DOWNED || state == HealthStateEnum.ON_HOOK) {
+                        healers.remove(survivorImpl);
+                    }
+                    healers.add(healer);
+                    healer.getMenuManager().addProcess(menuProcessImpl);
+                    return true;
+                } else if (state == HealthStateEnum.ON_KILLER || state == HealthStateEnum.ON_HOOK) {
+                    healers.add(healer);
+                    return true;
+                } else if (!selfHealTimer.isOn()) {
+                    selfHealTimer.on();
+                }
+            } else {
+                healer.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_HEAL_FULL));
+            }
+        }
+        return false;
+    }
+
+    public void removeSurvivor(SurvivorImpl healer) {
+        healers.remove(healer);
+    }
+
+    private void resetInventory() {
+        for (int i = 0; i < 9; i++) {
+            menuImpl.setMenuItem(i, new MenuItemImpl(MenuItemType.RED_STAINED_GLASS_PANE));
+        }
+    }
+
+    protected void updateInventory() {
+        resetInventory();
+        int maxProgress = getMaxProgress();
+        double percent = progress / maxProgress * 100;
+        for (int i = 0; i < 9; i++) {
+            if ((i + 1) * 10 < percent) {
+                menuImpl.setMenuItem(i, new MenuItemImpl(MenuItemType.GREEN_STAINED_GLASS_PANE));
+            } else
+                break;
+        }
+    }
+
+    protected int getMaxProgress() {
+        return switch (survivorImpl.getHealth().getState()) {
+            case INJURED, DOWNED, ON_KILLER -> MAX_HEAL_PROGRESS;
+            case ON_HOOK -> MAX_UNHOOK_PROGRESS;
+            default -> 0;
+        };
+    }
+
+    private void cooldownTickEvent() {
+        heal();
+        if (survivorImpl.getHealth().getState() == HealthStateEnum.ON_KILLER)
+            healers.remove(survivorImpl);
+    }
+
+    private void heal() {
+        HealthStateEnum state = survivorImpl.getHealth().getState();
+        //Regular healing
+        if (state != HealthStateEnum.HEALTHY && state != HealthStateEnum.DEAD && healers.size() > 0 && (state != HealthStateEnum.ON_HOOK || !healers.contains(survivorImpl))) {
+            double healAmount = 0;
+            int maxProgress = getMaxProgress();
+            for (SurvivorImpl s : healers) {
+                GetHealSpeedEventImpl event = new GetHealSpeedEventImpl(s, survivorImpl);
+                boolean isHolding = false;
+                try {
+                    isHolding = survivorImpl.isHoldingItem();
+                } catch (ImplementationException e) {
+                    logger.log(Level.WARNING, "There was an error while checking if the Survivor holds an item in their hand.", e);
+                    survivorImpl.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
+                }
+                if (s.equals(survivorImpl) && (state == HealthStateEnum.INJURED || state == HealthStateEnum.DOWNED) && !isHolding)
+                    event.addOperation(MathOperationEnum.DIVIDE, 2);
+                s.getGame().runEvent(event);
+                double thisHealAmount = event.calculateResult();
+                if (progress + thisHealAmount > HealManager.MAX_HEAL_PROGRESS * 0.95 && state == HealthStateEnum.DOWNED && event.isSelfHeal()) {
+                    thisHealAmount = 0;
+                }
+                if (state != HealthStateEnum.ON_HOOK && state != HealthStateEnum.ON_KILLER && s.equals(survivorImpl))
+                    s.addPoints(PointCategoryEnum.SURVIVAL, thisHealAmount * (500.0 / HealManager.MAX_HEAL_PROGRESS), LanguageManager.getString(LanguageTextEnum.POINTS_HEAL), false);
+                else if (state == HealthStateEnum.ON_KILLER && s.equals(survivorImpl))
+                    s.addPoints(PointCategoryEnum.SURVIVAL, thisHealAmount * (400.0 / HealManager.MAX_HEAL_PROGRESS), LanguageManager.getString(LanguageTextEnum.POINTS_WIGGLE), false);
+                if (state != HealthStateEnum.ON_KILLER && state != HealthStateEnum.ON_HOOK && (state != HealthStateEnum.DOWNED || !survivorImpl.equals(s))) {
+                    double chance = r.nextDouble();
+                    GetSkillCheckChanceEventImpl event2 = new GetSkillCheckChanceEventImpl(s, new SkillCheckReasonBuilder().withHealing(true).withDbmPlayer(s).build(), HEAL_SKILL_CHECK_CHANCE);
+                    s.getGame().runEvent(event2);
+                    if (!event2.isCancelled() && chance < event2.calculateResult() && s.getSkillCheck().isEmpty()) {
+                        var optional = survivorImpl.getGame().createSkillCheck(s, new SkillCheckReasonBuilder().withHealing(true).withDbmPlayer(survivorImpl).build());
+                        if (optional.isEmpty())
+                            return;
+
+                        SkillCheck sc = optional.get();
+                        sc.addGreatRunnable(() -> {
+                            s.addPoints(PointCategoryEnum.ALTRUISM, 150, LanguageManager.getString(LanguageTextEnum.POINTS_GREATSKILL), true);
+                            progress += HealManager.MAX_HEAL_PROGRESS * 0.05;
+                            updateInventory();
+                            skillChecks.remove(sc);
+                        });
+                        sc.addGoodRunnable(() -> {
+                            s.addPoints(PointCategoryEnum.ALTRUISM, 50, LanguageManager.getString(LanguageTextEnum.POINTS_GOODSKILL), true);
+                            updateInventory();
+                            skillChecks.remove(sc);
+                        });
+                        sc.addFailRunnable(() -> {
+                            this.progress = Math.max(0, this.progress - getMaxProgress() * 0.4);
+                            survivorImpl.getGame().getKiller().ifPresent(killer -> killer.alert(new AlertReasonBuilder().withSkillCheckFail().withDbmPlayer(s).build(), survivorImpl.getLocation()));
+                            for (var s2 : copyHealers()) {
+                                s2.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_HEAL_FAIL, s.getDisplayName()));
+                            }
+                            for (dev.gyongyosi.dbm.api.interfaces.game.player.Survivor s2 : survivorImpl.getGame().getSurvivors()) {
+                                try {
+                                    showFailRunnableEffect(s2);
+                                } catch (ImplementationException e) {
+                                    logger.log(Level.WARNING, "There was an error while trying to show heal fail skill check effects.", e);
+                                    s2.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
+                                }
+                            }
+                            updateInventory();
+                            skillChecks.remove(sc);
+                        });
+                        skillChecks.add(sc);
+                        s.showSkillCheck(sc);
+                    }
+                }
+                healAmount += thisHealAmount;
+            }
+            progress += healAmount;
+            if (progress > maxProgress)
+                progress = maxProgress;
+            updateInventory();
+            if (state != HealthStateEnum.ON_HOOK)
+                survivorImpl.updateBars();
+            if (progress == maxProgress) {
+                healFinished();
+            }
+        }
+
+        // Attempt to unhook
+        else if (state == HealthStateEnum.ON_HOOK && healers.contains(survivorImpl) && ((HealthImpl) survivorImpl.getHealth()).isFirstStage()) {
+            attemptProgress++;
+            if (attemptProgress == HealManager.MAX_UNHOOK_PROGRESS) {
+                attemptProgress = 0;
+                attempt();
+            } else
+                survivorImpl.sendMessage("[" + attemptProgress + "/3]");
+        }
+    }
+
+    protected abstract void showFailRunnableEffect(Survivor survivor) throws ImplementationException;
+
+    private void healFinished() {
+        HealthStateEnum state = survivorImpl.getHealth().getState();
+        switch (state) {
+            case INJURED -> {
+                survivorImpl.getHealth().setHealthy();
+                for (SurvivorImpl s : healers) {
+                    if (!s.equals(survivorImpl))
+                        s.addPoints(PointCategoryEnum.ALTRUISM, 500, LanguageManager.getString(LanguageTextEnum.POINTS_HEAL), true);
+                }
+            }
+            case DOWNED -> {
+                survivorImpl.getHealth().setInjured(false);
+                for (SurvivorImpl s : healers) {
+                    if (!s.equals(survivorImpl) && !survivorImpl.getGame().isEndGame())
+                        s.addPoints(PointCategoryEnum.ALTRUISM, 500, LanguageManager.getString(LanguageTextEnum.POINTS_HEAL), true);
+                    else if (!s.equals(survivorImpl))
+                        s.addPoints(PointCategoryEnum.ALTRUISM, 750, LanguageManager.getString(LanguageTextEnum.POINTS_LATEHEAL), true);
+                }
+            }
+            case ON_KILLER -> {
+                survivorImpl.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_NOTIFY_WIGGLED));
+                survivorImpl.getHealth().setInjured(false);
+                survivorImpl.stun(60, new ReasonBuilder().withDbmPlayer(survivorImpl).build());
+                survivorImpl.addPoints(PointCategoryEnum.SURVIVAL, 500, LanguageManager.getString(LanguageTextEnum.POINTS_GRASPESCAPE), true);
+            }
+            case ON_HOOK -> {
+                var unhooker = healers.iterator().next();
+                if (survivorImpl.getGame().isEndGame())
+                    unhooker.addPoints(PointCategoryEnum.ALTRUISM, 2000, LanguageManager.getString(LanguageTextEnum.POINTS_LATERESCUE), true);
+                else
+                    unhooker.addPoints(PointCategoryEnum.ALTRUISM, 1000, LanguageManager.getString(LanguageTextEnum.POINTS_UNHOOK), true);
+                survivorImpl.getHealth().setInjured(false);
+                ((HealthImpl) survivorImpl.getHealth()).getHookManager().setUnhooker(unhooker);
+                var hook = survivorImpl.getGame().getArena().getHookList().stream()
+                        .filter(h -> h.getSurvivor().isPresent())
+                        .filter(h -> h.getSurvivor().get().equals(survivorImpl))
+                        .findFirst().orElseThrow();
+                ((HookImpl)hook).setSurvivor(null);
+            }
+            default -> {
+                // Do nothing
+            }
+        }
+        var newState = survivorImpl.getHealth().getState();
+        if (newState == HealthStateEnum.HEALTHY) {
+            kickHealers();
+        }
+        survivorImpl.getGame().runEvent(new HealFinishedEventImpl(survivorImpl, healers.copy(), state, newState));
+        progress = 0;
+        resetInventory();
+    }
+
+    void damage() {
+        kickHealers();
+        progress = 0;
+        resetInventory();
+    }
+
+    protected Set<dev.gyongyosi.dbm.api.interfaces.game.player.Survivor> copyHealers() {
+        return healers.copy();
+    }
+
+    protected void kickHealers() {
+        healers.clear();
+    }
+
+    private void attempt() {
+        double chance = r.nextDouble();
+        GetAttemptChanceEventImpl event = new GetAttemptChanceEventImpl(survivorImpl);
+        survivorImpl.getGame().runEvent(event);
+        double requiredChance = event.calculateResult();
+        if (chance <= requiredChance) {
+            survivorImpl.addPoints(PointCategoryEnum.SURVIVAL, 1500, LanguageManager.getString(LanguageTextEnum.POINTS_HOOKESCAPE), true);
+            survivorImpl.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_NOTIFY_UNHOOKED));
+            healFinished();
+        } else {
+            survivorImpl.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_NOTIFY_ATTEMPTFAIL));
+            ((HealthImpl) survivorImpl.getHealth()).getHookManager().attemptFailed();
+        }
+    }
+
+    public boolean isBeingHealed() {
+        return !healers.healerSet.isEmpty();
+    }
+
+    class Healers implements Iterable<SurvivorImpl> {
+        private final Set<SurvivorImpl> healerSet = new HashSet<>();
+
+        public void add(SurvivorImpl healer) {
+            healerSet.add(healer);
+        }
+
+        public void remove(SurvivorImpl healer) {
+            healerSet.remove(healer);
+        }
+
+        public boolean contains(SurvivorImpl survivorImpl) {
+            return healerSet.contains(survivorImpl);
+        }
+
+        public int size() {
+            return healerSet.size();
+        }
+
+        public void clear() {
+            List<SurvivorImpl> copy = new ArrayList<>(healerSet);
+            copy.forEach(this::remove);
+            copy.forEach(s -> s.getMenuManager().removeProcess(menuProcessImpl));
+            attemptProgress = 0;
+        }
+
+        public Set<dev.gyongyosi.dbm.api.interfaces.game.player.Survivor> copy() {
+            return new HashSet<>(healerSet);
+        }
+
+        @Override
+        public Iterator<SurvivorImpl> iterator() {
+            return healerSet.iterator();
+        }
+
+        @Override
+        public void forEach(Consumer<? super SurvivorImpl> action) {
+            healerSet.forEach(action);
+        }
+
+        @Override
+        public Spliterator<SurvivorImpl> spliterator() {
+            return healerSet.spliterator();
+        }
+    }
+}

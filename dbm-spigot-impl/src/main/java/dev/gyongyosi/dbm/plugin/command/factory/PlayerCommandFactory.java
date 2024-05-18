@@ -15,28 +15,35 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class PlayerCommandFactory implements CommandFactory{
+public class PlayerCommandFactory implements CommandFactory {
     @Override
     public Executable makeCommand(DbmPlugin plugin, String[] args, CommandSender commandSender) {
         if (args.length > 0) {
             switch (args[0].toLowerCase()) {
-                case "help":
+                case "help" -> {
                     return new CommandHelp();
-                case "play":
+                }
+                case "play" -> {
                     return new CommandPlay(plugin);
-                case "list":
+                }
+                case "list" -> {
                     if (args.length > 1)
                         return new CommandList(plugin, args[1].toLowerCase());
-                    break;
-                case "join":
+                }
+                case "join" -> {
                     if (args.length > 1)
                         return new CommandJoin(plugin, plugin.getGame(((Player) commandSender).getUniqueId()).orElse(null), args[1].toLowerCase());
-                    break;
-                case "leave":
-                    return new CommandLeave(plugin.getGame(((Player) commandSender).getUniqueId()).get());
+                }
+                case "leave" -> {
+                    var opt = plugin.getGame(((Player) commandSender).getUniqueId());
+                    if (opt.isPresent())
+                        return new CommandLeave(opt.get());
+                }
+                default -> {
+                    return new CommandHelp();
+                }
             }
-        }
-        else
+        } else
             return new CommandDbm();
         return null;
     }
@@ -52,39 +59,33 @@ public class PlayerCommandFactory implements CommandFactory{
             if (PermissionManager.hasPlayerPermissions(player)) {
                 list.add("stats");
                 list.add("list");
-                if (!c.isPresent()){
-                    if (!g.isPresent()){
+                if (c.isEmpty()) {
+                    if (g.isEmpty()) {
                         list.add("join");
                         list.add("play");
-                    }
-                    else {
+                    } else {
                         list.add("leave");
                     }
                 }
             }
-        }
-        else if (args.length == 2){
+        } else if (args.length == 2) {
             if (args[0].equalsIgnoreCase("join")) {
                 list.addAll(ArenaLoader.getArenaNames());
-            }
-            else if (args[0].equalsIgnoreCase("list")){
+            } else if (args[0].equalsIgnoreCase("list")) {
                 list.add("arenas");
                 list.add("perks");
                 list.add("items");
                 list.add("worldobjects");
-            }
-            else if (args[0].equalsIgnoreCase("stats")){
+            } else if (args[0].equalsIgnoreCase("stats")) {
                 list.add("player");
                 list.add("arena");
             }
-        }
-        else if (args.length == 3){
-            if (args[1].equalsIgnoreCase("player")){
-                for (Player p : Bukkit.getOnlinePlayers()){
+        } else if (args.length == 3) {
+            if (args[1].equalsIgnoreCase("player")) {
+                for (Player p : Bukkit.getOnlinePlayers()) {
                     list.add(p.getDisplayName());
                 }
-            }
-            else if (args[1].equalsIgnoreCase("arena")){
+            } else if (args[1].equalsIgnoreCase("arena")) {
                 list.addAll(ArenaLoader.getArenaNames());
             }
         }

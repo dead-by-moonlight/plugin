@@ -1,9 +1,10 @@
 package dev.gyongyosi.dbm.plugin.command.creator;
 
+import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.plugin.CreationSession;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import dev.gyongyosi.dbm.plugin.command.Executable;
-import dev.gyongyosi.dbm.plugin.language.LanguageHelper;
+import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.plugin.util.PermissionManager;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -26,19 +27,19 @@ public class CommandDelete implements Executable {
         if (PermissionManager.hasCreatorPermissions(p)) {
             Optional<CreationSession> playerSession = plugin.getCreationSession(p.getUniqueId());
             if (playerSession.isPresent()) {
-                p.sendMessage(LanguageHelper.getString("core.commands.editing"));
+                p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_EDITING));
                 return;
             }
             Optional<CreationSession> arenaSession = plugin.getCreationSession(name);
             if (arenaSession.isPresent()) {
-                p.sendMessage(LanguageHelper.getString("core.commands.arenaUnderConstruction"));
+                p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_EDITING));
                 return;
             }
             if (plugin.deleteArena(p, name))
-                p.sendMessage(LanguageHelper.getString("core.commands.arenaDelete.success"));
+                p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_DELETE_SUCCESS));
             else
-                p.sendMessage(LanguageHelper.getString("core.commands.arenaDelete.failure"));
+                p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_DELETE_FAILURE));
         } else
-            p.sendMessage(LanguageHelper.getString("core.commands.permission"));
+            p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
     }
 }

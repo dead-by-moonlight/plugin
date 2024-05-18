@@ -1,0 +1,43 @@
+toolbox:
+  classpath: dev.gyongyosi.dbm.main.item.Toolbox
+  rarity:
+    COMMON:
+      material: WOODEN_PICKAXE
+      minimum:
+        durability: 39
+        modifier: 5.8
+      maximum:
+        durability: 48
+        modifier: 6.2
+    UNCOMMON:
+      material: STONE_PICKAXE
+      minimum:
+        durability: 48
+        modifier: 5.88
+      maximum:
+        durability: 60
+        modifier: 6.28
+    RARE:
+      material: IRON_PICKAXE
+      minimum:
+        durability: 42
+        modifier: 6.8
+      maximum:
+        durability: 51
+        modifier: 7.2
+    VERY_RARE:
+      material: GOLDEN_PICKAXE
+      minimum:
+        durability: 45
+        modifier: 7.8
+      maximum:
+        durability: 51
+        modifier: 8.2
+    ULTRA_RARE:
+      material: DIAMOND_PICKAXE
+      minimum:
+        durability: 42
+        modifier: 8.2
+      maximum:
+        durability: 48
+        modifier: 8.5

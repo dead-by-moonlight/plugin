@@ -16,6 +16,10 @@ import java.util.*;
 public class DbmPluginHelper {
     private static final Map<JavaPlugin, ComponentOwner> ownerMap = new HashMap<>();
 
+    private DbmPluginHelper() {
+
+    }
+
     /**
      * Creates the ComponentOwner from your JavaPlugin instance. Before calling this method, please make sure that the
      * configuration files are in their proper places. The following structure must be used if you intend to use this method:
@@ -57,8 +61,9 @@ public class DbmPluginHelper {
      *
      *     </li>
      * </ul>
-     * @param plugin
-     * @return
+     *
+     * @param plugin The main plugin object
+     * @return The ComponentOwner representing the plugin
      */
     public static ComponentOwner getComponentOwner(JavaPlugin plugin) {
         ComponentOwner o = ownerMap.get(plugin);
@@ -67,7 +72,7 @@ public class DbmPluginHelper {
 
         List<LanguageFile> list = new ArrayList<>();
 
-        File folder = new File(plugin.getDataFolder() + "/dbm", "language");
+        File folder = new File(plugin.getDataFolder(), "language");
         if (!folder.exists())
             throw new IllegalStateException(plugin.getName() + " does not have a language folder.");
 
@@ -91,17 +96,16 @@ public class DbmPluginHelper {
         if (is != null) {
             YamlConfiguration c = YamlConfiguration.loadConfiguration(new InputStreamReader(is));
             return createNestedMapFromMap(c.getValues(true));
-        }
-        else {
+        } else {
             return null;
         }
     }
 
     public static NestedLinkedHashMap createNestedMapFromMap(Map<String, Object> node) {
         NestedLinkedHashMap newNodes = new NestedLinkedHashMap();
-        for (String key : node.keySet()) {
-            if (!(node.get(key) instanceof MemorySection)) {
-                newNodes.put(key, node.get(key));
+        for (var e : node.entrySet()) {
+            if (!(node.get(e.getKey()) instanceof MemorySection)) {
+                newNodes.put(e.getKey(), e.getValue());
             }
         }
         return newNodes;

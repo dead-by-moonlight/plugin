@@ -1,9 +1,10 @@
 name: DeadByMoonlight
 main: dev.gyongyosi.dbm.plugin.DbmPlugin
-version: 2.0
+version: 2.0.0-SNAPSHOT
 author: Kikikan
 api-version: 1.19
 load: POSTWORLD
+depend: [ ProtocolLib ]
 commands:
   dbm:
     description: The main command

@@ -27,7 +27,7 @@ public class ArenaFileConfiguration extends YamlConfiguration {
         try {
             config.load(file);
         } catch (FileNotFoundException var3) {
-            Bukkit.getLogger().log(Level.SEVERE, "Cannot find" + file, var3);
+            Bukkit.getLogger().log(Level.SEVERE, "Cannot find {}" + file, var3);
         } catch (IOException | InvalidConfigurationException var4) {
             Bukkit.getLogger().log(Level.SEVERE, "Cannot load " + file, var4);
         }
@@ -46,13 +46,14 @@ public class ArenaFileConfiguration extends YamlConfiguration {
     private Object convert(Object object) {
         if (object instanceof Location l) {
             return new Position(l.getWorld().getName(), l.getX(), l.getY(), l.getZ(), l.getYaw(), l.getPitch());
-        }
-        else if (object instanceof List<?> list) {
+        } else if (object instanceof List<?> list) {
             if (list.isEmpty())
                 return null;
-            else if (list.get(0) instanceof Location lo) {
+            else if (list.get(0) instanceof Location) {
                 List<Position> l = new ArrayList<>();
-                list.forEach(o -> l.add(new Position(lo.getWorld().getName(), lo.getX(), lo.getY(), lo.getZ(), lo.getYaw(), lo.getPitch())));
+                list.stream()
+                        .map(o -> (Location) o)
+                        .forEach(o -> l.add(new Position(o.getWorld().getName(), o.getX(), o.getY(), o.getZ(), o.getYaw(), o.getPitch())));
                 return l;
             }
         }
@@ -63,13 +64,12 @@ public class ArenaFileConfiguration extends YamlConfiguration {
     public static void setYaml(YamlConfiguration yaml, String path, Object value) {
         if (value instanceof Position p) {
             value = ConvertUtil.toLocation(p);
-        }
-        else if (value instanceof List<?> list) {
+        } else if (value instanceof List<?> list) {
             if (list.isEmpty())
                 value = null;
             else if (list.get(0) instanceof Position) {
                 value = list.stream()
-                        .map(o -> (ConvertUtil.toLocation((Position)o)))
+                        .map(o -> (ConvertUtil.toLocation((Position) o)))
                         .toList();
             }
         }

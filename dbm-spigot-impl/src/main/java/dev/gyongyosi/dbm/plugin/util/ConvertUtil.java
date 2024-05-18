@@ -1,10 +1,11 @@
 package dev.gyongyosi.dbm.plugin.util;
 
 import dev.gyongyosi.dbm.api.config.CommonConfig;
-import dev.gyongyosi.dbm.api.interfaces.ComponentWrapper;
-import dev.gyongyosi.dbm.api.interfaces.perk.Perk;
+import dev.gyongyosi.dbm.api.interfaces.Component;
+import dev.gyongyosi.dbm.api.interfaces.game.menu.MenuItem;
 import dev.gyongyosi.dbm.api.util.*;
-import dev.gyongyosi.dbm.main.game.perk.PerkWrapper;
+import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
+import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.md_5.bungee.api.chat.hover.content.Text;
@@ -15,12 +16,14 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.FaceAttachable;
 import org.bukkit.block.data.Rotatable;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Arrays;
-import java.util.List;
 import java.util.Objects;
 
 public class ConvertUtil {
@@ -28,6 +31,7 @@ public class ConvertUtil {
     private ConvertUtil() {
 
     }
+
     public static void placeBlock(BlockCoordinate coordinate, Material material) {
         Block block = toLocation(coordinate).getBlock();
         block.setType(material);
@@ -36,11 +40,11 @@ public class ConvertUtil {
             faceAttachable.setAttachedFace(FaceAttachable.AttachedFace.valueOf(coordinate.getFaceAttached()));
             block.setBlockData(faceAttachable);
         }
-        if (blockData instanceof Directional directional){
+        if (blockData instanceof Directional directional) {
             directional.setFacing(getFacing(coordinate));
             block.setBlockData(directional);
         }
-        if (blockData instanceof Rotatable rotatable){
+        if (blockData instanceof Rotatable rotatable) {
             rotatable.setRotation(getFacing(coordinate));
             block.setBlockData(rotatable);
         }
@@ -53,6 +57,7 @@ public class ConvertUtil {
     public static Location toLocation(BlockCoordinate coordinate) {
         return new Location(Bukkit.getWorld(coordinate.getWorldName()), coordinate.getX().intValue(), coordinate.getY().intValue(), coordinate.getZ().intValue());
     }
+
     public static Location toLocation(Position position) {
         return new Location(Bukkit.getWorld(position.getWorldName()), position.getX().doubleValue(), position.getY().doubleValue(), position.getZ().doubleValue(), (float) position.getYaw(), (float) position.getPitch());
     }
@@ -72,10 +77,15 @@ public class ConvertUtil {
         return new SpigotBlockCoordinate(block.getLocation(), 0, 0, 0, faceAttached);
     }
 
-    public static TextComponent toTextComponent(ComponentWrapper componentWrapper) {
-        TextComponent pComponent = new TextComponent(componentWrapper.getDisplayName());
+    public static Block getBlock(BlockCoordinate blockCoordinate) {
+        return Objects.requireNonNull(Bukkit.getWorld(blockCoordinate.getWorldName()))
+                .getBlockAt(blockCoordinate.getX().intValue(), blockCoordinate.getY().intValue(), blockCoordinate.getZ().intValue());
+    }
+
+    public static TextComponent toTextComponent(Component component) {
+        TextComponent pComponent = new TextComponent(component.getDisplayName());
         pComponent.setUnderlined(true);
-        pComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text(componentWrapper.getDescription())));
+        pComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text(component.getDescription())));
         return pComponent;
     }
 
@@ -87,7 +97,7 @@ public class ConvertUtil {
     }
 
     public static String toString(Message message) {
-        return toChatColor(message.getColor()) + "" + toChatColor(message.getFormat()) + "" + message.getMessage();
+        return toChatColor(message.getColor()) + String.valueOf(toChatColor(message.getFormat())) + message.getText();
     }
 
     public static String toString(Message... messages) {
@@ -106,13 +116,32 @@ public class ConvertUtil {
         return ChatColor.getByChar(format.getCode());
     }
 
-    public static ItemStack getPerkItem(PerkWrapper perkWrapper) {
+    public static ItemStack getPerkItem(PerkImpl<?> perkImplWrapper) {
         ItemStack perkItem = new ItemStack(Material.ENCHANTED_BOOK);
         ItemMeta im = perkItem.getItemMeta();
-        im.setDisplayName(ChatColor.BOLD + perkWrapper.getDisplayName());
-        im.setLore(Arrays.asList(perkWrapper.getDescription().split("\n")));
-        im.getPersistentDataContainer().set(Objects.requireNonNull(NamespacedKey.fromString("classpath")), PersistentDataType.STRING, perkWrapper.getPerk().getClass().getName());
+        im.setDisplayName(ChatColor.BOLD + perkImplWrapper.getDisplayName());
+        im.setLore(Arrays.asList(perkImplWrapper.getDescription().split("\n")));
+        im.getPersistentDataContainer().set(Objects.requireNonNull(NamespacedKey.fromString("classpath")), PersistentDataType.STRING, perkImplWrapper.getCore().getClass().getName());
         perkItem.setItemMeta(im);
         return perkItem;
+    }
+
+    public static Inventory toInventory(MenuImpl menuImpl) {
+        Objects.requireNonNull(menuImpl);
+        return Bukkit.createInventory(null, menuImpl.getSize(), menuImpl.getTitle());
+    }
+
+    public static ItemStack toItemStack(MenuItem menuItem) {
+        if (menuItem == null)
+            return null;
+        var stack = new ItemStack(Material.valueOf(menuItem.getMenuItemType().toString()), menuItem.getNumber());
+        var meta = stack.getItemMeta();
+        meta.setDisplayName(menuItem.getTitle());
+        if (menuItem.isGlowing()) {
+            meta.addEnchant(Enchantment.DURABILITY, 1, true);
+            meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+        }
+        stack.setItemMeta(meta);
+        return stack;
     }
 }

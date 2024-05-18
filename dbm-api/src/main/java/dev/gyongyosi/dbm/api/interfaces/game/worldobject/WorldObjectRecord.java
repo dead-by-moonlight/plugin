@@ -6,5 +6,6 @@ import java.util.Map;
 
 public interface WorldObjectRecord {
     BlockCoordinate getCoordinate();
+
     Map<String, Object> getObjectConfigs();
 }

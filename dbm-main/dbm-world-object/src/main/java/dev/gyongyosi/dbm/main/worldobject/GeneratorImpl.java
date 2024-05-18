@@ -1,0 +1,441 @@
+package dev.gyongyosi.dbm.main.worldobject;
+
+import dev.gyongyosi.dbm.api.interfaces.event.EventHandler;
+import dev.gyongyosi.dbm.api.interfaces.event.player.both.StartWorldObjectInteractionEvent;
+import dev.gyongyosi.dbm.api.interfaces.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.interfaces.game.Game;
+import dev.gyongyosi.dbm.api.interfaces.game.GeneratingArena;
+import dev.gyongyosi.dbm.api.interfaces.game.SkillCheck;
+import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
+import dev.gyongyosi.dbm.api.interfaces.game.menu.Menu;
+import dev.gyongyosi.dbm.api.interfaces.game.menu.MenuProcess;
+import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
+import dev.gyongyosi.dbm.api.interfaces.game.player.Killer;
+import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
+import dev.gyongyosi.dbm.api.interfaces.game.worldobject.Generator;
+import dev.gyongyosi.dbm.api.interfaces.game.worldobject.Hatch;
+import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
+import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObjectRecord;
+import dev.gyongyosi.dbm.api.interfaces.reflect.InjectGame;
+import dev.gyongyosi.dbm.api.interfaces.reflect.InjectLogger;
+import dev.gyongyosi.dbm.api.interfaces.reflect.InjectWorldObject;
+import dev.gyongyosi.dbm.api.language.LanguageManager;
+import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
+import dev.gyongyosi.dbm.api.util.BlockCoordinate;
+import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
+import dev.gyongyosi.dbm.api.util.TimerEventTypeEnum;
+import dev.gyongyosi.dbm.api.util.menu.MenuItemType;
+import dev.gyongyosi.dbm.api.util.menu.MenuSizeEnum;
+import dev.gyongyosi.dbm.api.util.reason.AlertReasonBuilder;
+import dev.gyongyosi.dbm.api.util.reason.AuraReasonBuilder;
+import dev.gyongyosi.dbm.api.util.reason.SkillCheckReasonBuilder;
+import dev.gyongyosi.dbm.main.event.player.killer.modifiableevent.GetKickDamageEventImpl;
+import dev.gyongyosi.dbm.main.event.player.killer.modifiableevent.GetKickSpeedEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.StoppedRepairingGeneratorEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetRepairSpeedEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetSkillCheckChanceEventImpl;
+import dev.gyongyosi.dbm.main.event.world.ExitGatesPoweredEventImpl;
+import dev.gyongyosi.dbm.main.event.world.GeneratorCompletedEventImpl;
+import dev.gyongyosi.dbm.main.event.world.GeneratorKickedEventImpl;
+import dev.gyongyosi.dbm.main.exception.ImplementationException;
+import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
+import dev.gyongyosi.dbm.main.game.ExitGateImpl;
+import dev.gyongyosi.dbm.main.game.GameUtil;
+import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
+import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
+import dev.gyongyosi.dbm.main.language.WorldObjectLanguageTextEnum;
+
+import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+public abstract class GeneratorImpl implements Generator {
+    private static final String CONFIG_NAME = "worldobjects.generator";
+    private static final MenuSizeEnum SIZE = MenuSizeEnum.ROW;
+    private static final int MAX_REPAIRING_SURVIVORS = 4;
+    private static final double REPAIR_SKILL_CHECK_CHANCE = 0.003;
+    private static final int MAX_KICK_PROGRESS = 1;
+    private static final double NORMAL_REGRESSION_AMOUNT = 0.028125;
+
+    private final Menu repairMenu = new MenuImpl(SIZE.getSize(), LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_DISPLAY_NAME));
+    private final Menu kickMenu = new MenuImpl(SIZE.getSize(), LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_KICK));
+    private final Map<DbmPlayer, Toggleable> timerMap = new HashMap<>();
+    private final Map<DbmPlayer, MenuProcess> menuProcessMap = new HashMap<>();
+    private final Random random = new Random();
+
+    @InjectWorldObject
+    protected WorldObject<Generator> worldObject;
+
+    @InjectGame
+    protected Game game;
+
+    @InjectLogger
+    private Logger logger;
+
+    protected double progress = 0;
+    protected double kickProgress = 0;
+    private boolean isBlocked = false;
+    private UUID killerAuraVisibility = null;
+    private Toggleable regressionTimer = null;
+    private double regressionAmount = 0;
+
+    protected GeneratorImpl() {
+    }
+
+    @Override
+    public void regressStart(double amount, double multiplier) {
+        kickSurvivors();
+        regressionAmount = NORMAL_REGRESSION_AMOUNT * multiplier;
+        progress = Math.max(0, progress - amount);
+        updateRepairMenu();
+        if (regressionTimer == null) {
+            regressionTimer = game.createToggleableTimer(0, 1);
+            regressionTimer.addRunnable(TimerEventTypeEnum.TICK, this::regressTick);
+        }
+        regressionTimer.on();
+        try {
+            showRegression();
+        } catch (ImplementationException e) {
+            logger.log(Level.SEVERE, "An error occurred while showing regression.", e);
+        }
+    }
+
+    @Override
+    public void regress(double amount) {
+        progress = Math.max(0, progress - amount);
+    }
+
+    private void regressTick() {
+        regress(regressionAmount);
+    }
+
+    protected abstract void showRegression() throws ImplementationException;
+
+    @Override
+    public boolean isRegressing() {
+        return regressionTimer != null && regressionTimer.isOn();
+    }
+
+    @Override
+    public boolean isDone() {
+        return progress >= getMaxProgress();
+    }
+
+    private void onDone() {
+        var hatchOpen = game.getArena().getWorldObjectsOfType(Hatch.class).stream()
+                .map(WorldObject::getCore)
+                .anyMatch(Hatch::isOpen);
+        if (hatchOpen) {
+            for (var p : worldObject.getInteractingPlayers()) {
+                if (p instanceof Survivor s) {
+                    s.addPoints(PointCategoryEnum.OBJECTIVES, 500, LanguageManager.getString(LanguageTextEnum.POINTS_TENACIOUS), true);
+                }
+            }
+        }
+        if (GameUtil.canHatchAppear(game))
+            game.getArena().getWorldObjectsOfType(Hatch.class).stream().map(WorldObject::getCore).map(h -> (HatchImpl)h).forEach(HatchImpl::revealLocation);
+        progress = getMaxProgress();
+        game.announce(LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_COMPLETED_ANNOUNCEMENT));
+        Optional<Killer> killer = game.getKiller();
+        killer.ifPresent(value -> value.alert(new AlertReasonBuilder().withGeneratorCompleted().build(), worldObject.getBlockCoordinate().toPosition()));
+        long completedGenerators = game.getArena().getWorldObjectsOfType(Generator.class).stream()
+                .map(WorldObject::getCore)
+                .filter(Generator::isDone)
+                .count();
+        if (completedGenerators >= (int) worldObject.getGlobalConfigMap().get("repairAmount")) {
+            game.getArena().getExitGateList().stream().map(e -> (ExitGateImpl) e).forEach(e -> e.setPowered(true));
+            game.announce(LanguageManager.getString(LanguageTextEnum.PLAYERS_ANNOUNCE_POWERED));
+            ExitGatesPoweredEventImpl e = new ExitGatesPoweredEventImpl(game);
+            game.runEvent(e);
+        }
+        game.runEvent(new GeneratorCompletedEventImpl(game, worldObject));
+        kickSurvivors();
+        if (killerAuraVisibility != null)
+            worldObject.getAura().removeVisibility(killerAuraVisibility);
+        // TODO
+        //game.updateObjective();
+        try {
+            showCompleted();
+        } catch (ImplementationException e) {
+            logger.log(Level.SEVERE, "An error occurred while showing completed generator effects.", e);
+        }
+    }
+
+    protected abstract void showCompleted() throws ImplementationException;
+
+    @Override
+    public int getMaxProgress() {
+        return (int) worldObject.getObjectConfigMap().get("maxProgress");
+    }
+
+    @Override
+    public void kickSurvivors() {
+        for (var p : worldObject.getInteractingPlayers()) {
+            if (p instanceof Survivor) {
+                stopInteraction(p);
+            }
+        }
+    }
+
+    @Override
+    public boolean isBlocked() {
+        return isBlocked;
+    }
+
+    @Override
+    public void setBlocked(boolean isBlocked) {
+        this.isBlocked = isBlocked;
+        if (this.isBlocked) {
+            kickSurvivors();
+            try {
+                showBlocked();
+            } catch (ImplementationException e) {
+                logger.log(Level.SEVERE, "An error occurred while showing blocked generator effect.", e);
+            }
+
+        } else {
+            try {
+                if (isDone())
+                    showCompleted();
+                else if (isRegressing())
+                    showRegression();
+                else
+                    showProgress();
+            } catch (ImplementationException e) {
+                logger.log(Level.SEVERE, "An error occurred while showing generator effect.", e);
+            }
+        }
+    }
+
+    protected abstract void showBlocked() throws ImplementationException;
+
+    @Override
+    public boolean canSpawn(GeneratingArena generatingArena, WorldObjectRecord selectedRecord) {
+        int horizontalDistance = (int) worldObject.getGlobalConfigMap().get("spawn.horizontalDistance");
+        int verticalDistance = (int) worldObject.getGlobalConfigMap().get("spawn.verticalDistance");
+        List<WorldObjectRecord> records = generatingArena.getWorldObjectConfigs().entrySet().stream()
+                .filter(e -> e.getKey().getConfigName().equalsIgnoreCase(CONFIG_NAME))
+                .map(Map.Entry::getValue)
+                .findFirst().orElseThrow();
+
+        return records.stream()
+                .map(WorldObjectRecord::getCoordinate)
+                .noneMatch(c -> (horizontalDistance > 0 && calculateHorizontalDistance(selectedRecord.getCoordinate(), c) < horizontalDistance) || (verticalDistance > 0 && calculateVerticalDistance(selectedRecord.getCoordinate(), c) < verticalDistance));
+    }
+
+    @Override
+    public void startInteraction(DbmPlayer player) {
+        Toggleable timer;
+        Menu menu;
+        if (player instanceof Survivor s) {
+            // Start repairing
+            timer = player.getGame().createToggleableTimer(0, 1);
+            timer.addRunnable(TimerEventTypeEnum.TICK, () -> fix(s));
+            menu = repairMenu;
+            updateRepairMenu();
+        } else if (player instanceof Killer k) {
+            // Start kicking
+            timer = game.createToggleableTimer(2, 5);
+            timer.addRunnable(TimerEventTypeEnum.TICK, () -> kick(k));
+            menu = kickMenu;
+            updateKickMenu();
+        } else {
+            throw new IllegalArgumentException("Unsupported player type: " + player);
+        }
+        timerMap.put(player, timer);
+        var menuProcess = worldObject.createMenuProcess(menu);
+        menuProcessMap.put(player, menuProcess);
+        player.getMenuManager().addProcess(menuProcess);
+        timer.on();
+    }
+
+    @Override
+    public void stopInteraction(DbmPlayer player) {
+        var timer = timerMap.remove(player);
+        if (timer != null)
+            timer.off();
+        var menuProcess = menuProcessMap.remove(player);
+        if (menuProcess != null)
+            player.getMenuManager().removeProcess(menuProcess);
+        if (player instanceof Survivor s && timer != null) {
+            s.getGame().runEvent(new StoppedRepairingGeneratorEventImpl(s, this));
+        } else if (player instanceof Killer && timer != null) {
+            kickProgress = 0;
+        }
+    }
+
+    private void kick(Killer killer) {
+        GetKickSpeedEventImpl event = new GetKickSpeedEventImpl(killer);
+        game.runEvent(event);
+        kickProgress += event.calculateResult();
+        updateKickMenu();
+        if (MAX_KICK_PROGRESS - kickProgress < 0.00001) {
+            killer.addPoints(PointCategoryEnum.BRUTALITY, 100, LanguageManager.getString(LanguageTextEnum.POINTS_DAMAGEGENERATOR), true);
+            GetKickDamageEventImpl event2 = new GetKickDamageEventImpl(killer, this);
+            game.runEvent(event2);
+            regressStart(event2.calculateResult(), 1);
+            GeneratorKickedEventImpl kickEvent = new GeneratorKickedEventImpl(game, this);
+            game.runEvent(kickEvent);
+            stopInteraction(killer);
+        }
+    }
+
+    private void fix(Survivor survivor) {
+        if (regressionTimer != null)
+            regressionTimer.off();
+        try {
+            showProgress();
+        } catch (ImplementationException e) {
+            logger.log(Level.SEVERE, "An error occurred while showing progress generator effect.", e);
+            survivor.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
+        }
+        if (progress < getMaxProgress()) {
+            GetRepairSpeedEventImpl event = new GetRepairSpeedEventImpl(survivor, this);
+            survivor.getGame().runEvent(event);
+            double amount = event.calculateResult();
+            if (event.getPlayersDebuff())
+                amount *= Math.max(0.55, 1 - worldObject.getInteractingPlayers().size() * 0.15);
+            if (progress + amount > getMaxProgress())
+                amount = getMaxProgress() - progress;
+            progress += amount;
+            double points = amount * (8000 / ((int) worldObject.getGlobalConfigMap().get("repairAmount") * 0.8) / getMaxProgress() / 20) * worldObject.getInteractingPlayers().size() * 17.5;
+            survivor.addPoints(PointCategoryEnum.OBJECTIVES, points, LanguageManager.getString(LanguageTextEnum.POINTS_REPAIRS), false);
+            double r = random.nextDouble();
+            var reason = new SkillCheckReasonBuilder().withRepairing(true).build();
+            GetSkillCheckChanceEventImpl event2 = new GetSkillCheckChanceEventImpl(survivor, reason, REPAIR_SKILL_CHECK_CHANCE);
+            survivor.getGame().runEvent(event2);
+            if (r < event2.calculateResult() && survivor.getSkillCheck().isEmpty()) {
+                Optional<SkillCheck> scOpt = survivor.getGame().createSkillCheck(survivor, new SkillCheckReasonBuilder().withRepairing(true).build());
+                if (scOpt.isEmpty())
+                    return;
+                var sc = scOpt.get();
+                addRunnablesToSkillCheck(survivor, sc);
+                survivor.showSkillCheck(sc);
+            }
+        }
+        if (isDone()) {
+            onDone();
+        }
+        updateRepairMenu();
+    }
+
+    protected abstract void showProgress() throws ImplementationException;
+
+    private void addRunnablesToSkillCheck(Survivor survivor, SkillCheck sc) {
+        sc.addGreatRunnable(() -> {
+            survivor.addPoints(PointCategoryEnum.OBJECTIVES, 300, LanguageManager.getString(LanguageTextEnum.POINTS_GREATSKILL), true);
+            progress += getMaxProgress() * 0.01;
+        });
+        sc.addGoodRunnable(() -> survivor.addPoints(PointCategoryEnum.OBJECTIVES, 50, LanguageManager.getString(LanguageTextEnum.POINTS_GOODSKILL), true));
+        sc.addFailRunnable(() -> {
+            progress = Math.max(0, progress - getMaxProgress() * 0.1);
+            if (survivor.getGame().getKiller().isPresent())
+                survivor.getGame().getKiller().get().alert(new AlertReasonBuilder().withDbmPlayer(survivor).build(), survivor.getLocation());
+            for (var player : worldObject.getInteractingPlayers()) {
+                player.sendMessage(LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_FAIL, survivor.getDisplayName()));
+            }
+            try {
+                showFailedSkillCheck();
+            } catch (ImplementationException e) {
+                logger.log(Level.SEVERE, "An error occurred while showing failed skill check effect.", e);
+            }
+            setBlocked(true);
+            var toggl = survivor.getGame().createToggleable(60);
+            toggl.addRunnable(TimerEventTypeEnum.OFF, () -> this.setBlocked(false));
+            toggl.on();
+        });
+    }
+
+    protected abstract void showFailedSkillCheck() throws ImplementationException;
+
+    @EventHandler
+    public void canInteract(StartWorldObjectInteractionEvent e) {
+        if (e.getWorldObject().equals(worldObject)
+                && ((e.getDbmPlayer() instanceof Survivor s && !canSurvivorInteract(s))
+                || (e.getDbmPlayer() instanceof Killer k && (!canKillerInteract(k))))) {
+            e.setCancelled(true);
+        }
+    }
+
+    private boolean canSurvivorInteract(Survivor s) {
+        if (game.getArena().getExitGateList().stream().map(eg -> (ExitGateImpl) eg).allMatch(ExitGateImpl::isPowered)) {
+            s.sendMessage(LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_POWERED));
+            return false;
+        }
+        if (isDone()) {
+            s.sendMessage(LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_COMPLETED));
+            return false;
+        }
+        if (isBlocked()) {
+            s.sendMessage(LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_BLOCKED));
+            return false;
+        }
+        if (worldObject.getInteractingPlayers().size() >= GeneratorImpl.MAX_REPAIRING_SURVIVORS) {
+            s.sendMessage(LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_FULL));
+            return false;
+        }
+        return true;
+    }
+
+    private boolean canKillerInteract(Killer k) {
+        if (isDone()) {
+            k.sendMessage(LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_COMPLETED));
+            return false;
+        }
+        if (isRegressing()) {
+            k.sendMessage(LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_REGRESS));
+            return false;
+        } else if (isBlocked()) {
+            k.sendMessage(LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_BLOCKED));
+            return false;
+        } else if (progress <= 0) {
+            k.sendMessage(LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_NO_PROGRESS));
+            return false;
+        }
+        return true;
+    }
+
+    @EventHandler
+    public void gameStarted(GameStartedEvent e) {
+        Killer k = game.getKiller().orElse(null);
+        if (k != null) {
+            var aura = new AuraReasonBuilder().withDbmPlayer(k).withVisibility(true).build();
+            var id = worldObject.getAura().setVisibility(aura);
+            id.ifPresent(uuid -> killerAuraVisibility = uuid);
+        }
+    }
+
+    private void updateRepairMenu() {
+        int progressToGoNextSlot = getMaxProgress() / SIZE.getSize();
+        repairMenu.clear();
+        int invIndex = 0;
+        for (int i = 0; i < (int) Math.floor(progress); i++) {
+            if (i % progressToGoNextSlot == 0 && i != 0) {
+                repairMenu.setMenuItem(invIndex, new MenuItemImpl(MenuItemType.LIME_STAINED_GLASS_PANE));
+                if (invIndex < 8)
+                    invIndex++;
+            } else if (i % progressToGoNextSlot < progressToGoNextSlot * 0.35)
+                repairMenu.setMenuItem(invIndex, new MenuItemImpl(MenuItemType.RED_STAINED_GLASS_PANE));
+            else if (i % progressToGoNextSlot < progressToGoNextSlot * 0.65)
+                repairMenu.setMenuItem(invIndex, new MenuItemImpl(MenuItemType.ORANGE_STAINED_GLASS_PANE));
+            else
+                repairMenu.setMenuItem(invIndex, new MenuItemImpl(MenuItemType.YELLOW_STAINED_GLASS_PANE));
+        }
+    }
+
+    private void updateKickMenu() {
+        kickMenu.clear();
+        int filledSlots = (int) Math.round(kickProgress / MAX_KICK_PROGRESS * (SIZE.getSize() - 1));
+        for (int i = 0; i < filledSlots; i++) {
+            kickMenu.setMenuItem(i, new MenuItemImpl(MenuItemType.GREEN_STAINED_GLASS_PANE));
+        }
+    }
+
+    private double calculateHorizontalDistance(BlockCoordinate l1, BlockCoordinate l2) {
+        return Math.sqrt(Math.pow(l1.getX().doubleValue() - l2.getX().doubleValue(), 2) + Math.pow(l1.getZ().doubleValue() - l2.getZ().doubleValue(), 2));
+    }
+
+    private double calculateVerticalDistance(BlockCoordinate l1, BlockCoordinate l2) {
+        return Math.abs(l1.getY().intValue() - l2.getY().intValue());
+    }
+}

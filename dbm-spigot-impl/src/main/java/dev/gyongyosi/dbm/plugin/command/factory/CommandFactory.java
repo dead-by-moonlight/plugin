@@ -9,6 +9,7 @@ import java.util.List;
 
 public interface CommandFactory {
     Executable makeCommand(DbmPlugin plugin, String[] args, CommandSender commandSender);
+
     List<String> suggestCommands(DbmPlugin plugin, Player player, String[] args);
 
 }

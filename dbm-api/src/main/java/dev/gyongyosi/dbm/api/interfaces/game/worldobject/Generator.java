@@ -1,33 +1,38 @@
 package dev.gyongyosi.dbm.api.interfaces.game.worldobject;
 
-public interface Generator extends WorldObject{
+public interface Generator extends WorldObjectCore {
     /**
      * Starts the regression.
-     * @param amount The amount of progress subtracted before staring the regression progress.
+     *
+     * @param amount     The amount of progress subtracted before staring the regression progress.
      * @param multiplier The multiplier of the regression itself. 1 = the normal regression speed; 2 - twice as fast; 0.5 two times slower than usual...
      */
     void regressStart(double amount, double multiplier);
 
     /**
      * Regresses the Generator with the specified value.
-     * @param multiplier Subtracts this much from the Generator's progress.
+     *
+     * @param amount Subtracts this much from the Generator's progress.
      */
-    void regressProgress(double multiplier);
+    void regress(double amount);
 
     /**
      * Checks if the Generator is currently regressing.
+     *
      * @return True if it is regressing.
      */
     boolean isRegressing();
 
     /**
      * Checks if this Generator is repaired.
+     *
      * @return True if it is repaired.
      */
     boolean isDone();
 
     /**
      * Returns the maximum amount of progress.
+     *
      * @return The amount of progress needed to repair this Generator.
      */
     int getMaxProgress();
@@ -38,14 +43,16 @@ public interface Generator extends WorldObject{
     void kickSurvivors();
 
     /**
-     * Checks if this Generator is enabled and can be interacted with.
+     * Checks if this Generator is blocked by the Entity.
+     *
      * @return True if it is enabled.
      */
-    boolean isInteractable();
+    boolean isBlocked();
 
     /**
-     * Enables or disables the Generator. Disabled Generators cannot be interacted by anyone.
-     * @param isInteractable Enabled or not.
+     * Blocks or unblocks this Generator.
+     *
+     * @param isBlocked Blocked or unblocked.
      */
-    void setInteractable(boolean isInteractable);
+    void setBlocked(boolean isBlocked);
 }

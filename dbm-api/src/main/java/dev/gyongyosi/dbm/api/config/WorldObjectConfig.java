@@ -15,6 +15,7 @@ public class WorldObjectConfig extends CommonConfig {
     public String getMaterial() {
         return configMap.get("material").toString();
     }
+
     public Optional<Map<String, Object>> getDefaultArenaObjectConfig() {
         return Optional.ofNullable((Map<String, Object>) configMap.get("defaultArenaObjectConfigs"));
     }
@@ -24,7 +25,7 @@ public class WorldObjectConfig extends CommonConfig {
         if (oldMap == null)
             return new NestedLinkedHashMap();
         Map<String, Object> newMap = new NestedLinkedHashMap();
-        oldMap.forEach((k,v) -> newMap.put(getConfigName() + "." + k, v));
+        oldMap.forEach((k, v) -> newMap.put(getConfigName() + "." + k, v));
         return newMap;
     }
 }

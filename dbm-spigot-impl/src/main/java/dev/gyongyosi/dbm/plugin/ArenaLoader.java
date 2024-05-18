@@ -1,10 +1,12 @@
 package dev.gyongyosi.dbm.plugin;
 
+import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
 import dev.gyongyosi.dbm.api.interfaces.game.Arena;
 import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
 import dev.gyongyosi.dbm.plugin.game.SpigotPlayArena;
 import dev.gyongyosi.dbm.plugin.util.ArenaFileConfiguration;
+import dev.gyongyosi.dbm.plugin.util.SpigotWorldObjectRecord;
 import org.bukkit.Bukkit;
 
 import java.io.File;
@@ -17,6 +19,11 @@ public final class ArenaLoader {
 
     private static final Map<String, Map<String, Object>> arenas = new HashMap<>();
     private static final Map<String, String> arenaErrorMessageMap = new HashMap<>();
+    private static final String ARENAS_STRING = "arenas";
+
+    private ArenaLoader() {
+
+    }
 
     static void initialize(DbmPlugin main) {
         if (plugin != null) {
@@ -24,7 +31,7 @@ public final class ArenaLoader {
         }
         plugin = main;
         arenas.clear();
-        File arenaDir = new File(plugin.getDataFolder(), "arenas");
+        File arenaDir = new File(plugin.getDataFolder(), ARENAS_STRING);
         if (!arenaDir.exists())
             arenaDir.mkdir();
         for (File f : Objects.requireNonNull(arenaDir.listFiles())) {
@@ -32,11 +39,11 @@ public final class ArenaLoader {
         }
     }
 
-    public static boolean isArenaLoaded(String name){
+    public static boolean isArenaLoaded(String name) {
         return arenas.containsKey(name);
     }
 
-    public static List<String> getArenaNames(){
+    public static List<String> getArenaNames() {
         return new ArrayList<>(arenas.keySet());
     }
 
@@ -44,10 +51,10 @@ public final class ArenaLoader {
         return new ArrayList<>(arenaErrorMessageMap.entrySet());
     }
 
-    public static void reloadArena(String name){
+    public static void reloadArena(String name) {
         arenas.remove(name);
         plugin.removeGame(name);
-        File arenaDir = new File(plugin.getDataFolder(), "arenas");
+        File arenaDir = new File(plugin.getDataFolder(), ARENAS_STRING);
         for (File f : Objects.requireNonNull(arenaDir.listFiles())) {
             if (f.getName().equals(name + ".yml")) {
                 addArena(f);
@@ -65,6 +72,7 @@ public final class ArenaLoader {
             }
             try {
                 Map<String, Object> map = arenaFileConfiguration.getValues(true);
+                updateConfigs(map);
                 Arena arena = new SpigotPlayArena(plugin, map, 0);
                 arenas.put(arena.getName(), map);
                 arenaErrorMessageMap.remove(arena.getName());
@@ -75,11 +83,37 @@ public final class ArenaLoader {
         }
     }
 
+    private static void updateConfigs(Map<String, Object> map) {
+        for (var config : DeadByMoonlightAPI.getWorldObjectConfigs()) {
+            var globalConfig = config.getDefaultArenaGlobalConfig();
+            String globalConfigPrefix = "globalConfigs.";
+            for (var globalEntry : globalConfig.entrySet()) {
+                if (!map.containsKey(globalConfigPrefix + globalEntry.getKey())) {
+                    map.put(globalConfigPrefix + globalEntry.getKey(), globalEntry.getValue());
+                }
+            }
+            var objectConfigOpt = config.getDefaultArenaObjectConfig();
+            if (objectConfigOpt.isPresent()) {
+                var objectConfig = objectConfigOpt.get();
+                var records = (List<SpigotWorldObjectRecord>)map.get(config.getConfigName());
+                if (records != null) {
+                    for (var objectRecord : records) {
+                        for (var objectEntry : objectConfig.entrySet()) {
+                            if (!objectRecord.getObjectConfigs().containsKey(objectEntry.getKey())) {
+                                objectRecord.getObjectConfigs().put(objectEntry.getKey(), objectEntry.getValue());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     static boolean deleteArena(String name) {
         arenas.remove(name);
         plugin.removeGame(name);
         arenaErrorMessageMap.remove(name);
-        File arenaDir = new File(plugin.getDataFolder(), "arenas");
+        File arenaDir = new File(plugin.getDataFolder(), ARENAS_STRING);
         File arenaFile = null;
         for (File f : Objects.requireNonNull(arenaDir.listFiles())) {
             if (f.getName().equals(name + ".yml")) {

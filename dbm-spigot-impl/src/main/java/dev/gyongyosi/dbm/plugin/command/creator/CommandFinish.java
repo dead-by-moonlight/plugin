@@ -1,9 +1,10 @@
 package dev.gyongyosi.dbm.plugin.command.creator;
 
+import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.plugin.CreationSession;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import dev.gyongyosi.dbm.plugin.command.Executable;
-import dev.gyongyosi.dbm.plugin.language.LanguageHelper;
+import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -19,14 +20,13 @@ public class CommandFinish implements Executable {
 
     @Override
     public void execute(CommandSender sender) {
-        Player player = (Player)sender;
+        Player player = (Player) sender;
         Optional<CreationSession> creationSession = plugin.getCreationSession(player.getUniqueId());
-        if (!creationSession.isPresent()){
-            sender.sendMessage(LanguageHelper.getString("core.commands.notCreating"));
-        }
-        else {
+        if (creationSession.isEmpty()) {
+            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_NOTCREATING));
+        } else {
             creationSession.get().leavePlayer(player.getUniqueId());
-            sender.sendMessage(LanguageHelper.getString("core.commands.leftCreating"));
+            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LEFTCREATING));
         }
     }
 }

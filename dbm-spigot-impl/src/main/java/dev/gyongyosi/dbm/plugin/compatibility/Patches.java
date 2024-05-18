@@ -3,13 +3,13 @@ package dev.gyongyosi.dbm.plugin.compatibility;
 import java.util.List;
 
 public class Patches {
-    private List<Patch> patches;
+    private List<Patch> patchList;
 
-    public List<Patch> getPatches() {
-        return patches;
+    public List<Patch> getPatchList() {
+        return patchList;
     }
 
-    public void setPatches(List<Patch> patches) {
-        this.patches = patches;
+    public void setPatchList(List<Patch> patchList) {
+        this.patchList = patchList;
     }
 }

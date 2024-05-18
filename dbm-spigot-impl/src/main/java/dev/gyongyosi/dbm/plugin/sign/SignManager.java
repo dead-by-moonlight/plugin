@@ -14,6 +14,7 @@ import org.bukkit.scheduler.BukkitTask;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public final class SignManager extends Thread {
@@ -25,20 +26,20 @@ public final class SignManager extends Thread {
     private ArrayList<Sign> signs;
     private final BukkitTask task;
 
-    public static SignManager getInstance(DbmPlugin plugin){
+    public static SignManager getInstance(DbmPlugin plugin) {
         if (instance == null)
             SignManager.instance = new SignManager(plugin);
         return SignManager.instance;
     }
 
-    public static void reset(){
+    public static void reset() {
         if (SignManager.instance != null) {
             SignManager.instance.task.cancel();
             SignManager.instance = null;
         }
     }
 
-    private SignManager(DbmPlugin plugin){
+    private SignManager(DbmPlugin plugin) {
         this.plugin = plugin;
         task = Bukkit.getScheduler().runTaskTimer(plugin, this, 0, 20);
         file = new File(plugin.getDataFolder(), "signs.yml");
@@ -50,13 +51,13 @@ public final class SignManager extends Thread {
             }
         }
         configuration = YamlConfiguration.loadConfiguration(file);
-        signs = (ArrayList<Sign>)configuration.get("signs");
+        signs = (ArrayList<Sign>) configuration.get("signs");
         if (signs == null)
             signs = new ArrayList<>();
         signs.forEach(s -> s.setPlugin(plugin));
 
         // Was the Minecraft world loaded in by Spigot?
-        for (Sign sign : new ArrayList<>(signs)){
+        for (Sign sign : new ArrayList<>(signs)) {
             if (sign.getLocation().getWorld() == null) {
                 plugin.getLogger().severe("There is supposed to be a Join Sign at 'x:" + sign.getLocation().getBlockX() +
                         "; y:" + sign.getLocation().getBlockY() +
@@ -67,17 +68,17 @@ public final class SignManager extends Thread {
         }
     }
 
-    public ArrayList<Sign> getSigns(){
+    public List<Sign> getSigns() {
         return new ArrayList<>(signs);
     }
 
-    public void add(Block sign, String arenaname){
+    public void add(Block sign, String arenaname) {
         Location location = sign.getLocation();
         signs.add(new Sign(plugin, ConvertUtil.toBlockCoordinate(location.getBlock()), arenaname));
         updateConfig();
     }
 
-    private void updateConfig(){
+    private void updateConfig() {
         configuration.set("signs", signs);
         try {
             configuration.save(file);
@@ -86,11 +87,11 @@ public final class SignManager extends Thread {
         }
     }
 
-    public Optional<Sign> getSign(Block signBlock){
+    public Optional<Sign> getSign(Block signBlock) {
         if (signs.isEmpty())
             return Optional.empty();
         int i = 0;
-        while (i < signs.size() && !signs.get(i).getLocation().equals(signBlock.getLocation())){
+        while (i < signs.size() && !signs.get(i).getLocation().equals(signBlock.getLocation())) {
             i++;
         }
         if (i < signs.size())
@@ -98,18 +99,17 @@ public final class SignManager extends Thread {
         return Optional.empty();
     }
 
-    public boolean isSign(Block signBlock){
+    public boolean isSign(Block signBlock) {
         return getSign(signBlock).isPresent();
     }
 
-    public boolean hasSignOnIt(Block attached){
-        for (Sign sign : getSigns()){
+    public boolean hasSignOnIt(Block attached) {
+        for (Sign sign : getSigns()) {
             Block block = sign.getLocation().getBlock();
             if (block.getBlockData() instanceof org.bukkit.block.data.type.Sign) {
                 if (attached.getLocation().clone().add(0, 1, 0).equals(block.getLocation()))
                     return true;
-            }
-            else if (block.getBlockData() instanceof WallSign s){
+            } else if (block.getBlockData() instanceof WallSign s) {
                 BlockFace attach = s.getFacing().getOppositeFace();
                 Block blockAttached = block.getRelative(attach);
                 if (blockAttached.getLocation().equals(attached.getLocation()))
@@ -119,7 +119,7 @@ public final class SignManager extends Thread {
         return false;
     }
 
-    public boolean remove(Block signBlock){
+    public boolean remove(Block signBlock) {
         Optional<Sign> optional = getSign(signBlock);
         optional.ifPresent(sign -> signs.remove(sign));
         updateConfig();
@@ -128,15 +128,14 @@ public final class SignManager extends Thread {
 
     @Override
     public void run() {
-        if (signs != null){
-            ArrayList<Sign> signs = getSigns();
-            for (Sign sign : signs){
+        if (signs != null) {
+            List<Sign> signsList = getSigns();
+            for (Sign sign : signsList) {
                 Block signB = sign.getLocation().getBlock();
                 if (signB.getBlockData() instanceof org.bukkit.block.data.type.Sign || signB.getBlockData() instanceof WallSign) {
                     org.bukkit.block.Sign s = (org.bukkit.block.Sign) signB.getState();
                     sign.updateSign(s);
-                }
-                else
+                } else
                     remove(signB);
             }
         }

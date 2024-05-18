@@ -1,9 +1,10 @@
 package dev.gyongyosi.dbm.plugin.command.creator;
 
+import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.plugin.CreationSession;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import dev.gyongyosi.dbm.plugin.command.Executable;
-import dev.gyongyosi.dbm.plugin.language.LanguageHelper;
+import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -36,10 +37,9 @@ public class CommandSet implements Executable {
     public void execute(CommandSender sender) {
         Player player = (Player) sender;
         Optional<CreationSession> creationSession = plugin.getCreationSession(player.getUniqueId());
-        if (creationSession.isEmpty()){
-            sender.sendMessage(LanguageHelper.getString("core.commands.notCreating"));
-        }
-        else {
+        if (creationSession.isEmpty()) {
+            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_NOTCREATING));
+        } else {
             if (Boolean.TRUE.equals(isGlobal)) {
                 creationSession.get().setVariable(player, key, value);
             } else if (Boolean.FALSE.equals(isGlobal)) {

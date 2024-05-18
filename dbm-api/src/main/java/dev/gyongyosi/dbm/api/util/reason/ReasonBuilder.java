@@ -1,18 +1,18 @@
 package dev.gyongyosi.dbm.api.util.reason;
 
-import dev.gyongyosi.dbm.api.interfaces.game.GameComponent;
-import dev.gyongyosi.dbm.api.interfaces.game.Item;
-import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
-import dev.gyongyosi.dbm.api.interfaces.perk.Perk;
-import dev.gyongyosi.dbm.api.interfaces.player.DbmPlayer;
-import dev.gyongyosi.dbm.api.interfaces.player.StatusEffect;
+import dev.gyongyosi.dbm.api.interfaces.game.gamecomponent.GameComponentCore;
+import dev.gyongyosi.dbm.api.interfaces.game.item.Item;
+import dev.gyongyosi.dbm.api.interfaces.game.perk.PerkCore;
+import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
+import dev.gyongyosi.dbm.api.interfaces.game.player.StatusEffect;
+import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
 
 public class ReasonBuilder {
     private DbmPlayer dbmPlayer;
-    private WorldObject worldObject;
-    private Perk perk;
-    private GameComponent gameComponent;
+    private WorldObjectCore worldObjectCore;
+    private PerkCore perkCore;
+    private GameComponentCore gameComponentCore;
     private Item item;
     private BlockCoordinate block;
     private StatusEffect statusEffect;
@@ -24,22 +24,23 @@ public class ReasonBuilder {
 
     /**
      * Sets the World Object field to the parameter. Also sets the block field to null.
-     * @param worldObject The World Object which caused the stun.
+     *
+     * @param worldObjectCore The World Object which caused the stun.
      * @return The StunReasonBuilder for further modifications.
      */
-    public ReasonBuilder withWorldObject(WorldObject worldObject) {
-        this.worldObject = worldObject;
+    public ReasonBuilder withWorldObject(WorldObjectCore worldObjectCore) {
+        this.worldObjectCore = worldObjectCore;
         this.block = null;
         return this;
     }
 
-    public ReasonBuilder withPerk(Perk perk) {
-        this.perk = perk;
+    public ReasonBuilder withPerk(PerkCore perkCore) {
+        this.perkCore = perkCore;
         return this;
     }
 
-    public ReasonBuilder withGameComponent(GameComponent gameComponent) {
-        this.gameComponent = gameComponent;
+    public ReasonBuilder withGameComponent(GameComponentCore gameComponentCore) {
+        this.gameComponentCore = gameComponentCore;
         return this;
     }
 
@@ -50,21 +51,23 @@ public class ReasonBuilder {
 
     /**
      * Sets the BlockCoordinate field to the parameter. Also sets the WorldObject field to null.
+     *
      * @param blockCoordinate The BlockCoordinate which caused the stun.
      * @return The StunReasonBuilder for further modifications.
      */
     public ReasonBuilder withBlock(BlockCoordinate blockCoordinate) {
         this.block = blockCoordinate;
-        this.worldObject = null;
+        this.worldObjectCore = null;
         return this;
     }
 
     /**
      * Sets the Status Effect field to the parameter.
+     *
      * @param statusEffect The Status Effect which caused the stun.
      * @return The StunReasonBuilder for further modifications.
      */
-    public ReasonBuilder withStatusEffect(StatusEffect statusEffect){
+    public ReasonBuilder withStatusEffect(StatusEffect statusEffect) {
         this.statusEffect = statusEffect;
         return this;
     }
@@ -73,28 +76,28 @@ public class ReasonBuilder {
         return dbmPlayer;
     }
 
-    public WorldObject getWorldObject() {
-        return worldObject;
+    public WorldObjectCore getWorldObject() {
+        return worldObjectCore;
     }
 
-    public void setWorldObject(WorldObject worldObject) {
-        this.worldObject = worldObject;
+    public void setWorldObject(WorldObjectCore worldObjectCore) {
+        this.worldObjectCore = worldObjectCore;
     }
 
-    public Perk getPerk() {
-        return perk;
+    public PerkCore getPerk() {
+        return perkCore;
     }
 
-    public void setPerk(Perk perk) {
-        this.perk = perk;
+    public void setPerk(PerkCore perkCore) {
+        this.perkCore = perkCore;
     }
 
-    public GameComponent getGameComponent() {
-        return gameComponent;
+    public GameComponentCore getGameComponent() {
+        return gameComponentCore;
     }
 
-    public void setGameComponent(GameComponent gameComponent) {
-        this.gameComponent = gameComponent;
+    public void setGameComponent(GameComponentCore gameComponentCore) {
+        this.gameComponentCore = gameComponentCore;
     }
 
     public Item getItem() {
@@ -124,6 +127,7 @@ public class ReasonBuilder {
 
     /**
      * Creates the Stun Reason object with the provided fields.
+     *
      * @return The Stun Reason object.
      */
     public Reason build() {

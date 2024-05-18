@@ -2,7 +2,7 @@ package dev.gyongyosi.dbm.api.util;
 
 import java.util.Objects;
 
-public class BlockCoordinate extends Point3D{
+public class BlockCoordinate extends Point3D {
     private final String worldName;
     private final int faceX;
     private final int faceY;
@@ -38,6 +38,10 @@ public class BlockCoordinate extends Point3D{
         return faceAttached;
     }
 
+    public final Position toPosition() {
+        return new Position(worldName, getX().doubleValue() + 0.5, getY().doubleValue(), getZ().doubleValue() + 0.5, 0, 0);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -50,7 +54,17 @@ public class BlockCoordinate extends Point3D{
         return Objects.hash(worldName, getX(), getY(), getZ());
     }
 
-    public final Position toPosition() {
-        return new Position(worldName, getX().doubleValue() + 0.5, getY().doubleValue(), getZ().doubleValue() + 0.5, 0, 0);
+    @Override
+    public String toString() {
+        return "BlockCoordinate{" +
+                "x=" + getX() + '\'' +
+                "y=" + getY() + '\'' +
+                "z=" + getZ() + '\'' +
+                "worldName='" + worldName + '\'' +
+                ", faceX=" + faceX +
+                ", faceY=" + faceY +
+                ", faceZ=" + faceZ +
+                ", faceAttached='" + faceAttached + '\'' +
+                '}';
     }
 }

@@ -3,8 +3,6 @@ package dev.gyongyosi.dbm.api.config;
 import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.Generator;
 import dev.gyongyosi.dbm.api.interfaces.language.LanguageFile;
-import dev.gyongyosi.dbm.api.interfaces.player.DbmPlayer;
-import dev.gyongyosi.dbm.api.interfaces.player.Survivor;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -12,13 +10,12 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.logging.Logger;
 
-public class CreateComponentOwnerTest {
+class CreateComponentOwnerTest {
 
     @Test
-    public void test() {
+    void test() {
         Logger logger = Logger.getLogger(CreateComponentOwnerTest.class.getName());
         LanguageFile lf = new LanguageFileImpl();
         Map<String, Object> woMap = Map.of(
@@ -75,7 +72,7 @@ public class CreateComponentOwnerTest {
         }
 
         @Override
-        public void regressProgress(double multiplier) {
+        public void regress(double amount) {
 
         }
 
@@ -100,23 +97,14 @@ public class CreateComponentOwnerTest {
         }
 
         @Override
-        public boolean isInteractable() {
+        public boolean isBlocked() {
             return false;
         }
 
         @Override
-        public void setInteractable(boolean isInteractable) {
+        public void setBlocked(boolean isBlocked) {
 
         }
 
-        @Override
-        public Set<Survivor> getSurvivors() {
-            return null;
-        }
-
-        @Override
-        public void startInteraction(DbmPlayer player) {
-
-        }
     }
 }

@@ -1,7 +1,10 @@
 package dev.gyongyosi.dbm.api.interfaces.game;
 
+import dev.gyongyosi.dbm.api.interfaces.game.worldobject.Interactable;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
+import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
+import dev.gyongyosi.dbm.api.util.Position;
 
 import java.util.List;
 import java.util.Optional;
@@ -9,15 +12,34 @@ import java.util.Optional;
 
 public interface Arena {
     Optional<BlockCoordinate> getLobbyCoordinate();
+
     BlockCoordinate getKillerSpawnpoint();
-    List<BlockCoordinate> getSurvivorSpawnpoints();
-    Optional<WorldObject> getWorldObject(BlockCoordinate coordinate);
+
+    List<BlockCoordinate> getSurvivorSpawnpointList();
+
+    List<ExitGate> getExitGateList();
+
+    List<Hook> getHookList();
+
+    List<Hook> getAvailableHooks(Position p);
+
+    <T extends WorldObjectCore> Optional<WorldObject<T>> getWorldObject(BlockCoordinate coordinate, Class<T> type);
+
+    Optional<Interactable> getInteractable(BlockCoordinate coordinate);
+
+    List<WorldObject<WorldObjectCore>> getWorldObjectList();
+
+    <T extends WorldObjectCore> List<WorldObject<T>> getWorldObjectsOfType(Class<T> type);
+
     String getName();
+
     String getWorldName();
-    Object getArenaSetting(String path);
+
     int getMinimumSurvivorAmount();
+
     int getMaximumSurvivorAmount();
+
     default int getMaxPlayerAmount() {
-        return getSurvivorSpawnpoints().size() + 1;
+        return getSurvivorSpawnpointList().size() + 1;
     }
 }

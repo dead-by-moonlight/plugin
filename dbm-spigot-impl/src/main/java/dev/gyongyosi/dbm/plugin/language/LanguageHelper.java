@@ -2,31 +2,19 @@ package dev.gyongyosi.dbm.plugin.language;
 
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
-import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.List;
-import java.util.Optional;
 
 public class LanguageHelper {
+    private static final String PRIMARY = "primary";
+    private static final String SECONDARY = "secondary";
+    private static final String ENGLISH = "english";
 
-    public static String getString(String path) {
-        Optional<String> string = LanguageManager.getString(path);
-        if (string.isPresent())
-            return string.get();
-        Bukkit.getLogger().warning("Text was not found in neither languages: " + path);
-        return "<Text not found>";
-    }
+    private LanguageHelper() {
 
-    public static List<String> getStringList(String path) {
-        Optional<List<String>> string = LanguageManager.getStringList(path);
-        if (string.isPresent())
-            return string.get();
-        Bukkit.getLogger().warning("Text list was not found in neither languages: " + path);
-        return List.of("<Text not found>");
     }
 
     /***
@@ -34,7 +22,7 @@ public class LanguageHelper {
      * @param plugin Your JavaPlugin instance.
      * @param resourcePath The text file's path within the .jar file.
      */
-    public static void updateTextsYaml(JavaPlugin plugin, String resourcePath){
+    public static void updateTextsYaml(JavaPlugin plugin, String resourcePath) {
         plugin.saveResource(resourcePath, true);
         new File(plugin.getDataFolder(), "config").mkdirs();
         LanguageHelper.updateTexts(plugin, YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder() + "/" + resourcePath)));
@@ -46,7 +34,7 @@ public class LanguageHelper {
         YamlConfiguration currentConfig = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder() + "/language/english.yml"));
         for (String key : newConfig.getKeys(false))
             currentConfig.set(key, null);
-        for (String key : newConfig.getKeys(true)){
+        for (String key : newConfig.getKeys(true)) {
             currentConfig.set(key, newConfig.get(key));
         }
         try {
@@ -68,19 +56,17 @@ public class LanguageHelper {
         }
         YamlConfiguration lang = YamlConfiguration.loadConfiguration(file);
         String primary, secondary;
-        if(lang.contains("primary")) {
-            primary = lang.getString("primary");
+        if (lang.contains(PRIMARY)) {
+            primary = lang.getString(PRIMARY);
+        } else {
+            lang.set(PRIMARY, ENGLISH);
+            primary = ENGLISH;
         }
-        else {
-            lang.set("primary", "english");
-            primary = "english";
-        }
-        if (lang.contains("secondary")) {
-            secondary = lang.getString("secondary");
-        }
-        else {
-            lang.set("secondary", "english");
-            secondary = "english";
+        if (lang.contains(SECONDARY)) {
+            secondary = lang.getString(SECONDARY);
+        } else {
+            lang.set(SECONDARY, ENGLISH);
+            secondary = ENGLISH;
         }
         LanguageManager.setPrimary(primary);
         LanguageManager.setSecondary(secondary);

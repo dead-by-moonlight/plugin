@@ -1,11 +1,9 @@
 package dev.gyongyosi.dbm.plugin.command;
 
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
-import dev.gyongyosi.dbm.plugin.command.factory.AdminCommandFactory;
-import dev.gyongyosi.dbm.plugin.command.factory.CommandFactory;
-import dev.gyongyosi.dbm.plugin.command.factory.CreatorCommandFactory;
-import dev.gyongyosi.dbm.plugin.command.factory.PlayerCommandFactory;
+import dev.gyongyosi.dbm.plugin.command.factory.*;
 import dev.gyongyosi.dbm.plugin.command.player.CommandHelp;
+import dev.gyongyosi.dbm.plugin.util.ClassManager;
 import dev.gyongyosi.dbm.plugin.util.PermissionManager;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -24,7 +22,13 @@ public class CommandManager implements CommandExecutor, TabCompleter {
         this.plugin = plugin;
         factoryMap.put("admin", new AdminCommandFactory());
         factoryMap.put("creator", new CreatorCommandFactory());
+        if (ClassManager.isClassLoaded("dev.gyongyosi.dbm.plugin.command.factory.TestCommandFactory")) {
+            factoryMap.put("test", new TestCommandFactory());
+            plugin.getLogger().info("Debug commands are enabled!");
+        }
+
     }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player)) {
@@ -51,8 +55,8 @@ public class CommandManager implements CommandExecutor, TabCompleter {
                 list.addAll(permissions);
             }
             ArrayList<String> list2 = new ArrayList<>(list);
-            for (String st : list2){
-                if (!st.toLowerCase().startsWith(args[args.length - 1].toLowerCase())){
+            for (String st : list2) {
+                if (!st.toLowerCase().startsWith(args[args.length - 1].toLowerCase())) {
                     list.remove(st);
                 }
             }
@@ -62,10 +66,12 @@ public class CommandManager implements CommandExecutor, TabCompleter {
         return new ArrayList<>();
     }
 
-    private CommandFactory getCommandFactory(Command c, String[] s){
+    private CommandFactory getCommandFactory(Command c, String[] s) {
         if (c.getName().equalsIgnoreCase("dbm") && s.length > 0 && factoryMap.containsKey(s[0])) {
             return factoryMap.get(s[0]);
         }
         return new PlayerCommandFactory();
     }
+
+
 }

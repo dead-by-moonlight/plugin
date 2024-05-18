@@ -1,5 +1,7 @@
 package dev.gyongyosi.dbm.api.util;
 
+import dev.gyongyosi.dbm.api.exception.ConfigException;
+
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +29,7 @@ public class ConfigLoader<T> {
         for (String key : rootKeys) {
             Map<String, Object> objectConfig;
             if (config.get(key) instanceof Map m) {
-                objectConfig = (Map<String, Object>) m;
+                objectConfig = m;
             } else {
                 objectConfig = new NestedLinkedHashMap();
                 config.keySet().stream()
@@ -39,9 +41,9 @@ public class ConfigLoader<T> {
                 configs.add(clazz.getConstructor(String.class, Map.class).newInstance(key, objectConfig));
             } catch (InstantiationException | IllegalAccessException |
                      NoSuchMethodException e) {
-                throw new RuntimeException(e);
+                throw new IllegalArgumentException(e);
             } catch (InvocationTargetException e) {
-                throw new IllegalStateException("Could not initialize the configuration class. Please make sure the configuration file contains every required field.", e);
+                throw new ConfigException("Could not initialize the configuration class. Please make sure the configuration file contains every required field.", e);
             }
         }
         return configs;

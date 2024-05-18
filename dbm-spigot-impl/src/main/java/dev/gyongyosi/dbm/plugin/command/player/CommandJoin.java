@@ -1,13 +1,13 @@
 package dev.gyongyosi.dbm.plugin.command.player;
 
-import dev.gyongyosi.dbm.api.interfaces.game.Arena;
 import dev.gyongyosi.dbm.api.interfaces.game.Game;
+import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.plugin.ArenaLoader;
 import dev.gyongyosi.dbm.plugin.CreationSession;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import dev.gyongyosi.dbm.plugin.command.Executable;
 import dev.gyongyosi.dbm.plugin.game.SpigotGame;
-import dev.gyongyosi.dbm.plugin.language.LanguageHelper;
+import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.plugin.util.PermissionManager;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
@@ -29,27 +29,27 @@ public class CommandJoin implements Executable {
 
     @Override
     public void execute(CommandSender sender) {
-        Player p = (Player)sender;
+        Player p = (Player) sender;
         if (!PermissionManager.hasPlayerPermissions(p)) {
-            p.sendMessage(LanguageHelper.getString("core.commands.permission"));
+            p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
             return;
         }
         if (game != null) {
-            sender.sendMessage(LanguageHelper.getString("core.commands.inGame"));
+            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_NOTINGAME));
             return;
         }
         if (!ArenaLoader.isArenaLoaded(arenaName)) {
             Optional<CreationSession> optionalCreationSession = dbmPlugin.getCreationSession(arenaName);
             if (optionalCreationSession.isPresent()) {
-                sender.sendMessage(LanguageHelper.getString("core.commands.arenaUnderConstruction"));
+                sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_EDITING));
                 return;
             }
             String error = ArenaLoader.getErrorMessage(arenaName);
             if (error != null) {
-                sender.sendMessage(LanguageHelper.getString("core.commands.arenaError")+ "\n" + ChatColor.RED + error);
+                sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_ERROR) + "\n" + ChatColor.RED + error);
                 return;
             }
-            sender.sendMessage(LanguageHelper.getString("core.commands.arenaNotFound"));
+            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_NOTFOUND));
         } else {
             Optional<SpigotGame> optionalGame = dbmPlugin.getGame(arenaName);
             optionalGame.ifPresent(spigotGame -> spigotGame.joinGame(p));

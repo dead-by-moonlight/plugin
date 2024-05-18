@@ -10,6 +10,7 @@ public enum MessageFormatEnum {
     ;
 
     private final String code;
+
     MessageFormatEnum(String code) {
         this.code = code;
     }

@@ -10,6 +10,7 @@ public class NestedLinkedHashMap implements Map<String, Object> {
     public NestedLinkedHashMap() {
         this('.');
     }
+
     public NestedLinkedHashMap(char splitChar) {
         this.splitChar = splitChar;
     }
@@ -148,7 +149,7 @@ public class NestedLinkedHashMap implements Map<String, Object> {
                 .map(k -> key == null ? k : key + "." + k)
                 .collect(Collectors.toSet());
         Set<String> mapKeys = new HashSet<>();
-        for(String k : new HashSet<>(keys)) {
+        for (String k : new HashSet<>(keys)) {
             Object o = get(k);
             if (o instanceof Map) {
                 keys.addAll(getKeysInMap(key == null ? k : key + "." + k));
@@ -183,7 +184,7 @@ public class NestedLinkedHashMap implements Map<String, Object> {
                 .anyMatch(m -> containsValue(m, value));
     }
 
-    private static class Entry implements Map.Entry<String, Object>{
+    private static class Entry implements Map.Entry<String, Object> {
         private final String key;
         private Object value;
 

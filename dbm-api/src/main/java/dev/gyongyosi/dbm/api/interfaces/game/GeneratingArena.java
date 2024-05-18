@@ -13,6 +13,8 @@ import java.util.Stack;
  */
 public interface GeneratingArena {
     BlockCoordinate getKillerSpawnpoint();
+
     List<BlockCoordinate> getSurvivorSpawnpoints();
+
     Map<WorldObjectConfig, Stack<WorldObjectRecord>> getWorldObjectConfigs();
 }

@@ -1,0 +1,215 @@
+package dev.gyongyosi.dbm.main.game;
+
+import dev.gyongyosi.dbm.api.interfaces.game.SkillCheck;
+import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
+import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
+import dev.gyongyosi.dbm.api.language.LanguageManager;
+import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
+import dev.gyongyosi.dbm.api.util.TimerEventTypeEnum;
+import dev.gyongyosi.dbm.api.util.menu.MenuItemType;
+import dev.gyongyosi.dbm.api.util.menu.MenuSizeEnum;
+import dev.gyongyosi.dbm.api.util.reason.AlertReasonBuilder;
+import dev.gyongyosi.dbm.api.util.skillcheck.SkillCheckSpeedEnum;
+import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
+import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
+import dev.gyongyosi.dbm.main.game.menu.MenuProcessImpl;
+import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
+import dev.gyongyosi.dbm.main.util.Cache;
+
+import java.util.*;
+
+public abstract class SkillCheckImpl implements SkillCheck {
+    private final UUID uuid;
+    private final long delay;
+    private final int goodSize;
+    private final Toggleable skillCheckTimer;
+    private boolean started = false;
+    private boolean finished = false;
+    private final int greatPos;
+    protected int cursorPos = -1;
+    private final List<Runnable> greatRunnableList = new ArrayList<>();
+    private final List<Runnable> goodRunnableList = new ArrayList<>();
+    private final List<Runnable> failRunnableList = new ArrayList<>();
+    protected final List<Integer> indexes = new ArrayList<>();
+    protected final MenuImpl menuImpl;
+    protected final MenuProcessImpl menuProcessImpl;
+    protected final Map<Integer, MenuItemType> menuItemTypeMap = new HashMap<>();
+    private int elapsedTicks = 0;
+
+    protected SkillCheckImpl(UUID uuid, int goodSize, SkillCheckSpeedEnum speed, Toggleable skillCheckTimer) {
+        this.uuid = uuid;
+        this.goodSize = goodSize;
+        this.delay = speed.getDelay();
+        this.skillCheckTimer = skillCheckTimer;
+        this.skillCheckTimer.addRunnable(TimerEventTypeEnum.TICK, this::timerTick);
+
+        menuImpl = new MenuImpl(MenuSizeEnum.CHEST.getSize(), LanguageManager.getString(LanguageTextEnum.SKILLCHECK_SKILLCHECK));
+        menuProcessImpl = new MenuProcessImpl(menuImpl, s -> end(false));
+
+        initIndexes();
+        greatPos = new Random().nextInt(indexes.size() - (3 + goodSize)) + 3;
+
+        failRunnableList.add(() -> Cache.getPlayer(uuid).ifPresent(
+                p -> p.getGame().getKiller().ifPresent(
+                        k -> k.alert(new AlertReasonBuilder().withSkillCheckFail().withDbmPlayer(p).build(), p.getLocation())
+                )
+        ));
+        init();
+    }
+
+    private void initIndexes() {
+        for (int i = 4; i <= 6; i++) {
+            indexes.add(i);
+        }
+        indexes.add(15);
+        for (int i = 24; i >= 20; i--) {
+            indexes.add(i);
+        }
+        indexes.add(11);
+        for (int i = 2; i < 4; i++) {
+            indexes.add(i);
+        }
+    }
+
+    private void init() {
+        for (int i = 0; i < indexes.size(); i++) {
+            menuItemTypeMap.put(i, MenuItemType.WHITE_WOOL);
+        }
+        menuItemTypeMap.put(getGreatPos(), MenuItemType.LIME_WOOL);
+        for (int i = getGreatPos() + 1; i <= getGreatPos() + getGoodSize(); i++) {
+            menuItemTypeMap.put(i, MenuItemType.GREEN_WOOL);
+        }
+
+        menuImpl.setMenuItem(13, createItem(MenuItemType.GRAY_WOOL));
+    }
+
+    protected MenuItemImpl createItem(MenuItemType type) {
+        var menuItem = new MenuItemImpl(type);
+        String name = switch (type) {
+            case GREEN_WOOL -> LanguageManager.getString(LanguageTextEnum.SKILLCHECK_GOOD);
+            case LIME_WOOL -> LanguageManager.getString(LanguageTextEnum.SKILLCHECK_GREAT);
+            case RED_WOOL -> LanguageManager.getString(LanguageTextEnum.SKILLCHECK_CLICK);
+            case BLACK_WOOL -> LanguageManager.getString(LanguageTextEnum.SKILLCHECK_CURSOR);
+            case WHITE_WOOL -> LanguageManager.getString(LanguageTextEnum.SKILLCHECK_FAIL);
+            case GRAY_WOOL -> LanguageManager.getString(LanguageTextEnum.SKILLCHECK_WARNING);
+            default -> "";
+        };
+        menuItem.setTitle(name);
+        return menuItem;
+    }
+
+    @Override
+    public boolean getStarted() {
+        return started;
+    }
+
+    @Override
+    public boolean getFinished() {
+        return finished;
+    }
+
+    @Override
+    public void addGreatRunnable(Runnable runnable) {
+        greatRunnableList.add(runnable);
+    }
+
+    @Override
+    public void addGoodRunnable(Runnable runnable) {
+        goodRunnableList.add(runnable);
+    }
+
+    @Override
+    public void addFailRunnable(Runnable runnable) {
+        failRunnableList.add(runnable);
+    }
+
+    @Override
+    public void stop() {
+        closeInventory();
+    }
+
+    protected void start() {
+        started = true;
+        skillCheckTimer.on();
+        var opt = Cache.getPlayer(uuid);
+        opt.ifPresent(dbmPlayer -> dbmPlayer.getMenuManager().addProcess(menuProcessImpl));
+    }
+
+    private void createInventory() {
+        for (int i = 0; i < indexes.size(); i++) {
+            menuImpl.setMenuItem(indexes.get(i), createItem(menuItemTypeMap.get(i)));
+        }
+        menuImpl.setMenuItem(13, createItem(MenuItemType.RED_WOOL));
+    }
+
+    private void timerTick() {
+        if (elapsedTicks == 5) {
+            createInventory();
+        } else if (elapsedTicks > 5) {
+            if (cursorPos != -1) {
+                menuImpl.setMenuItem(indexes.get(cursorPos), createItem(menuItemTypeMap.get(cursorPos)));
+            }
+            cursorPos++;
+            if (cursorPos == indexes.size() || cursorPos == getGoodEnd() + 1) {
+                end(false);
+            } else
+                menuImpl.setMenuItem(indexes.get(cursorPos), createItem(MenuItemType.BLACK_WOOL));
+        }
+        elapsedTicks++;
+    }
+
+    public void end(boolean clicked) {
+        if (started) {
+            finished = true;
+            skillCheckTimer.off();
+            closeInventory();
+            if (!clicked) {
+                executeRunnables(failRunnableList);
+                return;
+            }
+            if (cursorPos == greatPos) {
+                executeRunnables(greatRunnableList);
+            } else if (cursorPos <= greatPos + goodSize + 1 && cursorPos > greatPos)
+                executeRunnables(goodRunnableList);
+            else
+                executeRunnables(failRunnableList);
+            var opt = Cache.getPlayer(getUuid());
+            if (opt.isPresent() && opt.get() instanceof SurvivorImpl s) {
+                s.resetSkillCheck();
+            }
+        }
+    }
+
+    private void closeInventory() {
+        var opt = Cache.getPlayer(getUuid());
+        if (opt.isPresent()) {
+            DbmPlayer dbmPlayer = opt.get();
+            dbmPlayer.getMenuManager().removeProcess(menuProcessImpl);
+            if (dbmPlayer instanceof SurvivorImpl s) {
+                s.resetSkillCheck();
+            } else throw new IllegalStateException("Somehow DbmPlayer is not SurvivorImpl");
+        } else throw new IllegalStateException("Player was not found in the cache");
+    }
+
+    protected abstract void executeRunnables(List<Runnable> runnables);
+
+    protected int getGreatPos() {
+        return greatPos;
+    }
+
+    protected int getGoodSize() {
+        return goodSize;
+    }
+
+    protected int getGoodEnd() {
+        return getGreatPos() + getGoodSize() + 1;
+    }
+
+    protected UUID getUuid() {
+        return uuid;
+    }
+
+    protected long getDelay() {
+        return delay;
+    }
+}

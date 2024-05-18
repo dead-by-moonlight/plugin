@@ -1,11 +1,11 @@
 package dev.gyongyosi.dbm.api.util.reason;
 
-import dev.gyongyosi.dbm.api.interfaces.game.GameComponent;
-import dev.gyongyosi.dbm.api.interfaces.game.Item;
-import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
-import dev.gyongyosi.dbm.api.interfaces.perk.Perk;
-import dev.gyongyosi.dbm.api.interfaces.player.DbmPlayer;
-import dev.gyongyosi.dbm.api.interfaces.player.StatusEffect;
+import dev.gyongyosi.dbm.api.interfaces.game.gamecomponent.GameComponentCore;
+import dev.gyongyosi.dbm.api.interfaces.game.item.Item;
+import dev.gyongyosi.dbm.api.interfaces.game.perk.PerkCore;
+import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
+import dev.gyongyosi.dbm.api.interfaces.game.player.StatusEffect;
+import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
 
 public class AlertReasonBuilder extends ReasonBuilder {
@@ -13,6 +13,7 @@ public class AlertReasonBuilder extends ReasonBuilder {
     private boolean palletDrop = false;
     private boolean fastVault = false;
     private boolean skillCheckFail = false;
+    private boolean generatorCompleted = false;
 
     public AlertReasonBuilder withPalletDrop() {
         palletDrop = true;
@@ -29,18 +30,26 @@ public class AlertReasonBuilder extends ReasonBuilder {
         return this;
     }
 
-    public boolean isPalletDrop() {
+    public AlertReasonBuilder withGeneratorCompleted() {
+        generatorCompleted = true;
+        return this;
+    }
+
+    boolean isPalletDrop() {
         return palletDrop;
     }
 
-    public boolean isFastVault() {
+    boolean isFastVault() {
         return fastVault;
     }
 
-    public boolean isSkillCheckFail() {
+    boolean isSkillCheckFail() {
         return skillCheckFail;
     }
 
+    boolean isGeneratorCompleted() {
+        return generatorCompleted;
+    }
 
     @Override
     public AlertReasonBuilder withDbmPlayer(DbmPlayer dbmPlayer) {
@@ -49,20 +58,20 @@ public class AlertReasonBuilder extends ReasonBuilder {
     }
 
     @Override
-    public AlertReasonBuilder withWorldObject(WorldObject worldObject) {
-        super.withWorldObject(worldObject);
+    public AlertReasonBuilder withWorldObject(WorldObjectCore worldObjectCore) {
+        super.withWorldObject(worldObjectCore);
         return this;
     }
 
     @Override
-    public AlertReasonBuilder withPerk(Perk perk) {
-        super.withPerk(perk);
+    public AlertReasonBuilder withPerk(PerkCore perkCore) {
+        super.withPerk(perkCore);
         return this;
     }
 
     @Override
-    public AlertReasonBuilder withGameComponent(GameComponent gameComponent) {
-        super.withGameComponent(gameComponent);
+    public AlertReasonBuilder withGameComponent(GameComponentCore gameComponentCore) {
+        super.withGameComponent(gameComponentCore);
         return this;
     }
 

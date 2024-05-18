@@ -3,20 +3,20 @@ package dev.gyongyosi.dbm.plugin.command.player;
 import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
 import dev.gyongyosi.dbm.api.config.ItemConfig;
 import dev.gyongyosi.dbm.api.config.PerkConfig;
+import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.util.DbmPlayerTypeEnum;
 import dev.gyongyosi.dbm.plugin.ArenaLoader;
 import dev.gyongyosi.dbm.plugin.CreationSession;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import dev.gyongyosi.dbm.plugin.command.Executable;
 import dev.gyongyosi.dbm.plugin.game.SpigotGame;
-import dev.gyongyosi.dbm.plugin.language.LanguageHelper;
+import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
 import dev.gyongyosi.dbm.plugin.util.PermissionManager;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.md_5.bungee.api.chat.hover.content.Text;
-import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -30,6 +30,7 @@ public class CommandList implements Executable {
     private final DbmPlugin plugin;
     private final String object;
     private static final List<String> acceptedParameters = Arrays.asList("arenas", "perks", "items", "worldobjects");
+
     public CommandList(DbmPlugin plugin, String s) {
         this.plugin = plugin;
         this.object = s;
@@ -37,18 +38,18 @@ public class CommandList implements Executable {
 
     @Override
     public void execute(CommandSender sender) {
-        Player player = (Player)sender;
+        Player player = (Player) sender;
         if (!PermissionManager.hasPlayerPermissions(player)) {
-            player.sendMessage(LanguageHelper.getString("core.commands.permission"));
+            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
             return;
         }
         if (!acceptedParameters.contains(object.toLowerCase())) {
-            sender.sendMessage(ChatColor.YELLOW + "\"" + object + "\" " + LanguageHelper.getString("core.commands.parameter"));
+            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_PARAMETER, object));
             return;
         }
 
         if (object.equalsIgnoreCase("arenas")) {
-            player.sendMessage(LanguageHelper.getString("core.commands.list.arenas"));
+            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_ARENAS));
             for (SpigotGame g : plugin.getGameList()) {
                 TextComponent component = new TextComponent(g.getArenaName());
                 component.setUnderlined(true);
@@ -62,13 +63,13 @@ public class CommandList implements Executable {
                 else
                     component.setColor(net.md_5.bungee.api.ChatColor.GREEN);
                 Text[] components = new Text[2];
-                components[0] = new Text(LanguageHelper.getString("core.commands.list.players") + " " + game.getPlayerCount() + "/" + g.getMaxPlayerAmount() + "\n");
+                components[0] = new Text(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_PLAYERS) + " " + game.getPlayerCount() + "/" + g.getMaxPlayerAmount() + "\n");
                 if (game.getInProgress())
-                    components[1] = new Text(LanguageHelper.getString("core.commands.list.inProgress"));
+                    components[1] = new Text(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_PROGRESS));
                 else if (game.isFull())
-                    components[1] = new Text(LanguageHelper.getString("core.commands.list.full"));
+                    components[1] = new Text(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_FULL));
                 else
-                    components[1] = new Text(LanguageHelper.getString("core.commands.list.join"));
+                    components[1] = new Text(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_JOIN));
                 component.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, components));
                 component.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/dbm join " + g.getArenaName()));
                 player.spigot().sendMessage(component);
@@ -77,7 +78,7 @@ public class CommandList implements Executable {
                 TextComponent component = new TextComponent(c.getArenaName());
                 component.setUnderlined(true);
                 component.setColor(net.md_5.bungee.api.ChatColor.YELLOW);
-                Text eventMessage = new Text(LanguageHelper.getString("core.commands.arenaUnderConstruction"));
+                Text eventMessage = new Text(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_EDITING));
                 component.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, eventMessage));
                 player.spigot().sendMessage(component);
             }
@@ -92,41 +93,36 @@ public class CommandList implements Executable {
                 player.spigot().sendMessage(component);
             }
         } else if (object.equalsIgnoreCase("perks")) {
-            sender.sendMessage(LanguageHelper.getString("core.commands.list.perks.survivor"));
+            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_PERKS_SURVIVOR));
             sendPerks(player, true);
-            sender.sendMessage(LanguageHelper.getString("core.commands.list.perks.killer"));
+            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_PERKS_KILLER));
             sendPerks(player, false);
-        }
-        else if (object.equalsIgnoreCase("items")){
-            sender.sendMessage(LanguageHelper.getString("core.commands.list.items"));
-            for (ItemConfig item : DeadByMoonlightAPI.getItemConfigs()){
+        } else if (object.equalsIgnoreCase("items")) {
+            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_ITEMS));
+            for (ItemConfig item : DeadByMoonlightAPI.getItemConfigs()) {
                 // TODO: enable/disable configurations
                 //if (item.isEnabled()) {
-                    TextComponent c = ConvertUtil.toTextComponent(item);
-                    c.setColor(net.md_5.bungee.api.ChatColor.GREEN);
-                    player.spigot().sendMessage(c);
+                TextComponent c = ConvertUtil.toTextComponent(item);
+                c.setColor(net.md_5.bungee.api.ChatColor.GREEN);
+                player.spigot().sendMessage(c);
                 //}
             }
-        }
-        else if (object.equalsIgnoreCase("worldobjects")) {
-            sender.sendMessage(LanguageHelper.getString("core.commands.list.worldObjects"));
-            for (var config : DeadByMoonlightAPI.getWorldObjectConfigs()){
+        } else if (object.equalsIgnoreCase("worldobjects")) {
+            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_WORLDOBJECTS));
+            for (var config : DeadByMoonlightAPI.getWorldObjectConfigs()) {
                 //if (config.isEnabled()) {
-                    TextComponent c = ConvertUtil.toTextComponent(config);
-                    c.setColor(net.md_5.bungee.api.ChatColor.GREEN);
-                    player.spigot().sendMessage(c);
+                TextComponent c = ConvertUtil.toTextComponent(config);
+                c.setColor(net.md_5.bungee.api.ChatColor.GREEN);
+                player.spigot().sendMessage(c);
                 //}
             }
-        }
-        else {
-
         }
     }
 
-    private void sendPerks(Player player, boolean isSurvivor){
-        for (PerkConfig config : DeadByMoonlightAPI.getPerkConfigs()){
+    private void sendPerks(Player player, boolean isSurvivor) {
+        for (PerkConfig config : DeadByMoonlightAPI.getPerkConfigs()) {
             // if config.isEnabled
-            if ((config.getPlayerTypes().contains(DbmPlayerTypeEnum.SURVIVOR) && isSurvivor) || (config.getPlayerTypes().contains(DbmPlayerTypeEnum.KILLER) && !isSurvivor)){
+            if ((config.getPlayerTypes().contains(DbmPlayerTypeEnum.SURVIVOR) && isSurvivor) || (config.getPlayerTypes().contains(DbmPlayerTypeEnum.KILLER) && !isSurvivor)) {
                 TextComponent c = ConvertUtil.toTextComponent(config);
                 c.setColor(net.md_5.bungee.api.ChatColor.GREEN);
                 player.spigot().sendMessage(c);

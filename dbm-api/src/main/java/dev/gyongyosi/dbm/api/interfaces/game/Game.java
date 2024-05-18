@@ -1,26 +1,76 @@
 package dev.gyongyosi.dbm.api.interfaces.game;
 
 import dev.gyongyosi.dbm.api.interfaces.event.Event;
-import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
-import dev.gyongyosi.dbm.api.interfaces.player.Killer;
-import dev.gyongyosi.dbm.api.interfaces.player.Survivor;
+import dev.gyongyosi.dbm.api.interfaces.game.item.Item;
+import dev.gyongyosi.dbm.api.interfaces.game.item.ItemCore;
+import dev.gyongyosi.dbm.api.interfaces.game.item.RarityEnum;
+import dev.gyongyosi.dbm.api.interfaces.game.player.Killer;
+import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
+import dev.gyongyosi.dbm.api.util.HealthStateEnum;
+import dev.gyongyosi.dbm.api.util.Message;
+import dev.gyongyosi.dbm.api.util.reason.SkillCheckReason;
+import dev.gyongyosi.dbm.api.util.skillcheck.SkillCheckSpeedEnum;
 
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public interface Game {
+    void announce(Message message);
+
     void announce(String message);
+
     void runEvent(Event event);
+
     boolean getInProgress();
+
+    boolean getExitGatesPowered();
+
+    Set<Survivor> getSurvivors();
+
+    default Set<Survivor> getSurvivorsWithState(HealthStateEnum... states) {
+        var stateSet = EnumSet.noneOf(HealthStateEnum.class);
+        stateSet.addAll(Arrays.asList(states));
+        return getSurvivors().stream().filter(s -> stateSet.contains(s.getHealth().getState())).collect(Collectors.toSet());
+    }
+
+    Optional<Killer> getKiller();
+
+    int getMaxPlayerAmount();
+
+    Arena getArena();
+
+    boolean isEndGame();
+
+    boolean isVaultBlocked(BlockCoordinate blockCoordinate);
+
+    void blockVault(BlockCoordinate blockCoordinate, int duration);
+
+    void unblockVault(BlockCoordinate blockCoordinate);
+
+    Optional<SkillCheck> createSkillCheck(Survivor survivor, SkillCheckReason reason, int goodSize, SkillCheckSpeedEnum speed);
+
+    boolean updateObjective(String objectiveName, int value);
+
     default boolean isFull() {
         return getMaxPlayerAmount() == getPlayerCount();
     }
-    Set<Survivor> getSurvivors();
-    Optional<Killer> getKiller();
-    int getMaxPlayerAmount();
-    Optional<WorldObject> getWorldObject(BlockCoordinate blockCoordinate);
+
+    Toggleable createToggleable(long delay);
+
+    Toggleable createToggleableTimer(long delay, long tick);
+
+    void removeToggleable(Toggleable toggleable);
+
+    <T extends ItemCore> Optional<Item<T>> createItemOfType(Class<T> itemClass, RarityEnum rarity);
+    <T extends ItemCore> Optional<Item<T>> createRandomItemOfType(Class<T> itemClass);
+    Optional<Item<ItemCore>> createRandomItem();
+
+
+    default Optional<SkillCheck> createSkillCheck(Survivor survivor, SkillCheckReason reason) {
+        return createSkillCheck(survivor, reason, 2, SkillCheckSpeedEnum.NORMAL);
+    }
+
     default int getPlayerCount() {
         if (getKiller().isPresent())
             return getSurvivors().size() + 1;
@@ -31,7 +81,7 @@ public interface Game {
     default boolean contains(UUID uuid) {
         if (getSurvivors().stream().anyMatch(s -> s.getId().equals(uuid)))
             return true;
-        return (getKiller().isPresent() && getKiller().get().getId().equals(uuid));
+        var kOpt = getKiller();
+        return kOpt.isPresent() && kOpt.get().getId().equals(uuid);
     }
-    boolean updateObjective(String objectiveName, int value);
 }

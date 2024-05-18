@@ -18,4 +18,9 @@ public class PerkConfig extends CommonConfig {
     public List<DbmPlayerTypeEnum> getPlayerTypes() {
         return playerTypes;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        return super.equals(o);
+    }
 }

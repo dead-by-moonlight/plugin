@@ -1,50 +1,92 @@
 package dev.gyongyosi.dbm.plugin.game;
 
+import dev.gyongyosi.dbm.api.interfaces.game.Hook;
+import dev.gyongyosi.dbm.api.interfaces.game.SkillCheck;
+import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
+import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
+import dev.gyongyosi.dbm.api.language.LanguageManager;
+import dev.gyongyosi.dbm.api.util.BlockCoordinate;
+import dev.gyongyosi.dbm.api.util.Message;
+import dev.gyongyosi.dbm.api.util.Position;
+import dev.gyongyosi.dbm.api.util.reason.SkillCheckReason;
+import dev.gyongyosi.dbm.api.util.skillcheck.SkillCheckSpeedEnum;
+import dev.gyongyosi.dbm.main.event.player.survivor.SkillCheckInitEventImpl;
+import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
-import dev.gyongyosi.dbm.main.game.Game;
-import dev.gyongyosi.dbm.main.game.perk.PerkWrapper;
-import dev.gyongyosi.dbm.main.game.player.DbmPlayer;
-import dev.gyongyosi.dbm.main.game.player.Killer;
-import dev.gyongyosi.dbm.main.game.player.Survivor;
-import dev.gyongyosi.dbm.main.util.GameStartTypeEnum;
+import dev.gyongyosi.dbm.main.game.GameImpl;
+import dev.gyongyosi.dbm.main.game.HookImpl;
+import dev.gyongyosi.dbm.main.game.PlayArena;
+import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
+import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
+import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
+import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
+import dev.gyongyosi.dbm.main.game.player.KillerImpl;
+import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
+import dev.gyongyosi.dbm.main.game.worldobject.WorldObjectImpl;
 import dev.gyongyosi.dbm.plugin.ArenaLoader;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
+import dev.gyongyosi.dbm.plugin.exception.PlayerNotFoundException;
+import dev.gyongyosi.dbm.plugin.exception.WorldNotFoundException;
+import dev.gyongyosi.dbm.plugin.game.aura.AuraFactory;
+import dev.gyongyosi.dbm.plugin.game.aura.ObjectSpigotAura;
+import dev.gyongyosi.dbm.plugin.game.aura.PlayerSpigotAura;
 import dev.gyongyosi.dbm.plugin.game.player.SpigotKiller;
 import dev.gyongyosi.dbm.plugin.game.player.SpigotSurvivor;
-import dev.gyongyosi.dbm.plugin.language.LanguageHelper;
-import dev.gyongyosi.dbm.plugin.timer.effect.TickableBukkitTimer;
+import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.plugin.util.BlockBackup;
 import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
 import dev.gyongyosi.dbm.plugin.util.PlayerBackup;
 import org.bukkit.*;
 import org.bukkit.block.Block;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class SpigotGame extends Game {
+public class SpigotGame extends GameImpl {
     private final DbmPlugin dbmPlugin;
     private final List<PlayerBackup> playerBackupList = new ArrayList<>();
-    private final Map<UUID, DbmPlayer> playerMap = new HashMap<>();
+    private final Map<UUID, DbmPlayerImpl> playerMap = new HashMap<>();
     public static final String KILLER_AXE_ID = "killer-axe";
     private final Stack<BlockBackup> toRestoreStack = new Stack<>();
-    private final List<TickableBukkitTimer> effectList = new ArrayList<>();
-    private final LobbyCountdownController lobbyCountdownController;
+    private final Map<MenuImpl, Inventory> inventoryMap = new HashMap<>();
+    private final int entityViewDistance;
+    private BukkitTask toggleableTask;
 
     public SpigotGame(DbmPlugin dbmPlugin, Map<String, Object> arenaConfiguration) {
         super(dbmPlugin.getLogger(), arenaConfiguration);
+        setVaultManager(new SpigotVaultManager());
         this.dbmPlugin = Objects.requireNonNull(dbmPlugin);
-        lobbyCountdownController = new LobbyCountdownController();
+        YamlConfiguration config = Bukkit.spigot().getConfig();
+        entityViewDistance = config.getInt("world-settings.default.entity-tracking-range.other");
+    }
+
+    @Override
+    public void announce(Message message) {
+        playerMap.keySet().forEach(p -> Objects.requireNonNull(Bukkit.getPlayer(p)).sendMessage(ChatColor.YELLOW + "[" + ChatColor.GREEN + "Dead by Moonlight" + ChatColor.YELLOW + "]" + ChatColor.WHITE + " : " + ConvertUtil.toString(message)));
     }
 
     @Override
     public void announce(String message) {
         playerMap.keySet().forEach(p -> Objects.requireNonNull(Bukkit.getPlayer(p)).sendMessage(ChatColor.YELLOW + "[" + ChatColor.GREEN + "Dead by Moonlight" + ChatColor.YELLOW + "]" + ChatColor.WHITE + " : " + message));
+    }
+
+    @Override
+    public Optional<SkillCheck> createSkillCheck(dev.gyongyosi.dbm.api.interfaces.game.player.Survivor survivor, SkillCheckReason reason, int goodSize, SkillCheckSpeedEnum speed) {
+        SpigotSkillCheck sc = new SpigotSkillCheck(dbmPlugin, survivor.getId(), goodSize, speed, createToggleableTimer(0, speed.getDelay()));
+        SkillCheckInitEventImpl e = new SkillCheckInitEventImpl(survivor, reason, sc);
+        runEvent(e);
+        if (e.isCancelled())
+            return Optional.empty();
+        return Optional.of(sc);
     }
 
     public void joinGame(Player player) {
@@ -55,168 +97,230 @@ public class SpigotGame extends Game {
             player.setExp(0);
             player.setLevel(0);
             player.getInventory().clear();
-            Survivor s = new SpigotSurvivor(dbmPlugin, player.getUniqueId(), this);
+            for (PotionEffect effect : new ArrayList<>(player.getActivePotionEffects())) {
+                player.removePotionEffect(effect.getType());
+            }
+            SurvivorImpl s = new SpigotSurvivor(dbmPlugin, player.getUniqueId(), this);
+            var aura = AuraFactory.getInstance().instantiatePlayerSpigotAura(s);
+            s.setAura(aura);
             joinGame(s);
             playerMap.put(player.getUniqueId(), s);
-            player.getInventory().setContents(makePlayerInventory());
-            s.setReady(false);
             // TODO
             //game.updateObjective();
-        }
-        else if (getInProgress())
-            player.sendMessage(LanguageHelper.getString("core.players.inProgress"));
+        } else if (getInProgress())
+            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_INPROGRESS));
         else if (contains(player.getUniqueId()))
-            player.sendMessage(LanguageHelper.getString("core.players.inGame"));
+            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_INGAME));
         else if (dbmPlugin.getGame(player.getUniqueId()).isPresent())
-            player.sendMessage(LanguageHelper.getString("core.players.inAnotherGame"));
+            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_INANOTHERGAME));
         else if (isFull())
-            player.sendMessage(LanguageHelper.getString("core.players.arenaFull"));
+            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_ARENAFULL));
     }
 
     private ItemStack[] makePlayerInventory() {
         ItemStack team = new ItemStack(Material.TRAPPED_CHEST);
-        ItemMeta im = team.getItemMeta();
-        im.setDisplayName(LanguageHelper.getString("core.players.changeTeam"));
+        var im = Objects.requireNonNull(team.getItemMeta());
+        im.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_CHANGETEAM));
         team.setItemMeta(im);
         ItemStack perkList = new ItemStack(Material.CHEST);
         im = perkList.getItemMeta();
         assert im != null;
-        im.setDisplayName(LanguageHelper.getString("core.players.perkList"));
+        im.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_PERKLIST));
         perkList.setItemMeta(im);
         ItemStack emptySlot = new ItemStack(Material.BOOK);
-        im = emptySlot.getItemMeta();
-        im.setDisplayName(LanguageHelper.getString("core.players.emptySlot"));
+        im = Objects.requireNonNull(emptySlot.getItemMeta());
+        im.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_EMPTYSLOT));
         emptySlot.setItemMeta(im);
-        return new ItemStack[] {team, new ItemStack(Material.AIR), perkList, emptySlot, emptySlot, emptySlot, emptySlot, new ItemStack(Material.AIR), new ItemStack(Material.AIR)};
+        return new ItemStack[]{team, new ItemStack(Material.AIR), perkList, emptySlot, emptySlot, emptySlot, emptySlot, new ItemStack(Material.AIR), new ItemStack(Material.AIR)};
     }
 
     public boolean switchTeam(Player player) {
-        if (isKiller(player.getUniqueId())){
-            leaveGame((Killer) getKiller().orElseThrow());
-            joinGame(new SpigotSurvivor(dbmPlugin, player.getUniqueId(), this));
+        PlayerSpigotAura spigotPlayerAura;
+        if (isKiller(player.getUniqueId())) {
+            leaveGame((KillerImpl) getKiller().orElseThrow());
+            var survivor = new SpigotSurvivor(dbmPlugin, player.getUniqueId(), this);
+            spigotPlayerAura = AuraFactory.getInstance().instantiatePlayerSpigotAura(survivor);
+            survivor.setAura(spigotPlayerAura);
+            joinGame(survivor);
+            player.setWalkSpeed(SpigotKiller.NORMAL_MOVEMENT_SPEED);
             return true;
         } else if (isSurvivor(player.getUniqueId()) && getKiller().isEmpty()) {
             leaveGame(getSurvivor(player.getUniqueId()));
-            joinGame(new SpigotKiller(dbmPlugin, player.getUniqueId(), this));
+            var killer = new SpigotKiller(dbmPlugin, player.getUniqueId(), this);
+            joinGame(killer);
+            spigotPlayerAura = AuraFactory.getInstance().instantiatePlayerSpigotAura(killer);
+            killer.setAura(spigotPlayerAura);
+            player.setWalkSpeed(SpigotKiller.KILLER_MOVEMENT_SPEED);
             return true;
         }
-        player.getInventory().setContents(makePlayerInventory());
         return false;
     }
 
     public void leaveGame(Player player) {
+        clearAurasFromPlayer(player);
+
         if (isKiller(player.getUniqueId())) {
-            if (leaveGame(getKillerImpl().orElseThrow()))
-                player.sendMessage("You have left the game.");
-            else
+            if (!leaveGame(getKillerImpl().orElseThrow()))
                 player.sendMessage("There was an error while leaving the game.");
         } else {
-            Optional<Survivor> optionalSurvivor = getSurvivorImpls().stream().filter(s -> s.getId().equals(player.getUniqueId())).findFirst();
-            if (optionalSurvivor.isPresent()) {
-                if (leaveGame(optionalSurvivor.get()))
-                    player.sendMessage("You have left the game.");
-                else
-                    player.sendMessage("There was an error while leaving the game.");
-            }
+            Optional<SurvivorImpl> optionalSurvivor = getSurvivorImpls().stream().filter(s -> s.getId().equals(player.getUniqueId())).findFirst();
+            if (optionalSurvivor.isPresent() && (!leaveGame(optionalSurvivor.get())))
+                player.sendMessage("There was an error while leaving the game.");
         }
-        //game.getAuraManager().clearPlayer(player);
+
         // TODO
         // game.updateObjective();
+        player.setWalkSpeed(SpigotKiller.NORMAL_MOVEMENT_SPEED);
         PlayerBackup e = null;
-        for(PlayerBackup pb : playerBackupList){
-            if (pb.uuid.equals(player.getUniqueId())){
+        for (PlayerBackup pb : playerBackupList) {
+            if (pb.uuid.equals(player.getUniqueId())) {
                 e = pb;
                 break;
             }
         }
+        if (e == null)
+            throw new IllegalStateException();
         playerBackupList.remove(e);
-        assert e != null;
         e.restore();
-        player.sendMessage(LanguageHelper.getString("core.players.left"));
+        player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_LEFT));
         playerMap.remove(player.getUniqueId());
     }
 
+    private void clearAurasFromPlayer(Player player) {
+        DbmPlayer dbmPlayer;
+        if (isKiller(player.getUniqueId()))
+            dbmPlayer = getKiller().orElseThrow();
+        else
+            dbmPlayer = getSurvivor(player.getUniqueId());
+
+        if (arena != null) {
+            arena.getWorldObjectList().stream().map(WorldObject::getAura).map(a -> (ObjectSpigotAura) a).forEach(a -> a.playerLeftDistance(dbmPlayer));
+            arena.getHookList().stream().map(Hook::getAura).map(a -> (ObjectSpigotAura) a).forEach(a -> a.playerLeftDistance(dbmPlayer));
+        }
+    }
+
     private boolean isKiller(UUID uuid) {
-        return getKiller().isPresent() && getKiller().get().getId().equals(uuid);
+        return getKiller().map(killer -> killer.getId().equals(uuid)).orElse(false);
     }
 
     private boolean isSurvivor(UUID uuid) {
         return getSurvivors().stream().anyMatch(s -> s.getId().equals(uuid));
     }
 
-    private Survivor getSurvivor(UUID uuid) {
+    private SurvivorImpl getSurvivor(UUID uuid) {
         return getSurvivorImpls().stream().filter(s -> s.getId().equals(uuid)).findFirst().orElseThrow();
     }
 
-    public void start(GameStartTypeEnum startType) {
-        try {
-            if (startType == GameStartTypeEnum.ADMIN || startType == GameStartTypeEnum.TIMER_UP) {
-                super.start(new SpigotPlayArena(dbmPlugin, ArenaLoader.getArenaConfiguration(getArenaName()), getSurvivors().size()));
-                getArena().placeBlocks();
-                controlLobbyCountdown();
-            } else if (startType == GameStartTypeEnum.READY) {
-                if (isEveryoneReady())
-                    this.start(GameStartTypeEnum.TIMER_UP);
-                else
-                    controlLobbyCountdown();
-            } else
-                throw new IllegalStateException("StartType unknown: " + startType);
-        } catch (InvalidArenaException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    private boolean isEveryoneReady() {
-        boolean res = getSpigotSurvivors().stream().allMatch(DbmPlayer::getReady);
-        return res && getSpigotKiller().isPresent() && getSpigotKiller().get().getReady();
-    }
-
-    private boolean playerCountRequirementFulfilled() {
-        if (getKiller().isPresent()){
-            return getSurvivors().size() >= (Integer)ArenaLoader.getArenaConfiguration(getArenaName()).get("players.minimumSurvivors");
-        }
-        return false;
-    }
-
-    private boolean hasReady() {
-        if (getKiller().isPresent() && ((Killer)getKiller().get()).getReady())
-            return true;
-        for (SpigotSurvivor survivor : getSpigotSurvivors())
-            if (survivor.getReady())
-                return true;
-        return false;
-    }
-
-    private void controlLobbyCountdown() {
-        if (getInProgress())
-            lobbyCountdownController.off();
-        else if (hasReady() && playerCountRequirementFulfilled())
-            lobbyCountdownController.on();
-        else
-            lobbyCountdownController.off();
+    @Override
+    protected PlayArena createArena() throws InvalidArenaException {
+        var map = ArenaLoader.getArenaConfiguration(getArenaName());
+        return new SpigotPlayArena(dbmPlugin, map, getSurvivors().size());
     }
 
     @Override
-    protected void setGameBaseInventory(DbmPlayer dbmPlayer) {
-        PlayerInventory pi = Objects.requireNonNull(Bukkit.getPlayer(dbmPlayer.getId())).getInventory();
+    protected void finishStartArena() {
+        arena.getWorldObjectList().stream().map(w -> (WorldObjectImpl<?>) w).forEach(this::worldObjectInit);
+        arena.getHookList().forEach(this::initHookAura);
+        toggleableTask = Bukkit.getScheduler().runTaskTimer(dbmPlugin, this::toggleableTick, 0, 1);
+        getSpigotSurvivors().forEach(this::updateObjectAuras);
+        getSpigotKiller().ifPresent(this::updateObjectAuras);
+    }
+
+    private void initHookAura(Hook hook) {
+        var h = (HookImpl) hook;
+        var playerPos = h.getPlayerPosition();
+        var auraPos = new Position(playerPos.getWorldName(), playerPos.getX().doubleValue(), playerPos.getY().doubleValue() + 1.5, playerPos.getZ().doubleValue(), playerPos.getYaw(), playerPos.getPitch());
+        h.setAura(AuraFactory.getInstance().instantiateObjectSpigotAura(h, auraPos));
+    }
+
+    private void worldObjectInit(WorldObjectImpl<?> worldObjectImpl) {
+        BlockCoordinate bc = worldObjectImpl.getBlockCoordinate();
+        Position auraPosition = new Position(bc.getWorldName(), bc.getX().doubleValue() + 0.5, bc.getY().doubleValue() + 0.5, bc.getZ().doubleValue() + 0.5, 0, 0);
+        worldObjectImpl.setAura(AuraFactory.getInstance().instantiateObjectSpigotAura(worldObjectImpl.getCore(), auraPosition));
+    }
+
+    @Override
+    public void cleanUp() {
+        toggleableTask.cancel();
+        arena.getWorldObjectList().stream().map(dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject::getAura).map(a -> (ObjectSpigotAura) a).forEach(ObjectSpigotAura::cleanUp);
+        arena.getHookList().stream().map(Hook::getAura).map(a -> (ObjectSpigotAura) a).forEach(ObjectSpigotAura::cleanUp);
+        inventoryMap.clear();
+        while (!toRestoreStack.isEmpty()) {
+            var b = toRestoreStack.pop();
+            b.restore();
+        }
+    }
+
+    //region Object Aura
+    public void updateObjectAuras(DbmPlayerImpl dbmPlayerImpl) {
+        getArena().getWorldObjectList().stream().map(w -> (WorldObjectImpl<?>) w).forEach(
+                w -> updateWorldObjectAuraForPlayer(w, dbmPlayerImpl)
+        );
+        getArena().getHookList().forEach(h -> updateHookAuraForPlayer(h, dbmPlayerImpl));
+    }
+
+    private void updateWorldObjectAuraForPlayer(WorldObjectImpl<?> w, DbmPlayerImpl dbmPlayerImpl) {
+        ObjectSpigotAura a = (ObjectSpigotAura) w.getAura();
+        boolean inNow = dbmPlayerImpl.getLocation().distance(w.getBlockCoordinate().toPosition()) < entityViewDistance;
+        boolean wasIn = a.isPlayerInDistance(dbmPlayerImpl);
+        if (inNow == wasIn)
+            return;
+        if (inNow)
+            a.playerInDistance(dbmPlayerImpl);
+        else
+            a.playerLeftDistance(dbmPlayerImpl);
+    }
+
+    private void updateHookAuraForPlayer(Hook h, DbmPlayerImpl dbmPlayerImpl) {
+        var a = (ObjectSpigotAura) h.getAura();
+        boolean inNow = dbmPlayerImpl.getLocation().distance(h.getPlayerPosition()) < entityViewDistance;
+        boolean wasIn = a.isPlayerInDistance(dbmPlayerImpl);
+        if (inNow == wasIn)
+            return;
+        if (inNow)
+            a.playerInDistance(dbmPlayerImpl);
+        else
+            a.playerLeftDistance(dbmPlayerImpl);
+    }
+    //endregion
+
+
+    @Override
+    protected int getMinimumSurvivorAmount() {
+        return (int) ArenaLoader.getArenaConfiguration(getArenaName()).get("players.minimumSurvivors");
+    }
+
+    @Override
+    protected void setGameBaseInventory(DbmPlayerImpl dbmPlayerImpl) throws ImplementationException {
+        var player = Bukkit.getPlayer(dbmPlayerImpl.getId());
+        if (player == null)
+            throw new PlayerNotFoundException(dbmPlayerImpl.getId());
+        PlayerInventory pi = player.getInventory();
         pi.remove(Material.ENDER_CHEST);
         pi.remove(Material.DIAMOND_SWORD);
         pi.remove(Material.CHEST);
         pi.setItem(8, null);
 
-        if (dbmPlayer instanceof dev.gyongyosi.dbm.api.interfaces.player.Killer) {
+        if (dbmPlayerImpl instanceof dev.gyongyosi.dbm.api.interfaces.game.player.Killer) {
             pi.setItemInOffHand(new ItemStack(Material.DIAMOND_SWORD, 1));
             pi.setItem(0, getAxe());
         }
 
-        for (int i = 3; i < 7; i++){
-            if (Objects.requireNonNull(pi.getItem(i)).getType() == Material.BOOK){
+        for (int i = 3; i < 7; i++) {
+            if (Objects.requireNonNull(pi.getItem(i)).getType() == Material.BOOK) {
                 pi.setItem(i, null);
             }
         }
-        for(PerkWrapper pw : dbmPlayer.getPerkWrappers()){
-            pw.init();
-        }
+        dbmPlayerImpl.getPerks().stream().map(p -> (PerkImpl<?>) p).forEach(PerkImpl::init);
+    }
+
+    @Override
+    protected void setLobbyInventory(DbmPlayerImpl dbmPlayer) throws ImplementationException {
+        var player = Bukkit.getPlayer(dbmPlayer.getId());
+        if (player == null)
+            throw new PlayerNotFoundException(dbmPlayer.getId());
+        player.getInventory().setContents(makePlayerInventory());
+        dbmPlayer.setReady(false);
     }
 
     @Override
@@ -224,12 +328,12 @@ public class SpigotGame extends Game {
         // TODO
     }
 
-    private ItemStack getAxe(){
+    private ItemStack getAxe() {
         ItemStack axe = new ItemStack(Material.IRON_AXE, 1);
         ItemMeta c = Bukkit.getItemFactory().getItemMeta(Material.IRON_AXE);
         assert c != null;
-        c.setDisplayName(LanguageHelper.getString("core.killer.axe.name"));
-        c.setLore(LanguageHelper.getStringList("core.killer.axe.lore"));
+        c.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.KILLER_AXE_NAME));
+        c.setLore(Arrays.asList(LanguageManager.getString(SpigotLanguageTextEnum.KILLER_AXE_LORE).split("\n")));
         c.setUnbreakable(true);
 
         NamespacedKey key = new NamespacedKey(dbmPlugin, KILLER_AXE_ID);
@@ -240,7 +344,7 @@ public class SpigotGame extends Game {
     }
 
     public Set<SpigotSurvivor> getSpigotSurvivors() {
-        return getSurvivorImpls().stream().map(s -> (SpigotSurvivor)s).collect(Collectors.toSet());
+        return getSurvivorImpls().stream().map(s -> (SpigotSurvivor) s).collect(Collectors.toSet());
     }
 
     public Optional<SpigotKiller> getSpigotKiller() {
@@ -248,57 +352,47 @@ public class SpigotGame extends Game {
     }
 
     public void addRecoverBlock(Block block) {
-        BlockBackup bp = new BlockBackup(block.getLocation(), block.getType(), block.getBlockData());
+        BlockBackup bp = new BlockBackup(block);
         toRestoreStack.push(bp);
     }
 
-    public void showEffect(TickableBukkitTimer effect) {
-        addToggleable(effect.getTimer());
-        effect.getTimer().on();
+    public Inventory getInventory(MenuImpl menuImpl) {
+        inventoryMap.computeIfAbsent(menuImpl, ConvertUtil::toInventory);
+        return inventoryMap.get(menuImpl);
     }
 
-    private final class LobbyCountdownController extends TickableBukkitTimer {
-        private static final long SECONDS = 60;
-        private long remaining = SECONDS;
-        LobbyCountdownController(){
-            super(dbmPlugin, 5, 20);
+    @Override
+    protected void updateMenus() {
+        for (var menu : inventoryMap.keySet()) {
+            if (menu.isChanged()) {
+                refreshMenu(menu);
+                menu.resetChanged();
+            }
         }
+    }
 
-        void on() {
-            if (!getTimer().isOn())
-                announceTime();
-            getTimer().on();
-
+    private void refreshMenu(MenuImpl menuImpl) {
+        Inventory inv = inventoryMap.get(menuImpl);
+        for (int i = 0; i < menuImpl.getSize(); i++) {
+            var menuItem = menuImpl.getMenuItem(i);
+            if (menuItem == null || ((MenuItemImpl) menuItem).isChanged()) {
+                inv.setItem(i, ConvertUtil.toItemStack(menuItem));
+            }
         }
+    }
 
-        void off() {
-            if (getTimer().isOn() && !getInProgress())
-                announce(LanguageHelper.getString("core.players.countdown.stopped"));
-            getTimer().off();
-            reset();
-        }
-
-        private void announceTime() {
-            announce(remaining + " " + LanguageHelper.getString("core.players.countdown.left"));
-        }
-
-        void reset() {
-            remaining = SECONDS;
+    private class SpigotVaultManager extends VaultManager {
+        public SpigotVaultManager() {
+            super();
         }
 
         @Override
-        protected void tick() {
-            remaining--;
-            if (remaining == 0) {
-                if(hasReady())
-                    start(GameStartTypeEnum.TIMER_UP);
-                getTimer().off();
-            }
-            else {
-                if (remaining % 10 == 0) {
-                    announceTime();
-                }
-            }
+        protected void displayBlock(BlockCoordinate blockCoordinate) throws ImplementationException {
+            var location = ConvertUtil.toLocation(blockCoordinate);
+            var world = location.getWorld();
+            if (world == null)
+                throw new WorldNotFoundException(location);
+            world.spawnParticle(Particle.BLOCK_MARKER, location.getX() + 0.5, location.getY() + 1.5, location.getZ() + 0.5, 1, Bukkit.createBlockData(Material.BARRIER));
         }
     }
 }

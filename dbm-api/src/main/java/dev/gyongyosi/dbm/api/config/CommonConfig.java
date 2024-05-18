@@ -10,6 +10,7 @@ public class CommonConfig {
     protected final Map<String, Object> configMap;
     private final String configName;
     private final String classPath;
+
     public CommonConfig(String configName, Map<String, Object> configMap) {
         this.configMap = Objects.requireNonNull(configMap);
         this.configName = Objects.requireNonNull(configName);

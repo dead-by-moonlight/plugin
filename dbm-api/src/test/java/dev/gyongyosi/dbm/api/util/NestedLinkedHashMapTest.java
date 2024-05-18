@@ -6,10 +6,10 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 import java.util.Set;
 
-public class NestedLinkedHashMapTest {
+class NestedLinkedHashMapTest {
 
     @Test
-    public void testAddAndGet() {
+    void testAddAndGet() {
         Map<String, Object> map = new NestedLinkedHashMap();
         Assertions.assertNull(map.put("hello", "world"));
         Assertions.assertEquals("world", map.get("hello"));
@@ -41,7 +41,7 @@ public class NestedLinkedHashMapTest {
 
 
     @Test
-    public void testRemove() {
+    void testRemove() {
         Map<String, Object> map = new NestedLinkedHashMap();
         Assertions.assertNull(map.put("hello", "world"));
         Assertions.assertEquals(1, map.size());
@@ -61,7 +61,7 @@ public class NestedLinkedHashMapTest {
     }
 
     @Test
-    public void testPutAll() {
+    void testPutAll() {
         Map<String, Object> map = new NestedLinkedHashMap();
         Map<String, Object> testMap = Map.of("hello", "world", "long.path1", "test1", "long.path2", "test2");
         map.putAll(testMap);
@@ -78,7 +78,7 @@ public class NestedLinkedHashMapTest {
     }
 
     @Test
-    public void testClear() {
+    void testClear() {
         Map<String, Object> map = new NestedLinkedHashMap();
         Map<String, Object> testMap = Map.of("hello", "world", "long.path1", "test1", "long.path2", "test2");
         map.putAll(testMap);
@@ -94,7 +94,7 @@ public class NestedLinkedHashMapTest {
     }
 
     @Test
-    public void testKeySet() {
+    void testKeySet() {
         Map<String, Object> map = new NestedLinkedHashMap();
         Map<String, Object> testMap = Map.of("hello", "world", "long.path1", "test1", "long.path2", "test2");
         map.putAll(testMap);
@@ -108,7 +108,7 @@ public class NestedLinkedHashMapTest {
     }
 
     @Test
-    public void testEntrySet() {
+    void testEntrySet() {
         Map<String, Object> map = new NestedLinkedHashMap();
         Map<String, Object> testMap = Map.of("hello", "world", "long.path1", "test1", "long.path2", "test2");
         map.putAll(testMap);
@@ -122,7 +122,7 @@ public class NestedLinkedHashMapTest {
     }
 
     @Test
-    public void testValues() {
+    void testValues() {
         Map<String, Object> map = new NestedLinkedHashMap();
         Map<String, Object> testMap = Map.of("hello", "world", "long.path1", "test1", "long.path2", "test2");
         map.putAll(testMap);
@@ -136,7 +136,7 @@ public class NestedLinkedHashMapTest {
     }
 
     @Test
-    public void testContainsKey() {
+    void testContainsKey() {
         Map<String, Object> map = new NestedLinkedHashMap();
         Map<String, Object> testMap = Map.of("hello", "world", "long.path1", "test1", "long.path2", "test2");
         map.putAll(testMap);
@@ -148,7 +148,7 @@ public class NestedLinkedHashMapTest {
     }
 
     @Test
-    public void testContainsValue() {
+    void testContainsValue() {
         Map<String, Object> map = new NestedLinkedHashMap();
         Map<String, Object> testMap = Map.of("hello", "world", "long.path1", "test1", "long.path2", "test2");
         map.putAll(testMap);
@@ -161,7 +161,7 @@ public class NestedLinkedHashMapTest {
     }
 
     @Test
-    public void testAddAndGetNested() {
+    void testAddAndGetNested() {
         Map<String, Object> map = new NestedLinkedHashMap();
         Map<String, Object> testMap = Map.of(
                 "hello", "world",

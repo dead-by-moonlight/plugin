@@ -80,8 +80,8 @@ public class SpigotCreateArena extends CreateArena {
     public boolean addWorldObject(SpigotBlockCoordinate blockCoordinate, WorldObjectConfig config) {
         String key = config.getConfigName();
         Set<SpigotWorldObjectRecord> records = getRecords(key);
-        boolean result = records.add(new SpigotWorldObjectRecord(blockCoordinate, config.getDefaultArenaObjectConfig().orElse(null)));
-        settings.put(key , new ArrayList<>(records));
+        boolean result = records.add(new SpigotWorldObjectRecord(blockCoordinate, null));
+        settings.put(key, new ArrayList<>(records));
         return result;
     }
 
@@ -103,5 +103,18 @@ public class SpigotCreateArena extends CreateArena {
         return records.stream()
                 .filter(x -> x.equals(new SpigotWorldObjectRecord((SpigotBlockCoordinate) blockCoordinate, null)))
                 .findFirst();
+    }
+
+    public Optional<WorldObjectConfig> getWorldObjectConfig(BlockCoordinate blockCoordinate) {
+        for (var c : DeadByMoonlightAPI.getWorldObjectConfigs()) {
+            var records = getRecords(c.getConfigName());
+            var found = records.stream()
+                    .filter(x -> x.equals(new SpigotWorldObjectRecord((SpigotBlockCoordinate) blockCoordinate, null)))
+                    .findFirst();
+            if (found.isPresent()) {
+                return Optional.of(c);
+            }
+        }
+        return Optional.empty();
     }
 }

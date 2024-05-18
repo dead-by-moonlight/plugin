@@ -7,5 +7,9 @@ public enum HealthStateEnum {
     ON_KILLER,
     ON_HOOK,
     DEAD,
-    ESCAPED
+    ESCAPED;
+
+    public boolean isAlive() {
+        return this != DEAD && this != ESCAPED;
+    }
 }
