@@ -6,7 +6,7 @@ import dev.gyongyosi.dbm.api.interfaces.game.worldobject.Generator;
 import dev.gyongyosi.dbm.main.event.ModifiablePlayerEventImpl;
 
 public class GetRepairSpeedEventImpl extends ModifiablePlayerEventImpl implements GetRepairSpeedEvent {
-    private static final double NORMAL_REPAIR_AMOUNT = 0.1125;
+    private static final double NORMAL_REPAIR_AMOUNT = 0.05;
 
     private final Generator generator;
     private boolean playersDebuff = true;

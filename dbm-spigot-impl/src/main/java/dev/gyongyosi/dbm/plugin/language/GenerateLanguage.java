@@ -3,6 +3,7 @@ package dev.gyongyosi.dbm.plugin.language;
 import dev.gyongyosi.dbm.api.interfaces.language.LanguageRecord;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.main.language.ItemLanguageTextEnum;
+import dev.gyongyosi.dbm.main.language.PerkLanguageTextEnum;
 import dev.gyongyosi.dbm.main.language.WorldObjectLanguageTextEnum;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.yaml.snakeyaml.nodes.Node;
@@ -23,6 +24,7 @@ public class GenerateLanguage {
         list.addAll(Arrays.asList(LanguageTextEnum.values()));
         list.addAll(Arrays.asList(WorldObjectLanguageTextEnum.values()));
         list.addAll(Arrays.asList(ItemLanguageTextEnum.values()));
+        list.addAll(Arrays.asList(PerkLanguageTextEnum.values()));
         list.addAll(Arrays.asList(SpigotLanguageTextEnum.values()));
         list.sort(Comparator.comparing(LanguageRecord::getPath));
         var mc = new YamlConfiguration();

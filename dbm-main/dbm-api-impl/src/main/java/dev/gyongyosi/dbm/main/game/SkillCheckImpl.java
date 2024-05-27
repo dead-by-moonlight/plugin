@@ -2,6 +2,7 @@ package dev.gyongyosi.dbm.main.game;
 
 import dev.gyongyosi.dbm.api.interfaces.game.SkillCheck;
 import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
+import dev.gyongyosi.dbm.api.interfaces.game.menu.MenuClickArgs;
 import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
@@ -21,7 +22,7 @@ import java.util.*;
 public abstract class SkillCheckImpl implements SkillCheck {
     private final UUID uuid;
     private final long delay;
-    private final int goodSize;
+    private int goodSize;
     private final Toggleable skillCheckTimer;
     private boolean started = false;
     private boolean finished = false;
@@ -44,6 +45,7 @@ public abstract class SkillCheckImpl implements SkillCheck {
         this.skillCheckTimer.addRunnable(TimerEventTypeEnum.TICK, this::timerTick);
 
         menuImpl = new MenuImpl(MenuSizeEnum.CHEST.getSize(), LanguageManager.getString(LanguageTextEnum.SKILLCHECK_SKILLCHECK));
+        menuImpl.setMenuClickHandler(this::clickHandler);
         menuProcessImpl = new MenuProcessImpl(menuImpl, s -> end(false));
 
         initIndexes();
@@ -98,6 +100,11 @@ public abstract class SkillCheckImpl implements SkillCheck {
         return menuItem;
     }
 
+    private void clickHandler(MenuClickArgs args) {
+        if (args.getPosition() == 13)
+            end(true);
+    }
+
     @Override
     public boolean getStarted() {
         return started;
@@ -121,6 +128,16 @@ public abstract class SkillCheckImpl implements SkillCheck {
     @Override
     public void addFailRunnable(Runnable runnable) {
         failRunnableList.add(runnable);
+    }
+
+    @Override
+    public int getGoodSize() {
+        return goodSize;
+    }
+
+    @Override
+    public void setGoodSize(int goodSize) {
+        this.goodSize = goodSize;
     }
 
     @Override
@@ -176,7 +193,7 @@ public abstract class SkillCheckImpl implements SkillCheck {
             var opt = Cache.getPlayer(getUuid());
             if (opt.isPresent() && opt.get() instanceof SurvivorImpl s) {
                 s.resetSkillCheck();
-            }
+            } else throw new IllegalStateException("Somehow DbmPlayer is not SurvivorImpl");
         }
     }
 
@@ -195,10 +212,6 @@ public abstract class SkillCheckImpl implements SkillCheck {
 
     protected int getGreatPos() {
         return greatPos;
-    }
-
-    protected int getGoodSize() {
-        return goodSize;
     }
 
     protected int getGoodEnd() {

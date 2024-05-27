@@ -44,7 +44,7 @@ public class TestGame extends GameImpl {
 
     @Override
     protected PlayArena createArena() throws InvalidArenaException {
-        return null;
+        return new TestArena(LOGGER, 1);
     }
 
     @Override

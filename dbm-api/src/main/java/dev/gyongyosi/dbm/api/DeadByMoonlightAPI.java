@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.config.*;
 import dev.gyongyosi.dbm.api.exception.AnnotationException;
 import dev.gyongyosi.dbm.api.exception.ConstructorException;
 import dev.gyongyosi.dbm.api.interfaces.game.gamecomponent.GameComponentCore;
-import dev.gyongyosi.dbm.api.interfaces.game.item.Item;
+import dev.gyongyosi.dbm.api.interfaces.game.item.ItemCore;
 import dev.gyongyosi.dbm.api.interfaces.game.perk.PerkCore;
 import dev.gyongyosi.dbm.api.interfaces.game.player.StatusEffect;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObjectCore;
@@ -17,30 +17,36 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;
 import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class DeadByMoonlightAPI {
-    private static final Set<Class<? extends Annotation>> annotationSet = new LinkedHashSet<>();
-    private static final Set<ComponentOwner> registeredComponentOwners = new HashSet<>();
-    private static final Set<Class<? extends PerkCore>> perks = new HashSet<>();
-    private static final List<Class<? extends Item>> items = new ArrayList<>();
-    private static final Set<Class<? extends GameComponentCore>> gameComponents = new HashSet<>();
-    private static final Set<Class<? extends StatusEffect>> statusEffects = new HashSet<>();
-    private static final Set<Class<? extends WorldObjectCore>> worldObjects = new HashSet<>();
+    private static final Set<Class<? extends Annotation>> INJECT_ANNOTATION_SET = new LinkedHashSet<>();
+    private static final Set<ComponentOwner> REGISTERED_COMPONENT_OWNERS = new HashSet<>();
+    private static final Set<Class<? extends PerkCore>> PERKS = new HashSet<>();
+    private static final Set<Class<? extends ItemCore>> ITEMS = new HashSet<>();
+    private static final Set<Class<? extends GameComponentCore>> GAME_COMPONENTS = new HashSet<>();
+    private static final Set<Class<? extends StatusEffect>> STATUS_EFFECTS = new HashSet<>();
+    private static final Set<Class<? extends WorldObjectCore>> WORLD_OBJECTS = new HashSet<>();
 
     private static final Map<Class<?>, ComponentOwner> componentOwnerMap = new HashMap<>();
 
     private static final String EMPTY_CONSTRUCTOR_WAS_NOT_FOUND = "'s empty constructor was not found.";
 
     static {
-        annotationSet.add(InjectDbmPlayer.class);
-        annotationSet.add(InjectGame.class);
-        annotationSet.add(InjectPerk.class);
-        annotationSet.add(InjectWorldObject.class);
-        annotationSet.add(InjectLogger.class);
+        INJECT_ANNOTATION_SET.add(InjectDbmPlayer.class);
+        INJECT_ANNOTATION_SET.add(InjectGame.class);
+        INJECT_ANNOTATION_SET.add(InjectPerk.class);
+        INJECT_ANNOTATION_SET.add(InjectWorldObject.class);
+        INJECT_ANNOTATION_SET.add(InjectLogger.class);
+        INJECT_ANNOTATION_SET.add(InjectItem.class);
     }
 
     private DeadByMoonlightAPI() {
 
+    }
+
+    public static Set<Class<? extends Annotation>> getInjectAnnotationSet() {
+        return Collections.unmodifiableSet(INJECT_ANNOTATION_SET);
     }
 
     private static void addPerk(ComponentOwner owner, PerkConfig perkConfig) throws ConstructorException, AnnotationException {
@@ -48,9 +54,8 @@ public class DeadByMoonlightAPI {
             Class<PerkCore> perkClass = (Class<PerkCore>) Class.forName(perkConfig.getClassPath());
             perkClass.getConstructor();
             checkAnnotations(ComponentTypeEnum.PERK, perkClass);
-            perks.add(perkClass);
+            PERKS.add(perkClass);
             componentOwnerMap.put(perkClass, owner);
-            owner.getLogger().log(Level.INFO, "Perk successfully loaded: " + perkConfig.getDisplayName());
         } catch (NoSuchMethodException e) {
             throw new ConstructorException(perkConfig.getClassPath() + EMPTY_CONSTRUCTOR_WAS_NOT_FOUND, e);
         } catch (ClassNotFoundException e) {
@@ -60,12 +65,11 @@ public class DeadByMoonlightAPI {
 
     private static void addItem(ComponentOwner owner, ItemConfig itemConfig) throws ConstructorException, AnnotationException {
         try {
-            Class<Item> itemClass = (Class<Item>) Class.forName(itemConfig.getClassPath());
+            Class<ItemCore> itemClass = (Class<ItemCore>) Class.forName(itemConfig.getClassPath());
             itemClass.getConstructor();
             checkAnnotations(ComponentTypeEnum.ITEM, itemClass);
-            items.add(itemClass);
+            ITEMS.add(itemClass);
             componentOwnerMap.put(itemClass, owner);
-            owner.getLogger().log(Level.INFO, "Item successfully loaded: " + itemClass.getSimpleName());
         } catch (NoSuchMethodException e) {
             throw new ConstructorException(itemConfig.getClassPath() + EMPTY_CONSTRUCTOR_WAS_NOT_FOUND, e);
         } catch (ClassNotFoundException e) {
@@ -78,9 +82,8 @@ public class DeadByMoonlightAPI {
             Class<GameComponentCore> gameComponentClass = (Class<GameComponentCore>) Class.forName(gameComponentConfig.getClassPath());
             gameComponentClass.getConstructor();
             checkAnnotations(ComponentTypeEnum.GAME_COMPONENT, gameComponentClass);
-            gameComponents.add(gameComponentClass);
+            GAME_COMPONENTS.add(gameComponentClass);
             componentOwnerMap.put(gameComponentClass, owner);
-            owner.getLogger().log(Level.INFO, "Game Component successfully loaded: " + gameComponentConfig.getDisplayName());
         } catch (NoSuchMethodException e) {
             throw new ConstructorException(gameComponentConfig.getClassPath() + EMPTY_CONSTRUCTOR_WAS_NOT_FOUND, e);
         } catch (ClassNotFoundException e) {
@@ -97,7 +100,7 @@ public class DeadByMoonlightAPI {
         try {
             statusEffectClass.getConstructor();
             checkAnnotations(ComponentTypeEnum.STATUS_EFFECT, statusEffectClass);
-            statusEffects.add(statusEffectClass);
+            STATUS_EFFECTS.add(statusEffectClass);
             componentOwnerMap.put(statusEffectClass, owner);
         } catch (NoSuchMethodException e) {
             throw new ConstructorException(statusEffectClass.getSimpleName() + EMPTY_CONSTRUCTOR_WAS_NOT_FOUND, e);
@@ -109,7 +112,7 @@ public class DeadByMoonlightAPI {
             Class<WorldObjectCore> worldObjectClass = (Class<WorldObjectCore>) Class.forName(worldObjectConfig.getClassPath());
             worldObjectClass.getConstructor();
             checkAnnotations(ComponentTypeEnum.WORLD_OBJECT, worldObjectClass);
-            worldObjects.add(worldObjectClass);
+            WORLD_OBJECTS.add(worldObjectClass);
             componentOwnerMap.put(worldObjectClass, owner);
         } catch (NoSuchMethodException e) {
             throw new ConstructorException(worldObjectConfig.getClassPath() + EMPTY_CONSTRUCTOR_WAS_NOT_FOUND, e);
@@ -119,47 +122,64 @@ public class DeadByMoonlightAPI {
     }
 
     private static void checkAnnotations(ComponentTypeEnum type, Class<?> clazz) throws AnnotationException {
-        var allowedAnnotationsList = type.getAllowedAnnotations();
         for (Field f : clazz.getDeclaredFields()) {
-            var annList = annotationSet.stream().filter(f::isAnnotationPresent).toList();
+            var annList = INJECT_ANNOTATION_SET.stream().filter(f::isAnnotationPresent).toList();
             if (annList.isEmpty())
                 continue;
             if (annList.size() > 1)
                 throw new AnnotationException("Two annotations were found on one field: " + f.getName() + "; " + Arrays.toString(annList.toArray()));
-            if (!allowedAnnotationsList.contains(annList.get(0)))
-                throw new AnnotationException(annList.get(0).getName() + " is not allowed in class type of " + type);
+
+            var ann = annList.get(0);
+            var into = ann.getAnnotation(Into.class);
+            boolean found = false;
+            for (var e : into.value()) {
+                if (e == type) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+                throw new AnnotationException(ann.getName() + " is not allowed in class type of " + type);
         }
     }
 
     public static void registerComponentOwner(ComponentOwner owner) {
-        if (registeredComponentOwners.contains(owner))
+        if (REGISTERED_COMPONENT_OWNERS.contains(owner))
             throw new IllegalStateException("This ComponentOwner has already been registered.");
 
-        owner.getLanguageFileList().forEach(LanguageManager::addLanguageFile);
+        if (owner.getLanguageFileList() != null)
+            owner.getLanguageFileList().forEach(LanguageManager::addLanguageFile);
 
         final var errorMsg = "There was an error while trying to load '{0}'.";
 
+        List<String> loaded = new ArrayList<>();
         List<PerkConfig> perkList = owner.getPerkConfigList();
         if (perkList != null) {
             perkList.forEach(c -> {
                 try {
                     addPerk(owner, c);
+                    loaded.add(c.getDisplayName());
                 } catch (ConstructorException | AnnotationException e) {
                     owner.getLogger().log(Level.SEVERE, String.format(errorMsg, c.getConfigName()), e);
                 }
             });
         }
+        logLoaded(owner.getLogger(), "Perks", loaded);
+        loaded.clear();
 
         List<ItemConfig> itemList = owner.getItemConfigList();
         if (itemList != null) {
             itemList.forEach(c -> {
                 try {
                     addItem(owner, c);
+                    loaded.add(c.getDisplayName());
                 } catch (ConstructorException | AnnotationException e) {
                     owner.getLogger().log(Level.SEVERE, String.format(errorMsg, c.getConfigName()), e);
                 }
             });
         }
+        logLoaded(owner.getLogger(), "Items", loaded);
+        loaded.clear();
 
         List<GameComponentConfig> gameComponentList = owner.getGameComponentConfigList();
         if (gameComponentList != null) {
@@ -171,9 +191,10 @@ public class DeadByMoonlightAPI {
                 }
             });
         }
+        logLoaded(owner.getLogger(), "Game Components", loaded);
+        loaded.clear();
 
         List<WorldObjectConfig> worldObjectList = owner.getWorldObjectConfigList();
-        List<String> loaded = new ArrayList<>();
         if (worldObjectList != null) {
             worldObjectList.forEach(c -> {
                 try {
@@ -184,13 +205,21 @@ public class DeadByMoonlightAPI {
                 }
             });
         }
+        logLoaded(owner.getLogger(), "World Objects", loaded);
+        loaded.clear();
 
-        StringBuilder msg = new StringBuilder("World Objects successfully loaded: ");
-        for (var wo : loaded)
-            msg.append(wo).append(" ");
-        owner.getLogger().log(Level.INFO, msg.toString());
+        REGISTERED_COMPONENT_OWNERS.add(owner);
+    }
 
-        registeredComponentOwners.add(owner);
+    private static void logLoaded(Logger logger, String objectClass, List<String> loaded) {
+        if (loaded.isEmpty()) {
+            logger.log(Level.INFO, "No " + objectClass.toLowerCase() + " were loaded.");
+        } else {
+            StringBuilder msg = new StringBuilder(objectClass + " successfully loaded: ");
+            for (var wo : loaded)
+                msg.append(wo).append(", ");
+            logger.log(Level.INFO, msg.substring(0, msg.length() - 2));
+        }
     }
 
     public static Optional<ComponentOwner> getOwner(Class<?> clazz) {
@@ -203,7 +232,7 @@ public class DeadByMoonlightAPI {
      * @return A copy of the Perk list.
      */
     public static List<Class<? extends PerkCore>> getPerks() {
-        return new ArrayList<>(perks);
+        return new ArrayList<>(PERKS);
     }
 
     /**
@@ -211,8 +240,8 @@ public class DeadByMoonlightAPI {
      *
      * @return A copy of the Item list.
      */
-    public static List<Class<? extends Item>> getItems() {
-        return new ArrayList<>(items);
+    public static List<Class<? extends ItemCore>> getItems() {
+        return new ArrayList<>(ITEMS);
     }
 
     /**
@@ -221,15 +250,15 @@ public class DeadByMoonlightAPI {
      * @return A copy of the Game Component list.
      */
     public static List<Class<? extends GameComponentCore>> getGameComponents() {
-        return new ArrayList<>(gameComponents);
+        return new ArrayList<>(GAME_COMPONENTS);
     }
 
     public static List<Class<? extends StatusEffect>> getStatusEffects() {
-        return new ArrayList<>(statusEffects);
+        return new ArrayList<>(STATUS_EFFECTS);
     }
 
     public static List<Class<? extends WorldObjectCore>> getWorldObjects() {
-        return new ArrayList<>(worldObjects);
+        return new ArrayList<>(WORLD_OBJECTS);
     }
 
     public static List<PerkConfig> getPerkConfigs() {

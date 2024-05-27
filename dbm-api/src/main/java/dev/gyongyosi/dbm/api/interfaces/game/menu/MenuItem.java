@@ -4,18 +4,22 @@ import dev.gyongyosi.dbm.api.util.menu.MenuItemType;
 
 public interface MenuItem {
     MenuItemType getMenuItemType();
-
     void setMenuItemType(MenuItemType menuItemType);
 
     String getTitle();
-
     void setTitle(String title);
 
-    int getNumber();
+    String getDescription();
 
+    void setDescription(String description);
+
+    int getNumber();
     void setNumber(int number);
 
-    boolean isGlowing();
+    double getProgress();
 
+    void setProgress(double progress);
+
+    boolean isGlowing();
     void setGlowing(boolean isGlowing);
 }

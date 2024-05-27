@@ -37,29 +37,25 @@ public abstract class HealManager {
     private final SurvivorImpl survivorImpl;
     final Healers healers = new Healers();
     private final Toggleable timer;
-    private final Toggleable selfHealTimer;
     protected double progress = 0;
     private double attemptProgress = 0;
     private final MenuImpl menuImpl;
     private final MenuProcessImpl menuProcessImpl;
     private final Random r = new Random();
     private final Logger logger;
-    private final List<SkillCheck> skillChecks = new ArrayList<>();
 
     protected HealManager(Logger logger, SurvivorImpl survivorImpl) {
         this.logger = Objects.requireNonNull(logger);
         this.survivorImpl = Objects.requireNonNull(survivorImpl);
         this.timer = survivorImpl.getGame().createToggleableTimer(0, 10);
         this.timer.addRunnable(TimerEventTypeEnum.TICK, this::cooldownTickEvent);
-        this.selfHealTimer = survivorImpl.getGame().createToggleable(5);
-        this.selfHealTimer.addRunnable(TimerEventTypeEnum.TICK, () -> addSurvivor(survivorImpl));
         menuImpl = new MenuImpl(MenuSizeEnum.ROW.getSize(), survivorImpl.getDisplayName());
         menuProcessImpl = new MenuProcessImpl(menuImpl, s -> removeSurvivor((SurvivorImpl) s));
         timer.on();
         resetInventory();
     }
 
-    public boolean addSurvivor(SurvivorImpl healer) {
+    public void addSurvivor(SurvivorImpl healer) {
         HealthStateEnum state = survivorImpl.getHealth().getState();
         if (!healers.contains(healer)) {
             int limit = switch (state) {
@@ -70,10 +66,10 @@ public abstract class HealManager {
             if (healers.size() < limit) {
                 if (healer.equals(survivorImpl) && healers.size() > 0 && !healers.contains(survivorImpl)) {
                     healer.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_HEAL_FAILSELF));
-                    return false;
+                    return;
                 } else if (!healer.equals(survivorImpl) && healers.contains(survivorImpl) && state != HealthStateEnum.DOWNED) {
                     healer.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_HEAL_SELF));
-                    return false;
+                    return;
                 }
                 if (!healer.equals(survivorImpl)) {
                     if (state == HealthStateEnum.DOWNED || state == HealthStateEnum.ON_HOOK) {
@@ -81,18 +77,13 @@ public abstract class HealManager {
                     }
                     healers.add(healer);
                     healer.getMenuManager().addProcess(menuProcessImpl);
-                    return true;
-                } else if (state == HealthStateEnum.ON_KILLER || state == HealthStateEnum.ON_HOOK) {
+                } else if (state == HealthStateEnum.ON_KILLER || state == HealthStateEnum.ON_HOOK || state == HealthStateEnum.INJURED) {
                     healers.add(healer);
-                    return true;
-                } else if (!selfHealTimer.isOn()) {
-                    selfHealTimer.on();
                 }
             } else {
                 healer.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_HEAL_FULL));
             }
         }
-        return false;
     }
 
     public void removeSurvivor(SurvivorImpl healer) {
@@ -139,14 +130,7 @@ public abstract class HealManager {
             int maxProgress = getMaxProgress();
             for (SurvivorImpl s : healers) {
                 GetHealSpeedEventImpl event = new GetHealSpeedEventImpl(s, survivorImpl);
-                boolean isHolding = false;
-                try {
-                    isHolding = survivorImpl.isHoldingItem();
-                } catch (ImplementationException e) {
-                    logger.log(Level.WARNING, "There was an error while checking if the Survivor holds an item in their hand.", e);
-                    survivorImpl.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
-                }
-                if (s.equals(survivorImpl) && (state == HealthStateEnum.INJURED || state == HealthStateEnum.DOWNED) && !isHolding)
+                if (s.equals(survivorImpl) && (state == HealthStateEnum.DOWNED))
                     event.addOperation(MathOperationEnum.DIVIDE, 2);
                 s.getGame().runEvent(event);
                 double thisHealAmount = event.calculateResult();
@@ -171,12 +155,10 @@ public abstract class HealManager {
                             s.addPoints(PointCategoryEnum.ALTRUISM, 150, LanguageManager.getString(LanguageTextEnum.POINTS_GREATSKILL), true);
                             progress += HealManager.MAX_HEAL_PROGRESS * 0.05;
                             updateInventory();
-                            skillChecks.remove(sc);
                         });
                         sc.addGoodRunnable(() -> {
                             s.addPoints(PointCategoryEnum.ALTRUISM, 50, LanguageManager.getString(LanguageTextEnum.POINTS_GOODSKILL), true);
                             updateInventory();
-                            skillChecks.remove(sc);
                         });
                         sc.addFailRunnable(() -> {
                             this.progress = Math.max(0, this.progress - getMaxProgress() * 0.4);
@@ -193,9 +175,7 @@ public abstract class HealManager {
                                 }
                             }
                             updateInventory();
-                            skillChecks.remove(sc);
                         });
-                        skillChecks.add(sc);
                         s.showSkillCheck(sc);
                     }
                 }
@@ -283,7 +263,7 @@ public abstract class HealManager {
         resetInventory();
     }
 
-    protected Set<dev.gyongyosi.dbm.api.interfaces.game.player.Survivor> copyHealers() {
+    protected Set<Survivor> copyHealers() {
         return healers.copy();
     }
 
@@ -336,7 +316,7 @@ public abstract class HealManager {
             attemptProgress = 0;
         }
 
-        public Set<dev.gyongyosi.dbm.api.interfaces.game.player.Survivor> copy() {
+        public Set<Survivor> copy() {
             return new HashSet<>(healerSet);
         }
 

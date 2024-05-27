@@ -20,9 +20,12 @@ import dev.gyongyosi.dbm.main.event.player.survivor.SurvivorDamagedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetScratchMarkDurationEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetStunDurationEventImpl;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
+import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
+import dev.gyongyosi.dbm.main.game.ItemImpl;
 import dev.gyongyosi.dbm.main.game.SkillCheckImpl;
 
 import java.util.*;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
@@ -32,7 +35,7 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
      */
     public static final double INTERACT_DISTANCE = 1.4;
     private HealthImpl healthImpl;
-    private Item<ItemCore> item;
+    protected Item<ItemCore> item;
 
     private BlockCoordinate vaultedBlock;
     private int vaultedCount = 0;
@@ -54,6 +57,27 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
     public final Optional<Item<ItemCore>> getItem() {
         return Optional.ofNullable(item);
     }
+
+    @Override
+    public void setItem(Item<ItemCore> item) {
+        var oldItem = this.item;
+        this.item = item;
+        try {
+            setItemInInventory();
+        } catch (ImplementationException e) {
+            logger.log(Level.WARNING, "There was an error while setting the Item in the Player's Inventory.", e);
+            sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
+        }
+
+        var itemImpl = (ItemImpl<ItemCore>) this.item;
+        itemImpl.setHolder(this);
+        if (oldItem != null) {
+            var oldItemImpl = (ItemImpl<ItemCore>) oldItem;
+            oldItemImpl.setHolder(null);
+        }
+    }
+
+    public abstract void setItemInInventory() throws ImplementationException;
 
     @Override
     public void damage() {
@@ -80,13 +104,6 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
         return Optional.ofNullable(skillCheckImpl);
     }
 
-    public final void clickSkillCheck() {
-        if (skillCheckImpl == null)
-            throw new IllegalStateException("SkillCheck is null");
-        skillCheckImpl.end(true);
-        skillCheckImpl = null;
-    }
-
     public final void resetSkillCheck() {
         skillCheckImpl = null;
     }
@@ -98,10 +115,18 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
 
     protected abstract boolean isHoldingItem() throws ImplementationException;
 
-    public void startHeal(SurvivorImpl healed) {
-        if (canInteract() && healed.canBeHealedBy(this)) {
-            healed.healthImpl.getHealManager().addSurvivor(this);
+    @Override
+    public void startHeal(Survivor other) {
+        var otherImpl = (SurvivorImpl) other;
+        if (canInteract() && otherImpl.canBeHealedBy(this)) {
+            otherImpl.healthImpl.getHealManager().addSurvivor(this);
         }
+    }
+
+    @Override
+    public void stopHeal(Survivor other) {
+        var otherImpl = (SurvivorImpl) other;
+        otherImpl.healthImpl.getHealManager().removeSurvivor(this);
     }
 
     /**

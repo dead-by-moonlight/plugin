@@ -4,14 +4,16 @@ import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
 import dev.gyongyosi.dbm.api.config.ComponentOwner;
 import dev.gyongyosi.dbm.api.interfaces.event.Event;
 import dev.gyongyosi.dbm.api.interfaces.event.EventHandler;
+import dev.gyongyosi.dbm.api.interfaces.event.item.NotItemDepleting;
 import dev.gyongyosi.dbm.api.interfaces.game.Arena;
 import dev.gyongyosi.dbm.api.interfaces.game.Game;
 import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
 import dev.gyongyosi.dbm.api.interfaces.game.gamecomponent.GameComponentCore;
 import dev.gyongyosi.dbm.api.interfaces.game.item.Item;
 import dev.gyongyosi.dbm.api.interfaces.game.item.ItemCore;
-import dev.gyongyosi.dbm.api.interfaces.game.item.RarityEnum;
+import dev.gyongyosi.dbm.api.interfaces.game.perk.Perk;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Killer;
+import dev.gyongyosi.dbm.api.interfaces.game.player.StatusEffect;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
@@ -20,6 +22,7 @@ import dev.gyongyosi.dbm.api.util.reason.AlertReasonBuilder;
 import dev.gyongyosi.dbm.api.util.reason.ReasonBuilder;
 import dev.gyongyosi.dbm.main.event.EventListener;
 import dev.gyongyosi.dbm.main.event.player.survivor.PalletDropEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetItemRarityEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetStunDistanceEventImpl;
 import dev.gyongyosi.dbm.main.event.world.EndGameCollapseEventImplImpl;
 import dev.gyongyosi.dbm.main.event.world.GameStartedEventImpl;
@@ -38,6 +41,7 @@ import dev.gyongyosi.dbm.main.util.ComponentInjector;
 
 import java.lang.reflect.Method;
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -52,7 +56,6 @@ public abstract class GameImpl implements Game {
     private final int maxPlayerAmount;
     private final Set<GameComponentImpl<?>> gameComponents = new HashSet<>();
     private final Set<SurvivorImpl> survivorImplSet = new HashSet<>();
-    private final Set<ItemImpl<?>> itemImplSet = new HashSet<>();
     private final Set<Event> runningEvents = new HashSet<>();
     private final List<EventListener> eventListeners = new ArrayList<>();
     private final List<EventListener> itemEventListeners = new ArrayList<>();
@@ -65,6 +68,7 @@ public abstract class GameImpl implements Game {
     private VaultManager vaultManager;
     private final Toggleable inventoryTimer;
     private final LobbyManager lobbyManager = new LobbyManager();
+    private final InjectHelper injectHelper = new InjectHelper();
 
     protected GameImpl(Logger logger, Map<String, Object> arenaConfiguration) {
         this.logger = logger;
@@ -105,12 +109,24 @@ public abstract class GameImpl implements Game {
 
     private void runEventForSurvivorsItems(Event event) {
         for (SurvivorImpl s : survivorImplSet.stream().filter(s -> interactableStates.contains(s.getHealth().getState())).toList()) {
-            if (s.getItem().isPresent()) {
-                ItemImpl<?> itemImpl = (ItemImpl<?>) s.getItem().get();
-                if (s.isItemInHands() && itemImpl.isUsable()) {
-                    for (EventListener listener : itemEventListeners) {
-                        if (listener.getObject().equals(itemImpl))
-                            listener.execute(itemImpl, event);
+            var optItem = s.getItem();
+            if (optItem.isPresent()) {
+                ItemImpl<ItemCore> itemImpl = (ItemImpl<ItemCore>) optItem.get();
+                runEventForItem(event, s, itemImpl);
+            }
+        }
+    }
+
+    private void runEventForItem(Event event, SurvivorImpl s, ItemImpl<ItemCore> itemImpl) {
+        if (s.isItemInHands() && itemImpl.isUsable()) {
+            for (EventListener listener : itemEventListeners) {
+                if (listener.getEvent().isAssignableFrom(event.getClass())) {
+                    var itemCore = (ItemCore) listener.getObject();
+                    if (itemCore.getClass().equals(itemImpl.getCore().getClass())) {
+                        listener.execute(itemImpl.getCore(), event);
+                        if (!(event instanceof NotItemDepleting)) {
+                            itemImpl.decreaseDurability(event);
+                        }
                     }
                 }
             }
@@ -185,17 +201,73 @@ public abstract class GameImpl implements Game {
     }
 
     @Override
-    public <T extends ItemCore> Optional<Item<T>> createItemOfType(Class<T> itemClass, RarityEnum rarity) {
-        return Optional.empty();
+    public <T extends ItemCore> Item<T> createItemOfType(Class<T> itemClass, RarityEnum rarity) {
+        var config = DeadByMoonlightAPI.getItemConfigs().stream()
+                .filter(x -> x.getClassPath().equals(itemClass.getName()))
+                .findFirst();
+        if (config.isEmpty())
+            throw new IllegalArgumentException("ItemClass '" + itemClass.getName() + "' was not found in ItemConfigs.");
+
+        var itemConfig = config.get().getConfigForRarity(rarity);
+        generateValues(itemConfig);
+        itemConfig.remove("maximum");
+        itemConfig.remove("minimum");
+
+        var itemCore = DeadByMoonlightAPI.instantiateObject(itemClass);
+        var item = new ItemImpl<>(DeadByMoonlightAPI.getOwner(itemClass).orElseThrow(), itemCore, rarity, itemConfig, this);
+        injectHelper.injectItem(item);
+
+        return item;
+    }
+
+    private void generateValues(Map<String, Object> config) {
+        var maximums = (Map<String, Object>) config.get("maximum");
+        var minimums = (Map<String, Object>) config.get("minimum");
+        if (maximums != null) {
+            for (var e : maximums.entrySet()) {
+                var maxValue = (Number) e.getValue();
+                var minValue = (Number) minimums.get(e.getKey());
+
+                var val = ThreadLocalRandom.current().nextDouble(minValue.doubleValue(), maxValue.doubleValue());
+                config.put(e.getKey(), val);
+            }
+        }
     }
 
     @Override
-    public <T extends ItemCore> Optional<Item<T>> createRandomItemOfType(Class<T> itemClass) {
-        return Optional.empty();
+    public <T extends ItemCore> Optional<Item<T>> createRandomItemOfType(Class<T> itemClass, Survivor survivor) {
+        var rarity = getRarityForSurvivor(survivor);
+        return rarity.map(rarityEnum -> createItemOfType(itemClass, rarityEnum));
     }
 
     @Override
-    public Optional<Item<ItemCore>> createRandomItem() {
+    public Optional<Item<ItemCore>> createRandomItem(Survivor survivor) {
+        var itemCores = DeadByMoonlightAPI.getItems();
+        var selectedItemClass = itemCores.get(ThreadLocalRandom.current().nextInt(itemCores.size()));
+        return handleClass(selectedItemClass, survivor);
+    }
+
+    private Optional<Item<ItemCore>> handleClass(Class<? extends ItemCore> clazz, Survivor survivor) {
+        try {
+            return createRandomItemOfType(clazz.asSubclass(ItemCore.class), survivor);
+        } catch (ClassCastException e) {
+            throw new IllegalArgumentException(e);
+        }
+    }
+
+    @Override
+    public Optional<RarityEnum> getRarityForSurvivor(Survivor survivor) {
+        if (!getSurvivors().contains(survivor))
+            throw new IllegalArgumentException("Survivor '" + survivor + "' is not in this Game instance.");
+        var values = RarityEnum.values();
+        var num = ThreadLocalRandom.current().nextDouble();
+        for (int i = values.length - 1; i >= 0; i--) {
+            GetItemRarityEventImpl e = new GetItemRarityEventImpl(survivor, num, values[i]);
+            runEvent(e);
+            if (e.calculateResult() <= e.getThreshold() && !e.isCancelled()) {
+                return Optional.of(values[i]);
+            }
+        }
         return Optional.empty();
     }
 
@@ -225,11 +297,12 @@ public abstract class GameImpl implements Game {
         return new HashMap<>(objectivesMap);
     }
 
+    //TODO: Add this to API instead of calculating the same handlers every time a Trial starts
     private void setupListeners() {
         eventListeners.clear();
         List<EventListener> gameObjListeners = new ArrayList<>();
-        for (GameComponentImpl<?> gameComponentCore : gameComponents) {
-            gameObjListeners.addAll(getEventListeners(DeadByMoonlightAPI.getOwner(gameComponentCore.getClass()).orElseThrow().getLogger(), gameComponentCore));
+        for (GameComponentImpl<?> gameComponent : gameComponents) {
+            gameObjListeners.addAll(getEventListeners(DeadByMoonlightAPI.getOwner(gameComponent.getCore().getClass()).orElseThrow().getLogger(), gameComponent.getCore()));
         }
         Collections.sort(gameObjListeners);
         eventListeners.addAll(gameObjListeners);
@@ -252,16 +325,18 @@ public abstract class GameImpl implements Game {
         eventListeners.addAll(playerListeners);
 
         itemEventListeners.clear();
-        for (ItemImpl<?> itemImpl : itemImplSet) {
-            itemEventListeners.addAll(getEventListeners(DeadByMoonlightAPI.getOwner(itemImpl.getClass()).orElseThrow().getLogger(), itemImpl));
+        for (var itemCoreClass : DeadByMoonlightAPI.getItems()) {
+            var owner = DeadByMoonlightAPI.getOwner(itemCoreClass).orElseThrow();
+            var itemCore = DeadByMoonlightAPI.instantiateObject(itemCoreClass);
+            itemEventListeners.addAll(getEventListeners(owner.getLogger(), itemCore));
         }
     }
 
     private void addPlayerListeners(DbmPlayerImpl dbmPlayerImpl, List<EventListener> playerListeners) {
-        for (dev.gyongyosi.dbm.api.interfaces.game.player.StatusEffect se : dbmPlayerImpl.getStatusEffects()) {
+        for (StatusEffect se : dbmPlayerImpl.getStatusEffects()) {
             playerListeners.addAll(getEventListeners(logger, se));
         }
-        for (dev.gyongyosi.dbm.api.interfaces.game.perk.Perk<?> p : dbmPlayerImpl.getPerks()) {
+        for (Perk<?> p : dbmPlayerImpl.getPerks()) {
             playerListeners.addAll(getEventListeners(DeadByMoonlightAPI.getOwner(p.getClass()).orElseThrow().getLogger(), p.getCore()));
         }
     }
@@ -394,7 +469,7 @@ public abstract class GameImpl implements Game {
         }
 
         instantiateGameComponents();
-        new InjectHelper().injectObjects();
+        injectHelper.injectObjects();
         setupListeners();
         runEvent(new WorldInitEventImpl(this));
         inventoryTimer.on();
@@ -420,9 +495,14 @@ public abstract class GameImpl implements Game {
     }
 
     void instantiateGameComponents() {
-        DeadByMoonlightAPI.getGameComponentConfigs().forEach(
-                c -> gameComponents.add(new GameComponentImpl<>(DeadByMoonlightAPI.getOwner(c.getClass()).orElseThrow(), c, (GameComponentCore) DeadByMoonlightAPI.instantiateObject(c.getClass())))
-        );
+        for (var config: DeadByMoonlightAPI.getGameComponentConfigs()) {
+            try {
+                var core = (GameComponentCore) DeadByMoonlightAPI.instantiateObject(Class.forName(config.getClassPath()));
+                gameComponents.add(new GameComponentImpl<>(DeadByMoonlightAPI.getOwner(core.getClass()).orElseThrow(), config, core));
+            } catch (ClassNotFoundException e) {
+                throw new IllegalStateException(e);
+            }
+        }
     }
 
     public final void tryEnd(boolean forceful) {
@@ -608,27 +688,31 @@ public abstract class GameImpl implements Game {
             injectPerks();
         }
 
+        void injectItem(ItemImpl<? extends ItemCore> item) {
+            ComponentInjector.injectComponent(item.getCore(), GameImpl.this, null, null, null, item, DeadByMoonlightAPI.getOwner(item.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow());
+        }
+
         private void injectGameObjects() {
             gameComponents.forEach(
-                    g -> ComponentInjector.injectComponent(ComponentTypeEnum.GAME_COMPONENT, g.getCore(), GameImpl.this, null, null, null, DeadByMoonlightAPI.getOwner(g.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow())
+                    g -> ComponentInjector.injectComponent(g.getCore(), GameImpl.this, null, null, null, null, DeadByMoonlightAPI.getOwner(g.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow())
             );
         }
 
         private void injectWorldObjects() {
             arena.getWorldObjectList().forEach(
-                    w -> ComponentInjector.injectComponent(ComponentTypeEnum.WORLD_OBJECT, w.getCore(), GameImpl.this, null, null, (WorldObjectImpl<?>) w, DeadByMoonlightAPI.getOwner(w.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow())
+                    w -> ComponentInjector.injectComponent(w.getCore(), GameImpl.this, null, null, (WorldObjectImpl<?>) w, null, DeadByMoonlightAPI.getOwner(w.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow())
             );
         }
 
         private void injectPerks() {
             survivorImplSet.forEach(
                     s -> s.getPerks().forEach(
-                            p -> ComponentInjector.injectComponent(ComponentTypeEnum.PERK, p.getCore(), GameImpl.this, s, (PerkImpl<?>) p, null, DeadByMoonlightAPI.getOwner(p.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow())
+                            p -> ComponentInjector.injectComponent(p.getCore(), GameImpl.this, s, (PerkImpl<?>) p, null, null, DeadByMoonlightAPI.getOwner(p.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow())
                     )
             );
             getKillerImpl().ifPresent(
                     k -> k.getPerks().forEach(
-                            p -> ComponentInjector.injectComponent(ComponentTypeEnum.PERK, p.getCore(), GameImpl.this, k, (PerkImpl<?>) p, null, DeadByMoonlightAPI.getOwner(p.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow())
+                            p -> ComponentInjector.injectComponent(p.getCore(), GameImpl.this, k, (PerkImpl<?>) p, null, null, DeadByMoonlightAPI.getOwner(p.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow())
                     )
             );
         }

@@ -58,6 +58,8 @@ public class SpigotSurvivor extends SurvivorImpl {
         }
         if (!EnumSet.of(HealthStateEnum.ON_HOOK, HealthStateEnum.HEALTHY, HealthStateEnum.DEAD).contains(getHealth().getState()))
             updateHealthBar(p, getHealth().getHealProgress(), getHealth().getMaxHealProgress());
+        else if (EnumSet.of(HealthStateEnum.HEALTHY).contains(getHealth().getState()))
+            updateHealthBar(p, 1, 1);
         if (getGame().getKiller().isPresent())
             updateXpBar(p);
     }
@@ -116,10 +118,23 @@ public class SpigotSurvivor extends SurvivorImpl {
         return p.teleport(ConvertUtil.toLocation(position));
     }
 
-    // TODO
     @Override
     public boolean isItemInHands() {
-        return false;
+        var player = Bukkit.getPlayer(getId());
+        if (player == null)
+            return false;
+        return item != null && player.getInventory().getItemInMainHand().equals(player.getInventory().getItem(0));
+    }
+
+    @Override
+    public void setItemInInventory() throws ImplementationException {
+        var p = Bukkit.getPlayer(getId());
+        if (p == null)
+            throw new PlayerNotFoundException(getId());
+        if (item != null)
+            p.getInventory().setItem(0, ConvertUtil.toItemStack(item.toMenuItem()));
+        else
+            p.getInventory().setItem(0, new ItemStack(Material.AIR));
     }
 
     @Override

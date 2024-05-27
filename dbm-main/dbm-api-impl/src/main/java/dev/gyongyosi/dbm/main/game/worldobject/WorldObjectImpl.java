@@ -14,6 +14,7 @@ import dev.gyongyosi.dbm.api.util.BlockCoordinate;
 import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
 import dev.gyongyosi.dbm.main.ComponentImpl;
 import dev.gyongyosi.dbm.main.event.player.both.StartWorldObjectInteractionEventImpl;
+import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuProcessImpl;
 
 import java.util.LinkedHashSet;
@@ -98,6 +99,11 @@ public class WorldObjectImpl<T extends WorldObjectCore> extends ComponentImpl im
         NestedLinkedHashMap map = new NestedLinkedHashMap();
         map.putAll(objectConfigs);
         return map;
+    }
+
+    @Override
+    public Menu createMenu(int size, String title) {
+        return new MenuImpl(size, title);
     }
 
     @Override

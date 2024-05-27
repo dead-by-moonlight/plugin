@@ -4,6 +4,7 @@ import dev.gyongyosi.dbm.api.config.CommonConfig;
 import dev.gyongyosi.dbm.api.interfaces.Component;
 import dev.gyongyosi.dbm.api.interfaces.game.menu.MenuItem;
 import dev.gyongyosi.dbm.api.util.*;
+import dev.gyongyosi.dbm.api.util.menu.MenuItemType;
 import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
 import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
 import net.md_5.bungee.api.chat.HoverEvent;
@@ -20,13 +21,30 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.Arrays;
-import java.util.Objects;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Supplier;
 
 public class ConvertUtil {
+
+    private static final Set<Material> TRASH_MATERIALS = EnumSet.of(
+            Material.DIRT, Material.COBBLESTONE, Material.STONE, Material.GRANITE, Material.DIORITE, Material.ANDESITE,
+            Material.COARSE_DIRT, Material.PODZOL, Material.SAND, Material.RED_SAND, Material.GRAVEL, Material.GLASS, Material.SANDSTONE,
+            Material.MOSSY_COBBLESTONE, Material.MYCELIUM, Material.COAL_ORE, Material.IRON_ORE, Material.LAPIS_ORE, Material.OBSIDIAN,
+            Material.RED_MUSHROOM, Material.BROWN_MUSHROOM, Material.VINE, Material.COBWEB, Material.OAK_SAPLING,
+            Material.SPRUCE_SAPLING, Material.BIRCH_SAPLING, Material.DEAD_BUSH, Material.FERN, Material.FERMENTED_SPIDER_EYE, Material.SPIDER_EYE,
+            Material.GHAST_TEAR, Material.ZOMBIE_HEAD, Material.SKELETON_SKULL, Material.WITHER_SKELETON_SKULL, Material.CREEPER_HEAD
+    );
+
+    private static final Map<MenuItemType, Supplier<Material>> MENU_ITEM_TO_MATERIAL = new EnumMap<>(MenuItemType.class);
+
+    static {
+        MENU_ITEM_TO_MATERIAL.put(MenuItemType.TRASH, ConvertUtil::fromTrash);
+    }
 
     private ConvertUtil() {
 
@@ -134,14 +152,30 @@ public class ConvertUtil {
     public static ItemStack toItemStack(MenuItem menuItem) {
         if (menuItem == null)
             return null;
-        var stack = new ItemStack(Material.valueOf(menuItem.getMenuItemType().toString()), menuItem.getNumber());
+        ItemStack stack;
+        if (menuItem.getMenuItemType().isMaterialExists()) {
+            stack = new ItemStack(Material.valueOf(menuItem.getMenuItemType().toString()), menuItem.getNumber());
+        } else {
+            stack = new ItemStack(MENU_ITEM_TO_MATERIAL.get(menuItem.getMenuItemType()).get(), menuItem.getNumber());
+        }
         var meta = stack.getItemMeta();
         meta.setDisplayName(menuItem.getTitle());
+        if (menuItem.getDescription() != null)
+            meta.setLore(Arrays.asList(menuItem.getDescription().split("\n")));
         if (menuItem.isGlowing()) {
             meta.addEnchant(Enchantment.DURABILITY, 1, true);
             meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         }
+        if (meta instanceof Damageable d) {
+            var max = stack.getType().getMaxDurability();
+            d.setDamage(max - (int) Math.round(menuItem.getProgress() * max));
+        }
         stack.setItemMeta(meta);
         return stack;
+    }
+
+
+    private static Material fromTrash() {
+        return TRASH_MATERIALS.stream().skip(ThreadLocalRandom.current().nextInt(TRASH_MATERIALS.size())).findFirst().orElseThrow();
     }
 }

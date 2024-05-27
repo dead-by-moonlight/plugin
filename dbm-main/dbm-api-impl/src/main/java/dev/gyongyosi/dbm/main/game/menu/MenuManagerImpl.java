@@ -5,6 +5,7 @@ import dev.gyongyosi.dbm.api.interfaces.game.menu.MenuProcess;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Stack;
 
 public abstract class MenuManagerImpl implements MenuManager {
@@ -52,19 +53,23 @@ public abstract class MenuManagerImpl implements MenuManager {
         if (inventoryStack.isEmpty())
             return;
         requestedRemoval = true;
-        var process = inventoryStack.pop();
-        while (process != null) {
+        while (!inventoryStack.empty()) {
+            var process = inventoryStack.pop();
             process.getStopConsumer().accept(dbmPlayerImpl);
-            process = inventoryStack.pop();
         }
         requestedRemoval = false;
         showTopMenu();
     }
 
     @Override
-    public boolean hasMenuOpen() {
-        return !inventoryStack.empty();
+    public Optional<MenuProcess> getTopProcess() {
+        if (!inventoryStack.empty()) {
+            return Optional.of(inventoryStack.peek());
+        } else
+            return Optional.empty();
     }
 
     protected abstract void showTopMenu();
+
+
 }

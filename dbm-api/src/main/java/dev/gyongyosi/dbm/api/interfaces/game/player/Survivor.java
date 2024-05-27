@@ -14,6 +14,12 @@ public interface Survivor extends DbmPlayer {
 
     Optional<Item<ItemCore>> getItem();
 
+    /**
+     * Sets the Survivor's Item.
+     *
+     * @param item Survivor's new Item
+     */
+    void setItem(Item<ItemCore> item);
     boolean isItemInHands();
 
     void escape(EscapeMethodEnum method);
@@ -21,10 +27,13 @@ public interface Survivor extends DbmPlayer {
     boolean canInteract();
 
     Optional<SkillCheck> getSkillCheck();
-
     void showSkillCheck(SkillCheck skillCheck);
 
     void damage();
+
+    void startHeal(Survivor other);
+
+    void stopHeal(Survivor other);
 
     /**
      * Stuns the Killer

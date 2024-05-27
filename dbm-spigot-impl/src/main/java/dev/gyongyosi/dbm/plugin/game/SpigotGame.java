@@ -3,6 +3,7 @@ package dev.gyongyosi.dbm.plugin.game;
 import dev.gyongyosi.dbm.api.interfaces.game.Hook;
 import dev.gyongyosi.dbm.api.interfaces.game.SkillCheck;
 import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
+import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
@@ -80,7 +81,7 @@ public class SpigotGame extends GameImpl {
     }
 
     @Override
-    public Optional<SkillCheck> createSkillCheck(dev.gyongyosi.dbm.api.interfaces.game.player.Survivor survivor, SkillCheckReason reason, int goodSize, SkillCheckSpeedEnum speed) {
+    public Optional<SkillCheck> createSkillCheck(Survivor survivor, SkillCheckReason reason, int goodSize, SkillCheckSpeedEnum speed) {
         SpigotSkillCheck sc = new SpigotSkillCheck(dbmPlugin, survivor.getId(), goodSize, speed, createToggleableTimer(0, speed.getDelay()));
         SkillCheckInitEventImpl e = new SkillCheckInitEventImpl(survivor, reason, sc);
         runEvent(e);
@@ -300,6 +301,7 @@ public class SpigotGame extends GameImpl {
         pi.remove(Material.DIAMOND_SWORD);
         pi.remove(Material.CHEST);
         pi.setItem(8, null);
+        pi.setItem(0, null);
 
         if (dbmPlayerImpl instanceof dev.gyongyosi.dbm.api.interfaces.game.player.Killer) {
             pi.setItemInOffHand(new ItemStack(Material.DIAMOND_SWORD, 1));

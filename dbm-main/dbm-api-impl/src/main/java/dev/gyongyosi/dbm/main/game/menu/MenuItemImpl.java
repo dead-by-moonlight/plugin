@@ -7,7 +7,9 @@ public class MenuItemImpl implements MenuItem {
     private MenuImpl menuImpl;
     private MenuItemType menuItemType;
     private String title;
+    private String description;
     private int number = 1;
+    private double progress = 1;
     private boolean glowing = false;
     private boolean changed = true;
 
@@ -60,6 +62,16 @@ public class MenuItemImpl implements MenuItem {
     }
 
     @Override
+    public String getDescription() {
+        return description;
+    }
+
+    @Override
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    @Override
     public int getNumber() {
         return number;
     }
@@ -68,6 +80,16 @@ public class MenuItemImpl implements MenuItem {
     public void setNumber(int number) {
         this.number = number;
         changed();
+    }
+
+    @Override
+    public double getProgress() {
+        return progress;
+    }
+
+    @Override
+    public void setProgress(double progress) {
+        this.progress = progress;
     }
 
     @Override

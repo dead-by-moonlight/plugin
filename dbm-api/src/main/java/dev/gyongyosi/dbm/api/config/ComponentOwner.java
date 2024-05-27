@@ -23,10 +23,10 @@ public class ComponentOwner {
             throw new NullPointerException("Logger cannot be null");
         this.logger = logger;
         this.languageFileList = languageFileList;
-        perkConfigList = new ArrayList<>(new ConfigLoader<>(PerkConfig.class, perksConfig).getConfigs());
-        itemConfigList = new ArrayList<>(new ConfigLoader<>(ItemConfig.class, itemsConfig).getConfigs());
-        gameComponentConfigList = new ArrayList<>(new ConfigLoader<>(GameComponentConfig.class, gameComponentsConfig).getConfigs());
-        worldObjectConfigList = new ArrayList<>(new ConfigLoader<>(WorldObjectConfig.class, worldObjectsConfig).getConfigs());
+        perkConfigList = new ArrayList<>(new ConfigLoader<>(logger, PerkConfig.class, perksConfig).getConfigs());
+        itemConfigList = new ArrayList<>(new ConfigLoader<>(logger, ItemConfig.class, itemsConfig).getConfigs());
+        gameComponentConfigList = new ArrayList<>(new ConfigLoader<>(logger, GameComponentConfig.class, gameComponentsConfig).getConfigs());
+        worldObjectConfigList = new ArrayList<>(new ConfigLoader<>(logger, WorldObjectConfig.class, worldObjectsConfig).getConfigs());
     }
 
     public List<PerkConfig> getPerkConfigList() {

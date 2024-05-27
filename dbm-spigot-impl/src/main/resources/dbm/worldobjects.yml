@@ -8,7 +8,7 @@ generator:
       verticalDistance: 0
     repairAmount: 5
   defaultArenaObjectConfigs:
-    maxProgress: 180
+    maxProgress: 90
 chest:
   classpath: dev.gyongyosi.dbm.main.worldobject.ChestImpl
   material: CHEST

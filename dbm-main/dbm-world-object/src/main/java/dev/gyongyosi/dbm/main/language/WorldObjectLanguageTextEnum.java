@@ -16,6 +16,21 @@ public enum WorldObjectLanguageTextEnum implements LanguageRecord {
     GENERATOR_NO_PROGRESS("worldobjects.generator.noProgress", "§eThis Generator hasn't been touched yet."),
     GENERATOR_FAIL("worldobjects.generator.fail", "§e%s failed a Skill Check! This Generator lost some progress and will be blocked for 3 seconds."),
     //#endregion
+
+    //#region Chest
+    CHEST_DISPLAY_NAME("worldobjects.chest.displayName", "Chest"),
+    CHEST_DESCRIPTION("worldobjects.chest.description", "Supplies Survivors with more or less useful Items."),
+    //#endregion
+
+    //#region Totem
+    TOTEM_DISPLAY_NAME("worldobjects.totem.displayName", "Totem"),
+    TOTEM_DESCRIPTION("worldobjects.totem.description", "Depending on the Players' Perks, may provide strong powers as long as the Totem is active."),
+    //#endregion
+
+    //#region Hatch
+    HATCH_DISPLAY_NAME("worldobjects.hatch.displayName", "Hatch"),
+    HATCH_DESCRIPTION("worldobjects.hatch.description", "Another way of escaping from the Trial."),
+    //#endregion
     ;
 
     private final String path;

@@ -12,7 +12,6 @@ import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObjectRecord;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
-import dev.gyongyosi.dbm.api.util.ComponentTypeEnum;
 import dev.gyongyosi.dbm.api.util.Pair;
 import dev.gyongyosi.dbm.api.util.Position;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
@@ -198,7 +197,7 @@ public abstract class PlayArena implements Arena {
             int amount = (int) settings.get("globalConfigs." + pair.first().getConfigName() + ".spawn.amount");
             WorldObjectImpl<?> checkerObject = createWorldObject(config, null, null);
             assert checkerObject != null;
-            ComponentInjector.injectComponent(ComponentTypeEnum.WORLD_OBJECT, checkerObject.getCore(), null, null, null, checkerObject, DeadByMoonlightAPI.getOwner(checkerObject.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow());
+            ComponentInjector.injectComponent(checkerObject.getCore(), null, null, null, checkerObject, null, DeadByMoonlightAPI.getOwner(checkerObject.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow());
             if (!generateWorldObjects(pair.first(), pair.second(), generatingArenaImpl, checkerObject.getCore(), amount)) {
                 fairWorldObjectGeneration = false;
                 logger.log(Level.WARNING, "[" + arenaName + "]: Fair '" + pair.first().getConfigName().split("\\.")[1] + "' placement was not possible. Spawning them totally randomly.");

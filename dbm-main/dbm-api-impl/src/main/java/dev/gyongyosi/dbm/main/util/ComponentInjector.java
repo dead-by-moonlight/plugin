@@ -1,8 +1,9 @@
 package dev.gyongyosi.dbm.main.util;
 
+import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
 import dev.gyongyosi.dbm.api.interfaces.reflect.*;
-import dev.gyongyosi.dbm.api.util.ComponentTypeEnum;
 import dev.gyongyosi.dbm.main.game.GameImpl;
+import dev.gyongyosi.dbm.main.game.ItemImpl;
 import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 import dev.gyongyosi.dbm.main.game.player.KillerImpl;
@@ -20,9 +21,9 @@ public class ComponentInjector {
 
     }
 
-    public static void injectComponent(ComponentTypeEnum type, Object component, GameImpl gameImpl, DbmPlayerImpl dbmPlayerImpl, PerkImpl<?> perkImpl, WorldObjectImpl<?> worldObjectImpl, Logger logger) {
+    public static void injectComponent(Object component, GameImpl gameImpl, DbmPlayerImpl dbmPlayerImpl, PerkImpl<?> perkImpl, WorldObjectImpl<?> worldObjectImpl, ItemImpl<?> itemImpl, Logger logger) {
         for (Field f : getAllFields(new ArrayList<>(), component.getClass())) {
-            var annList = type.getAllowedAnnotations().stream().filter(f::isAnnotationPresent).toList();
+            var annList = DeadByMoonlightAPI.getInjectAnnotationSet().stream().filter(f::isAnnotationPresent).toList();
             if (annList.isEmpty())
                 continue;
             f.setAccessible(true);
@@ -39,6 +40,8 @@ public class ComponentInjector {
                     f.set(component, gameImpl);
                 } else if (annClass.equals(InjectLogger.class)) {
                     f.set(component, logger);
+                } else if (annClass.equals(InjectItem.class)) {
+                    f.set(component, itemImpl);
                 } else throw new IllegalArgumentException("Unknown annotation: " + annClass.getSimpleName());
             } catch (IllegalAccessException e) {
                 throw new IllegalStateException(e);

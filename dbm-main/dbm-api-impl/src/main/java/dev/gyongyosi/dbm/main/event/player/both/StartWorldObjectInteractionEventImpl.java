@@ -17,4 +17,10 @@ public class StartWorldObjectInteractionEventImpl extends CancellablePlayerEvent
     public WorldObject<?> getWorldObject() {
         return worldObject;
     }
+
+    @Override
+    public void setCancelled(boolean isCancelled) {
+        if (isCancelled)
+            super.setCancelled(true);
+    }
 }

@@ -22,5 +22,6 @@ public interface WorldObject<T extends WorldObjectCore> extends Interactable {
 
     Map<String, Object> getObjectConfigMap();
 
+    Menu createMenu(int size, String title);
     MenuProcess createMenuProcess(Menu menu);
 }

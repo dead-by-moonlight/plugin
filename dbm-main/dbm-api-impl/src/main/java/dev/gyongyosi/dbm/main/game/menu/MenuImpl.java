@@ -1,6 +1,7 @@
 package dev.gyongyosi.dbm.main.game.menu;
 
 import dev.gyongyosi.dbm.api.interfaces.game.menu.Menu;
+import dev.gyongyosi.dbm.api.interfaces.game.menu.MenuClickArgs;
 import dev.gyongyosi.dbm.api.interfaces.game.menu.MenuItem;
 
 import java.util.*;
@@ -12,6 +13,7 @@ public class MenuImpl implements Menu {
     private final String title;
     private final MenuItem[] menuItems;
     private boolean changed = true;
+    private Consumer<MenuClickArgs> clickHandler;
 
     public MenuImpl(int size, String title) {
         this.size = size;
@@ -72,6 +74,16 @@ public class MenuImpl implements Menu {
         for (int i = 0; i < menuItems.length; i++) {
             setMenuItem(i, null);
         }
+    }
+
+    @Override
+    public Optional<Consumer<MenuClickArgs>> getMenuClickHandler() {
+        return Optional.ofNullable(clickHandler);
+    }
+
+    @Override
+    public void setMenuClickHandler(Consumer<MenuClickArgs> clickHandler) {
+        this.clickHandler = clickHandler;
     }
 
     @Override

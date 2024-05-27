@@ -50,6 +50,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public abstract class GeneratorImpl implements Generator {
+    // TODO: Check worldObject.getConfig().getConfigName() instead of CONFIG_NAME
     private static final String CONFIG_NAME = "worldobjects.generator";
     private static final MenuSizeEnum SIZE = MenuSizeEnum.ROW;
     private static final int MAX_REPAIRING_SURVIVORS = 4;
@@ -57,8 +58,6 @@ public abstract class GeneratorImpl implements Generator {
     private static final int MAX_KICK_PROGRESS = 1;
     private static final double NORMAL_REGRESSION_AMOUNT = 0.028125;
 
-    private final Menu repairMenu = new MenuImpl(SIZE.getSize(), LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_DISPLAY_NAME));
-    private final Menu kickMenu = new MenuImpl(SIZE.getSize(), LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_KICK));
     private final Map<DbmPlayer, Toggleable> timerMap = new HashMap<>();
     private final Map<DbmPlayer, MenuProcess> menuProcessMap = new HashMap<>();
     private final Random random = new Random();
@@ -72,6 +71,8 @@ public abstract class GeneratorImpl implements Generator {
     @InjectLogger
     private Logger logger;
 
+    private Menu repairMenu = null;
+    private Menu kickMenu = null;
     protected double progress = 0;
     protected double kickProgress = 0;
     private boolean isBlocked = false;
@@ -80,6 +81,68 @@ public abstract class GeneratorImpl implements Generator {
     private double regressionAmount = 0;
 
     protected GeneratorImpl() {
+    }
+
+    @EventHandler
+    public void gameStarted(GameStartedEvent e) {
+        repairMenu = new MenuImpl(SIZE.getSize(), LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_DISPLAY_NAME));
+        kickMenu = new MenuImpl(SIZE.getSize(), LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_KICK));
+        Killer k = game.getKiller().orElse(null);
+        if (k != null) {
+            var aura = new AuraReasonBuilder().withDbmPlayer(k).withVisibility(true).build();
+            var id = worldObject.getAura().setVisibility(aura);
+            id.ifPresent(uuid -> killerAuraVisibility = uuid);
+        }
+    }
+
+    @EventHandler
+    public void canInteract(StartWorldObjectInteractionEvent e) {
+        if (e.getWorldObject().equals(worldObject)
+                && ((e.getDbmPlayer() instanceof Survivor s && !canSurvivorInteract(s))
+                || (e.getDbmPlayer() instanceof Killer k && (!canKillerInteract(k))))) {
+            e.setCancelled(true);
+        }
+    }
+
+    @Override
+    public void startInteraction(DbmPlayer player) {
+        Toggleable timer;
+        Menu menu;
+        if (player instanceof Survivor s) {
+            // Start repairing
+            timer = player.getGame().createToggleableTimer(0, 1);
+            timer.addRunnable(TimerEventTypeEnum.TICK, () -> fix(s));
+            menu = repairMenu;
+            updateRepairMenu();
+        } else if (player instanceof Killer k) {
+            // Start kicking
+            timer = game.createToggleableTimer(2, 5);
+            timer.addRunnable(TimerEventTypeEnum.TICK, () -> kick(k));
+            menu = kickMenu;
+            updateKickMenu();
+        } else {
+            throw new IllegalArgumentException("Unsupported player type: " + player);
+        }
+        timerMap.put(player, timer);
+        var menuProcess = worldObject.createMenuProcess(menu);
+        menuProcessMap.put(player, menuProcess);
+        player.getMenuManager().addProcess(menuProcess);
+        timer.on();
+    }
+
+    @Override
+    public void stopInteraction(DbmPlayer player) {
+        var timer = timerMap.remove(player);
+        if (timer != null)
+            timer.off();
+        var menuProcess = menuProcessMap.remove(player);
+        if (menuProcess != null)
+            player.getMenuManager().removeProcess(menuProcess);
+        if (player instanceof Survivor s && timer != null) {
+            s.getGame().runEvent(new StoppedRepairingGeneratorEventImpl(s, this));
+        } else if (player instanceof Killer && timer != null) {
+            kickProgress = 0;
+        }
     }
 
     @Override
@@ -223,47 +286,6 @@ public abstract class GeneratorImpl implements Generator {
                 .noneMatch(c -> (horizontalDistance > 0 && calculateHorizontalDistance(selectedRecord.getCoordinate(), c) < horizontalDistance) || (verticalDistance > 0 && calculateVerticalDistance(selectedRecord.getCoordinate(), c) < verticalDistance));
     }
 
-    @Override
-    public void startInteraction(DbmPlayer player) {
-        Toggleable timer;
-        Menu menu;
-        if (player instanceof Survivor s) {
-            // Start repairing
-            timer = player.getGame().createToggleableTimer(0, 1);
-            timer.addRunnable(TimerEventTypeEnum.TICK, () -> fix(s));
-            menu = repairMenu;
-            updateRepairMenu();
-        } else if (player instanceof Killer k) {
-            // Start kicking
-            timer = game.createToggleableTimer(2, 5);
-            timer.addRunnable(TimerEventTypeEnum.TICK, () -> kick(k));
-            menu = kickMenu;
-            updateKickMenu();
-        } else {
-            throw new IllegalArgumentException("Unsupported player type: " + player);
-        }
-        timerMap.put(player, timer);
-        var menuProcess = worldObject.createMenuProcess(menu);
-        menuProcessMap.put(player, menuProcess);
-        player.getMenuManager().addProcess(menuProcess);
-        timer.on();
-    }
-
-    @Override
-    public void stopInteraction(DbmPlayer player) {
-        var timer = timerMap.remove(player);
-        if (timer != null)
-            timer.off();
-        var menuProcess = menuProcessMap.remove(player);
-        if (menuProcess != null)
-            player.getMenuManager().removeProcess(menuProcess);
-        if (player instanceof Survivor s && timer != null) {
-            s.getGame().runEvent(new StoppedRepairingGeneratorEventImpl(s, this));
-        } else if (player instanceof Killer && timer != null) {
-            kickProgress = 0;
-        }
-    }
-
     private void kick(Killer killer) {
         GetKickSpeedEventImpl event = new GetKickSpeedEventImpl(killer);
         game.runEvent(event);
@@ -293,7 +315,7 @@ public abstract class GeneratorImpl implements Generator {
             GetRepairSpeedEventImpl event = new GetRepairSpeedEventImpl(survivor, this);
             survivor.getGame().runEvent(event);
             double amount = event.calculateResult();
-            if (event.getPlayersDebuff())
+            if (worldObject.getInteractingPlayers().size() > 1 && event.getPlayersDebuff())
                 amount *= Math.max(0.55, 1 - worldObject.getInteractingPlayers().size() * 0.15);
             if (progress + amount > getMaxProgress())
                 amount = getMaxProgress() - progress;
@@ -348,15 +370,6 @@ public abstract class GeneratorImpl implements Generator {
 
     protected abstract void showFailedSkillCheck() throws ImplementationException;
 
-    @EventHandler
-    public void canInteract(StartWorldObjectInteractionEvent e) {
-        if (e.getWorldObject().equals(worldObject)
-                && ((e.getDbmPlayer() instanceof Survivor s && !canSurvivorInteract(s))
-                || (e.getDbmPlayer() instanceof Killer k && (!canKillerInteract(k))))) {
-            e.setCancelled(true);
-        }
-    }
-
     private boolean canSurvivorInteract(Survivor s) {
         if (game.getArena().getExitGateList().stream().map(eg -> (ExitGateImpl) eg).allMatch(ExitGateImpl::isPowered)) {
             s.sendMessage(LanguageManager.getString(WorldObjectLanguageTextEnum.GENERATOR_POWERED));
@@ -393,16 +406,6 @@ public abstract class GeneratorImpl implements Generator {
             return false;
         }
         return true;
-    }
-
-    @EventHandler
-    public void gameStarted(GameStartedEvent e) {
-        Killer k = game.getKiller().orElse(null);
-        if (k != null) {
-            var aura = new AuraReasonBuilder().withDbmPlayer(k).withVisibility(true).build();
-            var id = worldObject.getAura().setVisibility(aura);
-            id.ifPresent(uuid -> killerAuraVisibility = uuid);
-        }
     }
 
     private void updateRepairMenu() {

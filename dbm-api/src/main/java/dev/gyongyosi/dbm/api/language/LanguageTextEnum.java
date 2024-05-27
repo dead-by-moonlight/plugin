@@ -45,6 +45,7 @@ public enum LanguageTextEnum implements LanguageRecord {
     //#endregion
     POINTS_ABANDONED("core.points.abandoned", "Abandoned"),
     POINTS_CAUGHT("core.points.caught", "Caught!"),
+    POINTS_CHESTSEARCHED("chestSearched", "Chest Searched"),
     POINTS_DAMAGEGENERATOR("core.points.damageGenerator", "Damage Generator"),
     POINTS_DESTRUCTION("core.points.destruction", "Destruction"),
     POINTS_ENTITY("core.points.entity", "Entity Summoned"),

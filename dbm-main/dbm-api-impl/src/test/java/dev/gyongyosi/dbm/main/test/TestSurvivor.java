@@ -14,6 +14,7 @@ public class TestSurvivor extends SurvivorImpl {
     private static final Logger LOGGER = Logger.getLogger(TestSurvivor.class.getName());
     private static long globalId = 0;
     private final long id = globalId++;
+    private boolean isItemInHands = false;
 
     public TestSurvivor(UUID uuid, Game game) {
         super(LOGGER, uuid, game);
@@ -52,7 +53,16 @@ public class TestSurvivor extends SurvivorImpl {
 
     @Override
     public boolean isItemInHands() {
-        return false;
+        return isItemInHands;
+    }
+
+    public void setIsItemInHands(boolean isItemInHands) {
+        this.isItemInHands = isItemInHands;
+    }
+
+    @Override
+    public void setItemInInventory() {
+
     }
 
     @Override

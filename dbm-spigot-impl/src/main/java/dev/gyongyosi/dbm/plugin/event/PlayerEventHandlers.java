@@ -2,6 +2,7 @@ package dev.gyongyosi.dbm.plugin.event;
 
 import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
 import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
+import dev.gyongyosi.dbm.api.interfaces.game.menu.ClickType;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Killer;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.Interactable;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
@@ -10,6 +11,8 @@ import dev.gyongyosi.dbm.api.util.BlockCoordinate;
 import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
 import dev.gyongyosi.dbm.api.util.reason.AlertReasonBuilder;
 import dev.gyongyosi.dbm.main.event.player.both.VaultEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.ItemInteractionImpl;
+import dev.gyongyosi.dbm.main.game.menu.MenuClickArgsImpl;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 import dev.gyongyosi.dbm.main.util.Cache;
@@ -187,9 +190,7 @@ public final class PlayerEventHandlers implements Listener {
                     }
                     case TRAPPED_CHEST -> e.getPlayer().openInventory(makeTeamChangeInventory());
                     case RED_WOOL, GREEN_WOOL -> e.getPlayer().openInventory(makeReadyInventory());
-                    default -> {
-                        throw new IllegalStateException("No action was defined for that item type.");
-                    }
+                    default -> throw new IllegalStateException("No action was defined for that item type.");
                 }
             } else if (game.getInProgress()) {
                 DbmPlayerImpl player;
@@ -211,6 +212,19 @@ public final class PlayerEventHandlers implements Listener {
                 }
                 if (player == null)
                     return;
+                if (EnumSet.of(Action.RIGHT_CLICK_AIR, Action.RIGHT_CLICK_BLOCK).contains(e.getAction()) && player instanceof SurvivorImpl survivor) {
+                    var optItem = survivor.getItem();
+                    if (optItem.isPresent()) {
+                        var item = optItem.get();
+                        if (item.isUsable() && survivor.isItemInHands()) {
+                            var event = new ItemInteractionImpl(survivor, item);
+                            game.runEvent(event);
+                            if (!event.isCancelled()) {
+                                item.getCore().interact();
+                            }
+                        }
+                    }
+                }
                 if (e.hasBlock()) {
                     Block block = e.getClickedBlock();
                     assert block != null;
@@ -267,37 +281,49 @@ public final class PlayerEventHandlers implements Listener {
                         player = (DbmPlayerImpl) k.get();
                     else
                         player = (DbmPlayerImpl) g.getSurvivors().stream().filter(s -> s.getId().equals(pl.getUniqueId())).findFirst().orElseThrow();
-                    if (pl.getOpenInventory().equals(e.getView()) && !g.getInProgress() && e.getCurrentItem() != null) {
-                        if (e.getCurrentItem().getType() == Material.ENCHANTED_BOOK && e.getCurrentItem().getItemMeta() != null) {
-                            try {
-                                Class<?> perkClass = Class.forName(e.getCurrentItem().getItemMeta().getPersistentDataContainer().get(Objects.requireNonNull(NamespacedKey.fromString("classpath")), PersistentDataType.STRING));
-                                var perk = plugin.createPerk(perkClass);
-                                perk.setDbmPlayer(player);
-                                player.addPerk(perk);
-                            } catch (ClassNotFoundException ex) {
-                                throw new IllegalStateException(ex);
-                            }
-                        } else if (e.getCurrentItem().getType() == Material.WHITE_WOOL) {
-                            int index = LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_PERKLIST).split(" ").length;
-                            int page = Integer.parseInt(e.getView().getTitle().split(" ")[index]);
-                            switch (e.getSlot()) {
-                                case 27 -> pl.openInventory(plugin.makePerkList(isKiller, 0));
-                                case 30 -> pl.openInventory(plugin.makePerkList(isKiller, page - 1));
-                                case 32 -> pl.openInventory(plugin.makePerkList(isKiller, page + 1));
-                                case 35 ->
-                                        pl.openInventory(plugin.makePerkList(isKiller, (int) Math.ceil(DeadByMoonlightAPI.getPerks().size() / 27D)));
-                                default -> {
-                                    throw new IllegalStateException("No action was defined for that slot.");
+                    if (pl.getOpenInventory().equals(e.getView())) {
+                        if (!g.getInProgress() && e.getCurrentItem() != null) {
+                            if (e.getCurrentItem().getType() == Material.ENCHANTED_BOOK && e.getCurrentItem().getItemMeta() != null) {
+                                try {
+                                    Class<?> perkClass = Class.forName(e.getCurrentItem().getItemMeta().getPersistentDataContainer().get(Objects.requireNonNull(NamespacedKey.fromString("classpath")), PersistentDataType.STRING));
+                                    var perk = plugin.createPerk(perkClass);
+                                    perk.setDbmPlayer(player);
+                                    player.addPerk(perk);
+                                } catch (ClassNotFoundException ex) {
+                                    throw new IllegalStateException(ex);
+                                }
+                            } else if (e.getCurrentItem().getType() == Material.WHITE_WOOL) {
+                                int index = LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_PERKLIST).split(" ").length;
+                                int page = Integer.parseInt(e.getView().getTitle().split(" ")[index]);
+                                switch (e.getSlot()) {
+                                    case 27 -> pl.openInventory(plugin.makePerkList(isKiller, 0));
+                                    case 30 -> pl.openInventory(plugin.makePerkList(isKiller, page - 1));
+                                    case 32 -> pl.openInventory(plugin.makePerkList(isKiller, page + 1));
+                                    case 35 ->
+                                            pl.openInventory(plugin.makePerkList(isKiller, (int) Math.ceil(DeadByMoonlightAPI.getPerks().size() / 27D)));
+                                    default -> {
+                                        throw new IllegalStateException("No action was defined for that slot.");
+                                    }
+                                }
+                            } else if (e.getCurrentItem().getType() == Material.ENDER_CHEST)
+                                joinSurvivor(g, pl);
+                            else if (e.getCurrentItem().getType() == Material.DIAMOND_SWORD)
+                                joinKiller(g, pl);
+                            else if (e.getCurrentItem().getType() == Material.RED_WOOL)
+                                player.setReady(false);
+                            else if (e.getCurrentItem().getType() == Material.GREEN_WOOL)
+                                player.setReady(true);
+                        } else {
+                            var optMenuProcess = player.getMenuManager().getTopProcess();
+                            if (optMenuProcess.isPresent()) {
+                                var menu = optMenuProcess.get().getMenu();
+                                var optHandler = menu.getMenuClickHandler();
+                                if (optHandler.isPresent()) {
+                                    MenuClickArgsImpl args = new MenuClickArgsImpl(e.getRawSlot(), ClickType.valueOf(e.getClick().toString()));
+                                    optHandler.get().accept(args);
                                 }
                             }
-                        } else if (e.getCurrentItem().getType() == Material.ENDER_CHEST)
-                            joinSurvivor(g, pl);
-                        else if (e.getCurrentItem().getType() == Material.DIAMOND_SWORD)
-                            joinKiller(g, pl);
-                        else if (e.getCurrentItem().getType() == Material.RED_WOOL)
-                            player.setReady(false);
-                        else if (e.getCurrentItem().getType() == Material.GREEN_WOOL)
-                            player.setReady(true);
+                        }
                     }
                 }
             }

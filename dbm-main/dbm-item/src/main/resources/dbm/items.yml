@@ -3,41 +3,44 @@ toolbox:
   rarity:
     COMMON:
       material: WOODEN_PICKAXE
-      minimum:
-        durability: 39
-        modifier: 5.8
-      maximum:
-        durability: 48
-        modifier: 6.2
+      durability: 320
+      modifier: 1.5
     UNCOMMON:
       material: STONE_PICKAXE
-      minimum:
-        durability: 48
-        modifier: 5.88
-      maximum:
-        durability: 60
-        modifier: 6.28
+      durability: 400
+      modifier: 1.5
     RARE:
       material: IRON_PICKAXE
-      minimum:
-        durability: 42
-        modifier: 6.8
-      maximum:
-        durability: 51
-        modifier: 7.2
+      durability: 320
+      modifier: 1.75
     VERY_RARE:
       material: GOLDEN_PICKAXE
-      minimum:
-        durability: 45
-        modifier: 7.8
-      maximum:
-        durability: 51
-        modifier: 8.2
+      durability: 320
+      modifier: 2
     ULTRA_RARE:
       material: DIAMOND_PICKAXE
-      minimum:
-        durability: 42
-        modifier: 8.2
-      maximum:
-        durability: 48
-        modifier: 8.5
+      durability: 320
+      modifier: 2.25
+medkit:
+  classpath: dev.gyongyosi.dbm.main.item.Medkit
+  rarity:
+    COMMON:
+      material: WOODEN_HOE
+      durability: 48
+      modifier: 1.35
+    UNCOMMON:
+      material: STONE_HOE
+      durability: 48
+      modifier: 1.4
+    RARE:
+      material: IRON_HOE
+      durability: 48
+      modifier: 1.45
+    VERY_RARE:
+      material: GOLDEN_HOE
+      durability: 48
+      modifier: 1.5
+    ULTRA_RARE:
+      material: DIAMOND_HOE
+      durability: 48
+      modifier: 1.6

@@ -3,6 +3,7 @@ package dev.gyongyosi.dbm.main.game.player;
 import dev.gyongyosi.dbm.api.interfaces.game.Aura;
 import dev.gyongyosi.dbm.api.interfaces.game.Game;
 import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
+import dev.gyongyosi.dbm.api.interfaces.game.menu.MenuManager;
 import dev.gyongyosi.dbm.api.interfaces.game.perk.Perk;
 import dev.gyongyosi.dbm.api.interfaces.game.perk.PerkCore;
 import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
@@ -113,7 +114,7 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
     }
 
     @Override
-    public final dev.gyongyosi.dbm.api.interfaces.game.menu.MenuManager getMenuManager() {
+    public final MenuManager getMenuManager() {
         return menuManagerImpl;
     }
 

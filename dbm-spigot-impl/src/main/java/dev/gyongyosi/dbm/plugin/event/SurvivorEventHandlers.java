@@ -22,7 +22,10 @@ import dev.gyongyosi.dbm.plugin.game.SpigotGame;
 import dev.gyongyosi.dbm.plugin.game.player.SpigotSurvivor;
 import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
-import org.bukkit.*;
+import org.bukkit.Bukkit;
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.Particle;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.AnaloguePowerable;
@@ -32,14 +35,12 @@ import org.bukkit.block.data.type.Fence;
 import org.bukkit.block.data.type.Gate;
 import org.bukkit.block.data.type.Slab;
 import org.bukkit.entity.EntityType;
-import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityToggleSwimEvent;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -180,56 +181,6 @@ public final class SurvivorEventHandlers implements Listener {
                     }
                 }
             }
-        }
-    }
-    // TODO
-
-    @EventHandler
-    public void onInventoryClick(InventoryClickEvent e) {
-        HumanEntity p = e.getWhoClicked();
-        if (!(p instanceof Player pl))
-            return;
-        Optional<DbmPlayerImpl> optPlayer = Cache.getPlayer(pl.getUniqueId());
-        if (optPlayer.isEmpty() || !(optPlayer.get() instanceof SurvivorImpl))
-            return;
-        SpigotSurvivor survivor = (SpigotSurvivor) optPlayer.get();
-        SpigotGame game = (SpigotGame) survivor.getGame();
-        e.setCancelled(true);
-        if (pl.getOpenInventory().equals(e.getView())) {
-            if (survivor.getSkillCheck().isPresent() && e.getCurrentItem() != null && e.getCurrentItem().getType() == Material.RED_WOOL)
-                survivor.clickSkillCheck();
-            /*
-            // TODO
-            else if (e.getCurrentItem() != null){
-                List<WorldObject<Chest>> chests = g.getArena().getWorldObjectsOfType(Chest.class);
-                Chest chest = null;
-                for(Chest c : chests){
-                    for(PerkUser pu : c.getInteractingPerkUsers()){
-                        if (pu.equals(survivor)) {
-                            chest = c;
-                            break;
-                        }
-                    }
-                    if (chest != null)
-                        break;
-                }
-                if (chest != null && !chest.getCanBeSearched() && survivor.getSkillCheck() == null){
-                    boolean chestHasItem = chest.getItem() != null;
-                    if (chestHasItem && (e.getCurrentItem().equals(chest.getItem().getItemStack()) || e.getCurrentItem().equals(pl.getInventory().getItem(0)))){
-                        if (pl.getInventory().getItem(0) == null)
-                            accessorSurvivor.pickupItem(survivor, chest.removeItem());
-                        else {
-                            Item item = accessorSurvivor.dropItem(survivor);
-                            Item item2 = chest.removeItem();
-                            chest.addItem(item);
-                            accessorSurvivor.pickupItem(survivor, item2);
-                        }
-                    }
-                    else if (e.getCurrentItem().equals(pl.getInventory().getItem(0)))
-                        chest.addItem(accessorSurvivor.dropItem(survivor));
-                }
-            }
-            */
         }
     }
 

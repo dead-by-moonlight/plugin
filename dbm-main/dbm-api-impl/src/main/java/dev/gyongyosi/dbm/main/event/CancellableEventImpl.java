@@ -11,12 +11,12 @@ public class CancellableEventImpl extends EventImpl implements Cancellable {
     }
 
     @Override
-    public final boolean isCancelled() {
+    public boolean isCancelled() {
         return isCancelled;
     }
 
     @Override
-    public final void setCancelled(boolean isCancelled) {
+    public void setCancelled(boolean isCancelled) {
         this.isCancelled = isCancelled;
     }
 }
