@@ -30,6 +30,7 @@ public enum LanguageTextEnum implements LanguageRecord {
     PLAYERS_COUNTDOWN_LEFT("core.players.countdown.left", "%d seconds are left until the Game starts."),
     PLAYERS_COUNTDOWN_STOPPED("core.players.countdown.stopped", "Countdown stopped."),
     PLAYERS_ANNOUNCE_POWERED("core.players.announce.exitPowered", "§eThe Exit Gates are powered!"),
+    PLAYERS_ANNOUNCE_TIMEUP("core.players.announce.timeUp", "Time is up! The remaining survivors are sacrificed to the Entity."),
     //#endregion
 
     //#region Points
@@ -68,6 +69,7 @@ public enum LanguageTextEnum implements LanguageRecord {
     POINTS_STRUGGLE("core.points.struggle", "Struggle"),
     POINTS_SURVIVED("core.points.survived", "Survived"),
     POINTS_TENACIOUS("core.points.tenacious", "Tenacious"),
+    POINTS_TIMEUP("core.points.timeUp", "Time's Up!"),
     POINTS_UNHOOK("core.points.unhook", "Unhook"),
     POINTS_UNLOCKING("core.points.unlocking", "Unlocking"),
     POINTS_VAULT("core.points.vault", "Vault"),

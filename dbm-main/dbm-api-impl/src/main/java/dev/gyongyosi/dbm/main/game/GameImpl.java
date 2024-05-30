@@ -24,7 +24,7 @@ import dev.gyongyosi.dbm.main.event.EventListener;
 import dev.gyongyosi.dbm.main.event.player.survivor.PalletDropEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetItemRarityEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetStunDistanceEventImpl;
-import dev.gyongyosi.dbm.main.event.world.EndGameCollapseEventImplImpl;
+import dev.gyongyosi.dbm.main.event.world.EndgameCollapseEventImpl;
 import dev.gyongyosi.dbm.main.event.world.GameStartedEventImpl;
 import dev.gyongyosi.dbm.main.event.world.WorldInitEventImpl;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
@@ -62,7 +62,7 @@ public abstract class GameImpl implements Game {
     private final List<HealthStateEnum> interactableStates = List.of(HealthStateEnum.HEALTHY, HealthStateEnum.INJURED);
     // TODO Killer BP compensation
     private int survivorsQuit = 0;
-    private boolean endGame = false;
+    protected boolean endGame = false;
     private final Map<String, Integer> objectivesMap = new HashMap<>();
     protected final List<Toggleable> toggleableList = new ArrayList<>();
     private VaultManager vaultManager;
@@ -392,6 +392,7 @@ public abstract class GameImpl implements Game {
         }
         Cache.removePlayerCache(killerImpl.getId());
         ((AuraImpl) killerImpl.getAura()).clear();
+        tryEnd(false);
         return true;
     }
 
@@ -559,14 +560,21 @@ public abstract class GameImpl implements Game {
         }
     }
 
-    // TODO
-    protected void setEndGame() {
-        if (endGame)
-            throw new IllegalStateException("It's already end game.");
-        EndGameCollapseEventImplImpl e = new EndGameCollapseEventImplImpl(this);
-        runEvent(e);
-        endGame = true;
+    // TODO for hatch
+    public void startEndgameCollapse() {
+        if (!endGame) {
+            endGame = true;
+            try {
+                showEndgameCollapse();
+            } catch (ImplementationException e) {
+                logger.log(Level.WARNING, "There was an error while trying to show Endgame Collapse.", e);
+            }
+            EndgameCollapseEventImpl e = new EndgameCollapseEventImpl(this);
+            runEvent(e);
+        }
     }
+
+    protected abstract void showEndgameCollapse() throws ImplementationException;
 
     public boolean areThereLivingSurvivors() {
         for (SurvivorImpl s : survivorImplSet) {

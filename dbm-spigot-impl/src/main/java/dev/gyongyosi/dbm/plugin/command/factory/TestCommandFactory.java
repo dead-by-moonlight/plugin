@@ -54,6 +54,10 @@ public class TestCommandFactory implements CommandFactory {
                     if (state == CommandUsage.IN_GAME && args.length > 3)
                         return new CommandGive(player, args[2], args[3]);
                 }
+                case "power" -> {
+                    if (state == CommandUsage.IN_GAME)
+                        return new CommandPower(player);
+                }
                 default -> {
                     return new CommandHelp();
                 }
@@ -79,6 +83,7 @@ public class TestCommandFactory implements CommandFactory {
                 list.add("open");
                 list.add("damage");
                 list.add("give");
+                list.add("power");
             }
         } else if (args.length == 3) {
             if (args[1].equalsIgnoreCase("aura")) {

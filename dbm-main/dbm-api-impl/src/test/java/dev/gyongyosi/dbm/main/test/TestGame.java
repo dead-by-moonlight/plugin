@@ -53,6 +53,11 @@ public class TestGame extends GameImpl {
     }
 
     @Override
+    protected void showEndgameCollapse() {
+
+    }
+
+    @Override
     protected void setGameBaseInventory(DbmPlayerImpl dbmPlayerImpl) {
 
     }

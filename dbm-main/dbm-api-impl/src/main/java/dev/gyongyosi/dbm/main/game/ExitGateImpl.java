@@ -6,6 +6,7 @@ import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
 import dev.gyongyosi.dbm.api.interfaces.game.menu.Menu;
 import dev.gyongyosi.dbm.api.interfaces.game.menu.MenuProcess;
 import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
+import dev.gyongyosi.dbm.api.interfaces.game.player.Killer;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.Interactable;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
@@ -56,8 +57,10 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
     public void setOpen(boolean isOpen) {
         if (!isPowered)
             return;
-        if (!this.isOpen && isOpen)
+        if (!this.isOpen && isOpen) {
             openGate();
+            ((GameImpl)game).startEndgameCollapse();
+        }
         else if (this.isOpen && !isOpen)
             closeGate();
         this.isOpen = isOpen;
@@ -110,6 +113,11 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
             }
             s.getMenuManager().addProcess(menuProcess);
             timer.on();
+        } else if (isPowered && !isOpen && dbmPlayer instanceof Killer k && !k.getGame().isEndGame()) {
+            if (game == null) {
+                game = k.getGame();
+            }
+            setOpen(true);
         }
     }
 

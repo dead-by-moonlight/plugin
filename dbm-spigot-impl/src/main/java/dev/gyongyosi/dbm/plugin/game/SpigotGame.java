@@ -2,13 +2,13 @@ package dev.gyongyosi.dbm.plugin.game;
 
 import dev.gyongyosi.dbm.api.interfaces.game.Hook;
 import dev.gyongyosi.dbm.api.interfaces.game.SkillCheck;
+import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
 import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.api.util.BlockCoordinate;
-import dev.gyongyosi.dbm.api.util.Message;
-import dev.gyongyosi.dbm.api.util.Position;
+import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
+import dev.gyongyosi.dbm.api.util.*;
 import dev.gyongyosi.dbm.api.util.reason.SkillCheckReason;
 import dev.gyongyosi.dbm.api.util.skillcheck.SkillCheckSpeedEnum;
 import dev.gyongyosi.dbm.main.event.player.survivor.SkillCheckInitEventImpl;
@@ -39,6 +39,10 @@ import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
 import dev.gyongyosi.dbm.plugin.util.PlayerBackup;
 import org.bukkit.*;
 import org.bukkit.block.Block;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarFlag;
+import org.bukkit.boss.BarStyle;
+import org.bukkit.boss.BossBar;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -61,6 +65,11 @@ public class SpigotGame extends GameImpl {
     private final Map<MenuImpl, Inventory> inventoryMap = new HashMap<>();
     private final int entityViewDistance;
     private BukkitTask toggleableTask;
+
+    private static final int MAX_ENDGAME_COLLAPSE_PROGRESS = 120;
+    private Toggleable endgameCollapseTimer;
+    private BossBar endgameCollapseBar;
+    private double endgameCollapseProgress = MAX_ENDGAME_COLLAPSE_PROGRESS;
 
     public SpigotGame(DbmPlugin dbmPlugin, Map<String, Object> arenaConfiguration) {
         super(dbmPlugin.getLogger(), arenaConfiguration);
@@ -227,6 +236,50 @@ public class SpigotGame extends GameImpl {
         getSpigotKiller().ifPresent(this::updateObjectAuras);
     }
 
+    @Override
+    protected void showEndgameCollapse() throws ImplementationException {
+        endgameCollapseBar = Bukkit.createBossBar(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_ENDGAME), BarColor.RED, BarStyle.SOLID, BarFlag.DARKEN_SKY);
+        ImplementationException e = null;
+        for (var s : getSurvivorImpls()) {
+            var player = Bukkit.getPlayer(s.getId());
+            if (player == null) {
+                e = new PlayerNotFoundException(s.getId());
+                continue;
+            }
+            endgameCollapseBar.addPlayer(player);
+        }
+        var optK = getKillerImpl();
+        if (optK.isPresent()) {
+            var player = Bukkit.getPlayer(optK.get().getId());
+            if (player == null) {
+                e = new PlayerNotFoundException(optK.get().getId());
+            } else {
+                endgameCollapseBar.addPlayer(player);
+            }
+        }
+        endgameCollapseBar.setVisible(true);
+        endgameCollapseTimer = this.createToggleableTimer(0, 20);
+        endgameCollapseTimer.addRunnable(TimerEventTypeEnum.TICK, this::endgameCollapseTick);
+        endgameCollapseTimer.on();
+        if (e != null)
+            throw e;
+    }
+
+    private void endgameCollapseTick() {
+        double addProgress = getSurvivorsWithState(HealthStateEnum.DOWNED, HealthStateEnum.ON_KILLER, HealthStateEnum.ON_HOOK).isEmpty() ? 1 : 0.5;
+        endgameCollapseProgress -= addProgress;
+        if (endgameCollapseProgress > 0)
+            endgameCollapseBar.setProgress(endgameCollapseProgress/MAX_ENDGAME_COLLAPSE_PROGRESS);
+        else {
+            var aliveSurvivors = getSurvivorsWithState(HealthStateEnum.HEALTHY, HealthStateEnum.INJURED, HealthStateEnum.DOWNED, HealthStateEnum.ON_KILLER, HealthStateEnum.ON_HOOK);
+            if (!aliveSurvivors.isEmpty()) {
+                getKiller().ifPresent(k -> k.addPoints(PointCategoryEnum.SACRIFICE, 500, LanguageManager.getString(LanguageTextEnum.POINTS_TIMEUP), true));
+                announce(LanguageManager.getString(LanguageTextEnum.PLAYERS_ANNOUNCE_TIMEUP));
+            }
+            aliveSurvivors.forEach(s -> s.getHealth().setDie(null, SurvivorDieReasonEnum.SACRIFICED));
+        }
+    }
+
     private void initHookAura(Hook hook) {
         var h = (HookImpl) hook;
         var playerPos = h.getPlayerPosition();
@@ -250,6 +303,11 @@ public class SpigotGame extends GameImpl {
             var b = toRestoreStack.pop();
             b.restore();
         }
+
+        endgameCollapseBar.removeAll();
+        endgameCollapseBar = null;
+        endGame = false;
+        endgameCollapseProgress = MAX_ENDGAME_COLLAPSE_PROGRESS;
     }
 
     //region Object Aura

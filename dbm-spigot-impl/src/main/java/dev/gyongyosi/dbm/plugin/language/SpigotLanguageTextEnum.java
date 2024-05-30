@@ -136,6 +136,7 @@ public enum SpigotLanguageTextEnum implements LanguageRecord {
     PLAYERS_AREYOUREADY("core.players.areYouReady", "§f§lAre you ready?"),
     PLAYERS_CHANGETEAM("core.players.changeTeam", "§e§lChange Team"),
     PLAYERS_EMPTYSLOT("core.players.emptySlot", "Empty Slot"),
+    PLAYERS_ENDGAME("core.players.endgame", "Endgame Collapse"),
     PLAYERS_FARAWAY("core.players.farAway", "§eYou are too far away."),
     PLAYERS_INANOTHERGAME("core.players.inAnotherGame", "§eYou are already in another game!"),
     PLAYERS_INGAME("core.players.inGame", "§eYou are already in the game!"),

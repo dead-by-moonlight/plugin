@@ -18,7 +18,7 @@ public final class ToggleableImpl implements Toggleable {
     private boolean isTurningOn = false;
     private int id = 0;
     private long time;
-
+    private boolean isWorking = true;
 
     private final Map<TimerEventTypeEnum, Map<Integer, Pair<Integer, Runnable>>> runnableMap = new EnumMap<>(TimerEventTypeEnum.class);
 
