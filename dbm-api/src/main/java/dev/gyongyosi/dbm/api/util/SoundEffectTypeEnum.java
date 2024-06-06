@@ -1,0 +1,15 @@
+package dev.gyongyosi.dbm.api.util;
+
+public enum SoundEffectTypeEnum {
+    GENERATOR_REPAIR,
+    GENERATOR_RUNNING,
+    CHEST_OPEN,
+    CHEST_SEARCH,
+    CHEST_CLOSE,
+    KILLER_ALERT,
+    SKILL_CHECK_NOTIFICATION,
+    HEAL_SKILL_CHECK_FAIL,
+    GENERATOR_SKILL_CHECK_FAIL,
+    TOTEM_CLEANSE,
+    END_GAME_COLLAPSE_START
+}

@@ -3,10 +3,7 @@ package dev.gyongyosi.dbm.main.worldobject;
 import dev.gyongyosi.dbm.api.interfaces.event.EventHandler;
 import dev.gyongyosi.dbm.api.interfaces.event.player.both.StartWorldObjectInteractionEvent;
 import dev.gyongyosi.dbm.api.interfaces.event.world.GameStartedEvent;
-import dev.gyongyosi.dbm.api.interfaces.game.Game;
-import dev.gyongyosi.dbm.api.interfaces.game.GeneratingArena;
-import dev.gyongyosi.dbm.api.interfaces.game.SkillCheck;
-import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
+import dev.gyongyosi.dbm.api.interfaces.game.*;
 import dev.gyongyosi.dbm.api.interfaces.game.menu.Menu;
 import dev.gyongyosi.dbm.api.interfaces.game.menu.MenuProcess;
 import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
@@ -23,6 +20,7 @@ import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
 import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
+import dev.gyongyosi.dbm.api.util.SoundEffectTypeEnum;
 import dev.gyongyosi.dbm.api.util.TimerEventTypeEnum;
 import dev.gyongyosi.dbm.api.util.menu.MenuItemType;
 import dev.gyongyosi.dbm.api.util.menu.MenuSizeEnum;
@@ -80,6 +78,10 @@ public abstract class GeneratorImpl implements Generator {
     private Toggleable regressionTimer = null;
     private double regressionAmount = 0;
 
+    private SoundSource runningSound;
+    private final Map<DbmPlayer, SoundSource> repairSoundMap = new HashMap<>();
+    private SoundSource failedSkillCheckSound;
+
     protected GeneratorImpl() {
     }
 
@@ -93,6 +95,7 @@ public abstract class GeneratorImpl implements Generator {
             var id = worldObject.getAura().setVisibility(aura);
             id.ifPresent(uuid -> killerAuraVisibility = uuid);
         }
+        addSound(e.getGame());
     }
 
     @EventHandler
@@ -114,6 +117,14 @@ public abstract class GeneratorImpl implements Generator {
             timer.addRunnable(TimerEventTypeEnum.TICK, () -> fix(s));
             menu = repairMenu;
             updateRepairMenu();
+            var repairSound = repairSoundMap.get(player);
+            if (repairSound == null) {
+                var players = new ArrayList<DbmPlayer>(player.getGame().getSurvivors());
+                player.getGame().getKiller().ifPresent(players::add);
+                repairSound = player.getGame().createSoundSource(SoundEffectTypeEnum.GENERATOR_REPAIR, players, worldObject.getBlockCoordinate().toPosition(), 12, 0.25, 40);
+                repairSoundMap.put(player, repairSound);
+            }
+            repairSound.on();
         } else if (player instanceof Killer k) {
             // Start kicking
             timer = game.createToggleableTimer(2, 5);
@@ -140,6 +151,7 @@ public abstract class GeneratorImpl implements Generator {
             player.getMenuManager().removeProcess(menuProcess);
         if (player instanceof Survivor s && timer != null) {
             s.getGame().runEvent(new StoppedRepairingGeneratorEventImpl(s, this));
+            repairSoundMap.get(player).off();
         } else if (player instanceof Killer && timer != null) {
             kickProgress = 0;
         }
@@ -249,6 +261,7 @@ public abstract class GeneratorImpl implements Generator {
     public void setBlocked(boolean isBlocked) {
         this.isBlocked = isBlocked;
         if (this.isBlocked) {
+            runningSound.off();
             kickSurvivors();
             try {
                 showBlocked();
@@ -257,6 +270,7 @@ public abstract class GeneratorImpl implements Generator {
             }
 
         } else {
+            runningSound.on();
             try {
                 if (isDone())
                     showCompleted();
@@ -339,6 +353,7 @@ public abstract class GeneratorImpl implements Generator {
             onDone();
         }
         updateRepairMenu();
+        runningSound.setVolume(progress / getMaxProgress());
     }
 
     protected abstract void showProgress() throws ImplementationException;
@@ -365,6 +380,7 @@ public abstract class GeneratorImpl implements Generator {
             var toggl = survivor.getGame().createToggleable(60);
             toggl.addRunnable(TimerEventTypeEnum.OFF, () -> this.setBlocked(false));
             toggl.on();
+            failedSkillCheckSound.on();
         });
     }
 
@@ -440,5 +456,14 @@ public abstract class GeneratorImpl implements Generator {
 
     private double calculateVerticalDistance(BlockCoordinate l1, BlockCoordinate l2) {
         return Math.abs(l1.getY().intValue() - l2.getY().intValue());
+    }
+
+    private void addSound(Game game) {
+        var players = new ArrayList<DbmPlayer>(game.getSurvivors());
+        game.getKiller().ifPresent(players::add);
+        runningSound = game.createSoundSource(SoundEffectTypeEnum.GENERATOR_RUNNING, players, worldObject.getBlockCoordinate().toPosition(), 16, 0.75, 20);
+        runningSound.setVolume(progress / getMaxProgress());
+        runningSound.on();
+        failedSkillCheckSound = game.createSoundSource(SoundEffectTypeEnum.GENERATOR_SKILL_CHECK_FAIL, players, worldObject.getBlockCoordinate().toPosition(), 32, 1, 0);
     }
 }

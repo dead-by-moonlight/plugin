@@ -2,6 +2,7 @@ package dev.gyongyosi.dbm.plugin.game;
 
 import dev.gyongyosi.dbm.api.interfaces.game.Hook;
 import dev.gyongyosi.dbm.api.interfaces.game.SkillCheck;
+import dev.gyongyosi.dbm.api.interfaces.game.SoundSource;
 import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
 import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
@@ -17,6 +18,7 @@ import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
 import dev.gyongyosi.dbm.main.game.GameImpl;
 import dev.gyongyosi.dbm.main.game.HookImpl;
 import dev.gyongyosi.dbm.main.game.PlayArena;
+import dev.gyongyosi.dbm.main.game.SoundSourceImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
 import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
@@ -231,9 +233,40 @@ public class SpigotGame extends GameImpl {
     protected void finishStartArena() {
         arena.getWorldObjectList().stream().map(w -> (WorldObjectImpl<?>) w).forEach(this::worldObjectInit);
         arena.getHookList().forEach(this::initHookAura);
-        toggleableTask = Bukkit.getScheduler().runTaskTimer(dbmPlugin, this::toggleableTick, 0, 1);
+        toggleableTask = Bukkit.getScheduler().runTaskTimer(dbmPlugin, this::tick, 0, 1);
         getSpigotSurvivors().forEach(this::updateObjectAuras);
         getSpigotKiller().ifPresent(this::updateObjectAuras);
+    }
+
+    private void tick() {
+        toggleableTick();
+        soundSourceTick();
+    }
+
+    private void soundSourceTick() {
+        var activeSounds = soundSourceList.stream()
+                .filter(SoundSource::isOn)
+                .toList();
+
+        for (var soundSource : activeSounds) {
+            if (soundSource.tick()) {
+                playSound(soundSource);
+            }
+        }
+    }
+
+    private void playSound(SoundSourceImpl soundSource) {
+        for (var dbmPlayer : soundSource.getAudibleFor()) {
+            var player = Bukkit.getPlayer(dbmPlayer.getId());
+            if (player != null) {
+                var location = ConvertUtil.toLocation(soundSource.getPosition());
+                if (soundSource.getRange() == 0) {
+                    player.playSound(location, ConvertUtil.toSound(soundSource.getType()), SoundCategory.MASTER, (float) soundSource.getVolume(), 1);
+                } else if (player.getLocation().distance(location) <= soundSource.getRange()) {
+                    player.playSound(location, ConvertUtil.toSound(soundSource.getType()), SoundCategory.MASTER, (float) (Math.max(0, 1 - (player.getLocation().distance(location) / soundSource.getRange())) * soundSource.getVolume()), 1);
+                }
+            }
+        }
     }
 
     @Override
@@ -261,6 +294,11 @@ public class SpigotGame extends GameImpl {
         endgameCollapseTimer = this.createToggleableTimer(0, 20);
         endgameCollapseTimer.addRunnable(TimerEventTypeEnum.TICK, this::endgameCollapseTick);
         endgameCollapseTimer.on();
+        for (var p : playerMap.values()) {
+            var sound = this.createSoundSource(SoundEffectTypeEnum.END_GAME_COLLAPSE_START, List.of(p), p.getLocation(), 0, 1, 0);
+            sound.on();
+        }
+
         if (e != null)
             throw e;
     }
@@ -303,10 +341,11 @@ public class SpigotGame extends GameImpl {
             var b = toRestoreStack.pop();
             b.restore();
         }
-
-        endgameCollapseBar.removeAll();
-        endgameCollapseBar = null;
-        endGame = false;
+        if (endgameCollapseBar != null) {
+            endgameCollapseBar.removeAll();
+            endgameCollapseBar = null;
+            endGame = false;
+        }
         endgameCollapseProgress = MAX_ENDGAME_COLLAPSE_PROGRESS;
     }
 

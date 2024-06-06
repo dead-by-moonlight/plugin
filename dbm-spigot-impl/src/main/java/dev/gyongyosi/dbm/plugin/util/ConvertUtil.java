@@ -42,8 +42,25 @@ public class ConvertUtil {
 
     private static final Map<MenuItemType, Supplier<Material>> MENU_ITEM_TO_MATERIAL = new EnumMap<>(MenuItemType.class);
 
+    private static final Map<SoundEffectTypeEnum, Supplier<Sound>> SOUND_TYPE_TO_SOUND = new EnumMap<>(SoundEffectTypeEnum.class);
+    private static final Map<SoundEffectTypeEnum, Sound> SOUND_MAP = new EnumMap<>(SoundEffectTypeEnum.class);
+    private static final Set<Sound> CHEST_SEARCH_SOUNDS = EnumSet.of(Sound.BLOCK_GRASS_HIT, Sound.BLOCK_GRAVEL_HIT,
+            Sound.BLOCK_METAL_HIT, Sound.BLOCK_SAND_HIT, Sound.BLOCK_STONE_HIT, Sound.BLOCK_WOOD_HIT, Sound.BLOCK_MUD_HIT);
+    private static final Set<Sound> GENERATOR_SOUNDS = EnumSet.of(Sound.BLOCK_PISTON_CONTRACT, Sound.BLOCK_PISTON_EXTEND);
+
     static {
-        MENU_ITEM_TO_MATERIAL.put(MenuItemType.TRASH, ConvertUtil::fromTrash);
+        MENU_ITEM_TO_MATERIAL.put(MenuItemType.TRASH, () -> TRASH_MATERIALS.stream().skip(ThreadLocalRandom.current().nextInt(TRASH_MATERIALS.size())).findFirst().orElseThrow());
+        SOUND_TYPE_TO_SOUND.put(SoundEffectTypeEnum.CHEST_SEARCH, () -> CHEST_SEARCH_SOUNDS.stream().skip(ThreadLocalRandom.current().nextInt(CHEST_SEARCH_SOUNDS.size())).findFirst().orElseThrow());
+        SOUND_TYPE_TO_SOUND.put(SoundEffectTypeEnum.GENERATOR_RUNNING, () -> GENERATOR_SOUNDS.stream().skip(ThreadLocalRandom.current().nextInt(GENERATOR_SOUNDS.size())).findFirst().orElseThrow());
+        SOUND_MAP.put(SoundEffectTypeEnum.CHEST_OPEN, Sound.BLOCK_CHEST_OPEN);
+        SOUND_MAP.put(SoundEffectTypeEnum.CHEST_CLOSE, Sound.BLOCK_CHEST_CLOSE);
+        SOUND_MAP.put(SoundEffectTypeEnum.END_GAME_COLLAPSE_START, Sound.ENTITY_ENDER_DRAGON_GROWL);
+        SOUND_MAP.put(SoundEffectTypeEnum.GENERATOR_REPAIR, Sound.BLOCK_ANVIL_USE);
+        SOUND_MAP.put(SoundEffectTypeEnum.KILLER_ALERT, Sound.ENTITY_GENERIC_EXPLODE);
+        SOUND_MAP.put(SoundEffectTypeEnum.SKILL_CHECK_NOTIFICATION, Sound.ENTITY_EXPERIENCE_ORB_PICKUP);
+        SOUND_MAP.put(SoundEffectTypeEnum.HEAL_SKILL_CHECK_FAIL, Sound.ENTITY_PLAYER_ATTACK_CRIT);
+        SOUND_MAP.put(SoundEffectTypeEnum.GENERATOR_SKILL_CHECK_FAIL, Sound.ENTITY_GENERIC_EXPLODE);
+        SOUND_MAP.put(SoundEffectTypeEnum.TOTEM_CLEANSE, Sound.ENTITY_GENERIC_EXPLODE);
     }
 
     private ConvertUtil() {
@@ -174,8 +191,11 @@ public class ConvertUtil {
         return stack;
     }
 
-
-    private static Material fromTrash() {
-        return TRASH_MATERIALS.stream().skip(ThreadLocalRandom.current().nextInt(TRASH_MATERIALS.size())).findFirst().orElseThrow();
+    public static Sound toSound(SoundEffectTypeEnum type) {
+        if (SOUND_TYPE_TO_SOUND.containsKey(type))
+            return SOUND_TYPE_TO_SOUND.get(type).get();
+        if (SOUND_MAP.containsKey(type)) return SOUND_MAP.get(type);
+        throw new IllegalArgumentException("Unsupported sound type: " + type);
     }
+
 }

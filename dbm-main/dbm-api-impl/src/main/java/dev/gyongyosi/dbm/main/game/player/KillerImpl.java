@@ -27,7 +27,7 @@ import java.util.logging.Logger;
 public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
     private SurvivorImpl carryingSurvivorImpl;
     private Toggleable basicAttackTimer;
-    private final Map<dev.gyongyosi.dbm.api.interfaces.game.Hook, UUID> hookAuras = new HashMap<>();
+    private final Map<Hook, UUID> hookAuras = new HashMap<>();
     protected final Map<Toggleable, Integer> alertMap = new HashMap<>();
 
     protected KillerImpl(Logger logger, UUID uuid, Game game) {
@@ -209,6 +209,8 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
             }
 
         });
+        var sound = getGame().createSoundSource(SoundEffectTypeEnum.KILLER_ALERT, List.of(this), position, 1, 1, 0);
+        sound.on();
     }
 
     protected abstract void alertEffectTick(Toggleable toggleable, Position position) throws ImplementationException;

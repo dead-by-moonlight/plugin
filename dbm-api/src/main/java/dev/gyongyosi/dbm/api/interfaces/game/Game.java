@@ -3,12 +3,10 @@ package dev.gyongyosi.dbm.api.interfaces.game;
 import dev.gyongyosi.dbm.api.interfaces.event.Event;
 import dev.gyongyosi.dbm.api.interfaces.game.item.Item;
 import dev.gyongyosi.dbm.api.interfaces.game.item.ItemCore;
+import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Killer;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
-import dev.gyongyosi.dbm.api.util.BlockCoordinate;
-import dev.gyongyosi.dbm.api.util.HealthStateEnum;
-import dev.gyongyosi.dbm.api.util.Message;
-import dev.gyongyosi.dbm.api.util.RarityEnum;
+import dev.gyongyosi.dbm.api.util.*;
 import dev.gyongyosi.dbm.api.util.reason.SkillCheckReason;
 import dev.gyongyosi.dbm.api.util.skillcheck.SkillCheckSpeedEnum;
 
@@ -46,6 +44,8 @@ public interface Game {
     void unblockVault(BlockCoordinate blockCoordinate);
 
     Optional<SkillCheck> createSkillCheck(Survivor survivor, SkillCheckReason reason, int goodSize, SkillCheckSpeedEnum speed);
+
+    SoundSource createSoundSource(SoundEffectTypeEnum type, List<DbmPlayer> audibleFor, Position position, double range, double maxVolume, long interval);
 
     boolean updateObjective(String objectiveName, int value);
 

@@ -2,13 +2,11 @@ package dev.gyongyosi.dbm.main.game.player;
 
 import dev.gyongyosi.dbm.api.interfaces.game.SkillCheck;
 import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
+import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
-import dev.gyongyosi.dbm.api.util.HealthStateEnum;
-import dev.gyongyosi.dbm.api.util.MathOperationEnum;
-import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
-import dev.gyongyosi.dbm.api.util.TimerEventTypeEnum;
+import dev.gyongyosi.dbm.api.util.*;
 import dev.gyongyosi.dbm.api.util.menu.MenuItemType;
 import dev.gyongyosi.dbm.api.util.menu.MenuSizeEnum;
 import dev.gyongyosi.dbm.api.util.reason.AlertReasonBuilder;
@@ -166,7 +164,7 @@ public abstract class HealManager {
                             for (var s2 : copyHealers()) {
                                 s2.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_HEAL_FAIL, s.getDisplayName()));
                             }
-                            for (dev.gyongyosi.dbm.api.interfaces.game.player.Survivor s2 : survivorImpl.getGame().getSurvivors()) {
+                            for (Survivor s2 : survivorImpl.getGame().getSurvivors()) {
                                 try {
                                     showFailRunnableEffect(s2);
                                 } catch (ImplementationException e) {
@@ -175,6 +173,10 @@ public abstract class HealManager {
                                 }
                             }
                             updateInventory();
+                            var players = new ArrayList<DbmPlayer>(survivorImpl.getGame().getSurvivors());
+                            survivorImpl.getGame().getKiller().ifPresent(players::add);
+                            var sound = survivorImpl.getGame().createSoundSource(SoundEffectTypeEnum.HEAL_SKILL_CHECK_FAIL, players, survivorImpl.getLocation(), 32, 1, 0);
+                            sound.on();
                         });
                         s.showSkillCheck(sc);
                     }

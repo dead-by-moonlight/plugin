@@ -4,6 +4,7 @@ import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
 import dev.gyongyosi.dbm.api.config.ComponentOwner;
 import dev.gyongyosi.dbm.api.config.WorldObjectConfig;
 import dev.gyongyosi.dbm.api.interfaces.game.Arena;
+import dev.gyongyosi.dbm.api.interfaces.game.ExitGate;
 import dev.gyongyosi.dbm.api.interfaces.game.Hook;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.Interactable;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
@@ -314,7 +315,7 @@ public abstract class PlayArena implements Arena {
     }
 
     @Override
-    public List<dev.gyongyosi.dbm.api.interfaces.game.ExitGate> getExitGateList() {
+    public List<ExitGate> getExitGateList() {
         return new ArrayList<>(exitGateImplList);
     }
 

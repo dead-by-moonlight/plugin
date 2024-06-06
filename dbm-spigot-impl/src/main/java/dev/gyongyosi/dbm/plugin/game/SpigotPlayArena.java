@@ -1,5 +1,6 @@
 package dev.gyongyosi.dbm.plugin.game;
 
+import dev.gyongyosi.dbm.api.interfaces.game.ExitGate;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
 import dev.gyongyosi.dbm.main.game.ExitGateImpl;
@@ -26,7 +27,7 @@ public class SpigotPlayArena extends PlayArena {
     @Override
     public void removeBlocks() {
         getWorldObjectList().forEach(w -> ConvertUtil.placeBlock(w.getBlockCoordinate(), Material.AIR));
-        getExitGateList().stream().map(dev.gyongyosi.dbm.api.interfaces.game.ExitGate::getLever).forEach(b -> ConvertUtil.placeBlock(b, Material.AIR));
+        getExitGateList().stream().map(ExitGate::getLever).forEach(b -> ConvertUtil.placeBlock(b, Material.AIR));
     }
 
     private static List<ExitGateImpl> placeExitLevers(DbmPlugin dbmPlugin, Map<String, Object> map) {

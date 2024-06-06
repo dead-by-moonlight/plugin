@@ -1,11 +1,13 @@
 package dev.gyongyosi.dbm.main.game;
 
 import dev.gyongyosi.dbm.api.interfaces.game.SkillCheck;
+import dev.gyongyosi.dbm.api.interfaces.game.SoundSource;
 import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
 import dev.gyongyosi.dbm.api.interfaces.game.menu.MenuClickArgs;
 import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
+import dev.gyongyosi.dbm.api.util.SoundEffectTypeEnum;
 import dev.gyongyosi.dbm.api.util.TimerEventTypeEnum;
 import dev.gyongyosi.dbm.api.util.menu.MenuItemType;
 import dev.gyongyosi.dbm.api.util.menu.MenuSizeEnum;
@@ -36,6 +38,7 @@ public abstract class SkillCheckImpl implements SkillCheck {
     protected final MenuProcessImpl menuProcessImpl;
     protected final Map<Integer, MenuItemType> menuItemTypeMap = new HashMap<>();
     private int elapsedTicks = 0;
+    private final SoundSource notificationSound;
 
     protected SkillCheckImpl(UUID uuid, int goodSize, SkillCheckSpeedEnum speed, Toggleable skillCheckTimer) {
         this.uuid = uuid;
@@ -56,6 +59,8 @@ public abstract class SkillCheckImpl implements SkillCheck {
                         k -> k.alert(new AlertReasonBuilder().withSkillCheckFail().withDbmPlayer(p).build(), p.getLocation())
                 )
         ));
+        var player = Cache.getPlayer(uuid).orElseThrow();
+        this.notificationSound = player.getGame().createSoundSource(SoundEffectTypeEnum.SKILL_CHECK_NOTIFICATION, List.of(player), player.getLocation(), 0, 1, 0);
         init();
     }
 
@@ -150,6 +155,7 @@ public abstract class SkillCheckImpl implements SkillCheck {
         skillCheckTimer.on();
         var opt = Cache.getPlayer(uuid);
         opt.ifPresent(dbmPlayer -> dbmPlayer.getMenuManager().addProcess(menuProcessImpl));
+        notificationSound.on();
     }
 
     private void createInventory() {
@@ -157,6 +163,7 @@ public abstract class SkillCheckImpl implements SkillCheck {
             menuImpl.setMenuItem(indexes.get(i), createItem(menuItemTypeMap.get(i)));
         }
         menuImpl.setMenuItem(13, createItem(MenuItemType.RED_WOOL));
+        notificationSound.on();
     }
 
     private void timerTick() {

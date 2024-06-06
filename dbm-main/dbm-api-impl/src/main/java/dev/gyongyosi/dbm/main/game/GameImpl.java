@@ -7,11 +7,13 @@ import dev.gyongyosi.dbm.api.interfaces.event.EventHandler;
 import dev.gyongyosi.dbm.api.interfaces.event.item.NotItemDepleting;
 import dev.gyongyosi.dbm.api.interfaces.game.Arena;
 import dev.gyongyosi.dbm.api.interfaces.game.Game;
+import dev.gyongyosi.dbm.api.interfaces.game.SoundSource;
 import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
 import dev.gyongyosi.dbm.api.interfaces.game.gamecomponent.GameComponentCore;
 import dev.gyongyosi.dbm.api.interfaces.game.item.Item;
 import dev.gyongyosi.dbm.api.interfaces.game.item.ItemCore;
 import dev.gyongyosi.dbm.api.interfaces.game.perk.Perk;
+import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Killer;
 import dev.gyongyosi.dbm.api.interfaces.game.player.StatusEffect;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
@@ -65,6 +67,7 @@ public abstract class GameImpl implements Game {
     protected boolean endGame = false;
     private final Map<String, Integer> objectivesMap = new HashMap<>();
     protected final List<Toggleable> toggleableList = new ArrayList<>();
+    protected final List<SoundSourceImpl> soundSourceList = new ArrayList<>();
     private VaultManager vaultManager;
     private final Toggleable inventoryTimer;
     private final LobbyManager lobbyManager = new LobbyManager();
@@ -232,6 +235,13 @@ public abstract class GameImpl implements Game {
                 config.put(e.getKey(), val);
             }
         }
+    }
+
+    @Override
+    public SoundSource createSoundSource(SoundEffectTypeEnum type, List<DbmPlayer> audibleFor, Position position, double range, double maxVolume, long interval) {
+        var sound = new SoundSourceImpl(type, audibleFor, position, range, maxVolume, interval);
+        soundSourceList.add(sound);
+        return sound;
     }
 
     @Override
@@ -530,6 +540,8 @@ public abstract class GameImpl implements Game {
             inProgress = false;
             toggleableList.stream().filter(Toggleable::isOn).forEach(Toggleable::off);
             toggleableList.clear();
+            soundSourceList.stream().filter(SoundSource::isOn).forEach(SoundSource::off);
+            soundSourceList.clear();
             getSurvivorImpls().forEach(s -> s.getMenuManager().removeAllProcesses());
             getSurvivorImpls().stream()
                     .map(SurvivorImpl::getAura)
