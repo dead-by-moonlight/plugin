@@ -12,6 +12,7 @@ import dev.gyongyosi.dbm.api.interfaces.game.worldobject.Interactable;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
+import dev.gyongyosi.dbm.api.util.InteractionType;
 import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
 import dev.gyongyosi.dbm.api.util.TimerEventTypeEnum;
 import dev.gyongyosi.dbm.api.util.menu.MenuItemType;
@@ -101,7 +102,7 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
     }
 
     @Override
-    public void startInteraction(DbmPlayer dbmPlayer) {
+    public void startInteraction(DbmPlayer dbmPlayer, InteractionType type) {
         if (isPowered && !isOpen && dbmPlayer instanceof Survivor s && interactingSurvivor == null) {
             interactingSurvivor = s;
             if (game == null) {

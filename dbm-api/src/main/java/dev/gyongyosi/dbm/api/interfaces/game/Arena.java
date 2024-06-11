@@ -39,6 +39,10 @@ public interface Arena {
 
     int getMaximumSurvivorAmount();
 
+    String getMaterial(WorldObject<?> worldObject);
+
+    void setMaterial(WorldObject<?> worldObject, String material);
+
     default int getMaxPlayerAmount() {
         return getSurvivorSpawnpointList().size() + 1;
     }

@@ -45,7 +45,9 @@ public enum LanguageTextEnum implements LanguageRecord {
     POINTS_CATEGORY_SACRIFICE("core.points.category.sacrifice", "Sacrifice"),
     //#endregion
     POINTS_ABANDONED("core.points.abandoned", "Abandoned"),
+    POINTS_BLESSING("core.points.blessing", "Blessing"),
     POINTS_CAUGHT("core.points.caught", "Caught!"),
+    POINTS_CLEANSED("core.points.cleansed", "Cleansed"),
     POINTS_CHESTSEARCHED("chestSearched", "Chest Searched"),
     POINTS_DAMAGEGENERATOR("core.points.damageGenerator", "Damage Generator"),
     POINTS_DESTRUCTION("core.points.destruction", "Destruction"),
@@ -67,6 +69,7 @@ public enum LanguageTextEnum implements LanguageRecord {
     POINTS_SACRIFICE("core.points.sacrifice", "Sacrifice"),
     POINTS_SAFEHOOK("core.points.safeHook", "Safe Hook Rescue"),
     POINTS_STRUGGLE("core.points.struggle", "Struggle"),
+    POINTS_SNUFFED("core.points.snuffed", "Totem Snuffed Out"),
     POINTS_SURVIVED("core.points.survived", "Survived"),
     POINTS_TENACIOUS("core.points.tenacious", "Tenacious"),
     POINTS_TIMEUP("core.points.timeUp", "Time's Up!"),

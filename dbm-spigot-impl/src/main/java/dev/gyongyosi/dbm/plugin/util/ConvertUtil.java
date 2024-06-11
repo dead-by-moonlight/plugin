@@ -18,6 +18,7 @@ import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.FaceAttachable;
 import org.bukkit.block.data.Rotatable;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.event.block.Action;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -61,6 +62,7 @@ public class ConvertUtil {
         SOUND_MAP.put(SoundEffectTypeEnum.HEAL_SKILL_CHECK_FAIL, Sound.ENTITY_PLAYER_ATTACK_CRIT);
         SOUND_MAP.put(SoundEffectTypeEnum.GENERATOR_SKILL_CHECK_FAIL, Sound.ENTITY_GENERIC_EXPLODE);
         SOUND_MAP.put(SoundEffectTypeEnum.TOTEM_CLEANSE, Sound.ENTITY_GENERIC_EXPLODE);
+        SOUND_MAP.put(SoundEffectTypeEnum.TOTEM_BLESS, Sound.ENTITY_LIGHTNING_BOLT_THUNDER);
     }
 
     private ConvertUtil() {
@@ -196,6 +198,14 @@ public class ConvertUtil {
             return SOUND_TYPE_TO_SOUND.get(type).get();
         if (SOUND_MAP.containsKey(type)) return SOUND_MAP.get(type);
         throw new IllegalArgumentException("Unsupported sound type: " + type);
+    }
+
+    public static InteractionType toInteraction(Action action) {
+        if (action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK) {
+            return InteractionType.LEFT_CLICK;
+        } else if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
+            return InteractionType.RIGHT_CLICK;
+        } else return null;
     }
 
 }

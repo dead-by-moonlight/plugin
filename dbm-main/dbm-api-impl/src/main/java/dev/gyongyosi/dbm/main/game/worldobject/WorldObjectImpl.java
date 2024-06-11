@@ -11,6 +11,7 @@ import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
+import dev.gyongyosi.dbm.api.util.InteractionType;
 import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
 import dev.gyongyosi.dbm.main.ComponentImpl;
 import dev.gyongyosi.dbm.main.event.player.both.StartWorldObjectInteractionEventImpl;
@@ -66,19 +67,19 @@ public class WorldObjectImpl<T extends WorldObjectCore> extends ComponentImpl im
     }
 
     @Override
-    public void startInteraction(DbmPlayer dbmPlayer) {
+    public void startInteraction(DbmPlayer dbmPlayer, InteractionType type) {
         if (dbmPlayer instanceof Survivor s && !s.canInteract()) {
             return;
         }
         if (dbmPlayer instanceof Killer k && k.getCarrying().isPresent()) {
             return;
         }
-        StartWorldObjectInteractionEventImpl e = new StartWorldObjectInteractionEventImpl(dbmPlayer, this);
+        StartWorldObjectInteractionEventImpl e = new StartWorldObjectInteractionEventImpl(dbmPlayer, this, type);
         dbmPlayer.getGame().runEvent(e);
         if (e.isCancelled())
             return;
         interactingPlayers.add(dbmPlayer);
-        worldObjectCore.startInteraction(dbmPlayer);
+        worldObjectCore.startInteraction(dbmPlayer, type);
     }
 
     @Override

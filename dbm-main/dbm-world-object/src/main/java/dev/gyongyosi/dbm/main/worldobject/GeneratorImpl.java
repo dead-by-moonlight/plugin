@@ -18,10 +18,7 @@ import dev.gyongyosi.dbm.api.interfaces.reflect.InjectLogger;
 import dev.gyongyosi.dbm.api.interfaces.reflect.InjectWorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
-import dev.gyongyosi.dbm.api.util.BlockCoordinate;
-import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
-import dev.gyongyosi.dbm.api.util.SoundEffectTypeEnum;
-import dev.gyongyosi.dbm.api.util.TimerEventTypeEnum;
+import dev.gyongyosi.dbm.api.util.*;
 import dev.gyongyosi.dbm.api.util.menu.MenuItemType;
 import dev.gyongyosi.dbm.api.util.menu.MenuSizeEnum;
 import dev.gyongyosi.dbm.api.util.reason.AlertReasonBuilder;
@@ -108,7 +105,7 @@ public abstract class GeneratorImpl implements Generator {
     }
 
     @Override
-    public void startInteraction(DbmPlayer player) {
+    public void startInteraction(DbmPlayer player, InteractionType type) {
         Toggleable timer;
         Menu menu;
         if (player instanceof Survivor s) {

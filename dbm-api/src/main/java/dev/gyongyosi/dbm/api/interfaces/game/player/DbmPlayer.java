@@ -4,6 +4,7 @@ import dev.gyongyosi.dbm.api.interfaces.game.Aura;
 import dev.gyongyosi.dbm.api.interfaces.game.Game;
 import dev.gyongyosi.dbm.api.interfaces.game.menu.MenuManager;
 import dev.gyongyosi.dbm.api.interfaces.game.perk.Perk;
+import dev.gyongyosi.dbm.api.interfaces.game.perk.PerkCore;
 import dev.gyongyosi.dbm.api.util.Message;
 import dev.gyongyosi.dbm.api.util.MessageBuilder;
 import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
@@ -21,7 +22,7 @@ public interface DbmPlayer {
 
     Aura getAura();
 
-    Set<Perk> getPerks();
+    Set<Perk<PerkCore>> getPerks();
 
     Set<StatusEffect> getStatusEffects();
 

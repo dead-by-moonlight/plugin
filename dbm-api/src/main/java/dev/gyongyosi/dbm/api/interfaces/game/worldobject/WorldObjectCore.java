@@ -2,6 +2,7 @@ package dev.gyongyosi.dbm.api.interfaces.game.worldobject;
 
 import dev.gyongyosi.dbm.api.interfaces.game.GeneratingArena;
 import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
+import dev.gyongyosi.dbm.api.util.InteractionType;
 
 import java.util.List;
 import java.util.Map;
@@ -11,7 +12,7 @@ public interface WorldObjectCore {
         return true;
     }
 
-    default void startInteraction(DbmPlayer player) {
+    default void startInteraction(DbmPlayer player, InteractionType type) {
     }
 
     default void stopInteraction(DbmPlayer player) {

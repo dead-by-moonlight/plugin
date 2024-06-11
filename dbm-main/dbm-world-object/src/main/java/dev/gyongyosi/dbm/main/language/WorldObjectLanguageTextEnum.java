@@ -25,6 +25,9 @@ public enum WorldObjectLanguageTextEnum implements LanguageRecord {
     //#region Totem
     TOTEM_DISPLAY_NAME("worldobjects.totem.displayName", "Totem"),
     TOTEM_DESCRIPTION("worldobjects.totem.description", "Depending on the Players' Perks, may provide strong powers as long as the Totem is active."),
+    TOTEM_CLEANSE_TITLE("worldobjects.totem.title.cleanse", "Cleansing Totem"),
+    TOTEM_BLESS_TITLE("worldobjects.totem.title.bless", "Blessing Totem"),
+    TOTEM_SNUFF_TITLE("worldobjects.totem.title.snuff", "Snuffing Totem"),
     //#endregion
 
     //#region Hatch

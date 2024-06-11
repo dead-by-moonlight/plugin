@@ -25,7 +25,7 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
     private static final HashMap<UUID, ArrayList<PerkCore>> selectedPerks = new HashMap<>();
     protected final Logger logger;
     private final Set<StatusEffect> statusEffectSet = new HashSet<>();
-    private final Set<Perk> perks = new HashSet<>();
+    private final Set<Perk<PerkCore>> perks = new HashSet<>();
     private final UUID uuid;
     private final Game game;
     private Aura aura;
@@ -99,8 +99,8 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
     }
 
     @Override
-    public final Set<Perk> getPerks() {
-        return new HashSet<>(perks);
+    public final Set<Perk<PerkCore>> getPerks() {
+        return new HashSet<Perk<PerkCore>>(perks);
     }
 
     @Override

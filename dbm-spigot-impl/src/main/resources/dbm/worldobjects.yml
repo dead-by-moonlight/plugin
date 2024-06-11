@@ -24,6 +24,8 @@ hatch:
 totem:
   classpath: dev.gyongyosi.dbm.main.worldobject.TotemImpl
   material: SKELETON_SKULL
+  hexMaterial: WITHER_SKELETON_SKULL
+  boonMaterial: PLAYER_HEAD
   defaultArenaGlobalConfigs:
     spawn:
       amount: 5

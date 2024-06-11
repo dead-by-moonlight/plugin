@@ -1,6 +1,7 @@
 package dev.gyongyosi.dbm.plugin.game;
 
 import dev.gyongyosi.dbm.api.interfaces.game.ExitGate;
+import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
 import dev.gyongyosi.dbm.main.game.ExitGateImpl;
@@ -39,5 +40,15 @@ public class SpigotPlayArena extends PlayArena {
             exitGateImplList.add(gate);
         }
         return exitGateImplList;
+    }
+
+    @Override
+    public String getMaterial(WorldObject<?> worldObject) {
+        return ConvertUtil.toLocation(worldObject.getBlockCoordinate()).getBlock().getType().toString();
+    }
+
+    @Override
+    public void setMaterial(WorldObject<?> worldObject, String material) {
+        ConvertUtil.placeBlock(worldObject.getBlockCoordinate(), Material.getMaterial(material));
     }
 }

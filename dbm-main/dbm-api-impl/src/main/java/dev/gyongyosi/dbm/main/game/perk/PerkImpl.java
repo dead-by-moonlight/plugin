@@ -4,6 +4,7 @@ import dev.gyongyosi.dbm.api.config.ComponentOwner;
 import dev.gyongyosi.dbm.api.config.PerkConfig;
 import dev.gyongyosi.dbm.api.interfaces.game.perk.Perk;
 import dev.gyongyosi.dbm.api.interfaces.game.perk.PerkCore;
+import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.main.ComponentImpl;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 
@@ -26,7 +27,7 @@ public class PerkImpl<T extends PerkCore> extends ComponentImpl implements Perk<
     }
 
     @Override
-    public dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer getPlayer() {
+    public DbmPlayer getPlayer() {
         return dbmPlayerImpl;
     }
 

@@ -8,6 +8,7 @@ import dev.gyongyosi.dbm.api.interfaces.game.player.Killer;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.Hatch;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.interfaces.reflect.InjectWorldObject;
+import dev.gyongyosi.dbm.api.util.InteractionType;
 
 public abstract class HatchImpl implements Hatch {
     @InjectWorldObject
@@ -24,7 +25,7 @@ public abstract class HatchImpl implements Hatch {
     }
 
     @Override
-    public void startInteraction(DbmPlayer player) {
+    public void startInteraction(DbmPlayer player, InteractionType type) {
         // TODO: implement
     }
 

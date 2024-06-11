@@ -19,6 +19,7 @@ import dev.gyongyosi.dbm.api.interfaces.reflect.InjectGame;
 import dev.gyongyosi.dbm.api.interfaces.reflect.InjectWorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
+import dev.gyongyosi.dbm.api.util.InteractionType;
 import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
 import dev.gyongyosi.dbm.api.util.SoundEffectTypeEnum;
 import dev.gyongyosi.dbm.api.util.TimerEventTypeEnum;
@@ -102,7 +103,7 @@ public class ChestImpl implements Chest {
     }
 
     @Override
-    public void startInteraction(DbmPlayer player) {
+    public void startInteraction(DbmPlayer player, InteractionType type) {
         player.getMenuManager().addProcess(menuProcess);
         if (!isOpen) {
             timer.on();

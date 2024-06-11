@@ -1,5 +1,6 @@
 package dev.gyongyosi.dbm.main.test;
 
+import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
 import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
 import dev.gyongyosi.dbm.api.util.Position;
@@ -44,6 +45,16 @@ public class TestArena extends PlayArena {
 
     @Override
     public void removeBlocks() {
+
+    }
+
+    @Override
+    public String getMaterial(WorldObject<?> worldObject) {
+        return "";
+    }
+
+    @Override
+    public void setMaterial(WorldObject<?> worldObject, String material) {
 
     }
 }

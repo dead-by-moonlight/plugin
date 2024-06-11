@@ -244,7 +244,7 @@ public final class PlayerEventHandlers implements Listener {
                     var interactable = optInt.get();
 
                     if (player.getLocation().distance(ConvertUtil.toBlockCoordinate(e.getClickedBlock()).toPosition()) <= SurvivorImpl.INTERACT_DISTANCE) {
-                        interactable.startInteraction(player);
+                        interactable.startInteraction(player, ConvertUtil.toInteraction(e.getAction()));
                     } else {
                         player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_FARAWAY));
                     }

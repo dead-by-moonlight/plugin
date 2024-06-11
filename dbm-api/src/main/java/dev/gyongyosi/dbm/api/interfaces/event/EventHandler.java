@@ -20,5 +20,6 @@ public @interface EventHandler {
      */
     int priority() default 0;
 
+    // TODO: use
     boolean ignoreCancelled() default false;
 }
