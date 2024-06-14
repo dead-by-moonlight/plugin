@@ -58,13 +58,13 @@ public class TotemImpl implements Totem {
     @Override
     public boolean isHex() {
         if (perks == null || perks.isEmpty()) return false;
-        return perks.get(0).getPlayer() instanceof Killer;
+        return perks.get(0).getDbmPlayer() instanceof Killer;
     }
 
     @Override
     public boolean isBoon() {
         if (perks == null || perks.isEmpty()) return false;
-        return perks.get(0).getPlayer() instanceof Survivor;
+        return perks.get(0).getDbmPlayer() instanceof Survivor;
     }
 
     @Override
@@ -82,12 +82,12 @@ public class TotemImpl implements Totem {
                 TotemPerkAddedEventImpl e = new TotemPerkAddedEventImpl(game, p, worldObject);
                 game.runEvent(e);
             });
-            if (perks.get(0).getPlayer() instanceof Survivor) {
+            if (perks.get(0).getDbmPlayer() instanceof Survivor) {
                 game.getArena().setMaterial(worldObject, boonMaterial);
                 var players = new ArrayList<DbmPlayer>(game.getSurvivors());
                 game.getKiller().ifPresent(players::add);
                 game.createSoundSource(SoundEffectTypeEnum.TOTEM_BLESS, players, worldObject.getBlockCoordinate().toPosition(), 0, 1, 0);
-            } else if (perks.get(0).getPlayer() instanceof Killer) {
+            } else if (perks.get(0).getDbmPlayer() instanceof Killer) {
                 game.getArena().setMaterial(worldObject, hexMaterial);
             } else throw new IllegalArgumentException("Owner of Perk is neither Survivor nor Killer.");
         } else throw new IllegalStateException("Perk cannot be set.");

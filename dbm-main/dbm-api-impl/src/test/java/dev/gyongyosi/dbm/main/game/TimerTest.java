@@ -1,6 +1,7 @@
 package dev.gyongyosi.dbm.main.game;
 
 import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
+import dev.gyongyosi.dbm.api.util.GameStartTypeEnum;
 import dev.gyongyosi.dbm.api.util.TimerEventTypeEnum;
 import dev.gyongyosi.dbm.main.test.TestGame;
 import org.junit.jupiter.api.Assertions;
@@ -93,6 +94,7 @@ class TimerTest {
         test.off();
         Assertions.assertEquals(2, counter);
         test.on();
+        gameImpl.start(GameStartTypeEnum.ADMIN);
         gameImpl.toggleableTick();
         Assertions.assertEquals(3, counter);
         for (int i = 0; i < tick - 1; i++) {

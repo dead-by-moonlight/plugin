@@ -76,6 +76,11 @@ public class TestSurvivor extends SurvivorImpl {
     }
 
     @Override
+    protected void updatePerkItems() {
+
+    }
+
+    @Override
     public void updateBars() {
 
     }

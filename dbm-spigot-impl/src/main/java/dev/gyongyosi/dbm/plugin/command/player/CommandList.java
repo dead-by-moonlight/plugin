@@ -1,7 +1,6 @@
 package dev.gyongyosi.dbm.plugin.command.player;
 
 import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
-import dev.gyongyosi.dbm.api.config.ItemConfig;
 import dev.gyongyosi.dbm.api.config.PerkConfig;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.util.DbmPlayerTypeEnum;
@@ -29,7 +28,7 @@ public class CommandList implements Executable {
 
     private final DbmPlugin plugin;
     private final String object;
-    private static final List<String> acceptedParameters = Arrays.asList("arenas", "perks", "items", "worldobjects");
+    private static final List<String> acceptedParameters = Arrays.asList("arenas", "perks", "items", "worldobjects", "gamecomponents");
 
     public CommandList(DbmPlugin plugin, String s) {
         this.plugin = plugin;
@@ -99,22 +98,18 @@ public class CommandList implements Executable {
             sendPerks(player, false);
         } else if (object.equalsIgnoreCase("items")) {
             sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_ITEMS));
-            for (ItemConfig item : DeadByMoonlightAPI.getItemConfigs()) {
-                // TODO: enable/disable configurations
-                //if (item.isEnabled()) {
-                TextComponent c = ConvertUtil.toTextComponent(item);
-                c.setColor(net.md_5.bungee.api.ChatColor.GREEN);
-                player.spigot().sendMessage(c);
-                //}
+            for (var item : DeadByMoonlightAPI.getItemConfigs()) {
+                player.spigot().sendMessage(ConvertUtil.toTextComponent(item));
+            }
+        } else if (object.equalsIgnoreCase("gamecomponents")) {
+            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_GAMECOMPONENTS));
+            for (var config : DeadByMoonlightAPI.getGameComponentConfigs()) {
+                player.spigot().sendMessage(ConvertUtil.toTextComponent(config));
             }
         } else if (object.equalsIgnoreCase("worldobjects")) {
             sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_WORLDOBJECTS));
             for (var config : DeadByMoonlightAPI.getWorldObjectConfigs()) {
-                //if (config.isEnabled()) {
-                TextComponent c = ConvertUtil.toTextComponent(config);
-                c.setColor(net.md_5.bungee.api.ChatColor.GREEN);
-                player.spigot().sendMessage(c);
-                //}
+                player.spigot().sendMessage(ConvertUtil.toTextComponent(config));
             }
         }
     }
@@ -123,9 +118,7 @@ public class CommandList implements Executable {
         for (PerkConfig config : DeadByMoonlightAPI.getPerkConfigs()) {
             // if config.isEnabled
             if ((config.getPlayerTypes().contains(DbmPlayerTypeEnum.SURVIVOR) && isSurvivor) || (config.getPlayerTypes().contains(DbmPlayerTypeEnum.KILLER) && !isSurvivor)) {
-                TextComponent c = ConvertUtil.toTextComponent(config);
-                c.setColor(net.md_5.bungee.api.ChatColor.GREEN);
-                player.spigot().sendMessage(c);
+                player.spigot().sendMessage(ConvertUtil.toTextComponent(config));
             }
         }
     }

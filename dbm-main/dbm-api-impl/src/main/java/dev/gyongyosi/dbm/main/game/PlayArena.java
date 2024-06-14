@@ -320,15 +320,15 @@ public abstract class PlayArena implements Arena {
     }
 
     @Override
-    public List<dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject<WorldObjectCore>> getWorldObjectList() {
+    public List<WorldObject<WorldObjectCore>> getWorldObjectList() {
         return new ArrayList<>(worldObjectImplList);
     }
 
     @Override
-    public <T extends WorldObjectCore> Optional<dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject<T>> getWorldObject(BlockCoordinate coordinate, Class<T> type) {
+    public <T extends WorldObjectCore> Optional<WorldObject<T>> getWorldObject(BlockCoordinate coordinate, Class<T> type) {
         for (WorldObjectImpl<?> w : worldObjectImplList) {
             if (w.getBlockCoordinate().equals(coordinate) && w.getCore().getClass().isAssignableFrom(type)) {
-                return Optional.of((dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject<T>) w);
+                return Optional.of((WorldObject<T>) w);
             }
         }
         return Optional.empty();
@@ -352,7 +352,7 @@ public abstract class PlayArena implements Arena {
     public <T extends WorldObjectCore> List<WorldObject<T>> getWorldObjectsOfType(Class<T> type) {
         return worldObjectImplList.stream()
                 .filter(w -> type.isAssignableFrom(w.getCore().getClass()))
-                .map(w -> (dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject<T>) w)
+                .map(w -> (WorldObject<T>) w)
                 .toList();
 
     }

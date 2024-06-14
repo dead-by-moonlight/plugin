@@ -10,6 +10,7 @@ import dev.gyongyosi.dbm.api.util.MessageBuilder;
 import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
 import dev.gyongyosi.dbm.api.util.Position;
 
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -23,6 +24,8 @@ public interface DbmPlayer {
     Aura getAura();
 
     Set<Perk<PerkCore>> getPerks();
+
+    <T extends PerkCore> Optional<Perk<T>> getPerkOfType(Class<T> perkClass);
 
     Set<StatusEffect> getStatusEffects();
 

@@ -1,6 +1,7 @@
 package dev.gyongyosi.dbm.main.test;
 
 import dev.gyongyosi.dbm.api.interfaces.game.SkillCheck;
+import dev.gyongyosi.dbm.api.interfaces.game.SoundSource;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
 import dev.gyongyosi.dbm.api.util.Message;
@@ -43,6 +44,11 @@ public class TestGame extends GameImpl {
     }
 
     @Override
+    protected void playSound(SoundSource soundSource) {
+
+    }
+
+    @Override
     protected PlayArena createArena() throws InvalidArenaException {
         return new TestArena(LOGGER, 1);
     }
@@ -74,6 +80,11 @@ public class TestGame extends GameImpl {
 
     @Override
     protected void updateMenus() {
+
+    }
+
+    @Override
+    protected void updatePerkItems() {
 
     }
 

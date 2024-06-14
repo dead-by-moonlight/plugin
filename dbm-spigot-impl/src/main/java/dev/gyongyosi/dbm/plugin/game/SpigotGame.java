@@ -5,6 +5,7 @@ import dev.gyongyosi.dbm.api.interfaces.game.SkillCheck;
 import dev.gyongyosi.dbm.api.interfaces.game.SoundSource;
 import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
 import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
+import dev.gyongyosi.dbm.api.interfaces.game.player.Killer;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
@@ -18,10 +19,9 @@ import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
 import dev.gyongyosi.dbm.main.game.GameImpl;
 import dev.gyongyosi.dbm.main.game.HookImpl;
 import dev.gyongyosi.dbm.main.game.PlayArena;
-import dev.gyongyosi.dbm.main.game.SoundSourceImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
-import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
+import dev.gyongyosi.dbm.main.game.perk.PerkItemImpl;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 import dev.gyongyosi.dbm.main.game.player.KillerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
@@ -39,6 +39,7 @@ import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.plugin.util.BlockBackup;
 import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
 import dev.gyongyosi.dbm.plugin.util.PlayerBackup;
+import dev.gyongyosi.dbm.plugin.util.PlayerUtil;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.boss.BarColor;
@@ -143,7 +144,7 @@ public class SpigotGame extends GameImpl {
         im = Objects.requireNonNull(emptySlot.getItemMeta());
         im.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_EMPTYSLOT));
         emptySlot.setItemMeta(im);
-        return new ItemStack[]{team, new ItemStack(Material.AIR), perkList, emptySlot, emptySlot, emptySlot, emptySlot, new ItemStack(Material.AIR), new ItemStack(Material.AIR)};
+        return new ItemStack[]{team, new ItemStack(Material.AIR), perkList, null, null, null, null, new ItemStack(Material.AIR), new ItemStack(Material.AIR)};
     }
 
     public boolean switchTeam(Player player) {
@@ -243,19 +244,8 @@ public class SpigotGame extends GameImpl {
         soundSourceTick();
     }
 
-    private void soundSourceTick() {
-        var activeSounds = soundSourceList.stream()
-                .filter(SoundSource::isOn)
-                .toList();
-
-        for (var soundSource : activeSounds) {
-            if (soundSource.tick()) {
-                playSound(soundSource);
-            }
-        }
-    }
-
-    private void playSound(SoundSourceImpl soundSource) {
+    @Override
+    protected void playSound(SoundSource soundSource) {
         for (var dbmPlayer : soundSource.getAudibleFor()) {
             var player = Bukkit.getPlayer(dbmPlayer.getId());
             if (player != null) {
@@ -400,17 +390,20 @@ public class SpigotGame extends GameImpl {
         pi.setItem(8, null);
         pi.setItem(0, null);
 
-        if (dbmPlayerImpl instanceof dev.gyongyosi.dbm.api.interfaces.game.player.Killer) {
+        if (dbmPlayerImpl instanceof Killer) {
             pi.setItemInOffHand(new ItemStack(Material.DIAMOND_SWORD, 1));
             pi.setItem(0, getAxe());
         }
 
-        for (int i = 3; i < 7; i++) {
+        int slot = 3;
+        for (var p : dbmPlayerImpl.getPerks()) {
+            pi.setItem(slot++, ConvertUtil.toItemStack(p.getPerkItem()));
+        }
+        for (int i = slot; i < 7; i++) {
             if (Objects.requireNonNull(pi.getItem(i)).getType() == Material.BOOK) {
                 pi.setItem(i, null);
             }
         }
-        dbmPlayerImpl.getPerks().stream().map(p -> (PerkImpl<?>) p).forEach(PerkImpl::init);
     }
 
     @Override
@@ -419,6 +412,7 @@ public class SpigotGame extends GameImpl {
         if (player == null)
             throw new PlayerNotFoundException(dbmPlayer.getId());
         player.getInventory().setContents(makePlayerInventory());
+        PlayerUtil.updatePerkItems(dbmPlayer);
         dbmPlayer.setReady(false);
     }
 
@@ -466,6 +460,25 @@ public class SpigotGame extends GameImpl {
             if (menu.isChanged()) {
                 refreshMenu(menu);
                 menu.resetChanged();
+            }
+        }
+    }
+
+    @Override
+    protected void updatePerkItems() {
+        if (!getInProgress())
+            throw new IllegalStateException("MI A FASZ?");
+        getSpigotSurvivors().forEach(this::updatePerkItem);
+        getKiller().ifPresent(this::updatePerkItem);
+    }
+
+    private void updatePerkItem(DbmPlayer player) {
+        var iter = player.getPerks().iterator();
+        for (int i = 3; i < 7 && iter.hasNext(); i++) {
+            var pi = (PerkItemImpl) iter.next().getPerkItem();
+            if (pi.isChanged()) {
+                Bukkit.getPlayer(player.getId()).getInventory().setItem(i, ConvertUtil.toItemStack(pi));
+                pi.resetChanged();
             }
         }
     }

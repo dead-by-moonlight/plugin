@@ -11,6 +11,7 @@ import dev.gyongyosi.dbm.api.interfaces.game.player.StatusEffect;
 import dev.gyongyosi.dbm.api.util.Message;
 import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
+import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
 import dev.gyongyosi.dbm.main.game.GameImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuManagerImpl;
 
@@ -25,7 +26,7 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
     private static final HashMap<UUID, ArrayList<PerkCore>> selectedPerks = new HashMap<>();
     protected final Logger logger;
     private final Set<StatusEffect> statusEffectSet = new HashSet<>();
-    private final Set<Perk<PerkCore>> perks = new HashSet<>();
+    protected final Set<Perk<PerkCore>> perks = new HashSet<>();
     private final UUID uuid;
     private final Game game;
     private Aura aura;
@@ -51,9 +52,22 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
         selectedPerks.remove(uuid);
     }
 
-    public void addPerk(Perk perkWrapper) {
-        // TODO: implement
+    public void addPerk(Perk<PerkCore> perk) {
+        var p = perks.stream().filter(x -> x.getConfig().equals(perk.getConfig())).findFirst();
+        if (p.isPresent()) {
+            perks.remove(p.get());
+        } else if (perks.size() < MAX_PERKS) {
+            perks.add(perk);
+        }
+        try {
+            updatePerkItems();
+        } catch (ImplementationException e) {
+            logger.log(Level.WARNING, "There was an error while trying to update Perk items.", e);
+            sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
+        }
     }
+
+    protected abstract void updatePerkItems() throws ImplementationException;
 
     public void cleanUp() {
 
@@ -100,7 +114,17 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
 
     @Override
     public final Set<Perk<PerkCore>> getPerks() {
-        return new HashSet<Perk<PerkCore>>(perks);
+        return new HashSet<>(perks);
+    }
+
+    @Override
+    public <T extends PerkCore> Optional<Perk<T>> getPerkOfType(Class<T> perkClass) {
+        for (var perk : perks) {
+            if (perk.getCore().getClass().isInstance(perkClass)) {
+                return Optional.of((Perk<T>) perk);
+            }
+        }
+        return Optional.empty();
     }
 
     @Override

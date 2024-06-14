@@ -85,6 +85,11 @@ public class TestKiller extends KillerImpl {
     }
 
     @Override
+    protected void updatePerkItems() {
+
+    }
+
+    @Override
     public void updateBars() {
 
     }

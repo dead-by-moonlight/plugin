@@ -20,16 +20,17 @@ public enum SpigotLanguageTextEnum implements LanguageRecord {
     //#region List
     COMMANDS_LIST_ARENAS("core.commands.list.arenas", "§eHere are the Arenas:"),
     COMMANDS_LIST_FULL("core.commands.list.full", "Unfortunately, this Arena is full. You can't join at this time."),
-    COMMANDS_LIST_ITEMS("core.commands.list.items", "§eAvailable Items:"),
+    COMMANDS_LIST_GAMECOMPONENTS("core.commands.list.gameComponents", "§eInstalled Game Components:"),
+    COMMANDS_LIST_ITEMS("core.commands.list.items", "§eInstalled Items:"),
     COMMANDS_LIST_PROGRESS("core.commands.list.progress", "Game is in progress! Please wait until it's finished."),
     COMMANDS_LIST_JOIN("core.commands.list.join", "Click here to join into this Arena!"),
     COMMANDS_LIST_PARAMETER("core.commands.list.parameter", "%s is not an actual parameter for this command."),
     //#region Perks
-    COMMANDS_LIST_PERKS_KILLER("core.commands.list.perks.killer", "§eAvailable Killer Perks:"),
-    COMMANDS_LIST_PERKS_SURVIVOR("core.commands.list.perks.survivor", "§eAvailable Survivor Perks:"),
+    COMMANDS_LIST_PERKS_KILLER("core.commands.list.perks.killer", "§eInstalled Killer Perks:"),
+    COMMANDS_LIST_PERKS_SURVIVOR("core.commands.list.perks.survivor", "§eInstalled Survivor Perks:"),
     //#endregion
     COMMANDS_LIST_PLAYERS("core.commands.list.players", "Players:"),
-    COMMANDS_LIST_WORLDOBJECTS("core.commands.list.worldObjects", "§eAvailable World Objects:"),
+    COMMANDS_LIST_WORLDOBJECTS("core.commands.list.worldObjects", "§eInstalled World Objects:"),
     //#endregion
 
     COMMANDS_DBM("core.commands.dbm", "§aThank you for using Dead by Moonlight!\n§aUse /dbm help for the list of commands."),

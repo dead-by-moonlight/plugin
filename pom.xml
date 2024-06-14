@@ -27,9 +27,13 @@
 
     <distributionManagement>
         <snapshotRepository>
-            <id>nexus-snapshots</id>
-            <url>https://nexus.gyongyosi.dev/repository/snapshots/</url>
+            <id>gyongyosi-snapshots</id>
+            <url>https://repo.gyongyosi.dev/snapshots</url>
         </snapshotRepository>
+        <repository>
+            <id>gyongyosi-releases</id>
+            <url>https://repo.gyongyosi.dev/releases</url>
+        </repository>
     </distributionManagement>
 
 </project>

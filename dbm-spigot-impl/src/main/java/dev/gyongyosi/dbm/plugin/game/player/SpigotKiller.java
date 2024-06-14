@@ -13,6 +13,7 @@ import dev.gyongyosi.dbm.plugin.exception.PlayerNotFoundException;
 import dev.gyongyosi.dbm.plugin.game.player.menu.SpigotMenuManager;
 import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
+import dev.gyongyosi.dbm.plugin.util.PlayerUtil;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -211,6 +212,11 @@ public class SpigotKiller extends KillerImpl {
                 throw new PlayerNotFoundException(survivor.getId());
             player.leaveVehicle();
         }
+    }
+
+    @Override
+    protected void updatePerkItems() throws ImplementationException {
+        PlayerUtil.updatePerkItems(this);
     }
 
     @Override

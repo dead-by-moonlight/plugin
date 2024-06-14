@@ -52,6 +52,9 @@ public class DeadByMoonlightAPI {
     private static void addPerk(ComponentOwner owner, PerkConfig perkConfig) throws ConstructorException, AnnotationException {
         try {
             Class<PerkCore> perkClass = (Class<PerkCore>) Class.forName(perkConfig.getClassPath());
+            if (PERKS.contains(perkClass)) {
+                throw new IllegalStateException(perkClass.getName() + " is already registered.");
+            }
             perkClass.getConstructor();
             checkAnnotations(ComponentTypeEnum.PERK, perkClass);
             PERKS.add(perkClass);
@@ -66,6 +69,9 @@ public class DeadByMoonlightAPI {
     private static void addItem(ComponentOwner owner, ItemConfig itemConfig) throws ConstructorException, AnnotationException {
         try {
             Class<ItemCore> itemClass = (Class<ItemCore>) Class.forName(itemConfig.getClassPath());
+            if (ITEMS.contains(itemClass)) {
+                throw new IllegalStateException(itemClass.getName() + " is already registered.");
+            }
             itemClass.getConstructor();
             checkAnnotations(ComponentTypeEnum.ITEM, itemClass);
             ITEMS.add(itemClass);
@@ -80,6 +86,9 @@ public class DeadByMoonlightAPI {
     private static void addGameComponent(ComponentOwner owner, GameComponentConfig gameComponentConfig) throws ConstructorException, AnnotationException {
         try {
             Class<GameComponentCore> gameComponentClass = (Class<GameComponentCore>) Class.forName(gameComponentConfig.getClassPath());
+            if (GAME_COMPONENTS.contains(gameComponentClass)) {
+                throw new IllegalStateException(gameComponentClass.getName() + " is already registered.");
+            }
             gameComponentClass.getConstructor();
             checkAnnotations(ComponentTypeEnum.GAME_COMPONENT, gameComponentClass);
             GAME_COMPONENTS.add(gameComponentClass);
@@ -110,6 +119,9 @@ public class DeadByMoonlightAPI {
     private static void addWorldObject(ComponentOwner owner, WorldObjectConfig worldObjectConfig) throws ConstructorException, AnnotationException {
         try {
             Class<WorldObjectCore> worldObjectClass = (Class<WorldObjectCore>) Class.forName(worldObjectConfig.getClassPath());
+            if (WORLD_OBJECTS.contains(worldObjectClass)) {
+                throw new IllegalStateException(worldObjectClass.getName() + " is already registered.");
+            }
             worldObjectClass.getConstructor();
             checkAnnotations(ComponentTypeEnum.WORLD_OBJECT, worldObjectClass);
             WORLD_OBJECTS.add(worldObjectClass);
@@ -150,60 +162,68 @@ public class DeadByMoonlightAPI {
         if (owner.getLanguageFileList() != null)
             owner.getLanguageFileList().forEach(LanguageManager::addLanguageFile);
 
-        final var errorMsg = "There was an error while trying to load '{0}'.";
+        final var errorMsg = "There was an error while trying to load '%s'.";
 
         List<String> loaded = new ArrayList<>();
         List<PerkConfig> perkList = owner.getPerkConfigList();
         if (perkList != null) {
-            perkList.forEach(c -> {
-                try {
-                    addPerk(owner, c);
-                    loaded.add(c.getDisplayName());
-                } catch (ConstructorException | AnnotationException e) {
-                    owner.getLogger().log(Level.SEVERE, String.format(errorMsg, c.getConfigName()), e);
-                }
-            });
+            perkList.stream()
+                    .filter(CommonConfig::isEnabled)
+                    .forEach(c -> {
+                        try {
+                            addPerk(owner, c);
+                            loaded.add(c.getDisplayName());
+                        } catch (Exception e) {
+                            owner.getLogger().log(Level.SEVERE, String.format(errorMsg, c.getConfigName()), e);
+                        }
+                    });
         }
         logLoaded(owner.getLogger(), "Perks", loaded);
         loaded.clear();
 
         List<ItemConfig> itemList = owner.getItemConfigList();
         if (itemList != null) {
-            itemList.forEach(c -> {
-                try {
-                    addItem(owner, c);
-                    loaded.add(c.getDisplayName());
-                } catch (ConstructorException | AnnotationException e) {
-                    owner.getLogger().log(Level.SEVERE, String.format(errorMsg, c.getConfigName()), e);
-                }
-            });
+            itemList.stream()
+                    .filter(CommonConfig::isEnabled)
+                    .forEach(c -> {
+                        try {
+                            addItem(owner, c);
+                            loaded.add(c.getDisplayName());
+                        } catch (ConstructorException | AnnotationException e) {
+                            owner.getLogger().log(Level.SEVERE, String.format(errorMsg, c.getConfigName()), e);
+                        }
+                    });
         }
         logLoaded(owner.getLogger(), "Items", loaded);
         loaded.clear();
 
         List<GameComponentConfig> gameComponentList = owner.getGameComponentConfigList();
         if (gameComponentList != null) {
-            gameComponentList.forEach(c -> {
-                try {
-                    addGameComponent(owner, c);
-                } catch (ConstructorException | AnnotationException e) {
-                    owner.getLogger().log(Level.SEVERE, String.format(errorMsg, c.getConfigName()), e);
-                }
-            });
+            gameComponentList.stream()
+                    .filter(CommonConfig::isEnabled)
+                    .forEach(c -> {
+                        try {
+                            addGameComponent(owner, c);
+                        } catch (ConstructorException | AnnotationException e) {
+                            owner.getLogger().log(Level.SEVERE, String.format(errorMsg, c.getConfigName()), e);
+                        }
+                    });
         }
         logLoaded(owner.getLogger(), "Game Components", loaded);
         loaded.clear();
 
         List<WorldObjectConfig> worldObjectList = owner.getWorldObjectConfigList();
         if (worldObjectList != null) {
-            worldObjectList.forEach(c -> {
-                try {
-                    addWorldObject(owner, c);
-                    loaded.add(c.getDisplayName());
-                } catch (ConstructorException | AnnotationException e) {
-                    owner.getLogger().log(Level.SEVERE, String.format(errorMsg, c.getConfigName()), e);
-                }
-            });
+            worldObjectList.stream()
+                    .filter(CommonConfig::isEnabled)
+                    .forEach(c -> {
+                        try {
+                            addWorldObject(owner, c);
+                            loaded.add(c.getDisplayName());
+                        } catch (ConstructorException | AnnotationException e) {
+                            owner.getLogger().log(Level.SEVERE, String.format(errorMsg, c.getConfigName()), e);
+                        }
+                    });
         }
         logLoaded(owner.getLogger(), "World Objects", loaded);
         loaded.clear();

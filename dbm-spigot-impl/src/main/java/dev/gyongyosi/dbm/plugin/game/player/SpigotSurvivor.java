@@ -17,6 +17,7 @@ import dev.gyongyosi.dbm.plugin.game.SpigotSkillCheck;
 import dev.gyongyosi.dbm.plugin.game.player.menu.SpigotMenuManager;
 import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
+import dev.gyongyosi.dbm.plugin.util.PlayerUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -169,6 +170,11 @@ public class SpigotSurvivor extends SurvivorImpl {
         }
         item.setItemMeta(im);
         inventory.setItem(8, item);
+    }
+
+    @Override
+    protected void updatePerkItems() throws ImplementationException {
+        PlayerUtil.updatePerkItems(this);
     }
 
     @Override

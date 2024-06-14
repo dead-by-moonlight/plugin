@@ -1,15 +1,22 @@
 package dev.gyongyosi.dbm.api.config;
 
+import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
 import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 public class WorldObjectConfig extends CommonConfig {
 
-
     public WorldObjectConfig(String configName, Map<String, Object> configMap) {
         super("worldobjects." + configName, configMap);
+    }
+
+    @Override
+    protected List<Class<?>> getClassSet() {
+        return new ArrayList<>(DeadByMoonlightAPI.getWorldObjects());
     }
 
     public String getMaterial() {

@@ -57,6 +57,10 @@ public class LanguageManager {
         return String.format(str, args);
     }
 
+    public static String substitutetoString(String string, Map<String, Object> parameters) {
+        return substituteToLine(string, parameters);
+    }
+
     public static String substituteToString(LanguageRecord languageRecord, Map<String, Object> parameters) {
         var s = getString(languageRecord.getPath()).orElse(languageRecord.getDefaultText());
         return substituteToLine(s, parameters);

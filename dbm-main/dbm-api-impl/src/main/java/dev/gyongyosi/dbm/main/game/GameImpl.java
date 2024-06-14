@@ -80,6 +80,7 @@ public abstract class GameImpl implements Game {
         this.maxPlayerAmount = (int) arenaConfiguration.get("players.maximumSurvivors") + 1;
         this.inventoryTimer = createToggleableTimer(0, 1);
         this.inventoryTimer.addRunnable(TimerEventTypeEnum.TICK, this::updateMenus, Integer.MAX_VALUE);
+        this.inventoryTimer.addRunnable(TimerEventTypeEnum.TICK, this::updatePerkItems, Integer.MAX_VALUE - 1);
     }
 
     protected void setVaultManager(VaultManager vaultManager) {
@@ -296,12 +297,27 @@ public abstract class GameImpl implements Game {
 
         list.stream().sorted(Comparator.comparing(Pair::first)).map(Pair::second).forEachOrdered(r -> {
             try {
-                r.run();
+                if (getInProgress())
+                    r.run();
             } catch (Exception e) {
                 logger.log(Level.SEVERE, "An error occurred while trying to run a timer event.", e);
             }
         });
     }
+
+    protected void soundSourceTick() {
+        var activeSounds = soundSourceList.stream()
+                .filter(SoundSource::isOn)
+                .toList();
+
+        for (var soundSource : activeSounds) {
+            if (soundSource.tick() && getInProgress()) {
+                playSound(soundSource);
+            }
+        }
+    }
+
+    protected abstract void playSound(SoundSource soundSource);
 
     protected Map<String, Integer> getObjectivesMap() {
         return new HashMap<>(objectivesMap);
@@ -347,7 +363,7 @@ public abstract class GameImpl implements Game {
             playerListeners.addAll(getEventListeners(logger, se));
         }
         for (Perk<?> p : dbmPlayerImpl.getPerks()) {
-            playerListeners.addAll(getEventListeners(DeadByMoonlightAPI.getOwner(p.getClass()).orElseThrow().getLogger(), p.getCore()));
+            playerListeners.addAll(getEventListeners(DeadByMoonlightAPI.getOwner(p.getCore().getClass()).orElseThrow().getLogger(), p.getCore()));
         }
     }
 
@@ -529,19 +545,18 @@ public abstract class GameImpl implements Game {
     private void end() {
         if (inProgress) {
             // TODO
-            inventoryTimer.off();
             cleanUp();
+            inProgress = false;
+            toggleableList.stream().filter(Toggleable::isOn).forEach(Toggleable::off);
+            toggleableList.clear();
+            soundSourceList.stream().filter(SoundSource::isOn).forEach(SoundSource::off);
+            soundSourceList.clear();
             if (arena != null) {
                 arena.getExitGateList().forEach(g -> g.setOpen(false));
                 arena.getWorldObjectList().stream().map(dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject::getAura).map(a -> (AuraImpl) a).forEach(AuraImpl::clear);
                 arena.removeBlocks();
             }
             arena = null;
-            inProgress = false;
-            toggleableList.stream().filter(Toggleable::isOn).forEach(Toggleable::off);
-            toggleableList.clear();
-            soundSourceList.stream().filter(SoundSource::isOn).forEach(SoundSource::off);
-            soundSourceList.clear();
             getSurvivorImpls().forEach(s -> s.getMenuManager().removeAllProcesses());
             getSurvivorImpls().stream()
                     .map(SurvivorImpl::getAura)
@@ -603,6 +618,8 @@ public abstract class GameImpl implements Game {
     public abstract void updateObjectivesDisplay();
 
     protected abstract void updateMenus();
+
+    protected abstract void updatePerkItems();
 
     protected abstract void cleanUp();
 

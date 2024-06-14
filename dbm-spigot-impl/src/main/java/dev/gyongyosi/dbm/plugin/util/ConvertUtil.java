@@ -3,10 +3,11 @@ package dev.gyongyosi.dbm.plugin.util;
 import dev.gyongyosi.dbm.api.config.CommonConfig;
 import dev.gyongyosi.dbm.api.interfaces.Component;
 import dev.gyongyosi.dbm.api.interfaces.game.menu.MenuItem;
+import dev.gyongyosi.dbm.api.interfaces.game.perk.Perk;
+import dev.gyongyosi.dbm.api.interfaces.game.perk.PerkItem;
 import dev.gyongyosi.dbm.api.util.*;
 import dev.gyongyosi.dbm.api.util.menu.MenuItemType;
 import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
-import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.md_5.bungee.api.chat.hover.content.Text;
@@ -129,6 +130,7 @@ public class ConvertUtil {
     public static TextComponent toTextComponent(CommonConfig config) {
         TextComponent pComponent = new TextComponent(config.getDisplayName());
         pComponent.setUnderlined(true);
+        pComponent.setColor(config.isLoaded() ? net.md_5.bungee.api.ChatColor.GREEN : net.md_5.bungee.api.ChatColor.RED);
         pComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text(config.getDescription())));
         return pComponent;
     }
@@ -153,12 +155,12 @@ public class ConvertUtil {
         return ChatColor.getByChar(format.getCode());
     }
 
-    public static ItemStack getPerkItem(PerkImpl<?> perkImplWrapper) {
+    public static ItemStack getPerkItem(Perk<?> perk) {
         ItemStack perkItem = new ItemStack(Material.ENCHANTED_BOOK);
         ItemMeta im = perkItem.getItemMeta();
-        im.setDisplayName(ChatColor.BOLD + perkImplWrapper.getDisplayName());
-        im.setLore(Arrays.asList(perkImplWrapper.getDescription().split("\n")));
-        im.getPersistentDataContainer().set(Objects.requireNonNull(NamespacedKey.fromString("classpath")), PersistentDataType.STRING, perkImplWrapper.getCore().getClass().getName());
+        im.setDisplayName(ChatColor.BOLD + perk.getConfig().getDisplayName());
+        im.setLore(Arrays.asList(perk.getConfig().getDescription().split("\n")));
+        im.getPersistentDataContainer().set(Objects.requireNonNull(NamespacedKey.fromString("classpath")), PersistentDataType.STRING, perk.getCore().getClass().getName());
         perkItem.setItemMeta(im);
         return perkItem;
     }
@@ -191,6 +193,33 @@ public class ConvertUtil {
         }
         stack.setItemMeta(meta);
         return stack;
+    }
+
+    public static ItemStack toItemStack(PerkItem perkItem) {
+        var itemStack = new ItemStack(perkItem.getStatus() == PerkStatus.ENABLED ? Material.ENCHANTED_BOOK : Material.BOOK);
+        itemStack.setAmount(perkItem.getAmount());
+        var meta = itemStack.getItemMeta();
+        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+        var m = new MessageBuilder().setMessage(perkItem.getName());
+        m.setFormat(MessageFormatEnum.BOLD);
+        switch (perkItem.getStatus()) {
+            case DISABLED -> {
+                m.setColor(MessageColorEnum.RED);
+                meta.removeEnchant(Enchantment.DURABILITY);
+            }
+            case READY -> {
+                m.setColor(MessageColorEnum.YELLOW);
+                meta.addEnchant(Enchantment.DURABILITY, 1, true);
+            }
+            case ENABLED -> {
+                m.setColor(MessageColorEnum.GREEN);
+                meta.addEnchant(Enchantment.DURABILITY, 1, true);
+            }
+            default -> throw new IllegalArgumentException("Unknown status: " + perkItem.getStatus());
+        }
+        meta.setDisplayName(ConvertUtil.toString(m.toMessage()));
+        itemStack.setItemMeta(meta);
+        return itemStack;
     }
 
     public static Sound toSound(SoundEffectTypeEnum type) {

@@ -1,10 +1,13 @@
 package dev.gyongyosi.dbm.api.config;
 
+import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
 import dev.gyongyosi.dbm.api.exception.ConfigException;
 import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
 import dev.gyongyosi.dbm.api.util.RarityEnum;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class ItemConfig extends CommonConfig {
@@ -17,6 +20,11 @@ public class ItemConfig extends CommonConfig {
     public ItemConfig(String configName, Map<String, Object> configMap) {
         super("items." + configName, configMap);
         readValues();
+    }
+
+    @Override
+    protected List<Class<?>> getClassSet() {
+        return new ArrayList<>(DeadByMoonlightAPI.getItems());
     }
 
     public Map<String, Object> getConfigForRarity(RarityEnum rarity) {

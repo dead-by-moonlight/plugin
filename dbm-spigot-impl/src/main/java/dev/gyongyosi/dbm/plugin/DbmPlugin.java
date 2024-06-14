@@ -9,6 +9,7 @@ import dev.gyongyosi.dbm.api.util.DbmPlayerTypeEnum;
 import dev.gyongyosi.dbm.api.util.Pair;
 import dev.gyongyosi.dbm.api.util.Position;
 import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
+import dev.gyongyosi.dbm.main.game.perk.PerkItemImpl;
 import dev.gyongyosi.dbm.main.util.Cache;
 import dev.gyongyosi.dbm.plugin.command.CommandManager;
 import dev.gyongyosi.dbm.plugin.event.CreatorEventHandlers;
@@ -176,7 +177,7 @@ public class DbmPlugin extends JavaPlugin {
     }
 
     public void refreshCreationSessions() {
-        List<CreationSession> emptySessions = creationSessionList.stream().filter(x -> x.getUuids().size() == 0).toList();
+        List<CreationSession> emptySessions = creationSessionList.stream().filter(x -> x.getUuids().isEmpty()).toList();
         emptySessions.stream()
                 .map(CreationSession::getArenaName)
                 .filter(ArenaLoader::isArenaLoaded)
@@ -195,7 +196,9 @@ public class DbmPlugin extends JavaPlugin {
     }
 
     public PerkImpl createPerk(Class<?> perkClass) {
-        return new PerkImpl(DeadByMoonlightAPI.getOwner(perkClass).orElseThrow(), (PerkCore) DeadByMoonlightAPI.instantiateObject(perkClass));
+        var perk = new PerkImpl(DeadByMoonlightAPI.getOwner(perkClass).orElseThrow(), (PerkCore) DeadByMoonlightAPI.instantiateObject(perkClass));
+        perk.setPerkItem(new PerkItemImpl(perk.getDisplayName()));
+        return perk;
     }
 
     public Inventory makePerkList(boolean killer, int page) {
@@ -209,9 +212,8 @@ public class DbmPlugin extends JavaPlugin {
         for (int i = 27 * page; i < perkList.size() && currentSlot < 27; i++) {
             Pair<ComponentOwner, PerkImpl> p = perkList.get(i);
             PerkImpl perkImpl = new PerkImpl(p.first(), p.second().getCore());
-            //if(p.isEnabled()){ TODO Enable/Disable
+            perkImpl.setPerkItem(new PerkItemImpl(perkImpl.getDisplayName()));
             inv.setItem(currentSlot++, ConvertUtil.getPerkItem(perkImpl));
-            //}
         }
         if (perkList.size() >= 27) {
             inv.setItem(27, createWool(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_PAGES_FIRST)));

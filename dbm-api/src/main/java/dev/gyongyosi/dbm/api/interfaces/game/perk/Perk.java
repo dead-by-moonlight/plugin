@@ -6,7 +6,9 @@ import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
 public interface Perk<T extends PerkCore> {
     T getCore();
 
-    DbmPlayer getPlayer();
+    DbmPlayer getDbmPlayer();
 
     PerkConfig getConfig();
+
+    PerkItem getPerkItem();
 }
