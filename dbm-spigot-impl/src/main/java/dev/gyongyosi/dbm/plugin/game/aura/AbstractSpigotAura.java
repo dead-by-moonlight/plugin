@@ -38,11 +38,11 @@ public abstract class AbstractSpigotAura extends AuraImpl {
         ProtocolManager pm = ProtocolLibrary.getProtocolManager();
         PacketContainer packet = pm.createPacket(PacketType.Play.Server.ENTITY_METADATA);
         packet.getModifier().write(0, entityId);
-        createVisibilityPacket(entityId, value, packet);
+        createVisibilityPacket(see, entityId, value, packet);
         pm.sendServerPacket(Bukkit.getPlayer(see.getId()), packet);
     }
 
     protected abstract int getEntityId();
 
-    protected abstract void createVisibilityPacket(int entityId, boolean value, PacketContainer packet);
+    protected abstract void createVisibilityPacket(DbmPlayer player, int entityId, boolean value, PacketContainer packet);
 }

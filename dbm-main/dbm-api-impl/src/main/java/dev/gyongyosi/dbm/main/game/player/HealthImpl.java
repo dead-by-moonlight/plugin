@@ -351,7 +351,7 @@ public abstract class HealthImpl implements Health {
             timer.off();
             struggleTimer.off();
             game.getKiller().ifPresent(killer -> killer.addPoints(PointCategoryEnum.SACRIFICE, 200, LanguageManager.getString(LanguageTextEnum.POINTS_SACRIFICE), true));
-            if (game.isEndGame())
+            if (game.isEndgame())
                 game.getKiller().ifPresent(killer -> killer.addPoints(PointCategoryEnum.SACRIFICE, 500, LanguageManager.getString(LanguageTextEnum.POINTS_LATESACRIFICE), true));
             setDie(LanguageManager.getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_SACRIFICED, survivor.getDisplayName()), SurvivorDieReasonEnum.SACRIFICED);
             clear();

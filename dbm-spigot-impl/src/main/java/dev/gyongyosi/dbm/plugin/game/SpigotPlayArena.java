@@ -1,7 +1,6 @@
 package dev.gyongyosi.dbm.plugin.game;
 
 import dev.gyongyosi.dbm.api.interfaces.game.ExitGate;
-import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
 import dev.gyongyosi.dbm.main.game.ExitGateImpl;
@@ -15,9 +14,11 @@ import java.util.List;
 import java.util.Map;
 
 public class SpigotPlayArena extends PlayArena {
+    private final SpigotGame game;
 
-    public SpigotPlayArena(DbmPlugin dbmPlugin, Map<String, Object> map, int survivorCount) throws InvalidArenaException {
+    public SpigotPlayArena(DbmPlugin dbmPlugin, Map<String, Object> map, int survivorCount, SpigotGame game) throws InvalidArenaException {
         super(dbmPlugin.getLogger(), map, survivorCount, placeExitLevers(dbmPlugin, map));
+        this.game = game;
     }
 
     @Override
@@ -43,12 +44,16 @@ public class SpigotPlayArena extends PlayArena {
     }
 
     @Override
-    public String getMaterial(WorldObject<?> worldObject) {
-        return ConvertUtil.toLocation(worldObject.getBlockCoordinate()).getBlock().getType().toString();
+    public String getMaterial(BlockCoordinate blockCoordinate) {
+        return ConvertUtil.toLocation(blockCoordinate).getBlock().getType().toString();
     }
 
     @Override
-    public void setMaterial(WorldObject<?> worldObject, String material) {
-        ConvertUtil.placeBlock(worldObject.getBlockCoordinate(), Material.getMaterial(material));
+    public void setMaterial(BlockCoordinate blockCoordinate, String material) {
+        var m = Material.getMaterial(material);
+        if (m == null)
+            throw new IllegalArgumentException("Material '" + material + "' does not exist.");
+        game.addRecoverBlock(ConvertUtil.getBlock(blockCoordinate));
+        ConvertUtil.placeBlock(blockCoordinate, m);
     }
 }

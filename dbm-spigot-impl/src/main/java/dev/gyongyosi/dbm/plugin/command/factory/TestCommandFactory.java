@@ -39,12 +39,12 @@ public class TestCommandFactory implements CommandFactory {
                         return new CommandSkillCheck(Cache.getPlayer(Bukkit.getPlayer(args[2]).getUniqueId()).orElseThrow());
                 }
                 case "open" -> {
-                    if (state == CommandUsage.IN_GAME)
-                        return new CommandOpen(player);
+                    if (state == CommandUsage.IN_GAME && args.length > 2)
+                        return new CommandOpen(player, args[2]);
                 }
                 case "close" -> {
-                    if (state == CommandUsage.IN_GAME)
-                        return new CommandClose(player);
+                    if (state == CommandUsage.IN_GAME && args.length > 2)
+                        return new CommandClose(player, args[2]);
                 }
                 case "damage" -> {
                     if (state == CommandUsage.IN_GAME)
@@ -101,6 +101,9 @@ public class TestCommandFactory implements CommandFactory {
                         .forEach(list::add);
             } else if (args[1].equalsIgnoreCase("give")) {
                 DeadByMoonlightAPI.getItems().stream().map(Class::getSimpleName).forEach(list::add);
+            } else if (args[1].equalsIgnoreCase("open") || args[1].equalsIgnoreCase("close")) {
+                list.add("gates");
+                list.add("hatch");
             }
         } else if (args.length == 4) {
             if (args[1].equalsIgnoreCase("aura")) {

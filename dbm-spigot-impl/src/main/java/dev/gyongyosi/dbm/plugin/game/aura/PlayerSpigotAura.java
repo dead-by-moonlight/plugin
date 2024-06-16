@@ -1,6 +1,7 @@
 package dev.gyongyosi.dbm.plugin.game.aura;
 
 import com.comphenix.protocol.events.PacketContainer;
+import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 import dev.gyongyosi.dbm.plugin.game.aura.packet.entitymetadata.MetadataWriter;
 import org.bukkit.Bukkit;
@@ -24,7 +25,7 @@ public class PlayerSpigotAura extends AbstractSpigotAura {
     }
 
     @Override
-    protected void createVisibilityPacket(int entityId, boolean value, PacketContainer packet) {
+    protected void createVisibilityPacket(DbmPlayer player, int entityId, boolean value, PacketContainer packet) {
         metadataWriter.createVisibilityPacket(entityId, value, packet);
     }
 }

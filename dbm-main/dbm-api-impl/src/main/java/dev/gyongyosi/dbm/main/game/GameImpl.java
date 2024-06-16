@@ -181,8 +181,22 @@ public abstract class GameImpl implements Game {
     }
 
     @Override
-    public boolean isEndGame() {
+    public boolean isEndgame() {
         return endGame;
+    }
+
+    @Override
+    public void startEndgame() {
+        if (!endGame) {
+            endGame = true;
+            try {
+                showEndgameCollapse();
+            } catch (ImplementationException e) {
+                logger.log(Level.WARNING, "There was an error while trying to show Endgame Collapse.", e);
+            }
+            EndgameCollapseEventImpl e = new EndgameCollapseEventImpl(this);
+            runEvent(e);
+        }
     }
 
     @Override
@@ -584,20 +598,6 @@ public abstract class GameImpl implements Game {
             getSurvivorImpls().forEach(DbmPlayerImpl::cleanUp);
             getKillerImpl().ifPresent(DbmPlayerImpl::cleanUp);
             vaultManager.clear();
-        }
-    }
-
-    // TODO for hatch
-    public void startEndgameCollapse() {
-        if (!endGame) {
-            endGame = true;
-            try {
-                showEndgameCollapse();
-            } catch (ImplementationException e) {
-                logger.log(Level.WARNING, "There was an error while trying to show Endgame Collapse.", e);
-            }
-            EndgameCollapseEventImpl e = new EndgameCollapseEventImpl(this);
-            runEvent(e);
         }
     }
 

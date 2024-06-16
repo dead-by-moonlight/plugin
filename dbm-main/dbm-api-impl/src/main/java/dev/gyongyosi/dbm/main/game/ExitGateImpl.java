@@ -60,7 +60,7 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
             return;
         if (!this.isOpen && isOpen) {
             openGate();
-            ((GameImpl)game).startEndgameCollapse();
+            game.startEndgame();
         }
         else if (this.isOpen && !isOpen)
             closeGate();
@@ -114,7 +114,7 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
             }
             s.getMenuManager().addProcess(menuProcess);
             timer.on();
-        } else if (isPowered && !isOpen && dbmPlayer instanceof Killer k && !k.getGame().isEndGame()) {
+        } else if (isPowered && !isOpen && dbmPlayer instanceof Killer k && !k.getGame().isEndgame()) {
             if (game == null) {
                 game = k.getGame();
             }

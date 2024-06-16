@@ -37,7 +37,9 @@ public interface Game {
 
     Arena getArena();
 
-    boolean isEndGame();
+    boolean isEndgame();
+
+    void startEndgame();
 
     boolean isVaultBlocked(BlockCoordinate blockCoordinate);
     void blockVault(BlockCoordinate blockCoordinate, int duration);

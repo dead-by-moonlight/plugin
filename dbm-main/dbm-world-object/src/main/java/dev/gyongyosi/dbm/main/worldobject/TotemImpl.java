@@ -83,12 +83,12 @@ public class TotemImpl implements Totem {
                 game.runEvent(e);
             });
             if (perks.get(0).getDbmPlayer() instanceof Survivor) {
-                game.getArena().setMaterial(worldObject, boonMaterial);
+                game.getArena().setMaterial(worldObject.getBlockCoordinate(), boonMaterial);
                 var players = new ArrayList<DbmPlayer>(game.getSurvivors());
                 game.getKiller().ifPresent(players::add);
                 game.createSoundSource(SoundEffectTypeEnum.TOTEM_BLESS, players, worldObject.getBlockCoordinate().toPosition(), 0, 1, 0);
             } else if (perks.get(0).getDbmPlayer() instanceof Killer) {
-                game.getArena().setMaterial(worldObject, hexMaterial);
+                game.getArena().setMaterial(worldObject.getBlockCoordinate(), hexMaterial);
             } else throw new IllegalArgumentException("Owner of Perk is neither Survivor nor Killer.");
         } else throw new IllegalStateException("Perk cannot be set.");
     }
@@ -101,7 +101,7 @@ public class TotemImpl implements Totem {
             // TODO: Better notification of Perk removal
         });
         this.perks = List.of();
-        game.getArena().setMaterial(worldObject, worldObject.getConfig().getMaterial());
+        game.getArena().setMaterial(worldObject.getBlockCoordinate(), worldObject.getConfig().getMaterial());
     }
 
     @EventHandler
@@ -228,7 +228,7 @@ public class TotemImpl implements Totem {
                     .orElseThrow()
                     .addPoints(PointCategoryEnum.BOLDNESS, (isHex() ? 1500 : 1000), LanguageManager.getString(LanguageTextEnum.POINTS_CLEANSED), true);
             setDull();
-            game.getArena().setMaterial(worldObject, "REDSTONE_WIRE");
+            game.getArena().setMaterial(worldObject.getBlockCoordinate(), "REDSTONE_WIRE");
         } else if (activeProcess == blessProcess) {
             if (isHex()) {
                 worldObject.getInteractingPlayers().stream()

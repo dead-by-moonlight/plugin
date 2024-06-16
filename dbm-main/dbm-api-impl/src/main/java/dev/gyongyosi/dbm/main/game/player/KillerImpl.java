@@ -80,7 +80,7 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
         addPoints(PointCategoryEnum.BRUTALITY, 300, LanguageManager.getString(LanguageTextEnum.POINTS_HIT), true);
         // Protected Survivors check
         Set<dev.gyongyosi.dbm.api.interfaces.game.player.Survivor> protectedSurvs = new LinkedHashSet<>();
-        for (var s : getGame().getSurvivors().stream().filter(s -> s.getHealth().getState().isAlive()).toList()) {
+        for (var s : getGame().getSurvivors().stream().filter(s -> s.getHealth().getState().isInGame()).toList()) {
             if ((!s.equals(survivor) && s.getLocation().distance(getLocation()) <= 10 && s.getHealth().getState() == HealthStateEnum.INJURED) || getCarrying().isPresent()) {
                 protectedSurvs.add(s);
                 break;
@@ -179,7 +179,7 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
             sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
         }
         addPoints(PointCategoryEnum.SACRIFICE, 500, LanguageManager.getString(LanguageTextEnum.POINTS_HOOKED), true);
-        if (getGame().isEndGame())
+        if (getGame().isEndgame())
             addPoints(PointCategoryEnum.SACRIFICE, 250, LanguageManager.getString(LanguageTextEnum.POINTS_LATEHOOK), true);
         getGame().runEvent(new KillerHangEventImpl(this, carryingSurvivorImpl, h));
         carryingSurvivorImpl.getHealth().setOnHook(h);

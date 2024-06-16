@@ -9,7 +9,7 @@ public enum HealthStateEnum {
     DEAD,
     ESCAPED;
 
-    public boolean isAlive() {
+    public boolean isInGame() {
         return this != DEAD && this != ESCAPED;
     }
 }

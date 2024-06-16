@@ -227,7 +227,7 @@ public class SpigotGame extends GameImpl {
     @Override
     protected PlayArena createArena() throws InvalidArenaException {
         var map = ArenaLoader.getArenaConfiguration(getArenaName());
-        return new SpigotPlayArena(dbmPlugin, map, getSurvivors().size());
+        return new SpigotPlayArena(dbmPlugin, map, getSurvivors().size(), this);
     }
 
     @Override

@@ -15,13 +15,8 @@ public interface Hatch extends WorldObjectCore {
     boolean isOpen();
 
     /**
-     * Returns how many times the Hatch was closed by the Killer. It is a non-negative integer.
-     *
-     * @return How many times the Hatch was closed by the Killer, 0 if it has not been closed yet.
+     * Opens or closes the Hatch.
+     * @param open True if the Hatch should be open, false otherwise.
      */
-    int getClosedAmount();
-
-
-
-
+    void setOpen(boolean open);
 }

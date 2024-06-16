@@ -42,6 +42,21 @@ public class BlockCoordinate extends Point3D {
         return new Position(worldName, getX().doubleValue() + 0.5, getY().doubleValue(), getZ().doubleValue() + 0.5, 0, 0);
     }
 
+    public final BlockCoordinate addX(int x) {
+        return new BlockCoordinate(this.worldName, this.getX().intValue() + x, getY().intValue(), getZ().intValue(), getFaceX(), getFaceY(),
+                getFaceZ(), faceAttached);
+    }
+
+    public final BlockCoordinate addY(int y) {
+        return new BlockCoordinate(this.worldName, this.getX().intValue(), getY().intValue() + y, getZ().intValue(), getFaceX(), getFaceY(),
+                getFaceZ(), faceAttached);
+    }
+
+    public final BlockCoordinate addZ(int z) {
+        return new BlockCoordinate(this.worldName, this.getX().intValue(), getY().intValue(), getZ().intValue() + z, getFaceX(), getFaceY(),
+                getFaceZ(), faceAttached);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

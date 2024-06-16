@@ -220,7 +220,7 @@ public abstract class HealManager {
             case DOWNED -> {
                 survivorImpl.getHealth().setInjured(false);
                 for (SurvivorImpl s : healers) {
-                    if (!s.equals(survivorImpl) && !survivorImpl.getGame().isEndGame())
+                    if (!s.equals(survivorImpl) && !survivorImpl.getGame().isEndgame())
                         s.addPoints(PointCategoryEnum.ALTRUISM, 500, LanguageManager.getString(LanguageTextEnum.POINTS_HEAL), true);
                     else if (!s.equals(survivorImpl))
                         s.addPoints(PointCategoryEnum.ALTRUISM, 750, LanguageManager.getString(LanguageTextEnum.POINTS_LATEHEAL), true);
@@ -234,7 +234,7 @@ public abstract class HealManager {
             }
             case ON_HOOK -> {
                 var unhooker = healers.iterator().next();
-                if (survivorImpl.getGame().isEndGame())
+                if (survivorImpl.getGame().isEndgame())
                     unhooker.addPoints(PointCategoryEnum.ALTRUISM, 2000, LanguageManager.getString(LanguageTextEnum.POINTS_LATERESCUE), true);
                 else
                     unhooker.addPoints(PointCategoryEnum.ALTRUISM, 1000, LanguageManager.getString(LanguageTextEnum.POINTS_UNHOOK), true);

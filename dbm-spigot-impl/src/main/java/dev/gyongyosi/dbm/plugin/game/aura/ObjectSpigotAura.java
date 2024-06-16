@@ -24,6 +24,7 @@ public class ObjectSpigotAura extends AbstractSpigotAura {
     private final RemoveEntityWriter removeEntityWriter;
     private final int entityId;
     private final Position auraPosition;
+    private boolean created = false;
 
     ObjectSpigotAura(WorldObjectCore worldObjectCore, Position auraPosition, CreateEntityWriter createEntityWriter, MetadataWriter metadataWriter, RemoveEntityWriter removeEntityWriter) {
         super(worldObjectCore);
@@ -53,7 +54,11 @@ public class ObjectSpigotAura extends AbstractSpigotAura {
     }
 
     @Override
-    protected void createVisibilityPacket(int entityId, boolean value, PacketContainer packet) {
+    protected void createVisibilityPacket(DbmPlayer player, int entityId, boolean value, PacketContainer packet) {
+        if (value && !created)
+            sendCreatePacket(player);
+        else if (!value && created)
+            sendDeletePacket(player);
         metadataWriter.createVisibilityPacket(entityId, value, packet);
     }
 
@@ -68,7 +73,6 @@ public class ObjectSpigotAura extends AbstractSpigotAura {
 
     public void playerInDistance(DbmPlayer dbmPlayerImpl) {
         playersInViewDistance.add(dbmPlayerImpl.getId());
-        sendCreatePacket(dbmPlayerImpl);
         if (isSeenBy(dbmPlayerImpl))
             showAuraToPlayer(dbmPlayerImpl);
     }
@@ -89,10 +93,12 @@ public class ObjectSpigotAura extends AbstractSpigotAura {
         packet = metadataWriter.createNoGravityPacket(entityId);
         if (packet != null)
             pm.sendServerPacket(player, packet);
+        created = true;
     }
 
     private void sendDeletePacket(DbmPlayer dbmPlayerImpl) {
         PacketContainer packet = removeEntityWriter.destroyEntityPacket(getEntityId());
         ProtocolLibrary.getProtocolManager().sendServerPacket(Bukkit.getPlayer(dbmPlayerImpl.getId()), packet);
+        created = false;
     }
 }

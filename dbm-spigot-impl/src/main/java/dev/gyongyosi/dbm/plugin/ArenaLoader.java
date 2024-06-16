@@ -73,7 +73,7 @@ public final class ArenaLoader {
             try {
                 Map<String, Object> map = arenaFileConfiguration.getValues(true);
                 updateConfigs(map);
-                Arena arena = new SpigotPlayArena(plugin, map, 0);
+                Arena arena = new SpigotPlayArena(plugin, map, 0, null);
                 arenas.put(arena.getName(), map);
                 arenaErrorMessageMap.remove(arena.getName());
             } catch (InvalidArenaException e) {
