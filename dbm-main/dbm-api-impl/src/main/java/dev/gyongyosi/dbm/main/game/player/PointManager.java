@@ -18,17 +18,20 @@ import java.util.Objects;
 public class PointManager {
     private static final int MAX_POINTS = 8000;
     private final double[] points = new double[4];
-    private final Toggleable timer;
+    private Toggleable timer;
     private final DbmPlayer dbmPlayer;
     private final DecimalFormat f = new DecimalFormat("###0.00");
     private PointCategoryEnum pointCategory = null;
     private double accumulatedPoints = 0;
     private String lastReason = null;
 
-    PointManager(Toggleable timer, DbmPlayer dbmPlayer) {
-        this.timer = timer;
-        this.timer.addRunnable(TimerEventTypeEnum.OFF, this::reset);
+    PointManager(DbmPlayer dbmPlayer) {
         this.dbmPlayer = dbmPlayer;
+    }
+
+    void init() {
+        this.timer = dbmPlayer.getGame().createToggleable(40);
+        this.timer.addRunnable(TimerEventTypeEnum.OFF, this::reset);
     }
 
     private void reset() {

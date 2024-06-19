@@ -32,15 +32,15 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
     private Aura aura;
     private final PointManager pointManager;
     private boolean ready = false;
-    private final Toggleable jumpTimer;
+    private Toggleable jumpTimer;
     private MenuManagerImpl menuManagerImpl;
 
     protected DbmPlayerImpl(Logger logger, UUID uuid, Game game) {
         this.logger = Objects.requireNonNull(logger);
         this.uuid = Objects.requireNonNull(uuid);
         this.game = Objects.requireNonNull(game);
-        this.pointManager = new PointManager(game.createToggleable(40), this);
-        this.jumpTimer = game.createToggleable(DbmPlayerImpl.JUMP_COOLDOWN);
+        this.pointManager = new PointManager(this);
+        pointManager.init();
     }
 
     @Override
@@ -70,7 +70,8 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
     protected abstract void updatePerkItems() throws ImplementationException;
 
     public void cleanUp() {
-
+        pointManager.init();
+        this.jumpTimer = game.createToggleable(DbmPlayerImpl.JUMP_COOLDOWN);
     }
 
     public void setAura(Aura aura) {

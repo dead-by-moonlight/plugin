@@ -17,6 +17,7 @@ import dev.gyongyosi.dbm.api.interfaces.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Killer;
 import dev.gyongyosi.dbm.api.interfaces.game.player.StatusEffect;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
+import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.util.*;
@@ -69,7 +70,7 @@ public abstract class GameImpl implements Game {
     protected final List<Toggleable> toggleableList = new ArrayList<>();
     protected final List<SoundSourceImpl> soundSourceList = new ArrayList<>();
     private VaultManager vaultManager;
-    private final Toggleable inventoryTimer;
+    private Toggleable inventoryTimer;
     private final LobbyManager lobbyManager = new LobbyManager();
     private final InjectHelper injectHelper = new InjectHelper();
 
@@ -78,9 +79,6 @@ public abstract class GameImpl implements Game {
         this.arenaConfiguration = arenaConfiguration;
         this.lobbyCoordinate = (BlockCoordinate) arenaConfiguration.get("spawnpoints.lobby");
         this.maxPlayerAmount = (int) arenaConfiguration.get("players.maximumSurvivors") + 1;
-        this.inventoryTimer = createToggleableTimer(0, 1);
-        this.inventoryTimer.addRunnable(TimerEventTypeEnum.TICK, this::updateMenus, Integer.MAX_VALUE);
-        this.inventoryTimer.addRunnable(TimerEventTypeEnum.TICK, this::updatePerkItems, Integer.MAX_VALUE - 1);
     }
 
     protected void setVaultManager(VaultManager vaultManager) {
@@ -348,7 +346,7 @@ public abstract class GameImpl implements Game {
         eventListeners.addAll(gameObjListeners);
 
         List<EventListener> worldObjectListeners = new ArrayList<>();
-        for (dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject<?> w : arena.getWorldObjectList()) {
+        for (WorldObject<?> w : arena.getWorldObjectList()) {
             worldObjectListeners.addAll(getEventListeners(DeadByMoonlightAPI.getOwner(w.getCore().getClass()).orElseThrow().getLogger(), w.getCore()));
         }
         Collections.sort(worldObjectListeners);
@@ -484,6 +482,9 @@ public abstract class GameImpl implements Game {
     public void start(GameStartTypeEnum startType) {
         try {
             if (startType == GameStartTypeEnum.ADMIN || startType == GameStartTypeEnum.NORMAL) {
+                this.inventoryTimer = createToggleableTimer(0, 1);
+                this.inventoryTimer.addRunnable(TimerEventTypeEnum.TICK, this::updateMenus, Integer.MAX_VALUE);
+                this.inventoryTimer.addRunnable(TimerEventTypeEnum.TICK, this::updatePerkItems, Integer.MAX_VALUE - 1);
                 setArena(createArena());
                 arena.placeBlocks();
                 finishStartArena();
@@ -552,9 +553,16 @@ public abstract class GameImpl implements Game {
     }
 
     public void survivorDied(Survivor survivor) {
-        // TODO, maybe spectator?
+        try {
+            addSpectator(survivor);
+        } catch (ImplementationException e) {
+            logger.log(Level.WARNING, "There was an error while trying to add a Survivor to the spectators.", e);
+            survivor.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
+        }
         tryEnd(false);
     }
+
+    protected abstract void addSpectator(Survivor survivor) throws ImplementationException;
 
     private void end() {
         if (inProgress) {
@@ -567,7 +575,7 @@ public abstract class GameImpl implements Game {
             soundSourceList.clear();
             if (arena != null) {
                 arena.getExitGateList().forEach(g -> g.setOpen(false));
-                arena.getWorldObjectList().stream().map(dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject::getAura).map(a -> (AuraImpl) a).forEach(AuraImpl::clear);
+                arena.getWorldObjectList().stream().map(WorldObject::getAura).map(a -> (AuraImpl) a).forEach(AuraImpl::clear);
                 arena.removeBlocks();
             }
             arena = null;
@@ -598,6 +606,7 @@ public abstract class GameImpl implements Game {
             getSurvivorImpls().forEach(DbmPlayerImpl::cleanUp);
             getKillerImpl().ifPresent(DbmPlayerImpl::cleanUp);
             vaultManager.clear();
+            lobbyManager.createTimer();
         }
     }
 
@@ -639,10 +648,14 @@ public abstract class GameImpl implements Game {
 
     private final class LobbyManager {
         private static final long SECONDS = 60;
-        private final Toggleable lobbyTimer;
+        private Toggleable lobbyTimer;
         private long remaining = SECONDS;
 
         LobbyManager() {
+            createTimer();
+        }
+
+        private void createTimer() {
             this.lobbyTimer = createToggleableTimer(5, 20);
             this.lobbyTimer.addRunnable(TimerEventTypeEnum.TICK, this::tick);
         }
@@ -757,7 +770,7 @@ public abstract class GameImpl implements Game {
 
     public abstract class VaultManager {
         private final HashMap<BlockCoordinate, Integer> blockedVaults = new HashMap<>();
-        private final Toggleable vaultTimer;
+        private Toggleable vaultTimer;
 
         protected VaultManager() {
             this.vaultTimer = GameImpl.this.createToggleableTimer(0, 1);
@@ -786,6 +799,8 @@ public abstract class GameImpl implements Game {
 
         private void clear() {
             blockedVaults.clear();
+            this.vaultTimer = GameImpl.this.createToggleableTimer(0, 1);
+            this.vaultTimer.addRunnable(TimerEventTypeEnum.TICK, this::onTick);
         }
 
         void blockVault(BlockCoordinate block, int duration) {

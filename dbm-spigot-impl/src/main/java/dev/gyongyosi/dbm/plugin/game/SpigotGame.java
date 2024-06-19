@@ -239,6 +239,14 @@ public class SpigotGame extends GameImpl {
         getSpigotKiller().ifPresent(this::updateObjectAuras);
     }
 
+    @Override
+    protected void addSpectator(Survivor survivor) throws ImplementationException {
+        var player = Bukkit.getPlayer(survivor.getId());
+        if (player == null)
+            throw new PlayerNotFoundException(survivor.getId());
+        player.setGameMode(GameMode.SPECTATOR);
+    }
+
     private void tick() {
         toggleableTick();
         soundSourceTick();
@@ -337,6 +345,11 @@ public class SpigotGame extends GameImpl {
             endGame = false;
         }
         endgameCollapseProgress = MAX_ENDGAME_COLLAPSE_PROGRESS;
+        getSpigotSurvivors().stream()
+                .map(DbmPlayer::getId)
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .forEach(p -> p.setGameMode(GameMode.ADVENTURE));
     }
 
     //region Object Aura

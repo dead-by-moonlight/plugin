@@ -42,7 +42,6 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityToggleSwimEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.potion.PotionEffect;
@@ -72,7 +71,7 @@ public final class SurvivorEventHandlers implements Listener {
 
         SpigotGame game = (SpigotGame) player.getGame();
 
-        if (!game.getInProgress() || survivor.getHealth().getState() == HealthStateEnum.DEAD || survivor.getHealth().getState() == HealthStateEnum.ESCAPED)
+        if (!game.getInProgress() || !survivor.getHealth().getState().isInGame())
             return;
 
         addMetWith(game, survivor);
@@ -137,29 +136,6 @@ public final class SurvivorEventHandlers implements Listener {
     }
 
     @EventHandler
-    public void onInteract(PlayerInteractEvent e) {
-        Player p = e.getPlayer();
-        Optional<SpigotGame> optionalGame = plugin.getGame(p.getUniqueId());
-        if (optionalGame.isEmpty())
-            return;
-        SpigotGame g = optionalGame.get();
-        if (g.getInProgress()) {
-            Optional<SpigotSurvivor> optionalSurvivor = g.getSpigotSurvivors().stream().filter(s -> s.getId().equals(p.getUniqueId())).findFirst();
-            if (optionalSurvivor.isEmpty())
-                return;
-            SurvivorImpl s = optionalSurvivor.get();
-            // TODO Self heal
-            /*
-            if (e.hasItem()) {
-                if ((Objects.requireNonNull(e.getItem()).getType() == Material.GLISTERING_MELON_SLICE || (s.isHoldingItem() && s.getItem().isPresent() && s.getItem().get().allowsSelfHeal()) && !s.getItem().get().isBroken()) && s.getState() != HealthStateEnum.ON_HOOK && s.getState() != HealthStateEnum.HealthStateEnumY) {
-                    AccessorSurvivor.getInstance().startHeal(s, s);
-                }
-            }
-             */
-        }
-    }
-
-    @EventHandler
     public void onPlayerInteractAtEvent(PlayerInteractAtEntityEvent e) {
         Player p = e.getPlayer();
         Optional<SpigotGame> optionalGame = plugin.getGame(p.getUniqueId());
@@ -176,8 +152,10 @@ public final class SurvivorEventHandlers implements Listener {
                     Optional<SpigotSurvivor> optionalSurvivor1 = g.getSpigotSurvivors().stream().filter(s -> s.getId().equals(p.getUniqueId())).findFirst();
                     Optional<SpigotSurvivor> optionalSurvivor2 = g.getSpigotSurvivors().stream().filter(s -> s.getId().equals(p2.getUniqueId())).findFirst();
                     if (optionalSurvivor1.isPresent() && optionalSurvivor2.isPresent()) {
-                        SurvivorImpl s = optionalSurvivor1.get(), s2 = optionalSurvivor2.get();
-                        s.startHeal(s2);
+                        SurvivorImpl s = optionalSurvivor1.get();
+                        SurvivorImpl s2 = optionalSurvivor2.get();
+                        if (s.getHealth().getState().isInGame() && s2.getHealth().getState().isInGame())
+                            s.startHeal(s2);
                     }
                 }
             }
@@ -192,7 +170,10 @@ public final class SurvivorEventHandlers implements Listener {
         var optK = Cache.getPlayer(damager.getUniqueId());
         if (optS.isEmpty() || optK.isEmpty())
             return;
-        if (!(optS.get() instanceof SurvivorImpl survivorImpl) || !(optK.get() instanceof KillerImpl killerImpl) || !survivorImpl.getGame().equals(killerImpl.getGame())) {
+        var survivor = optS.get();
+        var killer = optK.get();
+        if (!(survivor instanceof SurvivorImpl survivorImpl) || !(killer instanceof KillerImpl killerImpl) ||
+                !survivorImpl.getGame().equals(killerImpl.getGame()) || !survivorImpl.getHealth().getState().isInGame()) {
             e.setCancelled(true);
             return;
         }
@@ -349,12 +330,18 @@ public final class SurvivorEventHandlers implements Listener {
             if (current < duration) {
                 Particle.DustOptions o = new Particle.DustOptions(Color.fromRGB(255 - current * 255 / duration, 0, 0), 2);
                 Optional<Killer> killer = game.getKiller();
-                killer.ifPresent(value -> Bukkit.getPlayer(value.getId()).spawnParticle(Particle.REDSTONE, location, 1, o));
-                // TODO: Add spectators
-            /*
-            for (Player p : game.getPlayerManager().getSpectators()) {
-                p.spawnParticle(Particle.REDSTONE, location, 1, o);
-            }*/
+                if (killer.isPresent()) {
+                    var killerPlayer = Bukkit.getPlayer(killer.get().getId());
+                    if (killerPlayer != null) {
+                        killerPlayer.spawnParticle(Particle.REDSTONE, location, 1, o);
+                    }
+                }
+                for (var s : game.getSurvivorsWithState(HealthStateEnum.ESCAPED, HealthStateEnum.DEAD)) {
+                    var spectator = Bukkit.getPlayer(s.getId());
+                    if (spectator != null) {
+                        spectator.spawnParticle(Particle.REDSTONE, location, 1, o);
+                    }
+                }
                 current += 10;
             } else {
                 game.removeToggleable(toggleable);

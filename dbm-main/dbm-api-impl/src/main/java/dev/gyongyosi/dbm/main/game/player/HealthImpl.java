@@ -199,13 +199,13 @@ public abstract class HealthImpl implements Health {
             changeHealthState(HealthStateEnum.ON_HOOK);
             bleedOutTimer.off();
             ((HookImpl) hook).setSurvivor(survivor);
-            if (hookCount == 2) {
+            hookCount++;
+            if (hookCount == 3) {
                 hookManager.sacrifice();
             } else {
                 game.announce(LanguageManager.getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_HANGED, survivor.getDisplayName()));
                 hookManager.onHook();
             }
-            hookCount++;
         }
     }
 
@@ -291,10 +291,10 @@ public abstract class HealthImpl implements Health {
         }
 
         void onHook() {
-            if (hookCount == 0) {
+            if (hookCount == 1) {
                 survivor.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_TIP_ATTEMPT));
                 survivor.getGame().getKiller().ifPresent(killer -> killer.addPoints(PointCategoryEnum.SACRIFICE, 200, LanguageManager.getString(LanguageTextEnum.POINTS_CAUGHT), true));
-            } else if (hookCount == 1) {
+            } else if (hookCount == 2) {
                 sacrificeProgress = HookManager.MAX_PROGRESS / 2;
                 enterSecondState();
             }
@@ -325,6 +325,7 @@ public abstract class HealthImpl implements Health {
                 if (sacrificeProgress < HookManager.MAX_PROGRESS) {
                     if (sacrificeProgress >= HookManager.MAX_PROGRESS / 2 && hookCount == 1) {
                         enterSecondState();
+                        hookCount++;
                     }
                     try {
                         updateHealthBar();
@@ -341,6 +342,7 @@ public abstract class HealthImpl implements Health {
         }
 
         private void enterSecondState() {
+            hookCount = 2;
             survivor.getGame().getKiller().ifPresent(killer -> killer.addPoints(PointCategoryEnum.SACRIFICE, 200, LanguageManager.getString(LanguageTextEnum.POINTS_ENTITY), true));
             survivor.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_TIP_HANGED));
             struggleTimer.on();

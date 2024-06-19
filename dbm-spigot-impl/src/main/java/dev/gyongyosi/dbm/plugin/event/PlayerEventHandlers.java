@@ -4,6 +4,7 @@ import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
 import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
 import dev.gyongyosi.dbm.api.interfaces.game.menu.ClickType;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Killer;
+import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.Interactable;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
@@ -67,6 +68,9 @@ public final class PlayerEventHandlers implements Listener {
         var player = pl.get();
         var game = ((SpigotGame) player.getGame());
         if (!game.getInProgress())
+            return;
+
+        if (player instanceof Survivor s && !s.getHealth().getState().isInGame())
             return;
 
         boolean moved = e.getTo() != null && e.getFrom().distance(e.getTo()) > 0;
@@ -210,7 +214,7 @@ public final class PlayerEventHandlers implements Listener {
                     else
                         player = null;
                 }
-                if (player == null)
+                if (player == null || (player instanceof Survivor s && !s.getHealth().getState().isInGame()))
                     return;
                 if (EnumSet.of(Action.RIGHT_CLICK_AIR, Action.RIGHT_CLICK_BLOCK).contains(e.getAction()) && player instanceof SurvivorImpl survivor) {
                     var optItem = survivor.getItem();

@@ -145,7 +145,7 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
     protected abstract void stunRemovePassenger() throws ImplementationException;
 
     public void pickup(SurvivorImpl s) {
-        if (getCarrying().isEmpty()) {
+        if (getCarrying().isEmpty() && !isAttackCooldown()) {
             try {
                 s.getMenuManager().removeAllProcesses();
                 setSurvivorOnKiller(s);
@@ -164,6 +164,10 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
                 logger.log(Level.WARNING, "There was an error while trying to pick up a Survivor.", e);
                 sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
             }
+        } else if (getCarrying().isPresent()) {
+            sendMessage(LanguageManager.getString(LanguageTextEnum.KILLER_ALREADYCARRYING));
+        } else if (isAttackCooldown()) {
+            sendMessage(LanguageManager.getString(LanguageTextEnum.KILLER_ATTACK_COOLDOWN));
         }
     }
 

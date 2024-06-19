@@ -59,6 +59,11 @@ public class TestGame extends GameImpl {
     }
 
     @Override
+    protected void addSpectator(Survivor survivor) {
+
+    }
+
+    @Override
     protected void showEndgameCollapse() {
 
     }

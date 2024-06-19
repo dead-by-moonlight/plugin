@@ -24,6 +24,8 @@ public enum LanguageTextEnum implements LanguageRecord {
     KILLER_TIP_PICKED("core.killer.tip.picked", "§eYou picked up a survivor. Bring them to a Hook before they can escape your grasp!"),
     //#endregion
     KILLER_KICKPROGRESS("core.killer.kickProgress", "§aKick Progress:"),
+    KILLER_ALREADYCARRYING("core.killer.alreadyCarrying", "§cYou are already carrying a Survivor."),
+    KILLER_ATTACK_COOLDOWN("core.killer.attackCooldown", "§cYou cannot interact while you attack is on cooldown."),
     //#endregion
 
     //#region Players

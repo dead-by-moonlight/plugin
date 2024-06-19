@@ -2,7 +2,9 @@ package dev.gyongyosi.dbm.plugin.game.player;
 
 import dev.gyongyosi.dbm.api.interfaces.game.Game;
 import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
+import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
+import dev.gyongyosi.dbm.api.util.HealthStateEnum;
 import dev.gyongyosi.dbm.api.util.Message;
 import dev.gyongyosi.dbm.api.util.Position;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
@@ -148,7 +150,12 @@ public class SpigotKiller extends KillerImpl {
                     break;
                 }
                 player.spawnParticle(Particle.REDSTONE, loc, 1, o);
-                // TODO: Spawn particle for Spectators
+                for (Survivor s : getGame().getSurvivorsWithState(HealthStateEnum.ESCAPED, HealthStateEnum.DEAD)) {
+                    var spectator = Bukkit.getPlayer(s.getId());
+                    if (spectator != null) {
+                        spectator.spawnParticle(Particle.REDSTONE, loc, 1, o);
+                    }
+                }
                 i++;
             }
             current++;
