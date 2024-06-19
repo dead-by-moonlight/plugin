@@ -26,6 +26,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
@@ -45,6 +46,9 @@ public final class KillerEventHandlers implements Listener {
         Player p = e.getPlayer();
         var killerOptional = getKiller(p);
         if (killerOptional.isEmpty())
+            return;
+
+        if (e.getHand() == EquipmentSlot.OFF_HAND)
             return;
 
         KillerImpl killerImpl = killerOptional.get();

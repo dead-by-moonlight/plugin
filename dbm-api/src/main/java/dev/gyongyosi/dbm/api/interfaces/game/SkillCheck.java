@@ -9,7 +9,6 @@ public interface SkillCheck {
     void addFailRunnable(Runnable runnable);
 
     int getGoodSize();
-
     void setGoodSize(int goodSize);
 
     void stop();

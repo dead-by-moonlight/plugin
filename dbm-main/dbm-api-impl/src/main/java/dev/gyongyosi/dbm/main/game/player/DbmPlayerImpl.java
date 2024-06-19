@@ -41,6 +41,7 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
         this.game = Objects.requireNonNull(game);
         this.pointManager = new PointManager(this);
         pointManager.init();
+        this.jumpTimer = game.createToggleable(DbmPlayerImpl.JUMP_COOLDOWN);
     }
 
     @Override

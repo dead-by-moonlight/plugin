@@ -25,7 +25,7 @@ public enum LanguageTextEnum implements LanguageRecord {
     //#endregion
     KILLER_KICKPROGRESS("core.killer.kickProgress", "§aKick Progress:"),
     KILLER_ALREADYCARRYING("core.killer.alreadyCarrying", "§cYou are already carrying a Survivor."),
-    KILLER_ATTACK_COOLDOWN("core.killer.attackCooldown", "§cYou cannot interact while you attack is on cooldown."),
+    KILLER_ATTACK_COOLDOWN("core.killer.attackCooldown", "§cYou cannot interact while your attack is on cooldown."),
     //#endregion
 
     //#region Players

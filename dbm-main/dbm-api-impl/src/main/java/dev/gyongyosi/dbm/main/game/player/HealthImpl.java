@@ -277,14 +277,14 @@ public abstract class HealthImpl implements Health {
 
         private int sacrificeProgress = 0;
         private int canFail = 2;
-        private int skillCheckLength = 6;
+        private int skillCheckLength = 12;
         private SurvivorImpl unhooker;
         private int safeHookCountdown = HookManager.SAFE_HOOK_RESCUE_TIME;
 
         protected HookManager() {
             this.timer = survivor.getGame().createToggleableTimer(0, 5);
             this.timer.addRunnable(TimerEventTypeEnum.TICK, this::cooldownTickEvent);
-            this.struggleTimer = survivor.getGame().createToggleableTimer(0, 200);
+            this.struggleTimer = survivor.getGame().createToggleableTimer(0, 109);
             this.struggleTimer.addRunnable(TimerEventTypeEnum.TICK, this::struggleCooldownOnTick);
             this.safeHookRescueBukkitTimer = survivor.getGame().createToggleableTimer(0, 5);
             this.safeHookRescueBukkitTimer.addRunnable(TimerEventTypeEnum.TICK, this::safeHookRescueTimerTickEvent);
@@ -311,7 +311,18 @@ public abstract class HealthImpl implements Health {
 
         private void struggleCooldownOnTick() {
             var optS = survivor.getGame().createSkillCheck(survivor, new SkillCheckReasonBuilder().withStruggling(true).build(), getSkillCheckLength(), SkillCheckSpeedEnum.NORMAL);
-            optS.ifPresent(survivor::showSkillCheck);
+            if (optS.isPresent()) {
+                var skillCheck = optS.get();
+                skillCheck.addFailRunnable(this::failedStruggle);
+                skillCheck.addGoodRunnable(this::struggleGood);
+                skillCheck.addGreatRunnable(this::struggleGreat);
+                survivor.showSkillCheck(skillCheck);
+            }
+        }
+
+        private void failedStruggle() {
+            sacrificeProgress += 80;
+            simulateDamageHandled();
         }
 
         private void cooldownTickEvent() {
@@ -359,23 +370,12 @@ public abstract class HealthImpl implements Health {
             clear();
         }
 
-        // TODO: use
-        private void struggleGreat(SurvivorImpl survivorImpl) {
-            survivorImpl.addPoints(PointCategoryEnum.SURVIVAL, 100, LanguageManager.getString(LanguageTextEnum.POINTS_GREATSKILL), true);
-            struggleGood(survivorImpl);
+        private void struggleGreat() {
+            survivor.addPoints(PointCategoryEnum.SURVIVAL, 100, LanguageManager.getString(LanguageTextEnum.POINTS_GREATSKILL), true);
         }
 
-        private void struggleGood(SurvivorImpl survivorImpl) {
-            survivorImpl.addPoints(PointCategoryEnum.SURVIVAL, 50, LanguageManager.getString(LanguageTextEnum.POINTS_STRUGGLE), true);
-        }
-
-        // TODO: use
-        private void struggleFail(SurvivorImpl survivorImpl) {
-            canFail--;
-            if (canFail == 0) {
-                sacrifice();
-            }
-            simulateDamageHandled();
+        private void struggleGood() {
+            survivor.addPoints(PointCategoryEnum.SURVIVAL, 50, LanguageManager.getString(LanguageTextEnum.POINTS_STRUGGLE), true);
         }
 
         private void safeHookRescueTimerTickEvent() {

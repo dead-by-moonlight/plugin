@@ -65,15 +65,15 @@ public abstract class SkillCheckImpl implements SkillCheck {
     }
 
     private void initIndexes() {
-        for (int i = 4; i <= 6; i++) {
+        for (int i = 4; i <= 8; i++) {
             indexes.add(i);
         }
-        indexes.add(15);
-        for (int i = 24; i >= 20; i--) {
+        indexes.add(17);
+        for (int i = 26; i >= 18; i--) {
             indexes.add(i);
         }
-        indexes.add(11);
-        for (int i = 2; i < 4; i++) {
+        indexes.add(9);
+        for (int i = 0; i < 4; i++) {
             indexes.add(i);
         }
     }

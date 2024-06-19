@@ -252,13 +252,13 @@ public final class SurvivorEventHandlers implements Listener {
         Optional<DbmPlayerImpl> o = Cache.getPlayer(player.getUniqueId());
         if (o.isEmpty())
             return;
-        if (o.get() instanceof SurvivorImpl survivorImpl) {
-            if (survivorImpl.getHealth().getState() == HealthStateEnum.ON_HOOK) {
-                if (player.isSneaking())
-                    survivorImpl.startHeal(survivorImpl);
-                else
-                    survivorImpl.stopHealers();
-            }
+        if (o.get() instanceof SurvivorImpl survivorImpl && survivorImpl.getHealth().getState() == HealthStateEnum.ON_HOOK) {
+            // When this event is fired, the player has only notified the server of a sneak change attempt, the player
+            // is not yet sneaking
+            if (!player.isSneaking())
+                survivorImpl.startHeal(survivorImpl);
+            else
+                survivorImpl.stopHealers();
         }
     }
 

@@ -94,6 +94,8 @@ public class SpigotGame extends GameImpl {
 
     @Override
     public Optional<SkillCheck> createSkillCheck(Survivor survivor, SkillCheckReason reason, int goodSize, SkillCheckSpeedEnum speed) {
+        if (goodSize > 16)
+            throw new IllegalArgumentException("Good size cannot be greater than 16");
         SpigotSkillCheck sc = new SpigotSkillCheck(dbmPlugin, survivor.getId(), goodSize, speed, createToggleableTimer(0, speed.getDelay()));
         SkillCheckInitEventImpl e = new SkillCheckInitEventImpl(survivor, reason, sc);
         runEvent(e);
