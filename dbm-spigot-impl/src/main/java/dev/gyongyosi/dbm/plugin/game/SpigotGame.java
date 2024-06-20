@@ -54,6 +54,7 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.*;
@@ -351,7 +352,22 @@ public class SpigotGame extends GameImpl {
                 .map(DbmPlayer::getId)
                 .map(Bukkit::getPlayer)
                 .filter(Objects::nonNull)
-                .forEach(p -> p.setGameMode(GameMode.ADVENTURE));
+                .forEach(p -> {
+                    p.setGameMode(GameMode.ADVENTURE);
+                    p.removePotionEffect(PotionEffectType.SLOW);
+                    p.removePotionEffect(PotionEffectType.BLINDNESS);
+                    p.removePotionEffect(PotionEffectType.DOLPHINS_GRACE);
+                });
+        getSpigotKiller().stream()
+                .map(DbmPlayer::getId)
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .forEach(p -> {
+                    p.setGameMode(GameMode.ADVENTURE);
+                    p.removePotionEffect(PotionEffectType.SLOW);
+                    p.removePotionEffect(PotionEffectType.BLINDNESS);
+                    p.removePotionEffect(PotionEffectType.DOLPHINS_GRACE);
+                });
     }
 
     //region Object Aura

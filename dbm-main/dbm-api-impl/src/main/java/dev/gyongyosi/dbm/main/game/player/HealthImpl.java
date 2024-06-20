@@ -37,7 +37,7 @@ public abstract class HealthImpl implements Health {
      * Equals 1200.
      */
     public static final int START_BLEED_OUT_VALUE = 1200;
-    private final int bleedOutProgress = HealthImpl.START_BLEED_OUT_VALUE;
+    private int bleedOutProgress = HealthImpl.START_BLEED_OUT_VALUE;
     private final List<Pair<UUID, DbmPlayerImpl>> auraList = new LinkedList<>();
     private int hookCount = 0;
     private HookManager hookManager;
@@ -47,6 +47,7 @@ public abstract class HealthImpl implements Health {
         this.survivor = survivor;
         this.logger = survivor.getLogger();
         this.bleedOutTimer = survivor.getGame().createToggleableTimer(0, 5);
+        bleedOutTimer.addRunnable(TimerEventTypeEnum.TICK, this::bleed);
     }
 
     protected final void setHookManager(HookManager hookManager) {
@@ -81,7 +82,7 @@ public abstract class HealthImpl implements Health {
     private void changeHealthState(HealthStateEnum to) {
         HealthStateEnum before = state;
         state = to;
-        resetProgress();
+        healManager.resetProgress();
         notifyPlayer();
         Game game = survivor.getGame();
         removeAuras();
@@ -134,10 +135,6 @@ public abstract class HealthImpl implements Health {
 
     protected abstract void setPlayerOnGround() throws ImplementationException;
 
-    private void resetProgress() {
-        // TODO
-    }
-
     @Override
     public final double getHealProgress() {
         return healManager.progress;
@@ -184,6 +181,15 @@ public abstract class HealthImpl implements Health {
         changeHealthState(HealthStateEnum.DOWNED);
         bleedOutTimer.on();
         survivor.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_TIP_DOWNED));
+    }
+
+    private void bleed() {
+        bleedOutProgress--;
+        survivor.updateBars();
+        if (bleedOutProgress <= 0) {
+            bleedOutTimer.off();
+            setDie(LanguageManager.getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_BLED_OUT, survivor.getDisplayName()), SurvivorDieReasonEnum.BLED_OUT);
+        }
     }
 
     protected void setOnKiller() {

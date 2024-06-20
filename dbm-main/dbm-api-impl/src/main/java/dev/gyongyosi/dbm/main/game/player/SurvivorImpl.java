@@ -120,7 +120,7 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
         var otherImpl = (SurvivorImpl) other;
         if (canInteract() && otherImpl.canBeHealedBy(this)) {
             otherImpl.healthImpl.getHealManager().addSurvivor(this);
-        } else if (other == this && (healthImpl.getState() == HealthStateEnum.ON_HOOK || healthImpl.getState() == HealthStateEnum.ON_KILLER)) {
+        } else if (other == this && (healthImpl.getState() == HealthStateEnum.ON_HOOK || healthImpl.getState() == HealthStateEnum.ON_KILLER || healthImpl.getState() == HealthStateEnum.DOWNED)) {
             healthImpl.getHealManager().addSurvivor(this);
         }
     }

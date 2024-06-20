@@ -67,6 +67,7 @@ public enum LanguageTextEnum implements LanguageRecord {
     POINTS_PALLETDROP("core.points.palletDrop", "Pallet Drop"),
     POINTS_PROTECTION("core.points.protection", "Protection"),
     POINTS_REPAIRS("core.points.repairs", "Repairs"),
+    POINTS_RECOVERY("core.points.recovery", "Recovery"),
     POINTS_REUNITED("core.points.reunited", "Reunited"),
     POINTS_SACRIFICE("core.points.sacrifice", "Sacrifice"),
     POINTS_SAFEHOOK("core.points.safeHook", "Safe Hook Rescue"),
@@ -105,6 +106,7 @@ public enum LanguageTextEnum implements LanguageRecord {
     SURVIVOR_ANNOUNCE_HANGED("core.survivor.announce.hanged", "%s has been hanged!"),
     SURVIVOR_ANNOUNCE_SACRIFICED("core.survivor.announce.sacrificed", "%s has been sacrificed!"),
     SURVIVOR_ANNOUNCE_ESCAPED("core.survivor.announce.escaped", "%s has successfully escaped!"),
+    SURVIVOR_ANNOUNCE_BLED_OUT("core.survivor.announce.bled", "%s has bled out!"),
     //#endregion
 
     //#region Heal
@@ -125,12 +127,22 @@ public enum LanguageTextEnum implements LanguageRecord {
     SURVIVOR_NOTIFY_ATTEMPTFAIL("core.survivor.notify.attemptFail", "§cYour attempt was unsuccessful."),
     //#endregion
 
+    //#region Recovery Melon
+    SURVIVOR_RECOVERY_NAME("core.survivor.recovery.name", "Recovery Melon"),
+    SURVIVOR_RECOVERY_DESCRIPTION("core.survivor.recovery.description", """
+            A delicious melon said to be
+            able to heal fatal wounds.
+            
+            \"The Entity's only gift to us.\""""),
+    //#endregion
+
     //#region Tip
     SURVIVOR_TIP_ATTEMPT("core.survivor.tip.attempt", "§eHold down the Sneak button to attempt to escape."),
     SURVIVOR_TIP_INJURED("core.survivor.tip.injured", "§cFind someone to get yourself healed!"),
     SURVIVOR_TIP_DOWNED("core.survivor.tip.downed", "§4Find someone to get yourself back up!"),
     SURVIVOR_TIP_PICKED("core.survivor.tip.picked", "§eHold down the SNEAK button to wiggle off!"),
     SURVIVOR_TIP_HANGED("core.survivor.tip.hanged", "§cHit the Skill Checks to survive!"),
+    SURVIVOR_TIP_RECOVER("core.survivor.tip.recover", "§eThat is all you could do on your own, find help!"),
     //#endregion
 
     SURVIVOR_DIED_TITLE("core.survivor.died.title", "§4Defeat"),

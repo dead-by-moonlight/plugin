@@ -3,6 +3,9 @@ package dev.gyongyosi.dbm.plugin.game.player;
 import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketContainer;
+import dev.gyongyosi.dbm.api.language.LanguageManager;
+import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
+import dev.gyongyosi.dbm.api.util.HealthStateEnum;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.game.player.HealthImpl;
 import dev.gyongyosi.dbm.plugin.exception.PlayerNotFoundException;
@@ -12,6 +15,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+
+import java.util.Arrays;
 
 public class SpigotHealth extends HealthImpl {
     private final SpigotSurvivor survivor;
@@ -29,8 +34,24 @@ public class SpigotHealth extends HealthImpl {
         Player player = Bukkit.getPlayer(survivor.getId());
         if (player == null)
             throw new PlayerNotFoundException(survivor.getId());
-        player.getInventory().setItemInOffHand(new ItemStack(Material.AIR));
+        if (getState() != HealthStateEnum.DOWNED) {
+            player.getInventory().setItemInOffHand(new ItemStack(Material.AIR));
+            player.removePotionEffect(PotionEffectType.SLOW);
+        }
+        else {
+            player.getInventory().setItemInOffHand(createRecoveryMelon());
+            player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, Integer.MAX_VALUE, 5));
+        }
         survivor.updateBars();
+    }
+
+    private ItemStack createRecoveryMelon() {
+        var item = new ItemStack(Material.GLISTERING_MELON_SLICE);
+        var meta = item.getItemMeta();
+        meta.setDisplayName(LanguageManager.getString(LanguageTextEnum.SURVIVOR_RECOVERY_NAME));
+        meta.setLore(Arrays.asList(LanguageManager.getString(LanguageTextEnum.SURVIVOR_RECOVERY_DESCRIPTION).split("\n")));
+        item.setItemMeta(meta);
+        return item;
     }
 
     @Override

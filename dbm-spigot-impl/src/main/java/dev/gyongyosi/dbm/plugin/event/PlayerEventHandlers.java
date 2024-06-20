@@ -9,6 +9,7 @@ import dev.gyongyosi.dbm.api.interfaces.game.worldobject.Interactable;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.util.BlockCoordinate;
+import dev.gyongyosi.dbm.api.util.HealthStateEnum;
 import dev.gyongyosi.dbm.api.util.PointCategoryEnum;
 import dev.gyongyosi.dbm.api.util.reason.AlertReasonBuilder;
 import dev.gyongyosi.dbm.main.event.player.both.VaultEventImpl;
@@ -198,11 +199,16 @@ public final class PlayerEventHandlers implements Listener {
                 }
             } else if (game.getInProgress()) {
                 DbmPlayerImpl player;
-                if (e.getHand() == EquipmentSlot.OFF_HAND)
-                    return;
                 Optional<SpigotSurvivor> optionalSurvivor = game.getSpigotSurvivors().stream().filter(s -> s.getId().equals(e.getPlayer().getUniqueId())).findFirst();
                 boolean isSurvivor = false;
                 if (optionalSurvivor.isPresent()) {
+                    var survivor = optionalSurvivor.get();
+                    if (e.getHand() == EquipmentSlot.OFF_HAND) {
+                        if (survivor.getHealth().getState() == HealthStateEnum.DOWNED) {
+                            survivor.startHeal(survivor);
+                        }
+                        return;
+                    }
                     if (!optionalSurvivor.get().canInteract())
                         return;
                     player = optionalSurvivor.get();
@@ -214,17 +220,19 @@ public final class PlayerEventHandlers implements Listener {
                     else
                         player = null;
                 }
-                if (player == null || (player instanceof Survivor s && !s.getHealth().getState().isInGame()))
+                if (player == null || e.getHand() == EquipmentSlot.OFF_HAND || (player instanceof Survivor s && !s.getHealth().getState().isInGame()))
                     return;
-                if (EnumSet.of(Action.RIGHT_CLICK_AIR, Action.RIGHT_CLICK_BLOCK).contains(e.getAction()) && player instanceof SurvivorImpl survivor) {
-                    var optItem = survivor.getItem();
-                    if (optItem.isPresent()) {
-                        var item = optItem.get();
-                        if (item.isUsable() && survivor.isItemInHands()) {
-                            var event = new ItemInteractionImpl(survivor, item);
-                            game.runEvent(event);
-                            if (!event.isCancelled()) {
-                                item.getCore().interact();
+                if (player instanceof Survivor survivor) {
+                    if (EnumSet.of(Action.RIGHT_CLICK_AIR, Action.RIGHT_CLICK_BLOCK).contains(e.getAction())) {
+                        var optItem = survivor.getItem();
+                        if (optItem.isPresent()) {
+                            var item = optItem.get();
+                            if (item.isUsable() && survivor.isItemInHands()) {
+                                var event = new ItemInteractionImpl(survivor, item);
+                                game.runEvent(event);
+                                if (!event.isCancelled()) {
+                                    item.getCore().interact();
+                                }
                             }
                         }
                     }

@@ -32,6 +32,7 @@ public abstract class HealManager {
     protected static final int MAX_HEAL_PROGRESS = 16;
     private static final int MAX_UNHOOK_PROGRESS = 3;
     private static final double HEAL_SKILL_CHECK_CHANCE = 0.07;
+    private static final double MAX_SELF_RECOVERY_PROGRESS = MAX_HEAL_PROGRESS * 0.95;
     private final SurvivorImpl survivorImpl;
     final Healers healers = new Healers();
     private final Toggleable timer;
@@ -75,7 +76,7 @@ public abstract class HealManager {
                     }
                     healers.add(healer);
                     healer.getMenuManager().addProcess(menuProcessImpl);
-                } else if (state == HealthStateEnum.ON_KILLER || state == HealthStateEnum.ON_HOOK || state == HealthStateEnum.INJURED) {
+                } else if (state == HealthStateEnum.ON_KILLER || state == HealthStateEnum.ON_HOOK || state == HealthStateEnum.INJURED || state == HealthStateEnum.DOWNED) {
                     healers.add(healer);
                 }
             } else {
@@ -118,6 +119,10 @@ public abstract class HealManager {
         heal();
         if (survivorImpl.getHealth().getState() == HealthStateEnum.ON_KILLER)
             healers.remove(survivorImpl);
+        else if (healers.contains(survivorImpl) && survivorImpl.getHealth().getState() == HealthStateEnum.DOWNED && progress >= HealManager.MAX_SELF_RECOVERY_PROGRESS) {
+            healers.remove(survivorImpl);
+            survivorImpl.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_TIP_RECOVER));
+        }
     }
 
     private void heal() {
@@ -132,13 +137,17 @@ public abstract class HealManager {
                     event.addOperation(MathOperationEnum.DIVIDE, 2);
                 s.getGame().runEvent(event);
                 double thisHealAmount = event.calculateResult();
-                if (progress + thisHealAmount > HealManager.MAX_HEAL_PROGRESS * 0.95 && state == HealthStateEnum.DOWNED && event.isSelfHeal()) {
-                    thisHealAmount = 0;
+                if (progress + thisHealAmount > HealManager.MAX_SELF_RECOVERY_PROGRESS && state == HealthStateEnum.DOWNED && event.isSelfHeal()) {
+                    thisHealAmount = HealManager.MAX_SELF_RECOVERY_PROGRESS - progress;
                 }
-                if (state != HealthStateEnum.ON_HOOK && state != HealthStateEnum.ON_KILLER && s.equals(survivorImpl))
-                    s.addPoints(PointCategoryEnum.SURVIVAL, thisHealAmount * (500.0 / HealManager.MAX_HEAL_PROGRESS), LanguageManager.getString(LanguageTextEnum.POINTS_HEAL), false);
-                else if (state == HealthStateEnum.ON_KILLER && s.equals(survivorImpl))
-                    s.addPoints(PointCategoryEnum.SURVIVAL, thisHealAmount * (400.0 / HealManager.MAX_HEAL_PROGRESS), LanguageManager.getString(LanguageTextEnum.POINTS_WIGGLE), false);
+                if (s.equals(survivorImpl)) {
+                    if (state == HealthStateEnum.INJURED)
+                        s.addPoints(PointCategoryEnum.SURVIVAL, (thisHealAmount / HealManager.MAX_HEAL_PROGRESS) * 300.0, LanguageManager.getString(LanguageTextEnum.POINTS_HEAL), false);
+                    else if (state == HealthStateEnum.ON_KILLER)
+                        s.addPoints(PointCategoryEnum.SURVIVAL, (thisHealAmount / HealManager.MAX_HEAL_PROGRESS) * 400.0, LanguageManager.getString(LanguageTextEnum.POINTS_WIGGLE), false);
+                    else if (state == HealthStateEnum.DOWNED)
+                        s.addPoints(PointCategoryEnum.SURVIVAL, (thisHealAmount / HealManager.MAX_HEAL_PROGRESS) * 316.0, LanguageManager.getString(LanguageTextEnum.POINTS_RECOVERY), false);
+                }
                 if (state != HealthStateEnum.ON_KILLER && state != HealthStateEnum.ON_HOOK && (state != HealthStateEnum.DOWNED || !survivorImpl.equals(s))) {
                     double chance = r.nextDouble();
                     GetSkillCheckChanceEventImpl event2 = new GetSkillCheckChanceEventImpl(s, new SkillCheckReasonBuilder().withHealing(true).withDbmPlayer(s).build(), HEAL_SKILL_CHECK_CHANCE);
@@ -267,14 +276,15 @@ public abstract class HealManager {
             kickHealers();
         }
         survivorImpl.getGame().runEvent(new HealFinishedEventImpl(survivorImpl, healers.copy(), state, newState));
+    }
+
+    public void resetProgress() {
         progress = 0;
         resetInventory();
     }
 
     void damage() {
         kickHealers();
-        progress = 0;
-        resetInventory();
     }
 
     protected Set<Survivor> copyHealers() {
