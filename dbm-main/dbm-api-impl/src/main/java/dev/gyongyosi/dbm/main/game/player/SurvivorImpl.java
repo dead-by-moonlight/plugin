@@ -120,7 +120,7 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
         var otherImpl = (SurvivorImpl) other;
         if (canInteract() && otherImpl.canBeHealedBy(this)) {
             otherImpl.healthImpl.getHealManager().addSurvivor(this);
-        } else if (other == this && healthImpl.getState() == HealthStateEnum.ON_HOOK) {
+        } else if (other == this && (healthImpl.getState() == HealthStateEnum.ON_HOOK || healthImpl.getState() == HealthStateEnum.ON_KILLER)) {
             healthImpl.getHealManager().addSurvivor(this);
         }
     }
@@ -167,13 +167,24 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
         GetStunDurationEventImpl event = new GetStunDurationEventImpl(this, duration);
         getGame().runEvent(event);
         int amount = (int) Math.round(event.calculateResult());
-        Optional<Killer> k = getGame().getKiller();
-        if (amount > 0 && k.isPresent()) {
-            if (k.get().getCarrying().isPresent())
-                addPoints(PointCategoryEnum.BOLDNESS, 1250, LanguageManager.getString(LanguageTextEnum.POINTS_KILLERGRASP), true);
+
+        Optional<Killer> optK = getGame().getKiller();
+        if (amount > 0 && optK.isPresent()) {
+            var killer = optK.get();
+            var optC = killer.getCarrying();
+            if (optC.isPresent()) {
+                var carrying = optC.get();
+                var playerReason = stunReason.getDbmPlayer();
+                if (playerReason.isPresent()) {
+                    var stunner = playerReason.get();
+                    if (stunner instanceof Survivor s && !s.equals(carrying)) {
+                        addPoints(PointCategoryEnum.BOLDNESS, 1250, LanguageManager.getString(LanguageTextEnum.POINTS_KILLERGRASP), true);
+                    }
+                }
+            }
             else
                 addPoints(PointCategoryEnum.BOLDNESS, 1000, LanguageManager.getString(LanguageTextEnum.POINTS_KILLERSTUN), true);
-            ((KillerImpl) k.get()).stun(amount);
+            ((KillerImpl) optK.get()).stun(amount);
             StunnedKillerEventImpl event2 = new StunnedKillerEventImpl(this, amount, stunReason);
             getGame().runEvent(event2);
         }

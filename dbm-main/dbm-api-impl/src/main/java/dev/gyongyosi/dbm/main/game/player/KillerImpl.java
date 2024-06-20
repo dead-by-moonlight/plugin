@@ -190,7 +190,7 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
         if (getGame().getInProgress()) {
             clearHookAuras();
         }
-        carryingSurvivorImpl = null;
+        removeCarryingSurvivor();
     }
 
     private void clearHookAuras() {
@@ -229,7 +229,7 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
 
     protected abstract void dropSurvivor() throws ImplementationException;
 
-    protected void removeCarryingSurvivor() {
+    public void removeCarryingSurvivor() {
         carryingSurvivorImpl = null;
     }
 

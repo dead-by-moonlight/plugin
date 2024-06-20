@@ -3,6 +3,7 @@ package dev.gyongyosi.dbm.plugin.event;
 import dev.gyongyosi.dbm.api.interfaces.game.ExitGate;
 import dev.gyongyosi.dbm.api.interfaces.game.Toggleable;
 import dev.gyongyosi.dbm.api.interfaces.game.player.Killer;
+import dev.gyongyosi.dbm.api.interfaces.game.player.Survivor;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.Hatch;
 import dev.gyongyosi.dbm.api.interfaces.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
@@ -220,14 +221,12 @@ public final class SurvivorEventHandlers implements Listener {
         if (e.getDismounted() instanceof Player kPlayer && e.getEntity() instanceof Player sPlayer) {
             var optK = Cache.getPlayer(kPlayer.getUniqueId());
             var optS = Cache.getPlayer(sPlayer.getUniqueId());
-            if (optK.isEmpty() || optS.isEmpty() || !optK.get().equals(optS.get()) || !(optS.get() instanceof SurvivorImpl s) || !(optK.get() instanceof KillerImpl k))
+            if (optK.isEmpty() || optS.isEmpty() || !(optS.get() instanceof Survivor s) || !(optK.get() instanceof Killer k))
                 return;
-            if (k.getCarrying().isPresent()) {
-                if (s.getHealth().getState() == HealthStateEnum.ON_KILLER) {
-                    e.setCancelled(true);
-                    // TODO Wiggle
-                    //AccessorSurvivor.getInstance().startHeal(s, s);
-                }
+            var optCarry = k.getCarrying();
+            if (optCarry.isPresent() && optCarry.get().equals(s) && s.getHealth().getState() == HealthStateEnum.ON_KILLER) {
+                e.setCancelled(true);
+                s.startHeal(s);
             }
         }
     }

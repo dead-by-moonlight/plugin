@@ -118,7 +118,7 @@ public enum LanguageTextEnum implements LanguageRecord {
     SURVIVOR_NOTIFY_HEALTHY("core.survivor.notify.healthy", "§aYou are now healthy!"),
     SURVIVOR_NOTIFY_INJURED("core.survivor.notify.injured", "§aYou are now injured!"),
     SURVIVOR_NOTIFY_DOWNED("core.survivor.notify.downed", "§aYou are now on the ground!"),
-    SURVIVOR_NOTIFY_PICKED("core.survivor.notify.picked", "§eThe killer picked you up!"),
+    SURVIVOR_NOTIFY_PICKED("core.survivor.notify.picked", "§eThe Killer picked you up!"),
     SURVIVOR_NOTIFY_HOOKED("core.survivor.notify.hooked", "§4You are now on a Hook!"),
     SURVIVOR_NOTIFY_WIGGLED("core.survivor.notify.wiggled", "§aYou wiggled free!"),
     SURVIVOR_NOTIFY_UNHOOKED("core.survivor.notify.unhooked", "§aYou successfully rescued yourself from the Hook!"),

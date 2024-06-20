@@ -191,6 +191,8 @@ public abstract class HealManager {
                 survivorImpl.updateBars();
             if (progress == maxProgress) {
                 healFinished();
+            } else if (state == HealthStateEnum.ON_KILLER) {
+                healers.remove(survivorImpl);
             }
         }
 
@@ -228,8 +230,18 @@ public abstract class HealManager {
             }
             case ON_KILLER -> {
                 survivorImpl.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_NOTIFY_WIGGLED));
-                survivorImpl.getHealth().setInjured(false);
                 survivorImpl.stun(60, new ReasonBuilder().withDbmPlayer(survivorImpl).build());
+                var optK = survivorImpl.getGame().getKiller();
+                if (optK.isPresent()) {
+                    var k = (KillerImpl)optK.get();
+                    try {
+                        k.dropSurvivor();
+                        k.removeCarryingSurvivor();
+                    } catch (ImplementationException e) {
+                        logger.log(Level.WARNING, "There was an error while trying to drop Survivor from the Killer.", e);
+                        survivorImpl.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
+                    }
+                }
                 survivorImpl.addPoints(PointCategoryEnum.SURVIVAL, 500, LanguageManager.getString(LanguageTextEnum.POINTS_GRASPESCAPE), true);
             }
             case ON_HOOK -> {

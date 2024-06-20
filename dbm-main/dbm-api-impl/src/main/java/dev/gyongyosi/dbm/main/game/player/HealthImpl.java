@@ -188,7 +188,6 @@ public abstract class HealthImpl implements Health {
 
     protected void setOnKiller() {
         changeHealthState(HealthStateEnum.ON_KILLER);
-        survivor.sendMessage(LanguageManager.getString(LanguageTextEnum.KILLER_TIP_PICKED));
     }
 
     @Override
