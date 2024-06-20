@@ -119,7 +119,7 @@ public class DbmPlugin extends JavaPlugin {
 
     private void langInit() {
         LanguageHelper.createAndLoadConfig(this);
-        LanguageHelper.updateTextsYaml(this, "english.yml");
+        LanguageHelper.updateTextsYaml(this, "en.yml");
     }
 
     private void addGame(String arenaName) {

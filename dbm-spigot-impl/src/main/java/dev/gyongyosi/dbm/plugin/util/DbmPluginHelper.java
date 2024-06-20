@@ -49,7 +49,7 @@ public class DbmPluginHelper {
      *                            <li>
      *                                language
      *                                <ul>
-     *                                    <li>english.yml</li>
+     *                                    <li>en.yml</li>
      *                                    <li>other-language-files-if-needed.yml</li>
      *                                </ul>
      *

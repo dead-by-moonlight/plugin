@@ -32,7 +32,7 @@ public abstract class CommonConfig {
     }
 
     public final String getDescription() {
-        return LanguageManager.substitutetoString(LanguageManager.getString(configName + ".description", "Description was not provided."), configMap);
+        return LanguageManager.substituteToString(LanguageManager.getString(configName + ".description", "Description was not provided."), configMap);
     }
 
     public final boolean isEnabled() {

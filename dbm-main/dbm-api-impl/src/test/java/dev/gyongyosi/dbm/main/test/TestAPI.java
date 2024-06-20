@@ -4,12 +4,14 @@ import dev.gyongyosi.dbm.api.DeadByMoonlightAPI;
 import dev.gyongyosi.dbm.api.config.ComponentOwner;
 import dev.gyongyosi.dbm.api.interfaces.game.gamecomponent.GameComponentCore;
 import dev.gyongyosi.dbm.api.interfaces.game.item.ItemCore;
+import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
 import dev.gyongyosi.dbm.api.util.RarityEnum;
 import dev.gyongyosi.dbm.main.test.gamecomponent.TestGameComponentCore;
 import dev.gyongyosi.dbm.main.test.item.TestItemCoreOne;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.logging.Logger;
 
 public class TestAPI {
@@ -26,6 +28,8 @@ public class TestAPI {
 
     public static void registerTestComponents() {
         if (initialized) return;
+        LanguageManager.setPrimary(Locale.ENGLISH);
+        LanguageManager.setSecondary(Locale.ENGLISH);
         initialized = true;
         var items = new NestedLinkedHashMap();
         for (var itemClass : ITEM_CORES) {

@@ -7,7 +7,9 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -16,7 +18,7 @@ import java.util.Optional;
 public class PluginLanguageFile implements LanguageFile {
 
     private final JavaPlugin plugin;
-    private final String language;
+    private final Locale language;
     private MemoryConfiguration configuration;
 
     /**
@@ -26,8 +28,10 @@ public class PluginLanguageFile implements LanguageFile {
      * @param language The language (and file name without the file extension) of the language file.
      */
     public PluginLanguageFile(JavaPlugin plugin, String language) {
+        if (Arrays.stream(Locale.getISOLanguages()).noneMatch(l -> l.equals(language)))
+            throw new IllegalArgumentException("Language '" + language + "' is not supported.");
         this.plugin = plugin;
-        this.language = language;
+        this.language = new Locale(language);
         configuration = YamlConfiguration.loadConfiguration(getConfigFile(language));
     }
 
@@ -45,7 +49,7 @@ public class PluginLanguageFile implements LanguageFile {
     }
 
     @Override
-    public String getLanguage() {
+    public Locale getLanguage() {
         return language;
     }
 
@@ -60,13 +64,5 @@ public class PluginLanguageFile implements LanguageFile {
         if (string.size() > 0)
             return Optional.of(string);
         return Optional.empty();
-    }
-
-    /**
-     * Reloads the .yml file from the disk.
-     */
-    @Override
-    public void reloadFile() {
-        configuration = YamlConfiguration.loadConfiguration(getConfigFile(language));
     }
 }

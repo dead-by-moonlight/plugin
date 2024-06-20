@@ -7,11 +7,13 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.Locale;
 
 public class LanguageHelper {
     private static final String PRIMARY = "primary";
     private static final String SECONDARY = "secondary";
-    private static final String ENGLISH = "english";
+    private static final String ENGLISH = "en";
 
     private LanguageHelper() {
 
@@ -31,14 +33,14 @@ public class LanguageHelper {
     }
 
     private static void updateTexts(JavaPlugin plugin, YamlConfiguration newConfig) {
-        YamlConfiguration currentConfig = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder() + "/language/english.yml"));
+        YamlConfiguration currentConfig = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder() + "/language/en.yml"));
         for (String key : newConfig.getKeys(false))
             currentConfig.set(key, null);
         for (String key : newConfig.getKeys(true)) {
             currentConfig.set(key, newConfig.get(key));
         }
         try {
-            currentConfig.save(new File(plugin.getDataFolder() + "/language/english.yml"));
+            currentConfig.save(new File(plugin.getDataFolder() + "/language/en.yml"));
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -68,8 +70,19 @@ public class LanguageHelper {
             lang.set(SECONDARY, ENGLISH);
             secondary = ENGLISH;
         }
-        LanguageManager.setPrimary(primary);
-        LanguageManager.setSecondary(secondary);
+        var languages = Arrays.asList(Locale.getISOLanguages());
+
+        if (!languages.contains(primary)) {
+            dbmPlugin.getLogger().warning("Primary language '" + primary + "' does not exist. Please use only ISO 639-1 (two letter) codes. Defaulting to 'en'.");
+            primary = ENGLISH;
+        }
+        if (!languages.contains(secondary)) {
+            dbmPlugin.getLogger().warning("Secondary language '" + secondary + "' does not exist. Please use only ISO 639-1 (two letter) codes. Defaulting to 'en'.");
+            secondary = ENGLISH;
+        }
+
+        LanguageManager.setPrimary(new Locale(primary));
+        LanguageManager.setSecondary(new Locale(secondary));
         try {
             lang.save(file);
         } catch (IOException e) {

@@ -31,7 +31,7 @@
                 <configuration>
                     <mainClass>dev.gyongyosi.dbm.plugin.language.GenerateLanguage</mainClass>
                     <arguments>
-                        <argument>${basedir}/target/classes/english.yml</argument>
+                        <argument>${basedir}/target/classes/en.yml</argument>
                     </arguments>
                 </configuration>
             </plugin>

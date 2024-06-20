@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Logger;
@@ -28,16 +29,17 @@ class CreateComponentOwnerTest {
 
         );
         ComponentOwner o = new ComponentOwner(logger, List.of(lf), null, null, null, woMap);
+        LanguageManager.setPrimary(Locale.ENGLISH);
+        LanguageManager.setSecondary(Locale.ENGLISH);
         DeadByMoonlightAPI.registerComponentOwner(o);
-        LanguageManager.setPrimary("test");
         Assertions.assertEquals("testString", LanguageManager.getString("test").get());
     }
 
     static class LanguageFileImpl implements LanguageFile {
 
         @Override
-        public String getLanguage() {
-            return "test";
+        public Locale getLanguage() {
+            return new Locale("en");
         }
 
         @Override
@@ -52,11 +54,6 @@ class CreateComponentOwnerTest {
             if (path.equals("testList"))
                 return Optional.of(List.of("testString1", "testString2"));
             return Optional.empty();
-        }
-
-        @Override
-        public void reloadFile() {
-
         }
     }
 

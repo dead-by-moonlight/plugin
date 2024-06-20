@@ -3,35 +3,37 @@ package dev.gyongyosi.dbm.api.language;
 import dev.gyongyosi.dbm.api.interfaces.language.LanguageFile;
 import dev.gyongyosi.dbm.api.interfaces.language.LanguageRecord;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 public class LanguageManager {
-    private static final List<LanguageFile> languageFiles = new ArrayList<>();
-    private static String primary;
-    private static String secondary;
+    private static final Map<Locale, List<LanguageFile>> LANGUAGE_FILES = new HashMap<>();
+    private static Locale primary;
+    private static Locale secondary;
 
     private LanguageManager() {
 
     }
 
     public static Optional<String> getString(String path) {
-        List<LanguageFile> primaryFiles = languageFiles.stream().filter(x -> x.getLanguage().equals(primary)).toList();
-        for (LanguageFile lf : primaryFiles) {
-            if (lf.getString(path).isPresent()) {
-                return Optional.of(lf.getString(path).get());
+        var primaryFiles = LANGUAGE_FILES.get(primary);
+        if (primaryFiles != null) {
+            for (LanguageFile lf : primaryFiles) {
+                var optS = lf.getString(path);
+                if (optS.isPresent()) {
+                    return optS;
+                }
             }
         }
 
-        List<LanguageFile> secondaryFiles = languageFiles.stream().filter(x -> x.getLanguage().equals(secondary)).toList();
-        for (LanguageFile lf : secondaryFiles) {
-            if (lf.getString(path).isPresent()) {
-                return Optional.of(lf.getString(path).get());
+        var secondaryFiles = LANGUAGE_FILES.get(secondary);
+        if (secondaryFiles != null) {
+            for (LanguageFile lf : secondaryFiles) {
+                var optS = lf.getString(path);
+                if (optS.isPresent()) {
+                    return optS;
+                }
             }
         }
-
         return Optional.empty();
     }
 
@@ -57,7 +59,7 @@ public class LanguageManager {
         return String.format(str, args);
     }
 
-    public static String substitutetoString(String string, Map<String, Object> parameters) {
+    public static String substituteToString(String string, Map<String, Object> parameters) {
         return substituteToLine(string, parameters);
     }
 
@@ -136,23 +138,26 @@ public class LanguageManager {
                 case '-' -> parameter -= num;
                 case '*' -> parameter *= num;
                 case '/' -> parameter /= num;
-                default -> {
-                    throw new IllegalArgumentException("Operation for operand '" + op + "' is not defined.");
-                }
+                default -> throw new IllegalArgumentException("Operation for operand '" + op + "' is not defined.");
             }
         }
         return parameter;
     }
 
-    public static void setPrimary(String language) {
-        primary = language;
+    public static void setPrimary(Locale locale) {
+        primary = locale;
     }
 
-    public static void setSecondary(String language) {
-        secondary = language;
+    public static void setSecondary(Locale locale) {
+        secondary = locale;
     }
 
     public static void addLanguageFile(LanguageFile languageFile) {
-        languageFiles.add(languageFile);
+        var list = LANGUAGE_FILES.get(languageFile.getLanguage());
+        if (list == null) {
+            list = new ArrayList<>();
+        }
+        list.add(languageFile);
+        LANGUAGE_FILES.put(languageFile.getLanguage(), list);
     }
 }
