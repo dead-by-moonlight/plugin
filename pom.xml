@@ -4,18 +4,18 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>dev.gyongyosi</groupId>
+    <groupId>dev.gyongyosi.dbm</groupId>
     <artifactId>dbm</artifactId>
     <name>Dead by Moonlight</name>
     <description>The Dead by Daylight of Minecraft</description>
     <packaging>pom</packaging>
     <version>2.0.0-SNAPSHOT</version>
     <modules>
-        <module>dbm-api</module>
-        <module>dbm-main</module>
-        <module>dbm-spigot-impl</module>
-        <module>dbm-spigot-package-release</module>
-        <module>dbm-spigot-package-debug</module>
+        <module>api</module>
+        <module>main</module>
+        <module>spigot-impl</module>
+        <module>spigot-package-release</module>
+        <module>spigot-package-debug</module>
     </modules>
 
     <properties>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>dbm</artifactId>
+        <groupId>dev.gyongyosi.dbm</groupId>
+        <version>2.0.0-SNAPSHOT</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+    <packaging>pom</packaging>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <dir.release>${project.build.directory}</dir.release>
+    </properties>
+
+    <artifactId>spigot-package-release</artifactId>
+
+    <name>Spigot Release Plugin</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>dev.gyongyosi.dbm</groupId>
+            <artifactId>spigot-impl</artifactId>
+            <version>${project.parent.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+            </plugin>
+        </plugins>
+
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-shade-plugin</artifactId>
+                    <version>3.4.1</version>
+                    <executions>
+                        <execution>
+                            <phase>package</phase>
+                            <goals>
+                                <goal>shade</goal>
+                            </goals>
+                            <configuration>
+                                <filters>
+                                    <filter>
+                                        <artifact>dev.gyongyosi.dbm:*</artifact>
+                                        <excludes>
+                                            <exclude>META-INF/*.MF</exclude>
+                                        </excludes>
+                                    </filter>
+                                    <filter>
+                                        <artifact>dev.gyongyosi.dbm:spigot-impl</artifact>
+                                        <excludes>
+                                            <exclude>dev/gyongyosi/dbm/plugin/command/test/**</exclude>
+                                            <exclude>dev/gyongyosi/dbm/plugin/command/factory/TestCommandFactory.class
+                                            </exclude>
+                                        </excludes>
+                                    </filter>
+                                </filters>
+                                <artifactSet>
+                                    <includes>
+                                        <include>dev.gyongyosi.dbm:api</include>
+                                        <include>dev.gyongyosi.dbm:api-impl</include>
+                                        <include>dev.gyongyosi.dbm:item</include>
+                                        <include>dev.gyongyosi.dbm:world-object</include>
+                                        <include>dev.gyongyosi.dbm:perk</include>
+                                        <include>dev.gyongyosi.dbm:status-effect</include>
+                                        <include>dev.gyongyosi.dbm:spigot-impl</include>
+                                    </includes>
+                                </artifactSet>
+                                <outputFile>${dir.release}/DeadByMoonlightSpigot_v${project.version}.jar</outputFile>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

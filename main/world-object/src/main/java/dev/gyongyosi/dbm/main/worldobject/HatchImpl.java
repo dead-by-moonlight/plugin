@@ -1,0 +1,94 @@
+package dev.gyongyosi.dbm.main.worldobject;
+
+import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
+import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
+import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
+import dev.gyongyosi.dbm.api.game.player.InteractionType;
+import dev.gyongyosi.dbm.api.game.player.Killer;
+import dev.gyongyosi.dbm.api.game.worldobject.Hatch;
+import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
+import dev.gyongyosi.dbm.api.reflect.Inject;
+import dev.gyongyosi.dbm.api.reflect.InjectableTypeEnum;
+import dev.gyongyosi.dbm.main.event.world.HatchEventImpl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public abstract class HatchImpl implements Hatch {
+    private boolean open = false;
+    private boolean shown = false;
+    protected final List<String> materials = new ArrayList<>();
+
+    @Inject(InjectableTypeEnum.WORLD_OBJECT)
+    protected WorldObject<Hatch> worldObject;
+
+    @Inject(InjectableTypeEnum.GAME)
+    protected Game game;
+
+    @Override
+    public boolean isOpen() {
+        return open;
+    }
+
+    @Override
+    public void setOpen(boolean open) {
+        if (this.open != open) {
+            this.open = open;
+            if (!shown)
+                show();
+            if (open)
+                open();
+            else
+                close();
+            game.runEvent(new HatchEventImpl(game, worldObject));
+        }
+    }
+
+    @Override
+    public void startInteraction(DbmPlayer player, InteractionType type) {
+        setOpen(false);
+        player.getGame().startEndgame();
+    }
+
+    @EventHandler
+    public void canInteract(CanInteractWithWorldObjectEvent e) {
+        if (e.getWorldObject().equals(worldObject)
+                && (!isOpen() || !(e.getDbmPlayer() instanceof Killer)))
+            e.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onStart(GameStartedEvent e) {
+        materials.add(game.getArena().getMaterial(worldObject.getBlockCoordinate().addY(-1)));
+        materials.add(game.getArena().getMaterial(worldObject.getBlockCoordinate().addY(-2)));
+        hide();
+        shown = false;
+    }
+
+    @EventHandler
+    public void onStateChange(HealthStateChangedEvent e) {
+        if (!e.getTo().isInGame()) {
+            var inGame = e.getDbmPlayer().getGame().getSurvivorsWithState(HealthStateEnum.HEALTHY, HealthStateEnum.INJURED,
+                    HealthStateEnum.DYING, HealthStateEnum.ON_KILLER, HealthStateEnum.ON_HOOK);
+            if (inGame.size() == 1) {
+                if (!shown) {
+                    show();
+                    shown = true;
+                }
+                setOpen(true);
+            }
+        }
+    }
+
+    protected abstract void hide();
+
+    protected abstract void show();
+
+    protected abstract void open();
+
+    protected abstract void close();
+}

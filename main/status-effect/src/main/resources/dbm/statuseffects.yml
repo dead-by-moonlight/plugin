@@ -1,0 +1,32 @@
+broken:
+  classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.BrokenImpl
+  playerTypes:
+    - SURVIVOR
+endurance:
+  classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.EnduranceImpl
+  playerTypes:
+    - SURVIVOR
+exhausted:
+  classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.ExhaustedImpl
+  playerTypes:
+    - SURVIVOR
+exposed:
+  classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.ExposedImpl
+  playerTypes:
+    - SURVIVOR
+haemorrhage:
+  classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.HaemorrhageImpl
+  playerTypes:
+    - SURVIVOR
+mangled:
+  classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.MangledImpl
+  playerTypes:
+    - SURVIVOR
+streetwise:
+  classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.StreetwiseEffectImpl
+  playerTypes:
+    - SURVIVOR
+undetectable:
+  classpath: dev.gyongyosi.dbm.main.statuseffect.killer.UndetectableImpl
+  playerTypes:
+    - KILLER
