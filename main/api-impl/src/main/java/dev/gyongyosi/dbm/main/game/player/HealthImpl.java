@@ -11,6 +11,7 @@ import dev.gyongyosi.dbm.api.game.reason.DeathReasonEnum;
 import dev.gyongyosi.dbm.api.game.reason.EscapeReasonEnum;
 import dev.gyongyosi.dbm.api.game.reason.SkillCheckReasonBuilder;
 import dev.gyongyosi.dbm.api.game.skillcheck.SkillCheckSpeedEnum;
+import dev.gyongyosi.dbm.api.game.statuseffect.both.Haste;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
@@ -24,27 +25,25 @@ import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
 import dev.gyongyosi.dbm.main.game.GameImpl;
 import dev.gyongyosi.dbm.main.game.HookImpl;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public abstract class HealthImpl implements Health {
-    private static final int MAX_HEAL_PROGRESS = 16;
-    private static final int MAX_UNHOOK_PROGRESS = 3;
-    private final Logger logger;
-    private final SurvivorImpl survivor;
-    private HealthStateEnum state = HealthStateEnum.HEALTHY;
-    private final Toggleable bleedOutTimer;
-    private final Toggleable deepWoundTimer;
     /**
      * Determines how many ticks does it take for Survivors to bleed out on the ground. This is the value of the bleed out progress at the beginning of the Game.
      * Equals 1200.
      */
     public static final int START_BLEED_OUT_VALUE = 1200;
     public static final int START_DEEP_WOUND_TIME = 80;
+    private static final Set<HealthStateEnum> CAN_SELF_HEAL_STATES = EnumSet.of(HealthStateEnum.DEEP_WOUND, HealthStateEnum.DYING);
+    private static final Set<HealthStateEnum> POSSIBLE_SELF_HEAL_STATES = EnumSet.of(HealthStateEnum.INJURED, HealthStateEnum.DEEP_WOUND, HealthStateEnum.DYING);
+
+    private final Logger logger;
+    private final SurvivorImpl survivor;
+    private HealthStateEnum state = HealthStateEnum.HEALTHY;
+    private final Toggleable bleedOutTimer;
+    private final Toggleable deepWoundTimer;
     private int bleedOutProgress = HealthImpl.START_BLEED_OUT_VALUE;
     private int deepWoundTimeLeft = START_DEEP_WOUND_TIME;
     private final List<Pair<UUID, DbmPlayerImpl>> auraList = new LinkedList<>();
@@ -79,20 +78,31 @@ public abstract class HealthImpl implements Health {
         return bleedOutProgress;
     }
 
+    protected boolean isSelfHealAllowed() {
+        if (POSSIBLE_SELF_HEAL_STATES.contains(state)) {
+            var e = new CanSelfHealEventImpl(survivor, CAN_SELF_HEAL_STATES.contains(state));
+            survivor.getGame().runEvent(e);
+            return !e.isCancelled() && e.canSelfHeal();
+        }
+        return false;
+    }
+
     void damage() {
         HealthStateEnum to;
-        if (state == HealthStateEnum.HEALTHY)
-            to = HealthStateEnum.INJURED;
-        else if (state == HealthStateEnum.INJURED || state == HealthStateEnum.DEEP_WOUND)
-            to = HealthStateEnum.DYING;
-        else
-            return;
+        switch (state) {
+            case HealthStateEnum.HEALTHY -> to = HealthStateEnum.INJURED;
+            case HealthStateEnum.INJURED, HealthStateEnum.DEEP_WOUND -> to = HealthStateEnum.DYING;
+            default -> {
+                return;
+            }
+        }
         DamageToStateEventImpl e = new DamageToStateEventImpl(survivor, to);
         survivor.getGame().runEvent(e);
         switch (e.getTo()) {
             case INJURED -> setInjured(true);
             case DEEP_WOUND -> setDeepWound(true);
             case DYING -> setDying();
+            default -> throw new IllegalStateException("Illegal getTo state: " + e.getTo());
         }
         hookManager.safeHookRescueReset();
         healManager.damage();
@@ -102,11 +112,11 @@ public abstract class HealthImpl implements Health {
 
     private void changeHealthState(HealthStateEnum to) {
         HealthStateEnum before = state;
+        removeAuras();
         state = to;
         healManager.resetProgress();
         notifyPlayer();
         Game game = survivor.getGame();
-        removeAuras();
         try {
             updatePlayer();
         } catch (ImplementationException e) {
@@ -126,13 +136,13 @@ public abstract class HealthImpl implements Health {
                 }
             switch (to) {
                 case HEALTHY ->
-                        game.announce(LanguageManager.getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_HEALTHY, survivor.getDisplayName()));
+                        game.announce(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_HEALTHY, survivor.getDisplayName()));
                 case INJURED ->
-                        game.announce(LanguageManager.getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_INJURED, survivor.getDisplayName()));
+                        game.announce(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_INJURED, survivor.getDisplayName()));
                 case DEEP_WOUND ->
-                        game.announce(LanguageManager.getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_DEEP_WOUND, survivor.getDisplayName()));
+                        game.announce(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_DEEP_WOUND, survivor.getDisplayName()));
                 case DYING ->
-                        game.announce(LanguageManager.getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_DOWNED, survivor.getDisplayName()));
+                        game.announce(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_DOWNED, survivor.getDisplayName()));
                 default -> {
                     // Do nothing
                 }
@@ -154,11 +164,18 @@ public abstract class HealthImpl implements Health {
 
     private void notifyPlayer() {
         switch (state) {
-            case HEALTHY -> survivor.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_NOTIFY_HEALTHY));
-            case INJURED -> survivor.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_NOTIFY_INJURED));
-            case DYING -> survivor.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_NOTIFY_DOWNED));
-            case ON_KILLER -> survivor.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_NOTIFY_PICKED));
-            case ON_HOOK -> survivor.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_NOTIFY_HOOKED));
+            case HEALTHY ->
+                    survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_HEALTHY));
+            case INJURED ->
+                    survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_INJURED));
+            case DEEP_WOUND ->
+                    survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_DEEP_WOUND));
+            case DYING ->
+                    survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_DOWNED));
+            case ON_KILLER ->
+                    survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_PICKED));
+            case ON_HOOK ->
+                    survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_HOOKED));
             default -> {
                 // No notification required.
             }
@@ -203,10 +220,10 @@ public abstract class HealthImpl implements Health {
         boolean wasHealthy = getState() == HealthStateEnum.HEALTHY;
         changeHealthState(HealthStateEnum.INJURED);
         if (wasHealthy) {
-            survivor.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_TIP_INJURED));
+            survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_TIP_INJURED));
         }
         if (speedBoost) {
-            tryGivingSpeedBoost();
+            giveSpeedBoost();
         }
     }
 
@@ -215,33 +232,31 @@ public abstract class HealthImpl implements Health {
         boolean wasInjured = getState() == HealthStateEnum.INJURED;
         changeHealthState(HealthStateEnum.DEEP_WOUND);
         if (wasInjured) {
-            survivor.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_TIP_DEEP_WOUNDS));
+            survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_TIP_DEEP_WOUNDS));
         }
         if (speedBoost) {
-            tryGivingSpeedBoost();
+            giveSpeedBoost();
         }
     }
 
-    private void tryGivingSpeedBoost() {
-        try {
-            giveSpeedBoost();
-        } catch (ImplementationException e) {
-            logger.log(Level.WARNING, "An error occurred while trying to give speed boost", e);
-            survivor.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
-        }
+    private void giveSpeedBoost() {
+        survivor.getStatusEffectOfType(Haste.class).ifPresent(h -> {
+            h.getCore().addBoost(0.5, 40);
+            h.on(40);
+        });
     }
 
     @Override
     public void setDying() {
         changeHealthState(HealthStateEnum.DYING);
-        survivor.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_TIP_DOWNED));
+        survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_TIP_DOWNED));
     }
 
     private void bleed() {
         bleedOutProgress--;
         survivor.updateBars();
         if (bleedOutProgress <= 0) {
-            setDead(LanguageManager.getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_BLED_OUT, survivor.getDisplayName()), DeathReasonEnum.BLED_OUT);
+            setDead(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_BLED_OUT, survivor.getDisplayName()), DeathReasonEnum.BLED_OUT);
         }
     }
 
@@ -264,13 +279,13 @@ public abstract class HealthImpl implements Health {
         if (getState() == HealthStateEnum.ON_KILLER && hook.isFree()) {
             Game game = survivor.getGame();
             survivor.teleport(hook.getPlayerPosition());
-            changeHealthState(HealthStateEnum.ON_HOOK);
             ((HookImpl) hook).setSurvivor(survivor);
+            changeHealthState(HealthStateEnum.ON_HOOK);
             hookCount++;
             if (hookCount == 3) {
                 hookManager.sacrifice();
             } else {
-                game.announce(LanguageManager.getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_HANGED, survivor.getDisplayName()));
+                game.announce(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_HANGED, survivor.getDisplayName()));
                 hookManager.onHook();
             }
         }
@@ -284,8 +299,8 @@ public abstract class HealthImpl implements Health {
             game.announce(new MessageBuilder().setMessage(announcement).setColor(MessageColorEnum.YELLOW).toMessage());
         game.survivorDied(survivor);
         game.runEvent(new SurvivorDiedEventImpl(survivor, reason));
-        survivor.sendTitle(LanguageManager.getString(LanguageTextEnum.SURVIVOR_DIED_TITLE),
-                LanguageManager.getString(LanguageTextEnum.SURVIVOR_DIED_SUBTITLE), 10, 60, 10);
+        survivor.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_DIED_TITLE),
+                LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_DIED_SUBTITLE), 10, 60, 10);
         ((GameImpl) survivor.getGame()).tryEnd(false);
     }
 
@@ -301,11 +316,11 @@ public abstract class HealthImpl implements Health {
 
     void setEscaped(EscapeReasonEnum method) {
         state = HealthStateEnum.ESCAPED;
-        survivor.addPoints(PointCategoryEnum.SURVIVAL, 5000, LanguageManager.getString(LanguageTextEnum.POINTS_SURVIVED), true);
-        survivor.getGame().announce(LanguageManager.getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_ESCAPED, survivor.getDisplayName()));
+        survivor.addPoints(PointCategoryEnum.SURVIVAL, 5000, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_SURVIVED), true);
+        survivor.getGame().announce(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_ESCAPED, survivor.getDisplayName()));
         survivor.getGame().runEvent(new SurvivorEscapedEventImpl(survivor, method));
-        survivor.sendTitle(LanguageManager.getString(LanguageTextEnum.SURVIVOR_ESCAPED_TITLE),
-                LanguageManager.getString(LanguageTextEnum.SURVIVOR_ESCAPED_SUBTITLE), 10, 60, 10);
+        survivor.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ESCAPED_TITLE),
+                LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ESCAPED_SUBTITLE), 10, 60, 10);
         ((GameImpl) survivor.getGame()).tryEnd(false);
     }
 
@@ -315,10 +330,10 @@ public abstract class HealthImpl implements Health {
     }
 
     private void addAuras(HealthStateEnum newState) {
-        var reasonBuilder = new AuraReasonBuilder().withDbmPlayer(survivor).withVisibility(true);
+        var reasonBuilder = new AuraReasonBuilder().setDbmPlayer(survivor).setVisibility(true);
         switch (newState) {
-            case DYING -> reasonBuilder.withOnGround(true);
-            case ON_HOOK -> reasonBuilder.withOnHook(true);
+            case DYING -> reasonBuilder.setDying(true);
+            case ON_HOOK -> reasonBuilder.setOnHook(true);
             default -> {
                 return;
             }
@@ -327,18 +342,26 @@ public abstract class HealthImpl implements Health {
             var optA = s.getAura().setVisibility(reasonBuilder.build());
             optA.ifPresent(uuid -> auraList.add(new Pair<>(uuid, (SurvivorImpl) s)));
         }
-        if (newState == HealthStateEnum.ON_HOOK)
+        if (newState == HealthStateEnum.ON_HOOK) {
             survivor.getGame().getKiller().ifPresent(k -> {
-                var opt = k.getAura().setVisibility(reasonBuilder.build());
-                opt.ifPresent(uuid -> auraList.add(new Pair<>(uuid, (KillerImpl) k)));
+                var opt = survivor.getAura().setVisibility(new AuraReasonBuilder().setDbmPlayer(k).setOnHook(true).setVisibility(true).build());
+                opt.ifPresent(uuid -> auraList.add(new Pair<>(uuid, survivor)));
             });
+            survivor.getGame().getSurvivors().forEach(s ->
+                    survivor.getAura().setVisibility(new AuraReasonBuilder().setDbmPlayer(s).setOnHook(true).setVisibility(true).build()).ifPresent(uuid ->
+                            auraList.add(new Pair<>(uuid, survivor))));
+        }
+    }
+
+    public void cleanUp() {
+        bleedOutTimer.off();
+        deepWoundTimer.off();
+        hookManager.clear();
     }
 
     HookManager getHookManager() {
         return hookManager;
     }
-
-    protected abstract void giveSpeedBoost() throws ImplementationException;
 
     HealManager getHealManager() {
         return healManager;
@@ -353,7 +376,6 @@ public abstract class HealthImpl implements Health {
         private final Toggleable safeHookRescueBukkitTimer;
 
         private int sacrificeProgress = 0;
-        private int canFail = 2;
         private int skillCheckLength = 12;
         private SurvivorImpl unhooker;
         private int safeHookCountdown = HookManager.SAFE_HOOK_RESCUE_TIME;
@@ -369,8 +391,8 @@ public abstract class HealthImpl implements Health {
 
         void onHook() {
             if (hookCount == 1) {
-                survivor.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_TIP_ATTEMPT));
-                survivor.getGame().getKiller().ifPresent(killer -> killer.addPoints(PointCategoryEnum.SACRIFICE, 200, LanguageManager.getString(LanguageTextEnum.POINTS_CAUGHT), true));
+                survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_TIP_ATTEMPT));
+                survivor.getGame().getKiller().ifPresent(killer -> killer.addPoints(PointCategoryEnum.SACRIFICE, 200, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_CAUGHT), true));
             } else if (hookCount == 2) {
                 sacrificeProgress = HookManager.MAX_PROGRESS / 2;
                 enterSecondState();
@@ -387,7 +409,7 @@ public abstract class HealthImpl implements Health {
         }
 
         private void struggleCooldownOnTick() {
-            var optS = survivor.getGame().createSkillCheck(survivor, new SkillCheckReasonBuilder().withStruggling(true).build(), getSkillCheckLength(), SkillCheckSpeedEnum.NORMAL);
+            var optS = survivor.getGame().createSkillCheck(survivor, new SkillCheckReasonBuilder().setStruggling(true).build(), getSkillCheckLength(), SkillCheckSpeedEnum.NORMAL);
             if (optS.isPresent()) {
                 var skillCheck = optS.get();
                 skillCheck.addFailRunnable(this::failedStruggle);
@@ -431,8 +453,8 @@ public abstract class HealthImpl implements Health {
 
         private void enterSecondState() {
             hookCount = 2;
-            survivor.getGame().getKiller().ifPresent(killer -> killer.addPoints(PointCategoryEnum.SACRIFICE, 200, LanguageManager.getString(LanguageTextEnum.POINTS_ENTITY), true));
-            survivor.sendMessage(LanguageManager.getString(LanguageTextEnum.SURVIVOR_TIP_HANGED));
+            survivor.getGame().getKiller().ifPresent(killer -> killer.addPoints(PointCategoryEnum.SACRIFICE, 200, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_ENTITY), true));
+            survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_TIP_HANGED));
             struggleTimer.on();
         }
 
@@ -440,19 +462,19 @@ public abstract class HealthImpl implements Health {
             Game game = survivor.getGame();
             timer.off();
             struggleTimer.off();
-            game.getKiller().ifPresent(killer -> killer.addPoints(PointCategoryEnum.SACRIFICE, 200, LanguageManager.getString(LanguageTextEnum.POINTS_SACRIFICE), true));
+            game.getKiller().ifPresent(killer -> killer.addPoints(PointCategoryEnum.SACRIFICE, 200, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_SACRIFICE), true));
             if (game.isEndgame())
-                game.getKiller().ifPresent(killer -> killer.addPoints(PointCategoryEnum.SACRIFICE, 500, LanguageManager.getString(LanguageTextEnum.POINTS_LATESACRIFICE), true));
-            setDead(LanguageManager.getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_SACRIFICED, survivor.getDisplayName()), DeathReasonEnum.SACRIFICED);
+                game.getKiller().ifPresent(killer -> killer.addPoints(PointCategoryEnum.SACRIFICE, 500, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_LATESACRIFICE), true));
+            setDead(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_SACRIFICED, survivor.getDisplayName()), DeathReasonEnum.SACRIFICED);
             clear();
         }
 
         private void struggleGreat() {
-            survivor.addPoints(PointCategoryEnum.SURVIVAL, 100, LanguageManager.getString(LanguageTextEnum.POINTS_GREATSKILL), true);
+            survivor.addPoints(PointCategoryEnum.SURVIVAL, 100, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_GREATSKILL), true);
         }
 
         private void struggleGood() {
-            survivor.addPoints(PointCategoryEnum.SURVIVAL, 50, LanguageManager.getString(LanguageTextEnum.POINTS_STRUGGLE), true);
+            survivor.addPoints(PointCategoryEnum.SURVIVAL, 50, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_STRUGGLE), true);
         }
 
         private void safeHookRescueTimerTickEvent() {
@@ -468,7 +490,7 @@ public abstract class HealthImpl implements Health {
 
         private void successfulSafeHookRescue() {
             if (unhooker != null) {
-                unhooker.addPoints(PointCategoryEnum.ALTRUISM, 500, LanguageManager.getString(LanguageTextEnum.POINTS_SAFEHOOK), true);
+                unhooker.addPoints(PointCategoryEnum.ALTRUISM, 500, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_SAFEHOOK), true);
                 survivor.getGame().runEvent(new SafeHookRescueEventImpl(survivor, unhooker));
             }
             safeHookRescueReset();

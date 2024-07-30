@@ -32,7 +32,7 @@ public final class CreatorEventHandlers implements Listener {
             if (!c.setWorldObject(e.getBlockPlaced(), e.getPlayer()))
                 e.setCancelled(true);
         } else {
-            e.getPlayer().sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_WRONGWORLD));
+            e.getPlayer().sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_WRONGWORLD));
             e.setCancelled(true);
         }
     }
@@ -43,7 +43,7 @@ public final class CreatorEventHandlers implements Listener {
         if (c.isPresent() && c.get().isInTheWorld(e.getPlayer())) {
             c.get().removeWorldObject(e.getBlock(), e.getPlayer());
         } else if (c.isPresent()) {
-            e.getPlayer().sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_WRONGWORLD));
+            e.getPlayer().sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_WRONGWORLD));
             e.setCancelled(true);
         }
     }

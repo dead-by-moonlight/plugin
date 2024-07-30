@@ -31,25 +31,25 @@ public class CommandJoin implements Executable {
     public void execute(CommandSender sender) {
         Player p = (Player) sender;
         if (!PermissionManager.hasPlayerPermissions(p)) {
-            p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
+            p.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
             return;
         }
         if (game != null) {
-            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_NOTINGAME));
+            sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_NOTINGAME));
             return;
         }
         if (!ArenaLoader.isArenaLoaded(arenaName)) {
             Optional<CreationSession> optionalCreationSession = dbmPlugin.getCreationSession(arenaName);
             if (optionalCreationSession.isPresent()) {
-                sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_EDITING));
+                sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_ARENA_EDITING));
                 return;
             }
             String error = ArenaLoader.getErrorMessage(arenaName);
             if (error != null) {
-                sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_ERROR) + "\n" + ChatColor.RED + error);
+                sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_ARENA_ERROR) + "\n" + ChatColor.RED + error);
                 return;
             }
-            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_NOTFOUND));
+            sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_ARENA_NOTFOUND));
         } else {
             Optional<SpigotGame> optionalGame = dbmPlugin.getGame(arenaName);
             optionalGame.ifPresent(spigotGame -> spigotGame.joinGame(p));

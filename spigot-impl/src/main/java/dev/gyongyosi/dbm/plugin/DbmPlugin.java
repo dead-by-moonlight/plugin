@@ -1,14 +1,17 @@
 package dev.gyongyosi.dbm.plugin;
 
 import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.Version;
 import dev.gyongyosi.dbm.api.config.ComponentOwner;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayerTypeEnum;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.api.location.Position;
-import dev.gyongyosi.dbm.main.ApiInstanceImpl;
+import dev.gyongyosi.dbm.main.AbstractApiInstance;
 import dev.gyongyosi.dbm.main.EventListenerManager;
+import dev.gyongyosi.dbm.main.ParallelApiInstance;
+import dev.gyongyosi.dbm.main.SingleThreadApiInstance;
 import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
 import dev.gyongyosi.dbm.main.game.perk.PerkItemImpl;
 import dev.gyongyosi.dbm.main.util.Cache;
@@ -24,10 +27,7 @@ import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.plugin.sign.Sign;
 import dev.gyongyosi.dbm.plugin.sign.SignManager;
 import dev.gyongyosi.dbm.plugin.util.*;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.Material;
+import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.type.Switch;
@@ -42,10 +42,14 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.java.JavaPluginLoader;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.jar.Attributes;
+import java.util.jar.Manifest;
 import java.util.logging.Level;
 
 import static org.bukkit.block.BlockFace.*;
@@ -55,8 +59,10 @@ public class DbmPlugin extends JavaPlugin {
     private final List<SpigotGame> gameList = new ArrayList<>();
     private final List<CreationSession> creationSessionList = new ArrayList<>();
 
-    public static final Material PALLET_MATERIAL = Material.OAK_FENCE_GATE;
-    public static final Material DROPPED_PALLET_MATERIAL = Material.STRIPPED_OAK_WOOD;
+    private static final String KILLER_AXE_ID = "killer-axe";
+    private static final String SURVIVOR_MELON_ID = "survivor-melon";
+    private NamespacedKey axeKey = null;
+    private NamespacedKey melonKey = null;
     private static final int EXIT_GATE_MAX_LENGTH = 16;
     private boolean error = false;
 
@@ -68,14 +74,28 @@ public class DbmPlugin extends JavaPlugin {
         super(loader, description, dataFolder, file);
     }
 
+    private Version getVersionFromManifest() {
+        String versionString = null;
+        try (InputStream inputStream = DbmPlugin.class.getResourceAsStream("/META-INF/MANIFEST.MF")) {
+            if (inputStream != null) {
+                Manifest manifest = new Manifest(inputStream);
+                Attributes attributes = manifest.getMainAttributes();
+                versionString = attributes.getValue("Api-Version");
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to read manifest", e);
+        }
+
+        if (versionString != null && !versionString.isEmpty()) {
+            return Version.parse(versionString);
+        } else {
+            throw new IllegalStateException("Version information not found in manifest");
+        }
+    }
+
     @Override
     public void onLoad() {
-        getLogger().info("Registering classes for serialization");
-        ConfigurationSerialization.registerClass(SpigotBlockCoordinate.class);
-        ConfigurationSerialization.registerClass(SpigotWorldObjectRecord.class);
-        ConfigurationSerialization.registerClass(Sign.class);
-        getLogger().info("Initializing Auras");
-        auraInit();
+        SettingsLoader.loadSettings(this);
         getLogger().info("Initializing languages");
         langInit();
         getLogger().info("Registering core components");
@@ -83,12 +103,19 @@ public class DbmPlugin extends JavaPlugin {
         try {
             var f = DeadByMoonlightApi.class.getDeclaredField("apiInstance");
             f.setAccessible(true);
-            f.set(null, new ApiInstanceImpl());
+            f.set(null, SettingsLoader.isParallelLoad() ?
+                    new ParallelApiInstance(getVersionFromManifest()) : new SingleThreadApiInstance(getVersionFromManifest()));
             DeadByMoonlightApi.getApiInstance().registerComponentOwner(o);
         } catch (Exception e) {
             getLogger().log(Level.SEVERE, "Failed to register core components.", e);
             error = true;
         }
+        getLogger().info("Initializing Auras");
+        auraInit();
+        getLogger().info("Registering classes for serialization");
+        ConfigurationSerialization.registerClass(SpigotBlockCoordinate.class);
+        ConfigurationSerialization.registerClass(SpigotWorldObjectRecord.class);
+        ConfigurationSerialization.registerClass(Sign.class);
     }
 
     @Override
@@ -120,15 +147,17 @@ public class DbmPlugin extends JavaPlugin {
         CommandManager manager = new CommandManager(this);
         getCommand("dbm").setExecutor(manager);
         getCommand("dbm").setTabCompleter(manager);
+        getLogger().info("Initializing signs");
+        SignManager.getInstance(this);
+        getLogger().info("Initializing DbM event listeners");
+        EventListenerManager.initializeEventListeners(getLogger(), (AbstractApiInstance) DeadByMoonlightApi.getApiInstance());
+        getLogger().info("Initialization was completed successfully, the API is now finalized");
         getLogger().info("Initializing Arenas");
         ArenaLoader.initialize(this);
         getLogger().info("Creating Trials");
         ArenaLoader.getArenaNames().forEach(this::addGame);
-        getLogger().info("Initializing signs");
-        SignManager.getInstance(this);
-        getLogger().info("Initializing DbM event listeners");
-        EventListenerManager.initializeEventListeners(getLogger());
-        getLogger().info("Initialization was completed successfully, the API is now finalized");
+        getLogger().log(Level.INFO, "API Version: {0}", DeadByMoonlightApi.getApiInstance().getApiVersion());
+        getLogger().log(Level.INFO, "Plugin Version: {0}", getDescription().getVersion());
     }
 
     @Override
@@ -219,28 +248,29 @@ public class DbmPlugin extends JavaPlugin {
         return false;
     }
 
-    public PerkImpl createPerk(Class<? extends PerkCore> perkClass) {
-        var perk = new PerkImpl(perkClass);
+    public <T extends PerkCore> PerkImpl<T> createPerk(Class<T> perkClass) {
+        var perk = new PerkImpl<>(perkClass);
         perk.setPerkItem(new PerkItemImpl(perk.getDisplayName()));
         return perk;
     }
 
     public Inventory makePerkList(boolean killer, int page) {
-        List<PerkImpl> perkList = DeadByMoonlightApi.getApiInstance().getComponentsOfType(PerkCore.class).stream()
+        List<PerkImpl<PerkCore>> perkList = DeadByMoonlightApi.getApiInstance().getComponentsOfType(PerkCore.class).stream()
                 .map(this::createPerk)
                 .filter(p -> (killer && p.getConfig().getPlayerTypes().contains(DbmPlayerTypeEnum.KILLER)) || (!killer && p.getConfig().getPlayerTypes().contains(DbmPlayerTypeEnum.SURVIVOR)))
+                .sorted()
                 .toList();
 
-        Inventory inv = Bukkit.createInventory(null, (perkList.size() >= 27 ? 36 : 27), LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_PERKLIST) + (perkList.size() >= 27 ? (" " + (page + 1)) : ""));
+        Inventory inv = Bukkit.createInventory(null, (perkList.size() >= 27 ? 36 : 27), LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_PERKLIST) + (perkList.size() >= 27 ? (" " + (page + 1)) : ""));
         int currentSlot = 0;
         for (int i = 27 * page; i < perkList.size() && currentSlot < 27; i++) {
             inv.setItem(currentSlot++, ConvertUtil.getPerkItem(perkList.get(i)));
         }
         if (perkList.size() >= 27) {
-            inv.setItem(27, createWool(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_PAGES_FIRST)));
-            inv.setItem(30, createWool(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_PAGES_PREVIOUS)));
-            inv.setItem(32, createWool(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_PAGES_NEXT)));
-            inv.setItem(35, createWool(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_PAGES_LAST)));
+            inv.setItem(27, createWool(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_PAGES_FIRST)));
+            inv.setItem(30, createWool(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_PAGES_PREVIOUS)));
+            inv.setItem(32, createWool(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_PAGES_NEXT)));
+            inv.setItem(35, createWool(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_PAGES_LAST)));
         }
 
         return inv;
@@ -262,17 +292,15 @@ public class DbmPlugin extends JavaPlugin {
             vaultB = w.getBlockAt(l.getBlockX() - 1, l.getBlockY(), l.getBlockZ());
         }
 
-        if (canFastVault && p.isSprinting()) {
-            if (!vaultB.getType().isSolid()) {
-                if (bf == NORTH || bf == NORTH_NORTH_EAST || bf == NORTH_NORTH_WEST) {
-                    vaultB = w.getBlockAt(l.getBlockX(), l.getBlockY(), l.getBlockZ() - 2);
-                } else if (bf == SOUTH || bf == SOUTH_SOUTH_EAST || bf == SOUTH_SOUTH_WEST) {
-                    vaultB = w.getBlockAt(l.getBlockX(), l.getBlockY(), l.getBlockZ() + 2);
-                } else if (bf == EAST || bf == EAST_NORTH_EAST || bf == EAST_SOUTH_EAST) {
-                    vaultB = w.getBlockAt(l.getBlockX() + 2, l.getBlockY(), l.getBlockZ());
-                } else if (bf == WEST || bf == WEST_NORTH_WEST || bf == WEST_SOUTH_WEST) {
-                    vaultB = w.getBlockAt(l.getBlockX() - 2, l.getBlockY(), l.getBlockZ());
-                }
+        if (canFastVault && p.isSprinting() && !vaultB.getType().isSolid()) {
+            if (bf == NORTH || bf == NORTH_NORTH_EAST || bf == NORTH_NORTH_WEST) {
+                vaultB = w.getBlockAt(l.getBlockX(), l.getBlockY(), l.getBlockZ() - 2);
+            } else if (bf == SOUTH || bf == SOUTH_SOUTH_EAST || bf == SOUTH_SOUTH_WEST) {
+                vaultB = w.getBlockAt(l.getBlockX(), l.getBlockY(), l.getBlockZ() + 2);
+            } else if (bf == EAST || bf == EAST_NORTH_EAST || bf == EAST_SOUTH_EAST) {
+                vaultB = w.getBlockAt(l.getBlockX() + 2, l.getBlockY(), l.getBlockZ());
+            } else if (bf == WEST || bf == WEST_NORTH_WEST || bf == WEST_SOUTH_WEST) {
+                vaultB = w.getBlockAt(l.getBlockX() - 2, l.getBlockY(), l.getBlockZ());
             }
         }
         return vaultB;
@@ -281,7 +309,7 @@ public class DbmPlugin extends JavaPlugin {
     public boolean isVault(Block vaultB) {
         if (!vaultB.getType().isOccluding())
             return false;
-        if (vaultB.getType() == DROPPED_PALLET_MATERIAL)
+        if (CoreGameRule.getPalletMaterials().containsValue(vaultB.getType()))
             return true;
         Location bL = vaultB.getLocation();
         org.bukkit.World w = bL.getWorld();
@@ -301,6 +329,20 @@ public class DbmPlugin extends JavaPlugin {
         im.setDisplayName(ChatColor.WHITE + text);
         i.setItemMeta(im);
         return i;
+    }
+
+    public NamespacedKey getAxeKey() {
+        if (axeKey == null) {
+            axeKey = new NamespacedKey(this, KILLER_AXE_ID);
+        }
+        return axeKey;
+    }
+
+    public NamespacedKey getMelonKey() {
+        if (melonKey == null) {
+            melonKey = new NamespacedKey(this, SURVIVOR_MELON_ID);
+        }
+        return melonKey;
     }
 
     public boolean isInRow(Position position, BlockCoordinate b1, BlockCoordinate b2) {

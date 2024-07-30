@@ -20,7 +20,7 @@ public class CommandLeave implements Executable {
             Player p = (Player) sender;
             game.leaveGame(p);
         } else
-            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_NOTINGAME));
+            sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_NOTINGAME));
 
     }
 }

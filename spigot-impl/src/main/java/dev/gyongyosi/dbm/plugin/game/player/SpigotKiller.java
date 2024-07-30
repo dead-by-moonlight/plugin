@@ -31,8 +31,6 @@ import java.util.Objects;
 import java.util.UUID;
 
 public class SpigotKiller extends KillerImpl {
-    public static final float KILLER_MOVEMENT_SPEED = 0.2875f;
-    public static final float NORMAL_MOVEMENT_SPEED = 0.2f;
     public static final String DEFAULT_AXE_LORE = """
             §fUse this axe to break dropped pallets.
                         
@@ -83,19 +81,24 @@ public class SpigotKiller extends KillerImpl {
     }
 
     @Override
+    public void setSpeedBoost(double v) {
+        PlayerUtil.setBoost(this, v);
+    }
+
+    @Override
     protected void showStunEffect(int duration) throws ImplementationException {
         Player player = Bukkit.getPlayer(getId());
         if (player == null)
             throw new PlayerNotFoundException(getId());
-        player.removePotionEffect(PotionEffectType.SLOW);
+        player.removePotionEffect(PotionEffectType.SLOWNESS);
         player.removePotionEffect(PotionEffectType.BLINDNESS);
-        player.removePotionEffect(PotionEffectType.SLOW_DIGGING);
-        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, duration, 100));
+        player.removePotionEffect(PotionEffectType.MINING_FATIGUE);
+        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, duration, 100));
         player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, duration + 20, 1));
-        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_DIGGING, duration, 100));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, duration, 100));
         Map<String, Object> pars = new HashMap<>();
         pars.put("duration", duration);
-        player.sendMessage(LanguageManager.substituteToString(SpigotLanguageTextEnum.KILLER_STUNNED, pars));
+        player.sendMessage(LanguageManager.getInstance().substituteToString(SpigotLanguageTextEnum.KILLER_STUNNED, pars));
     }
 
     @Override
@@ -104,13 +107,14 @@ public class SpigotKiller extends KillerImpl {
         if (player == null)
             throw new PlayerNotFoundException(getId());
         getGame().getSurvivors().stream()
-                .filter(surv -> surv.getId().equals(player.getPassengers().get(0).getUniqueId()))
+                .filter(surv -> surv.getId().equals(player.getPassengers().getFirst().getUniqueId()))
                 .findFirst().ifPresent(s -> {
-                    player.removePotionEffect(PotionEffectType.SLOW);
+                    ((Player) player.getPassengers().getFirst()).removePotionEffect(PotionEffectType.SLOWNESS);
                     removeCarryingSurvivor();
                     Objects.requireNonNull(Bukkit.getPlayer(s.getId())).leaveVehicle();
                     SurvivorImpl si = (SurvivorImpl) s;
                     si.getHealth().setInjured(false);
+                    si.teleport(getLocation());
                 });
     }
 
@@ -119,12 +123,12 @@ public class SpigotKiller extends KillerImpl {
         Player player = Bukkit.getPlayer(getId());
         if (player == null)
             throw new PlayerNotFoundException(getId());
-        player.removePotionEffect(PotionEffectType.SLOW);
+        player.removePotionEffect(PotionEffectType.SLOWNESS);
         player.removePotionEffect(PotionEffectType.BLINDNESS);
-        player.removePotionEffect(PotionEffectType.SLOW_DIGGING);
-        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, duration, 4));
+        player.removePotionEffect(PotionEffectType.MINING_FATIGUE);
+        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, duration, 4));
         player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, duration + 20, 1));
-        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_DIGGING, duration, 100));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, duration, 100));
     }
 
     @Override
@@ -149,11 +153,11 @@ public class SpigotKiller extends KillerImpl {
                     isError = true;
                     break;
                 }
-                player.spawnParticle(Particle.REDSTONE, loc, 1, o);
+                player.spawnParticle(Particle.DUST, loc, 1, o);
                 for (Survivor s : getGame().getSurvivorsWithState(HealthStateEnum.ESCAPED, HealthStateEnum.DEAD)) {
                     var spectator = Bukkit.getPlayer(s.getId());
                     if (spectator != null) {
-                        spectator.spawnParticle(Particle.REDSTONE, loc, 1, o);
+                        spectator.spawnParticle(Particle.DUST, loc, 1, o);
                     }
                 }
                 i++;
@@ -180,7 +184,7 @@ public class SpigotKiller extends KillerImpl {
         if (player == null || survPlayer == null)
             throw new PlayerNotFoundException(getId(), survivorImpl.getId());
         player.addPassenger(survPlayer);
-        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, Integer.MAX_VALUE, 1));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, Integer.MAX_VALUE, 1));
     }
 
     @Override
@@ -199,11 +203,11 @@ public class SpigotKiller extends KillerImpl {
         if (ready) {
             item = new ItemStack(Material.GREEN_WOOL);
             im = Objects.requireNonNull(item.getItemMeta());
-            im.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_READY));
+            im.setDisplayName(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_READY));
         } else {
             item = new ItemStack(Material.RED_WOOL);
             im = Objects.requireNonNull(item.getItemMeta());
-            im.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_NOTREADY));
+            im.setDisplayName(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_NOTREADY));
         }
         item.setItemMeta(im);
         inventory.setItem(8, item);

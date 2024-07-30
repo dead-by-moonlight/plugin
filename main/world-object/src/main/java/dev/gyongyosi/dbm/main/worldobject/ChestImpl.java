@@ -20,7 +20,6 @@ import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.reflect.Inject;
-import dev.gyongyosi.dbm.api.reflect.InjectableTypeEnum;
 import dev.gyongyosi.dbm.main.event.player.survivor.ChestOpenedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetChestSearchSpeedEventImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
@@ -32,6 +31,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+@SuppressWarnings("unused")
 public class ChestImpl implements Chest {
     private static final int MAX_SEARCH_PROGRESS = 54;
     private static final int MENU_SIZE = MenuSizeEnum.CHEST.getSize();
@@ -49,10 +49,10 @@ public class ChestImpl implements Chest {
     private SoundSource closeSound = null;
     private SoundSource searchSound = null;
 
-    @Inject(InjectableTypeEnum.GAME)
+    @Inject
     private Game game;
 
-    @Inject(InjectableTypeEnum.WORLD_OBJECT)
+    @Inject
     private WorldObject<Chest> worldObject;
 
     @Override
@@ -79,7 +79,7 @@ public class ChestImpl implements Chest {
 
     @EventHandler
     public void onStart(GameStartedEvent e) {
-        menu = worldObject.createMenu(MENU_SIZE, LanguageManager.getString(WorldObjectLanguageTextEnum.CHEST_DISPLAY_NAME));
+        menu = worldObject.createMenu(MENU_SIZE, LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.CHEST_DISPLAY_NAME));
         menu.setMenuClickHandler(this::onClick);
         menuProcess = worldObject.createMenuProcess(menu);
         timer = game.createToggleableTimer(0, 5);
@@ -94,7 +94,7 @@ public class ChestImpl implements Chest {
 
     @EventHandler
     public void canInteract(CanInteractWithWorldObjectEvent e) {
-        if (e.getWorldObject().equals(worldObject) && !(e.getDbmPlayer() instanceof Survivor) && !worldObject.getInteractingPlayers().isEmpty())
+        if (e.getWorldObject().equals(worldObject) && (!(e.getDbmPlayer() instanceof Survivor) || !worldObject.getInteractingPlayers().isEmpty()))
             e.setCancelled(true);
     }
 
@@ -124,7 +124,7 @@ public class ChestImpl implements Chest {
             double result = e.calculateResult();
             searchProgress += result;
             updateInventory();
-            survivor.addPoints(PointCategoryEnum.OBJECTIVES, result * (250.0 / ChestImpl.MAX_SEARCH_PROGRESS), LanguageManager.getString(LanguageTextEnum.POINTS_CHESTSEARCHED), false);
+            survivor.addPoints(PointCategoryEnum.OBJECTIVES, result * (250.0 / ChestImpl.MAX_SEARCH_PROGRESS), LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_CHESTSEARCHED), false);
         } else {
             timer.off();
             menu.clear();

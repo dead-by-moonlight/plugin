@@ -19,7 +19,7 @@ public class CommandSkillCheck implements Executable {
     @Override
     public void execute(CommandSender sender) {
         if (player instanceof SurvivorImpl survivorImpl) {
-            Optional<SkillCheck> opt = survivorImpl.getGame().createSkillCheck(survivorImpl, new SkillCheckReasonBuilder().withDbmPlayer(survivorImpl).build());
+            Optional<SkillCheck> opt = survivorImpl.getGame().createSkillCheck(survivorImpl, new SkillCheckReasonBuilder().setDbmPlayer(survivorImpl).build());
             if (opt.isEmpty())
                 return;
             SkillCheck sc = opt.get();

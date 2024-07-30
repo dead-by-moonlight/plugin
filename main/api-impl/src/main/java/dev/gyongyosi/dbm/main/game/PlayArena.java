@@ -14,11 +14,11 @@ import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.api.location.Position;
-import dev.gyongyosi.dbm.api.reflect.InjectableTypeEnum;
 import dev.gyongyosi.dbm.api.util.Pair;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
 import dev.gyongyosi.dbm.main.game.worldobject.WorldObjectImpl;
-import dev.gyongyosi.dbm.main.util.ComponentInjector;
+import dev.gyongyosi.dbm.main.reflect.ComponentInjector;
+import dev.gyongyosi.dbm.main.reflect.InjectableTypeEnum;
 import dev.gyongyosi.dbm.main.util.GeneratingArenaImpl;
 
 import java.util.*;
@@ -88,34 +88,34 @@ public abstract class PlayArena implements Arena {
         Integer minS = (Integer) settings.get("players.minimumSurvivors");
         Integer maxS = (Integer) settings.get("players.maximumSurvivors");
         if (minS == null || maxS == null) {
-            errorMessages.add(LanguageManager.getString(LanguageTextEnum.ARENAERROR_NOPLAYERSETTINGS));
+            errorMessages.add(LanguageManager.getInstance().getString(LanguageTextEnum.ARENAERROR_NOPLAYERSETTINGS));
         } else if (minS > maxS) {
-            errorMessages.add(LanguageManager.getString(LanguageTextEnum.ARENAERROR_MAXIMUMBIGGERTHANMINIMUM));
+            errorMessages.add(LanguageManager.getInstance().getString(LanguageTextEnum.ARENAERROR_MAXIMUMBIGGERTHANMINIMUM));
         }
 
         BlockCoordinate lobby = (BlockCoordinate) settings.get("spawnpoints.lobby");
         if (lobby == null) {
-            errorMessages.add(LanguageManager.getString(LanguageTextEnum.ARENAERROR_NOLOBBY));
+            errorMessages.add(LanguageManager.getInstance().getString(LanguageTextEnum.ARENAERROR_NOLOBBY));
         }
 
         List<BlockCoordinate> killerSpawnpoints = (List<BlockCoordinate>) settings.get("spawnpoints.killer");
         if (killerSpawnpoints == null || killerSpawnpoints.isEmpty()) {
-            errorMessages.add(LanguageManager.getString(LanguageTextEnum.ARENAERROR_NOKILLER));
+            errorMessages.add(LanguageManager.getInstance().getString(LanguageTextEnum.ARENAERROR_NOKILLER));
         }
 
         List<BlockCoordinate> survivorSpawnpoints = (List<BlockCoordinate>) settings.get("spawnpoints.survivor");
         if (survivorSpawnpoints == null || maxS == null || survivorSpawnpoints.size() < maxS) {
-            errorMessages.add(LanguageManager.getString(LanguageTextEnum.ARENAERROR_NOSURVIVORS));
+            errorMessages.add(LanguageManager.getInstance().getString(LanguageTextEnum.ARENAERROR_NOSURVIVORS));
         }
 
         List<BlockCoordinate> leverSpawnpoints = (List<BlockCoordinate>) settings.get("spawnpoints.lever");
         if (leverSpawnpoints == null || leverSpawnpoints.size() < 2) {
-            errorMessages.add(LanguageManager.getString(LanguageTextEnum.ARENAERROR_NOLEVER));
+            errorMessages.add(LanguageManager.getInstance().getString(LanguageTextEnum.ARENAERROR_NOLEVER));
         }
 
         List<Position> hookPoints = (List<Position>) settings.get("hooks");
         if (hookPoints == null || hookPoints.isEmpty()) {
-            errorMessages.add(LanguageManager.getString(LanguageTextEnum.ARENAERROR_NOHOOKS));
+            errorMessages.add(LanguageManager.getInstance().getString(LanguageTextEnum.ARENAERROR_NOHOOKS));
         }
 
         return errorMessages;
@@ -143,7 +143,7 @@ public abstract class PlayArena implements Arena {
             int amount = list == null ? 0 : list.size();
             int requiredAmount = (int) globalWorldObjectConfig.get(wo + ".spawn.amount");
             if (amount < requiredAmount) {
-                errorMessages.add(LanguageManager.getString(LanguageTextEnum.ARENAERROR_NOTENOUGHWORLDOBJECTS, wo));
+                errorMessages.add(LanguageManager.getInstance().getString(LanguageTextEnum.ARENAERROR_NOTENOUGHWORLDOBJECTS, wo));
             }
         }
         return errorMessages;

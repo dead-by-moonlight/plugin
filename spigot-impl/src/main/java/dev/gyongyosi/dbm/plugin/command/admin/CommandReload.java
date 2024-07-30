@@ -21,9 +21,9 @@ public class CommandReload implements Executable {
         Player player = (Player) sender;
         if (PermissionManager.hasAdminPermissions(player)) {
             plugin.reload();
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_RELOAD));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_RELOAD));
         } else
-            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
+            sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
 
     }
 }

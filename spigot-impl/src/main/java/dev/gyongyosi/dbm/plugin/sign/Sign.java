@@ -51,16 +51,16 @@ public final class Sign implements ConfigurationSerializable {
         if (optGame.isPresent()) {
             SpigotGame game = optGame.get();
             if (!game.isFull())
-                s.setLine(2, game.getInProgress() ? (LanguageManager.getString(SpigotLanguageTextEnum.SIGNS_PROGRESS)) : (LanguageManager.getString(SpigotLanguageTextEnum.SIGNS_JOIN)));
+                s.setLine(2, game.getInProgress() ? (LanguageManager.getInstance().getString(SpigotLanguageTextEnum.SIGNS_PROGRESS)) : (LanguageManager.getInstance().getString(SpigotLanguageTextEnum.SIGNS_JOIN)));
             else if (game.isFull())
-                s.setLine(2, LanguageManager.getString(SpigotLanguageTextEnum.SIGNS_FULL));
+                s.setLine(2, LanguageManager.getInstance().getString(SpigotLanguageTextEnum.SIGNS_FULL));
             s.setLine(3, ChatColor.YELLOW + "( " + game.getPlayerCount() + " / " + game.getMaxPlayerAmount() + " )");
         } else if (optCreation.isPresent()) {
-            s.setLine(2, LanguageManager.getString(SpigotLanguageTextEnum.SIGNS_EDITED));
+            s.setLine(2, LanguageManager.getInstance().getString(SpigotLanguageTextEnum.SIGNS_EDITED));
         } else if (errorMessage != null) {
-            s.setLine(2, LanguageManager.getString(SpigotLanguageTextEnum.SIGNS_INVALID));
+            s.setLine(2, LanguageManager.getInstance().getString(SpigotLanguageTextEnum.SIGNS_INVALID));
         } else {
-            s.setLine(2, LanguageManager.getString(SpigotLanguageTextEnum.SIGNS_NOTFOUND));
+            s.setLine(2, LanguageManager.getInstance().getString(SpigotLanguageTextEnum.SIGNS_NOTFOUND));
         }
 
         s.update();
@@ -73,11 +73,11 @@ public final class Sign implements ConfigurationSerializable {
         if (optGame.isPresent())
             optGame.get().joinGame(player);
         else if (optCreation.isPresent())
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_EDITING));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_ARENA_EDITING));
         else if (errorMessage != null)
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_ERROR) + "\n" + ChatColor.RED + errorMessage);
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_ARENA_ERROR) + "\n" + ChatColor.RED + errorMessage);
         else
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_NOTFOUND));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_ARENA_NOTFOUND));
     }
 
     @Override

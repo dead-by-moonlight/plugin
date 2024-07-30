@@ -11,13 +11,14 @@ import dev.gyongyosi.dbm.api.game.statuseffect.survivor.Haemorrhage;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.reflect.Inject;
-import dev.gyongyosi.dbm.api.reflect.InjectableTypeEnum;
+import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetHaemorrhagePercentageEventImpl;
 
+@SuppressWarnings("unused")
 public class HaemorrhageImpl implements Haemorrhage {
-    @Inject(InjectableTypeEnum.STATUS_EFFECT)
+    @Inject
     private StatusEffect<Haemorrhage> effect;
 
-    @Inject(InjectableTypeEnum.DBM_PLAYER)
+    @Inject
     private Survivor survivor;
 
     private Toggleable timer;
@@ -39,8 +40,11 @@ public class HaemorrhageImpl implements Haemorrhage {
     }
 
     private void tick() {
-        if (effect.isActive() && survivor.getHealth().getState() == HealthStateEnum.INJURED) {
-            var amount = 0.07 * survivor.getHealth().getMaxHealProgress();
+        if (effect.isActive() && (survivor.getHealth().getState() == HealthStateEnum.INJURED || survivor.getHealth().getState() == HealthStateEnum.DEEP_WOUND)) {
+            var e = new GetHaemorrhagePercentageEventImpl(survivor);
+            survivor.getGame().runEvent(e);
+            double percentage = e.calculateResult();
+            var amount = percentage * survivor.getHealth().getMaxHealProgress();
             survivor.getHealth().setHealProgress(survivor.getHealth().getHealProgress() - amount);
         }
     }

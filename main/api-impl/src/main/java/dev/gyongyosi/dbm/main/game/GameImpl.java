@@ -7,6 +7,7 @@ import dev.gyongyosi.dbm.api.config.ItemConfig;
 import dev.gyongyosi.dbm.api.config.StatusEffectConfig;
 import dev.gyongyosi.dbm.api.event.Cancellable;
 import dev.gyongyosi.dbm.api.event.Event;
+import dev.gyongyosi.dbm.api.event.PlayerEvent;
 import dev.gyongyosi.dbm.api.game.Arena;
 import dev.gyongyosi.dbm.api.game.ComponentCore;
 import dev.gyongyosi.dbm.api.game.Game;
@@ -17,6 +18,7 @@ import dev.gyongyosi.dbm.api.game.item.Item;
 import dev.gyongyosi.dbm.api.game.item.ItemCore;
 import dev.gyongyosi.dbm.api.game.item.RarityEnum;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
+import dev.gyongyosi.dbm.api.game.perk.PerkCore;
 import dev.gyongyosi.dbm.api.game.player.*;
 import dev.gyongyosi.dbm.api.game.reason.AlertReasonBuilder;
 import dev.gyongyosi.dbm.api.game.reason.EscapeReasonEnum;
@@ -27,16 +29,20 @@ import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffectCore;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
+import dev.gyongyosi.dbm.api.game.worldobject.Totem;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.api.location.Position;
-import dev.gyongyosi.dbm.api.reflect.InjectableTypeEnum;
 import dev.gyongyosi.dbm.api.util.Pair;
+import dev.gyongyosi.dbm.main.AbstractApiInstance;
 import dev.gyongyosi.dbm.main.EventListenerManager;
 import dev.gyongyosi.dbm.main.event.EventListener;
+import dev.gyongyosi.dbm.main.event.player.survivor.HealthStateChangedEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.ObsessionChangedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.PalletDropEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetInitialObsessionEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetItemRarityEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetStunDistanceEventImpl;
 import dev.gyongyosi.dbm.main.event.world.EndgameCollapseEventImpl;
@@ -44,14 +50,16 @@ import dev.gyongyosi.dbm.main.event.world.GameStartedEventImpl;
 import dev.gyongyosi.dbm.main.event.world.WorldInitEventImpl;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
+import dev.gyongyosi.dbm.main.exception.SurvivorNotInTrialException;
 import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
 import dev.gyongyosi.dbm.main.game.gamecomponent.GameComponentImpl;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 import dev.gyongyosi.dbm.main.game.player.KillerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 import dev.gyongyosi.dbm.main.game.statuseffect.StatusEffectImpl;
+import dev.gyongyosi.dbm.main.reflect.ComponentInjector;
+import dev.gyongyosi.dbm.main.reflect.InjectableTypeEnum;
 import dev.gyongyosi.dbm.main.util.Cache;
-import dev.gyongyosi.dbm.main.util.ComponentInjector;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
@@ -61,29 +69,32 @@ import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 public abstract class GameImpl implements Game {
+    private static final Set<Class<? extends PlayerEvent>> ALLOWED_PLAYER_NOT_IN_GAME_EVENTS = Set.of(HealthStateChangedEventImpl.class);
+
     private final Logger logger;
     private final Map<String, Object> arenaConfiguration;
-    protected PlayArena arena;
-    private boolean inProgress = false;
-    private KillerImpl killerImpl;
     private final BlockCoordinate lobbyCoordinate;
     private final int maxPlayerAmount;
     private final Set<GameComponentImpl<? extends GameComponentCore>> gameComponents = new HashSet<>();
     private final Set<SurvivorImpl> survivorImplSet = new HashSet<>();
     private final Set<Event> runningEvents = new HashSet<>();
     private final List<EventListener> eventListeners = new ArrayList<>();
-    private final List<EventListener> itemEventListeners = new ArrayList<>();
     private final List<Item<? extends ItemCore>> items = new ArrayList<>();
-    // TODO Killer BP compensation
-    private int survivorsQuit = 0;
-    protected boolean endGame = false;
     private final Map<String, Integer> objectivesMap = new HashMap<>();
     protected final List<Toggleable> toggleableList = new ArrayList<>();
     protected final List<SoundSourceImpl> soundSourceList = new ArrayList<>();
-    private VaultManager vaultManager;
-    private Toggleable inventoryTimer;
     private final LobbyManager lobbyManager = new LobbyManager();
     private final InjectHelper injectHelper = new InjectHelper();
+
+    private KillerImpl killerImpl;
+    protected PlayArena arena;
+    private boolean inProgress = false;
+    private VaultManager vaultManager;
+    private Toggleable inventoryTimer;
+    // TODO Killer BP compensation
+    private int survivorsQuit = 0;
+    protected boolean endGame = false;
+    private Survivor obsession = null;
 
     protected GameImpl(Logger logger, Map<String, Object> arenaConfiguration) {
         this.logger = logger;
@@ -107,19 +118,26 @@ public abstract class GameImpl implements Game {
 
     @Override
     public final void runEvent(Event event) {
-        if (!inProgress)
-            return;
-        if (runningEvents.contains(event)) {
-            throw new IllegalStateException("You cannot run an event that is already running.");
-        }
-        runningEvents.add(event);
-        for (EventListener listener : eventListeners) {
-            if (listener.getEvent().isAssignableFrom(event.getClass()) &&
-                    (!(event instanceof Cancellable c) || (!c.isCancelled() || listener.getAnnotation().ignoreCancelled()))) {
-                getComponentsOfType(listener.getClazz()).forEach(core -> listener.execute(core, event));
+        try {
+            if (!inProgress)
+                return;
+            if (runningEvents.contains(event)) {
+                throw new IllegalStateException("You cannot run an event that is already running.");
             }
+            if (event instanceof PlayerEvent playerEvent && playerEvent.getDbmPlayer() instanceof Survivor s && !s.getHealth().getState().isInGame() && !ALLOWED_PLAYER_NOT_IN_GAME_EVENTS.contains(event.getClass())) {
+                throw new SurvivorNotInTrialException();
+            }
+            runningEvents.add(event);
+            for (EventListener listener : eventListeners) {
+                if (listener.getEvent().isAssignableFrom(event.getClass()) &&
+                        (!(event instanceof Cancellable c) || (!c.isCancelled() || listener.getAnnotation().ignoreCancelled()))) {
+                    getComponentsOfType(listener.getClazz()).forEach(core -> listener.execute(core, event));
+                }
+            }
+            runningEvents.remove(event);
+        } catch (SurvivorNotInTrialException e) {
+            logger.log(Level.WARNING, "Event " + event.getClass().getName() + " is about a Survivor who is not in the Trial anymore, skipping running the event.", e);
         }
-        runningEvents.remove(event);
     }
 
     @SuppressWarnings("unchecked")
@@ -166,6 +184,7 @@ public abstract class GameImpl implements Game {
                 .forEach(components::add));
 
         items.stream()
+                .filter(item -> item.getHolder().isPresent() && item.getHolder().get().isItemInHands() && item.isUsable())
                 .map(Item::getCore)
                 .filter(c -> clazz.isAssignableFrom(c.getClass()))
                 .map(c -> (T) c)
@@ -332,13 +351,10 @@ public abstract class GameImpl implements Game {
 
     protected void toggleableTick() {
         List<Pair<Integer, Runnable>> list = new ArrayList<>();
-        var tickingToggleables = toggleableList.stream()
+        new ArrayList<>(toggleableList).stream()
                 .filter(Toggleable::isOn)
                 .map(t -> (ToggleableImpl) t)
                 .filter(ToggleableImpl::tick)
-                .toList();
-
-        tickingToggleables.stream()
                 .map(t -> t.getRunnableList(ToggleableEventTypeEnum.TICK))
                 .forEach(list::addAll);
 
@@ -446,11 +462,12 @@ public abstract class GameImpl implements Game {
         if (getInProgress() && !EnumSet.of(HealthStateEnum.DEAD, HealthStateEnum.ESCAPED).contains(survivorImpl.getHealth().getState())) {
             survivorsQuit++;
             for (SurvivorImpl other : survivorImplSet) {
-                other.addPoints(PointCategoryEnum.SURVIVAL, 600, LanguageManager.getString(LanguageTextEnum.POINTS_ABANDONED), true);
+                other.addPoints(PointCategoryEnum.SURVIVAL, 600, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_ABANDONED), true);
             }
             tryEnd(false);
         }
         ((AuraImpl) survivorImpl.getAura()).clear();
+        survivorImpl.cleanUp();
         Cache.removePlayerCache(survivorImpl.getId());
         return r;
     }
@@ -485,18 +502,22 @@ public abstract class GameImpl implements Game {
         return true;
     }
 
-    public void dropPallet(BlockCoordinate pallet, SurvivorImpl survivorImpl) {
+    public void dropPallet(List<BlockCoordinate> pallets, SurvivorImpl survivorImpl) {
         if (killerImpl == null)
             return;
         GetStunDistanceEventImpl event = new GetStunDistanceEventImpl(survivorImpl);
         runEvent(event);
-        if (pallet.distance(killerImpl.getLocation()).doubleValue() <= event.calculateResult()) {
-            survivorImpl.stun(60, new ReasonBuilder().withBlock(pallet).build());
-        } else if (killerImpl.isInTerrorRadius(pallet)) {
-            survivorImpl.addPoints(PointCategoryEnum.BOLDNESS, 200, LanguageManager.getString(LanguageTextEnum.POINTS_PALLETDROP), true);
+        var result = event.calculateResult();
+        var inDistancePallet = pallets.stream()
+                .filter(p -> p.toPosition().distance(killerImpl.getLocation()) <= result)
+                .findFirst();
+        if (inDistancePallet.isPresent()) {
+            survivorImpl.stun(60, new ReasonBuilder().setDbmPlayer(survivorImpl).setBlock(inDistancePallet.get()).build());
+        } else if (pallets.stream().anyMatch(killerImpl::isInTerrorRadius)) {
+            survivorImpl.addPoints(PointCategoryEnum.BOLDNESS, 200, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_PALLETDROP), true);
         }
-        killerImpl.alert(new AlertReasonBuilder().withBlock(pallet).withPalletDrop().withDbmPlayer(survivorImpl).build(), pallet.toPosition());
-        runEvent(new PalletDropEventImpl(survivorImpl));
+        killerImpl.alert(new AlertReasonBuilder().setBlock(pallets.get(0)).setPalletDrop().setDbmPlayer(survivorImpl).build(), pallets.get(0).toPosition());
+        runEvent(new PalletDropEventImpl(survivorImpl, pallets));
     }
 
     public String getArenaName() {
@@ -520,12 +541,50 @@ public abstract class GameImpl implements Game {
                 this.inventoryTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::updatePerkItems, Integer.MAX_VALUE - 1);
                 setArena(createArena());
                 arena.placeBlocks();
+                createHexTotems();
+                injectHelper.injectTotems();
                 finishStartArena();
+                var shuffledSurvivors = new ArrayList<>(survivorImplSet);
+                Collections.shuffle(shuffledSurvivors);
+                for (var s : shuffledSurvivors) {
+                    var e = new GetInitialObsessionEventImpl(s);
+                    runEvent(e);
+                    var percent = ThreadLocalRandom.current().nextDouble();
+                    if (percent <= e.calculateResult()) {
+                        setObsession(s);
+                        break;
+                    }
+                }
+                if (obsession == null && !shuffledSurvivors.isEmpty()) {
+                    setObsession(shuffledSurvivors.get(0));
+                }
                 runEvent(new GameStartedEventImpl(this, startType));
             } else
                 throw new IllegalStateException("StartType unknown: " + startType);
         } catch (InvalidArenaException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public Survivor getObsession() {
+        return obsession;
+    }
+
+    @Override
+    public void setObsession(Survivor survivor) {
+        if (survivor == null)
+            throw new IllegalArgumentException("Survivor cannot be null");
+        if (survivor == obsession)
+            return;
+        Survivor oldObsession = this.obsession;
+        if (oldObsession != null)
+            oldObsession.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_OBSESSION_CHANGED));
+        this.obsession = survivor;
+        this.obsession.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_OBSESSION_BECOME));
+        announce(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_OBSESSION, survivor.getDisplayName()));
+        if (oldObsession != null) {
+            runEvent(new ObsessionChangedEventImpl(survivor, oldObsession));
         }
     }
 
@@ -540,12 +599,12 @@ public abstract class GameImpl implements Game {
         arena = playArena;
         lobbyManager.controlLobbyCountdown();
         if (!arena.isFairWorldObjectGeneration()) {
-            announce(LanguageManager.getString(LanguageTextEnum.ARENAERROR_FAIRWORLDOBJECT));
+            announce(LanguageManager.getInstance().getString(LanguageTextEnum.ARENAERROR_FAIRWORLDOBJECT));
         }
         instantiateStatusEffects();
         instantiateGameComponents();
-        injectHelper.injectObjects();
         setupListeners();
+        injectHelper.injectObjects();
         runEvent(new WorldInitEventImpl(this));
         inventoryTimer.on();
         var survSpawns = new ArrayList<>(arena.getSurvivorSpawnpointList());
@@ -611,6 +670,33 @@ public abstract class GameImpl implements Game {
         }
     }
 
+    private void createHexTotems() {
+        if (killerImpl != null) {
+            for (var p : killerImpl.getPerks()) {
+                if (p.getConfig().getHexTotemAmount() > 0) {
+                    var totems = new ArrayList<>(arena.getWorldObjectsOfType(Totem.class).stream()
+                            .filter(t -> !t.getCore().isHex() && !t.getCore().isBoon() && !t.getCore().isCleansed())
+                            .toList());
+                    if (totems.size() < p.getConfig().getHexTotemAmount()) {
+                        logger.log(Level.WARNING, "Perk '{0}' is asking for more Totems than how many is available.", p.getCore().getClass().getSimpleName());
+                        continue;
+                    }
+
+                    Collections.shuffle(totems);
+
+                    var selectedTotems = new ArrayList<WorldObject<Totem>>();
+                    for (int i = 0; i < p.getConfig().getHexTotemAmount(); i++) {
+                        selectedTotems.add(totems.removeFirst());
+                    }
+
+                    selectedTotems.forEach(
+                            t -> t.getCore().setPerks(List.of(p))
+                    );
+                }
+            }
+        }
+    }
+
     @SuppressWarnings("unchecked")
     private <T> Class<T> getClassForName(String className, Class<T> type) throws ClassNotFoundException {
         Class<?> rawClass = Class.forName(className);
@@ -641,7 +727,6 @@ public abstract class GameImpl implements Game {
 
     private void end() {
         if (inProgress) {
-            // TODO
             cleanUp();
             inProgress = false;
             toggleableList.stream().filter(Toggleable::isOn).forEach(Toggleable::off);
@@ -771,13 +856,13 @@ public abstract class GameImpl implements Game {
 
         void off() {
             if (lobbyTimer.isOn() && !getInProgress())
-                announce(LanguageManager.getString(LanguageTextEnum.PLAYERS_COUNTDOWN_STOPPED));
+                announce(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_COUNTDOWN_STOPPED));
             lobbyTimer.off();
             reset();
         }
 
         private void announceTime() {
-            announce(LanguageManager.getString(LanguageTextEnum.PLAYERS_COUNTDOWN_LEFT, remaining));
+            announce(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_COUNTDOWN_LEFT, remaining));
         }
 
         void reset() {
@@ -821,6 +906,14 @@ public abstract class GameImpl implements Game {
             ComponentInjector.injectComponent(item.getCore(), item, InjectableTypeEnum.ITEM);
         }
 
+        void injectTotems() {
+            getKillerImpl().ifPresent(k -> {
+                for (var p : k.getPerks()) {
+                    injectTotems(p);
+                }
+            });
+        }
+
         private void injectGameComponents() {
             for (var gc : gameComponents) {
                 ComponentInjector.injectComponent(gc.getCore(), DeadByMoonlightApi.getApiInstance().getOwnerOf(gc.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
@@ -849,11 +942,33 @@ public abstract class GameImpl implements Game {
             });
         }
 
-        private void injectPerk(DbmPlayer player, Perk<?> p) {
-            ComponentInjector.injectComponent(p.getCore(), DeadByMoonlightApi.getApiInstance().getOwnerOf(p.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
-            ComponentInjector.injectComponent(p.getCore(), GameImpl.this, InjectableTypeEnum.GAME);
-            ComponentInjector.injectComponent(p.getCore(), player, InjectableTypeEnum.DBM_PLAYER);
+        private void injectPerk(DbmPlayer player, Perk<? extends PerkCore> p) {
+            injectPlayerOwned(p.getCore(), player);
             ComponentInjector.injectComponent(p.getCore(), p, InjectableTypeEnum.PERK);
+        }
+
+        private void injectTotems(Perk<? extends PerkCore> p) {
+            // TODO
+            var fields = ((AbstractApiInstance)DeadByMoonlightApi.getApiInstance()).getTotemFields(p.getCore().getClass());
+            if (fields.isEmpty())
+                return;
+
+            if (p.getConfig().getHexTotemAmount() != fields.size()) {
+                logger.log(Level.SEVERE, "Perk '{0}' inject Totem amount and config totemAmount is not the same.", p.getCore().getClass().getSimpleName());
+                return;
+            }
+
+            var totems = arena.getWorldObjectsOfType(Totem.class).stream()
+                    .filter(t -> t.getCore().getPerks().contains(p))
+                    .toList();
+
+            if (totems.size() < fields.size())
+                logger.log(Level.WARNING, "Perk '{0}' requested more Totems than how many was available ({1}).", new Object[]{p.getCore().getClass().getSimpleName(), totems.size()});
+
+            totems.forEach(t -> {
+                var f = fields.removeFirst();
+                ComponentInjector.injectComponent(p.getCore(), t.getCore(), f);
+            });
         }
 
         private void injectStatusEffects() {
@@ -870,10 +985,17 @@ public abstract class GameImpl implements Game {
         }
 
         private void injectStatusEffect(DbmPlayer player, StatusEffect<?> s) {
-            ComponentInjector.injectComponent(s.getCore(), DeadByMoonlightApi.getApiInstance().getOwnerOf(s.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
-            ComponentInjector.injectComponent(s.getCore(), GameImpl.this, InjectableTypeEnum.GAME);
-            ComponentInjector.injectComponent(s.getCore(), player, InjectableTypeEnum.DBM_PLAYER);
+            injectPlayerOwned(s.getCore(), player);
             ComponentInjector.injectComponent(s.getCore(), s, InjectableTypeEnum.STATUS_EFFECT);
+        }
+
+        private void injectPlayerOwned(ComponentCore core, DbmPlayer player) {
+            ComponentInjector.injectComponent(core, DeadByMoonlightApi.getApiInstance().getOwnerOf(core.getClass()).map(ComponentOwner::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
+            ComponentInjector.injectComponent(core, GameImpl.this, InjectableTypeEnum.GAME);
+            if (player instanceof Survivor s)
+                ComponentInjector.injectComponent(core, s, InjectableTypeEnum.SURVIVOR);
+            else if (player instanceof Killer k)
+                ComponentInjector.injectComponent(core, k, InjectableTypeEnum.KILLER);
         }
     }
 

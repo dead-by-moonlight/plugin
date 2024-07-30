@@ -2,7 +2,7 @@ name: DeadByMoonlight
 main: dev.gyongyosi.dbm.plugin.DbmPlugin
 version: 2.0.0-SNAPSHOT
 author: Kikikan
-api-version: 1.19
+api-version: 1.20
 load: POSTWORLD
 depend: [ ProtocolLib ]
 commands:

@@ -38,12 +38,12 @@ public class CommandList implements Executable {
     public void execute(CommandSender sender) {
         Player player = (Player) sender;
         if (!PermissionManager.hasPlayerPermissions(player)) {
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
             return;
         }
 
         if (object.equalsIgnoreCase("arenas")) {
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_ARENAS));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_ARENAS));
             for (SpigotGame g : plugin.getGameList()) {
                 TextComponent component = new TextComponent(g.getArenaName());
                 component.setUnderlined(true);
@@ -57,13 +57,13 @@ public class CommandList implements Executable {
                 else
                     component.setColor(net.md_5.bungee.api.ChatColor.GREEN);
                 Text[] components = new Text[2];
-                components[0] = new Text(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_PLAYERS) + " " + game.getPlayerCount() + "/" + g.getMaxPlayerAmount() + "\n");
+                components[0] = new Text(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_PLAYERS) + " " + game.getPlayerCount() + "/" + g.getMaxPlayerAmount() + "\n");
                 if (game.getInProgress())
-                    components[1] = new Text(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_PROGRESS));
+                    components[1] = new Text(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_PROGRESS));
                 else if (game.isFull())
-                    components[1] = new Text(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_FULL));
+                    components[1] = new Text(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_FULL));
                 else
-                    components[1] = new Text(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_JOIN));
+                    components[1] = new Text(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_JOIN));
                 component.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, components));
                 component.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/dbm join " + g.getArenaName()));
                 player.spigot().sendMessage(component);
@@ -72,7 +72,7 @@ public class CommandList implements Executable {
                 TextComponent component = new TextComponent(c.getArenaName());
                 component.setUnderlined(true);
                 component.setColor(net.md_5.bungee.api.ChatColor.YELLOW);
-                Text eventMessage = new Text(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_EDITING));
+                Text eventMessage = new Text(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_ARENA_EDITING));
                 component.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, eventMessage));
                 player.spigot().sendMessage(component);
             }
@@ -87,32 +87,32 @@ public class CommandList implements Executable {
                 player.spigot().sendMessage(component);
             }
         } else if (object.equalsIgnoreCase("perks")) {
-            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_PERKS_SURVIVOR));
+            sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_PERKS_SURVIVOR));
             sendPerks(player, true);
-            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_PERKS_KILLER));
+            sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_PERKS_KILLER));
             sendPerks(player, false);
         } else if (object.equalsIgnoreCase("items")) {
-            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_ITEMS));
+            sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_ITEMS));
             var configs = new ArrayList<ComponentConfig>(DeadByMoonlightApi.getApiInstance().getConfigsOfType(ItemConfig.class));
             Collections.sort(configs);
             configs.forEach(c -> player.spigot().sendMessage(ConvertUtil.toTextComponent(c)));
         } else if (object.equalsIgnoreCase("gamecomponents")) {
-            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_GAMECOMPONENTS));
+            sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_GAMECOMPONENTS));
             var configs = new ArrayList<ComponentConfig>(DeadByMoonlightApi.getApiInstance().getConfigsOfType(GameComponentConfig.class));
             Collections.sort(configs);
             configs.forEach(c -> player.spigot().sendMessage(ConvertUtil.toTextComponent(c)));
         } else if (object.equalsIgnoreCase("worldobjects")) {
-            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_WORLDOBJECTS));
+            sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_WORLDOBJECTS));
             var configs = new ArrayList<ComponentConfig>(DeadByMoonlightApi.getApiInstance().getConfigsOfType(WorldObjectConfig.class));
             Collections.sort(configs);
             configs.forEach(c -> player.spigot().sendMessage(ConvertUtil.toTextComponent(c)));
         } else if (object.equalsIgnoreCase("statuseffects")) {
-            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_STATUSEFFECTS));
+            sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_STATUSEFFECTS));
             var configs = new ArrayList<ComponentConfig>(DeadByMoonlightApi.getApiInstance().getConfigsOfType(StatusEffectConfig.class));
             Collections.sort(configs);
             configs.forEach(c -> player.spigot().sendMessage(ConvertUtil.toTextComponent(c)));
         } else {
-            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LIST_PARAMETER, object));
+            sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_PARAMETER, object));
         }
     }
 

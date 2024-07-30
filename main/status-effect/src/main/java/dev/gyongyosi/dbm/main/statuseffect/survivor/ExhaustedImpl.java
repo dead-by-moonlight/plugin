@@ -7,14 +7,14 @@ import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
 import dev.gyongyosi.dbm.api.game.statuseffect.survivor.Exhausted;
 import dev.gyongyosi.dbm.api.reflect.Inject;
-import dev.gyongyosi.dbm.api.reflect.InjectableTypeEnum;
 
+@SuppressWarnings("unused")
 public class ExhaustedImpl implements Exhausted {
 
-    @Inject(InjectableTypeEnum.DBM_PLAYER)
+    @Inject
     private Survivor survivor;
 
-    @Inject(InjectableTypeEnum.STATUS_EFFECT)
+    @Inject
     private StatusEffect<Exhausted> effect;
 
     @Override

@@ -1,5 +1,6 @@
 package dev.gyongyosi.dbm.plugin.util;
 
+import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
@@ -7,6 +8,9 @@ import dev.gyongyosi.dbm.plugin.exception.PlayerNotFoundException;
 import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Objects;
@@ -27,9 +31,23 @@ public class PlayerUtil {
         for (int i = 3 + dbmPlayer.getPerks().size(); i < 7; i++) {
             ItemStack emptySlot = new ItemStack(Material.BOOK);
             var im = Objects.requireNonNull(emptySlot.getItemMeta());
-            im.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_EMPTYSLOT));
+            im.setDisplayName(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_EMPTYSLOT));
             emptySlot.setItemMeta(im);
             player.getInventory().setItem(i, emptySlot);
+        }
+    }
+
+    public static void setBoost(DbmPlayer player, double boost) {
+        Player p = Objects.requireNonNull(Bukkit.getPlayer(player.getId()));
+        if (boost == 0) {
+            p.getInventory().setBoots(null);
+        } else {
+            var leatherBoots = new ItemStack(Material.LEATHER_BOOTS);
+            var itemMeta = Bukkit.getItemFactory().getItemMeta(Material.LEATHER_BOOTS);
+            var modifier = new AttributeModifier("speed", boost, AttributeModifier.Operation.MULTIPLY_SCALAR_1);
+            itemMeta.addAttributeModifier(Attribute.GENERIC_MOVEMENT_SPEED, modifier);
+            leatherBoots.setItemMeta(itemMeta);
+            p.getInventory().setBoots(leatherBoots);
         }
     }
 }

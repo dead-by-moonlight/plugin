@@ -5,10 +5,10 @@ import dev.gyongyosi.dbm.api.config.ComponentOwner;
 import dev.gyongyosi.dbm.api.game.gamecomponent.GameComponentCore;
 import dev.gyongyosi.dbm.api.game.item.ItemCore;
 import dev.gyongyosi.dbm.api.game.item.RarityEnum;
-import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
-import dev.gyongyosi.dbm.main.ApiInstanceImpl;
 import dev.gyongyosi.dbm.main.EventListenerManager;
+import dev.gyongyosi.dbm.main.SingleThreadApiInstance;
+import dev.gyongyosi.dbm.main.language.LanguageManagerImpl;
 import dev.gyongyosi.dbm.main.test.gamecomponent.TestGameComponentCore;
 import dev.gyongyosi.dbm.main.test.item.TestItemCoreOne;
 
@@ -30,8 +30,8 @@ public class TestAPI {
 
     public static void registerTestComponents() {
         if (initialized) return;
-        LanguageManager.setPrimary(Locale.ENGLISH);
-        LanguageManager.setSecondary(Locale.ENGLISH);
+        LanguageManagerImpl.setPrimary(Locale.ENGLISH);
+        LanguageManagerImpl.setSecondary(Locale.ENGLISH);
         initialized = true;
         var items = new NestedLinkedHashMap();
         for (var itemClass : ITEM_CORES) {
@@ -49,11 +49,11 @@ public class TestAPI {
         try {
             var f = DeadByMoonlightApi.class.getDeclaredField("apiInstance");
             f.setAccessible(true);
-            f.set(null, new ApiInstanceImpl());
+            f.set(null, new SingleThreadApiInstance(null));
         } catch (NoSuchFieldException | IllegalAccessException e) {
             throw new RuntimeException(e);
         }
         DeadByMoonlightApi.getApiInstance().registerComponentOwner(new ComponentOwner(LOGGER, null, null, items, gameComponents, null, null));
-        EventListenerManager.initializeEventListeners(LOGGER);
+        EventListenerManager.initializeEventListeners(LOGGER, (SingleThreadApiInstance)DeadByMoonlightApi.getApiInstance());
     }
 }

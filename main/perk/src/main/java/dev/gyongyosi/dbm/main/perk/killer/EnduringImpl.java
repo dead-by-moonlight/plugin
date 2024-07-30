@@ -11,25 +11,28 @@ import dev.gyongyosi.dbm.api.game.perk.killer.Enduring;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Killer;
 import dev.gyongyosi.dbm.api.reflect.Inject;
-import dev.gyongyosi.dbm.api.reflect.InjectableTypeEnum;
 
+@SuppressWarnings("unused")
 public class EnduringImpl implements Enduring {
 
-    @Inject(InjectableTypeEnum.DBM_PLAYER)
+    @Inject
     private Killer killer;
 
-    @Inject(InjectableTypeEnum.PERK)
+    @Inject
     private Perk<Enduring> perk;
+
+    private double percentage = 0;
 
     @EventHandler
     public void onStart(GameStartedEvent e) {
         perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
     }
 
     @EventHandler
     public void onStunEvent(GetStunDurationEvent e) {
         if (killer.getCarrying().isEmpty())
-            e.addOperation(MathOperationEnum.DIVIDE, 2);
+            e.addOperation(MathOperationEnum.MULTIPLY, 1 - percentage);
     }
 
     @EventHandler

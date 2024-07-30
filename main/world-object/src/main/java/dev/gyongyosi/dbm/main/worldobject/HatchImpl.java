@@ -12,7 +12,6 @@ import dev.gyongyosi.dbm.api.game.player.Killer;
 import dev.gyongyosi.dbm.api.game.worldobject.Hatch;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.reflect.Inject;
-import dev.gyongyosi.dbm.api.reflect.InjectableTypeEnum;
 import dev.gyongyosi.dbm.main.event.world.HatchEventImpl;
 
 import java.util.ArrayList;
@@ -23,10 +22,10 @@ public abstract class HatchImpl implements Hatch {
     private boolean shown = false;
     protected final List<String> materials = new ArrayList<>();
 
-    @Inject(InjectableTypeEnum.WORLD_OBJECT)
+    @Inject
     protected WorldObject<Hatch> worldObject;
 
-    @Inject(InjectableTypeEnum.GAME)
+    @Inject
     protected Game game;
 
     @Override
@@ -55,6 +54,7 @@ public abstract class HatchImpl implements Hatch {
     }
 
     @EventHandler
+    @SuppressWarnings("unused")
     public void canInteract(CanInteractWithWorldObjectEvent e) {
         if (e.getWorldObject().equals(worldObject)
                 && (!isOpen() || !(e.getDbmPlayer() instanceof Killer)))
@@ -62,6 +62,7 @@ public abstract class HatchImpl implements Hatch {
     }
 
     @EventHandler
+    @SuppressWarnings("unused")
     public void onStart(GameStartedEvent e) {
         materials.add(game.getArena().getMaterial(worldObject.getBlockCoordinate().addY(-1)));
         materials.add(game.getArena().getMaterial(worldObject.getBlockCoordinate().addY(-2)));
@@ -70,10 +71,11 @@ public abstract class HatchImpl implements Hatch {
     }
 
     @EventHandler
+    @SuppressWarnings("unused")
     public void onStateChange(HealthStateChangedEvent e) {
         if (!e.getTo().isInGame()) {
             var inGame = e.getDbmPlayer().getGame().getSurvivorsWithState(HealthStateEnum.HEALTHY, HealthStateEnum.INJURED,
-                    HealthStateEnum.DYING, HealthStateEnum.ON_KILLER, HealthStateEnum.ON_HOOK);
+                    HealthStateEnum.DEEP_WOUND, HealthStateEnum.DYING, HealthStateEnum.ON_KILLER, HealthStateEnum.ON_HOOK);
             if (inGame.size() == 1) {
                 if (!shown) {
                     show();

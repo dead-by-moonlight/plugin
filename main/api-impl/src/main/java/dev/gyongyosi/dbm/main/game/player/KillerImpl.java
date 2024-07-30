@@ -83,11 +83,11 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
                 }
             }
         }
-        addPoints(PointCategoryEnum.BRUTALITY, 300, LanguageManager.getString(LanguageTextEnum.POINTS_HIT), true);
+        addPoints(PointCategoryEnum.BRUTALITY, 300, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_HIT), true);
         // Protected Survivors check
         Set<Survivor> protectedSurvs = new LinkedHashSet<>();
         for (var s : getGame().getSurvivors().stream().filter(s -> s.getHealth().getState().isInGame()).toList()) {
-            if ((!s.equals(survivor) && s.getLocation().distance(getLocation()) <= 10 && s.getHealth().getState() == HealthStateEnum.INJURED) || getCarrying().isPresent()) {
+            if ((!s.equals(survivor) && s.getLocation().distance(getLocation()) <= 10 && (s.getHealth().getState() == HealthStateEnum.INJURED || s.getHealth().getState() == HealthStateEnum.DEEP_WOUND)) || getCarrying().isPresent()) {
                 protectedSurvs.add(s);
                 break;
             }
@@ -96,7 +96,7 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
             ProtectionHitEventImpl event3 = new ProtectionHitEventImpl(survivor, protectedSurvs);
             getGame().runEvent(event3);
             if (!event3.isCancelled())
-                survivor.addPoints(PointCategoryEnum.ALTRUISM, 200, LanguageManager.getString(LanguageTextEnum.POINTS_PROTECTION), true);
+                survivor.addPoints(PointCategoryEnum.ALTRUISM, 200, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_PROTECTION), true);
         }
         KillerHitEventImpl event3 = new KillerHitEventImpl(this, survivor);
         getGame().runEvent(event3);
@@ -157,23 +157,23 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
                 setSurvivorOnKiller(s);
                 carryingSurvivorImpl = s;
                 ((HealthImpl) s.getHealth()).setOnKiller();
-                var reason = new AuraReasonBuilder().withDbmPlayer(this).withVisibility(true).build();
+                var reason = new AuraReasonBuilder().setDbmPlayer(this).setVisibility(true).build();
                 for (Hook h : getGame().getArena().getHookList()) {
                     if (h.isFree()) {
                         var id = h.getAura().setVisibility(reason);
                         id.ifPresent(uuid -> hookAuras.put(h, uuid));
                     }
                 }
-                sendMessage(LanguageManager.getString(LanguageTextEnum.KILLER_TIP_PICKED));
+                sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.KILLER_TIP_PICKED));
 
             } catch (ImplementationException e) {
                 logger.log(Level.WARNING, "There was an error while trying to pick up a Survivor.", e);
                 sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
             }
         } else if (getCarrying().isPresent()) {
-            sendMessage(LanguageManager.getString(LanguageTextEnum.KILLER_ALREADYCARRYING));
+            sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.KILLER_ALREADYCARRYING));
         } else if (isAttackCooldown()) {
-            sendMessage(LanguageManager.getString(LanguageTextEnum.KILLER_ATTACK_COOLDOWN));
+            sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.KILLER_ATTACK_COOLDOWN));
         }
     }
 
@@ -182,17 +182,19 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
             throw new IllegalStateException("You cannot hook Survivors if you are not carrying one.");
         if (h == null)
             throw new IllegalStateException("Hook cannot be null.");
+        var carrying = carryingSurvivorImpl;
+        removeCarryingSurvivor();
         try {
             dropSurvivor();
         } catch (ImplementationException e) {
             logger.log(Level.WARNING, "There was an error while trying to drop Survivor from the Killer.", e);
             sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
         }
-        addPoints(PointCategoryEnum.SACRIFICE, 500, LanguageManager.getString(LanguageTextEnum.POINTS_HOOKED), true);
+        addPoints(PointCategoryEnum.SACRIFICE, 500, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_HOOKED), true);
         if (getGame().isEndgame())
-            addPoints(PointCategoryEnum.SACRIFICE, 250, LanguageManager.getString(LanguageTextEnum.POINTS_LATEHOOK), true);
-        getGame().runEvent(new KillerHangEventImpl(this, carryingSurvivorImpl, h));
-        carryingSurvivorImpl.getHealth().setOnHook(h);
+            addPoints(PointCategoryEnum.SACRIFICE, 250, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_LATEHOOK), true);
+        getGame().runEvent(new KillerHangEventImpl(this, carrying, h));
+        carrying.getHealth().setOnHook(h);
         if (getGame().getInProgress()) {
             clearHookAuras();
         }

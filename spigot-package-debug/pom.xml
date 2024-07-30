@@ -11,8 +11,8 @@
     <packaging>pom</packaging>
 
     <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <dir.debug>${project.build.directory}</dir.debug>
     </properties>
@@ -58,9 +58,18 @@
                                         </excludes>
                                     </filter>
                                 </filters>
+                                <transformers>
+                                    <!-- This transformer adds the version information to the MANIFEST.MF -->
+                                    <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                        <manifestEntries>
+                                            <Api-Version>${api.version}</Api-Version>
+                                        </manifestEntries>
+                                    </transformer>
+                                </transformers>
                                 <artifactSet>
                                     <includes>
                                         <include>dev.gyongyosi.dbm:api</include>
+                                        <include>dev.gyongyosi.dbm:event</include>
                                         <include>dev.gyongyosi.dbm:api-impl</include>
                                         <include>dev.gyongyosi.dbm:item</include>
                                         <include>dev.gyongyosi.dbm:world-object</include>

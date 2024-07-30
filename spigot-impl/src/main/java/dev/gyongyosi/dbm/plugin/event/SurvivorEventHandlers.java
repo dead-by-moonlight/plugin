@@ -41,6 +41,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.event.entity.EntityToggleSwimEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -49,7 +50,6 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
-import org.spigotmc.event.entity.EntityDismountEvent;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -85,7 +85,10 @@ public final class SurvivorEventHandlers implements Listener {
             e.setCancelled(true);
         // TODO: test without isOnGround
 
-        if (p.isSprinting() && p.isOnGround() && game.getInProgress() && (survivor.getHealth().getState() == HealthStateEnum.HEALTHY || survivor.getHealth().getState() == HealthStateEnum.INJURED)) {
+        if (p.isSprinting() && p.isOnGround() && game.getInProgress()
+                && (survivor.getHealth().getState() == HealthStateEnum.HEALTHY ||
+                survivor.getHealth().getState() == HealthStateEnum.INJURED ||
+                survivor.getHealth().getState() == HealthStateEnum.DEEP_WOUND)) {
             new ScratchMark(game, l, survivor.getScratchMarkDuration()).on();
         }
 
@@ -95,11 +98,10 @@ public final class SurvivorEventHandlers implements Listener {
                 if (gate.getIsOpen()) {
                     var bottomLeft = gate.getBottomLeft();
                     var topRight = gate.getTopRight();
-                    if (plugin.isInRow(ConvertUtil.toPosition(e.getTo()), bottomLeft, topRight)) {
-                        if (survivor.getHealth().getState() != HealthStateEnum.ESCAPED && survivor.getHealth().getState() != HealthStateEnum.DEAD) {
-                            survivor.escape(EscapeReasonEnum.EXIT_GATE);
-                            return;
-                        }
+                    if (plugin.isInRow(ConvertUtil.toPosition(e.getTo()), bottomLeft, topRight) &&
+                            survivor.getHealth().getState() != HealthStateEnum.ESCAPED && survivor.getHealth().getState() != HealthStateEnum.DEAD) {
+                        survivor.escape(EscapeReasonEnum.EXIT_GATE);
+                        return;
                     }
                 }
             }
@@ -108,17 +110,14 @@ public final class SurvivorEventHandlers implements Listener {
         var hatchList = game.getArena().getWorldObjectsOfType(Hatch.class);
         // HATCH
         WorldObject<Hatch> hatch = !hatchList.isEmpty() ? game.getArena().getWorldObjectsOfType(Hatch.class).get(0) : null;
-        if (hatch != null) {
-            if (hatch.getCore().isOpen()) {
-                Location below = ConvertUtil.toLocation(hatch.getBlockCoordinate()).clone();
-                below.add(0, -2, 0);
-                if (Objects.requireNonNull(e.getTo()).getBlock().getLocation().distance(below) <= 0.05) {
-                    if (survivor.getHealth().getState() != HealthStateEnum.ESCAPED && survivor.getHealth().getState() != HealthStateEnum.DEAD) {
-                        game.runEvent(new SurvivorEscapedEventImpl(survivor, EscapeReasonEnum.HATCH));
-                        survivor.addPoints(PointCategoryEnum.OBJECTIVES, 2500, LanguageManager.getString(LanguageTextEnum.POINTS_HATCHESCAPE), true);
-                        survivor.escape(EscapeReasonEnum.HATCH);
-                    }
-                }
+        if (hatch != null && hatch.getCore().isOpen()) {
+            Location below = ConvertUtil.toLocation(hatch.getBlockCoordinate()).clone();
+            below.add(0, -2, 0);
+            if (Objects.requireNonNull(e.getTo()).getBlock().getLocation().distance(below) <= 0.05 &&
+                survivor.getHealth().getState() != HealthStateEnum.ESCAPED && survivor.getHealth().getState() != HealthStateEnum.DEAD) {
+                game.runEvent(new SurvivorEscapedEventImpl(survivor, EscapeReasonEnum.HATCH));
+                survivor.addPoints(PointCategoryEnum.OBJECTIVES, 2500, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_HATCHESCAPE), true);
+                survivor.escape(EscapeReasonEnum.HATCH);
             }
         }
 
@@ -152,16 +151,14 @@ public final class SurvivorEventHandlers implements Listener {
             if (optionalGame.isEmpty())
                 return;
             SpigotGame g2 = optionalGame.get();
-            if (g.equals(g2)) {
-                if (g.getInProgress()) {
-                    Optional<SpigotSurvivor> optionalSurvivor1 = g.getSpigotSurvivors().stream().filter(s -> s.getId().equals(p.getUniqueId())).findFirst();
-                    Optional<SpigotSurvivor> optionalSurvivor2 = g.getSpigotSurvivors().stream().filter(s -> s.getId().equals(p2.getUniqueId())).findFirst();
-                    if (optionalSurvivor1.isPresent() && optionalSurvivor2.isPresent()) {
-                        SurvivorImpl s = optionalSurvivor1.get();
-                        SurvivorImpl s2 = optionalSurvivor2.get();
-                        if (s.getHealth().getState().isInGame() && s2.getHealth().getState().isInGame())
-                            s.startHeal(s2);
-                    }
+            if (g.equals(g2) && g.getInProgress()) {
+                Optional<SpigotSurvivor> optionalSurvivor1 = g.getSpigotSurvivors().stream().filter(s -> s.getId().equals(p.getUniqueId())).findFirst();
+                Optional<SpigotSurvivor> optionalSurvivor2 = g.getSpigotSurvivors().stream().filter(s -> s.getId().equals(p2.getUniqueId())).findFirst();
+                if (optionalSurvivor1.isPresent() && optionalSurvivor2.isPresent()) {
+                    SurvivorImpl s = optionalSurvivor1.get();
+                    SurvivorImpl s2 = optionalSurvivor2.get();
+                    if (s.getHealth().getState().isInGame() && s2.getHealth().getState().isInGame())
+                        s.startHeal(s2);
                 }
             }
         }
@@ -182,21 +179,26 @@ public final class SurvivorEventHandlers implements Listener {
             e.setCancelled(true);
             return;
         }
+        if (!survivorImpl.getGame().getInProgress()) {
+            e.setCancelled(true);
+            return;
+        }
         if (!isValidHit(damager, damagee)) {
             e.setCancelled(true);
             killerImpl.missedAttack();
             return;
         }
         if (killerImpl.isAttackCooldown()) {
-            damager.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.KILLER_HITCOOLDOWN));
+            damager.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.KILLER_HITCOOLDOWN));
             e.setCancelled(true);
             return;
         }
-        if (survivorImpl.getHealth().getState() != HealthStateEnum.HEALTHY && survivorImpl.getHealth().getState() != HealthStateEnum.INJURED) {
+        if (survivorImpl.getHealth().getState() != HealthStateEnum.HEALTHY && survivorImpl.getHealth().getState() != HealthStateEnum.INJURED
+                && survivorImpl.getHealth().getState() != HealthStateEnum.DEEP_WOUND) {
             if (survivorImpl.getHealth().getState() == HealthStateEnum.DYING)
-                damager.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.KILLER_TIP_DOWNED));
+                damager.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.KILLER_TIP_DOWNED));
             if (survivorImpl.getHealth().getState() == HealthStateEnum.ON_HOOK)
-                damager.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.KILLER_TIP_HOOKED));
+                damager.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.KILLER_TIP_HOOKED));
             e.setCancelled(true);
             return;
         }
@@ -215,7 +217,7 @@ public final class SurvivorEventHandlers implements Listener {
             FallSlowEventImpl event = new FallSlowEventImpl(survivorImpl);
             survivorImpl.getGame().runEvent(event);
             if (event.getAmplifier() > -1 && event.getDuration() > 0 && !event.isCancelled()) {
-                Bukkit.getPlayer(survivorImpl.getId()).addPotionEffect(new PotionEffect(PotionEffectType.SLOW, event.getDuration(), event.getAmplifier()));
+                Bukkit.getPlayer(survivorImpl.getId()).addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, event.getDuration(), event.getAmplifier()));
             }
         }
     }
@@ -242,9 +244,8 @@ public final class SurvivorEventHandlers implements Listener {
             Optional<DbmPlayerImpl> o = Cache.getPlayer(player.getUniqueId());
             if (o.isEmpty())
                 return;
-            if (o.get() instanceof SurvivorImpl survivorImpl) {
-                if (survivorImpl.getHealth().getState() == HealthStateEnum.DYING)
-                    e.setCancelled(true);
+            if (o.get() instanceof SurvivorImpl survivorImpl && survivorImpl.getHealth().getState() == HealthStateEnum.DYING) {
+                e.setCancelled(true);
             }
         }
     }
@@ -271,7 +272,7 @@ public final class SurvivorEventHandlers implements Listener {
         if (sLoc.distance(kLoc) < 1)
             return true;
         else if (sLoc.distance(kLoc) > 2.7) {
-            killer.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_FARAWAY));
+            killer.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_FARAWAY));
             return false;
         }
         for (int i = 1; i < 3; i++) {
@@ -281,12 +282,12 @@ public final class SurvivorEventHandlers implements Listener {
             while (v2.length() < originalV.length()) {
                 Vector v3 = kLoc.clone().add(0, i, 0).toVector().add(v2);
                 Block b = v3.toLocation(killer.getWorld()).getBlock();
-                if (b.getType().isSolid() && ((!(b.getBlockData() instanceof Slab)) || ((Slab) b.getBlockData()).getType() != Slab.Type.BOTTOM) &&
-                        (!(b.getBlockData() instanceof Fence) || isFenceBad((Fence) b.getBlockData(), kLoc.getYaw())) &&
-                        (!(b.getBlockData() instanceof Bisected)) && (!(b.getBlockData() instanceof Gate) || !((Gate) b.getBlockData()).isOpen()) &&
+                if (b.getType().isSolid() && ((!(b.getBlockData() instanceof Slab slab)) || slab.getType() != Slab.Type.BOTTOM) &&
+                        (!(b.getBlockData() instanceof Fence fence) || isFenceBad(fence, kLoc.getYaw())) &&
+                        (!(b.getBlockData() instanceof Bisected)) && (!(b.getBlockData() instanceof Gate gate) || !gate.isOpen()) &&
                         (!(b.getBlockData() instanceof Powerable) || b.getType().isOccluding()) && (!(b.getBlockData() instanceof AnaloguePowerable))
                 ) {
-                    killer.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.KILLER_BLOCKED));
+                    killer.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.KILLER_BLOCKED));
                     return false;
                 }
                 v2 = v2.multiply(1.1);
@@ -336,13 +337,13 @@ public final class SurvivorEventHandlers implements Listener {
                 if (killer.isPresent()) {
                     var killerPlayer = Bukkit.getPlayer(killer.get().getId());
                     if (killerPlayer != null) {
-                        killerPlayer.spawnParticle(Particle.REDSTONE, location, 1, o);
+                        killerPlayer.spawnParticle(Particle.DUST, location, 1, o);
                     }
                 }
                 for (var s : game.getSurvivorsWithState(HealthStateEnum.ESCAPED, HealthStateEnum.DEAD)) {
                     var spectator = Bukkit.getPlayer(s.getId());
                     if (spectator != null) {
-                        spectator.spawnParticle(Particle.REDSTONE, location, 1, o);
+                        spectator.spawnParticle(Particle.DUST, location, 1, o);
                     }
                 }
                 current += 10;

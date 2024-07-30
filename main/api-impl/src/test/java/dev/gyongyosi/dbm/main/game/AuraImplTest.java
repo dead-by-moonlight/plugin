@@ -29,11 +29,11 @@ class AuraImplTest {
         Assertions.assertFalse(((AuraImpl) survivorImpl1.getAura()).isSeenBy(survivorImpl2));
         Assertions.assertFalse(((AuraImpl) survivorImpl2.getAura()).isSeenBy(survivorImpl1));
 
-        survivorImpl1.getAura().setVisibility(new AuraReasonBuilder().withVisibility(true).withDbmPlayer(survivorImpl2).build());
+        survivorImpl1.getAura().setVisibility(new AuraReasonBuilder().setVisibility(true).setDbmPlayer(survivorImpl2).build());
         Assertions.assertTrue(((AuraImpl) survivorImpl1.getAura()).getPlayers().contains(survivorImpl2));
         Assertions.assertFalse(((AuraImpl) survivorImpl2.getAura()).isSeenBy(survivorImpl1));
 
-        survivorImpl1.getAura().setVisibility(new AuraReasonBuilder().withCounter(true).withDbmPlayer(survivorImpl2).build());
+        survivorImpl1.getAura().setVisibility(new AuraReasonBuilder().setCounter(true).setDbmPlayer(survivorImpl2).build());
         Assertions.assertTrue(((AuraImpl) survivorImpl1.getAura()).getPlayers().isEmpty());
         Assertions.assertFalse(((AuraImpl) survivorImpl2.getAura()).isSeenBy(survivorImpl1));
     }
@@ -56,11 +56,11 @@ class AuraImplTest {
         Assertions.assertFalse(((AuraImpl) survivorImpl1.getAura()).isSeenBy(survivorImpl2));
         Assertions.assertFalse(((AuraImpl) survivorImpl2.getAura()).isSeenBy(survivorImpl1));
 
-        UUID first = survivorImpl1.getAura().setVisibility(new AuraReasonBuilder().withVisibility(true).withDbmPlayer(survivorImpl2).build()).orElseThrow();
+        UUID first = survivorImpl1.getAura().setVisibility(new AuraReasonBuilder().setVisibility(true).setDbmPlayer(survivorImpl2).build()).orElseThrow();
         Assertions.assertTrue(((AuraImpl) survivorImpl1.getAura()).getPlayers().contains(survivorImpl2));
         Assertions.assertFalse(((AuraImpl) survivorImpl2.getAura()).isSeenBy(survivorImpl1));
 
-        UUID second = survivorImpl1.getAura().setVisibility(new AuraReasonBuilder().withCounter(true).withDbmPlayer(survivorImpl2).build()).orElseThrow();
+        UUID second = survivorImpl1.getAura().setVisibility(new AuraReasonBuilder().setCounter(true).setDbmPlayer(survivorImpl2).build()).orElseThrow();
         Assertions.assertTrue(((AuraImpl) survivorImpl1.getAura()).getPlayers().isEmpty());
         Assertions.assertFalse(((AuraImpl) survivorImpl2.getAura()).isSeenBy(survivorImpl1));
 

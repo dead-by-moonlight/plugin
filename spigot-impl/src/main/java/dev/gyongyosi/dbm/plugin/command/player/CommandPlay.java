@@ -24,11 +24,11 @@ public class CommandPlay implements Executable {
     public void execute(CommandSender sender) {
         Player player = (Player) sender;
         if (!PermissionManager.hasPlayerPermissions(player)) {
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
             return;
         }
         if (dbmPlugin.getGame(player.getUniqueId()).isPresent()) {
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_INGAME));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_INGAME));
             return;
         }
         List<SpigotGame> games = dbmPlugin.getGameList();
@@ -39,7 +39,7 @@ public class CommandPlay implements Executable {
             }
         }
         if (suitable.isEmpty()) {
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_NOAVAILABLE));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_ARENA_NOAVAILABLE));
             return;
         }
         SpigotGame game = suitable.get(0);

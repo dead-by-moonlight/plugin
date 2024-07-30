@@ -26,14 +26,14 @@ public class CommandAura implements Executable {
         if (see.equalsIgnoreCase("worldobjects")) {
             player.getGame().getArena().getWorldObjectList().stream()
                     .map(WorldObject::getAura)
-                    .forEach(a -> a.setVisibility(new AuraReasonBuilder().withDbmPlayer(player).withVisibility(visibility).build()));
+                    .forEach(a -> a.setVisibility(new AuraReasonBuilder().setDbmPlayer(player).setVisibility(visibility).build()));
             return;
         }
 
         if (see.equalsIgnoreCase("hooks")) {
             player.getGame().getArena().getHookList().stream()
                     .map(Hook::getAura)
-                    .forEach(a -> a.setVisibility(new AuraReasonBuilder().withDbmPlayer(player).withVisibility(visibility).build()));
+                    .forEach(a -> a.setVisibility(new AuraReasonBuilder().setDbmPlayer(player).setVisibility(visibility).build()));
             return;
         }
 
@@ -50,7 +50,7 @@ public class CommandAura implements Executable {
             return;
         }
 
-        dbmPlayer.getAura().setVisibility(new AuraReasonBuilder().withDbmPlayer(player).withVisibility(visibility).build());
+        dbmPlayer.getAura().setVisibility(new AuraReasonBuilder().setDbmPlayer(player).setVisibility(visibility).build());
         sender.sendMessage("Aura was successfully added.");
     }
 }

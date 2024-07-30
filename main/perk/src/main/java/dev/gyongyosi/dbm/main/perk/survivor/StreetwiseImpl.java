@@ -11,16 +11,15 @@ import dev.gyongyosi.dbm.api.game.statuseffect.survivor.StreetwiseEffect;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.reflect.Inject;
-import dev.gyongyosi.dbm.api.reflect.InjectableTypeEnum;
 
+@SuppressWarnings("unused")
 public class StreetwiseImpl implements Streetwise {
 
     private double range = 0;
-    private double percentage = 100;
+    private double percentage = 0;
     private long linger = 20;
-    private Toggleable toggleable;
 
-    @Inject(InjectableTypeEnum.PERK)
+    @Inject
     private Perk<StreetwiseImpl> perk;
 
     @EventHandler
@@ -29,7 +28,7 @@ public class StreetwiseImpl implements Streetwise {
         percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         linger = ((Number) perk.getConfig().get("linger")).longValue();
         perk.getPerkItem().setStatus(PerkStatus.ENABLED);
-        toggleable = e.getGame().createToggleableTimer(0, 5);
+        Toggleable toggleable = e.getGame().createToggleableTimer(0, 5);
         toggleable.addRunnable(ToggleableEventTypeEnum.TICK, this::giveStreetwise);
         toggleable.on();
     }

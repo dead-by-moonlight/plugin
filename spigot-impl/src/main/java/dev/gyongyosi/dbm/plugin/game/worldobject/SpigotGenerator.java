@@ -37,7 +37,7 @@ public class SpigotGenerator extends GeneratorImpl {
         for (var p : getPlayers()) {
             var player = Bukkit.getPlayer(p.getId());
             if (player != null) {
-                player.spawnParticle(Particle.EXPLOSION_LARGE, effectLocation, 1);
+                player.spawnParticle(Particle.EXPLOSION, effectLocation, 1);
             }
         }
     }
@@ -86,7 +86,7 @@ public class SpigotGenerator extends GeneratorImpl {
         for (var p : getPlayers()) {
             var player = Bukkit.getPlayer(p.getId());
             if (player != null) {
-                player.spawnParticle(Particle.REDSTONE, effectLocation, 1, dustOptions);
+                player.spawnParticle(Particle.DUST, effectLocation, 1, dustOptions);
             }
         }
     }
@@ -113,7 +113,7 @@ public class SpigotGenerator extends GeneratorImpl {
         for (var p : getPlayers()) {
             var player = Bukkit.getPlayer(p.getId());
             if (player != null) {
-                player.spawnParticle(Particle.REDSTONE, effectLocation, 1, dustOptions);
+                player.spawnParticle(Particle.DUST, effectLocation, 1, dustOptions);
             }
         }
     }
@@ -124,7 +124,7 @@ public class SpigotGenerator extends GeneratorImpl {
             var player = Bukkit.getPlayer(s.getId());
             if (player != null) {
                 var location = ConvertUtil.toLocation(worldObject.getBlockCoordinate().toPosition());
-                player.spawnParticle(Particle.SMOKE_LARGE, location, 1);
+                player.spawnParticle(Particle.LARGE_SMOKE, location, 1);
                 player.playSound(location, Sound.ENTITY_GENERIC_EXPLODE, 1, 1);
             }
         }

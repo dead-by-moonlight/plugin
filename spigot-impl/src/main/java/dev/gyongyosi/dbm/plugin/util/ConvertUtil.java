@@ -192,7 +192,7 @@ public class ConvertUtil {
         if (menuItem.getDescription() != null)
             meta.setLore(Arrays.asList(menuItem.getDescription().split("\n")));
         if (menuItem.isGlowing()) {
-            meta.addEnchant(Enchantment.DURABILITY, 1, true);
+            meta.addEnchant(Enchantment.UNBREAKING, 1, true);
             meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         }
         if (meta instanceof Damageable d) {
@@ -213,15 +213,15 @@ public class ConvertUtil {
         switch (perkItem.getStatus()) {
             case DISABLED -> {
                 m.setColor(MessageColorEnum.RED);
-                meta.removeEnchant(Enchantment.DURABILITY);
+                meta.removeEnchant(Enchantment.UNBREAKING);
             }
             case READY -> {
                 m.setColor(MessageColorEnum.YELLOW);
-                meta.addEnchant(Enchantment.DURABILITY, 1, true);
+                meta.addEnchant(Enchantment.UNBREAKING, 1, true);
             }
             case ENABLED -> {
                 m.setColor(MessageColorEnum.GREEN);
-                meta.addEnchant(Enchantment.DURABILITY, 1, true);
+                meta.addEnchant(Enchantment.UNBREAKING, 1, true);
             }
             default -> throw new IllegalArgumentException("Unknown status: " + perkItem.getStatus());
         }

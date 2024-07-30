@@ -4,9 +4,10 @@ import dev.gyongyosi.dbm.api.game.Aura;
 import dev.gyongyosi.dbm.api.game.Hook;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.reason.AuraReason;
+import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.main.event.aura.AddAuraReasonEventImpl;
-import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
+import dev.gyongyosi.dbm.main.event.player.both.modifiableevent.GetPlayerAuraVisibilityRemovalDelayEventImpl;
 
 import java.util.*;
 
@@ -42,7 +43,7 @@ public abstract class AuraImpl implements Aura {
     public Optional<UUID> setVisibility(AuraReason reason) {
         UUID id = UUID.randomUUID();
 
-        DbmPlayerImpl player = (DbmPlayerImpl) reason.getDbmPlayer().orElseThrow();
+        DbmPlayer player = reason.getDbmPlayer().orElseThrow();
         List<AuraReason> list = playerMap.get(player);
         if (list == null)
             list = new ArrayList<>();
@@ -72,10 +73,33 @@ public abstract class AuraImpl implements Aura {
 
     @Override
     public void removeVisibility(UUID uuid) {
-        AuraReason reason = auraRecordMap.remove(uuid);
+        AuraReason reason = auraRecordMap.get(uuid);
         if (reason == null)
             return;
-        DbmPlayerImpl player = (DbmPlayerImpl) reason.getDbmPlayer().orElseThrow();
+        DbmPlayer player = reason.getDbmPlayer().orElseThrow();
+        if (ownerPlayer != null) {
+            GetPlayerAuraVisibilityRemovalDelayEventImpl e = new GetPlayerAuraVisibilityRemovalDelayEventImpl(ownerPlayer, player);
+            ownerPlayer.getGame().runEvent(e);
+            long delay = Math.round(e.calculateResult());
+            if (delay == 0) {
+                removeReason(uuid, player);
+            } else {
+                var t = ownerPlayer.getGame().createToggleable(delay);
+                t.addRunnable(ToggleableEventTypeEnum.OFF, () -> removeReason(uuid, player));
+                t.on();
+            }
+        } else {
+            removeReason(uuid, player);
+        }
+    }
+
+    public void removePlayer(DbmPlayer player) {
+        playerMap.remove(player);
+        updatePlayerVisibility(player);
+    }
+
+    private void removeReason(UUID uuid, DbmPlayer player) {
+        var reason = auraRecordMap.remove(uuid);
         List<AuraReason> list = playerMap.get(player);
         list.remove(reason);
         playerMap.put(player, list);
@@ -83,7 +107,7 @@ public abstract class AuraImpl implements Aura {
         updatePlayerVisibility(player);
     }
 
-    private void updatePlayerVisibility(DbmPlayerImpl player) {
+    private void updatePlayerVisibility(DbmPlayer player) {
         if (isSeenBy(player)) {
             playersWhoCanSeeSet.add(player);
             showAuraToPlayer(player);

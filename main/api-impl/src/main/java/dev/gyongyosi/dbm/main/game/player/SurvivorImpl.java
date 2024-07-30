@@ -11,6 +11,7 @@ import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.main.event.player.survivor.CanBeHealedEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.SprintChangeEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.StunnedKillerEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.SurvivorAboutToBeDamagedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetScratchMarkDurationEventImpl;
@@ -56,6 +57,9 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
     }
 
     public void setSprinting(boolean sprinting) {
+        if (this.sprinting != sprinting) {
+            getGame().runEvent(new SprintChangeEventImpl(this, sprinting));
+        }
         this.sprinting = sprinting;
         if (!sprinting)
             scratchMarkDuration = -1;
@@ -104,7 +108,7 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
 
     @Override
     public boolean canInteract() {
-        return (EnumSet.of(HealthStateEnum.HEALTHY, HealthStateEnum.INJURED).contains(healthImpl.getState()) && ((isItemInHands() && item.isUsable()) || !isItemInHands()) && !healthImpl.getHealManager().isBeingHealed());
+        return (EnumSet.of(HealthStateEnum.HEALTHY, HealthStateEnum.INJURED, HealthStateEnum.DEEP_WOUND).contains(healthImpl.getState()) && ((isItemInHands() && item.isUsable()) || !isItemInHands()) && !healthImpl.getHealManager().isBeingHealed());
     }
 
     @Override
@@ -180,19 +184,21 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
         if (amount > 0 && optK.isPresent()) {
             var killer = optK.get();
             var optC = killer.getCarrying();
+            boolean carryingRescued = false;
             if (optC.isPresent()) {
                 var carrying = optC.get();
                 var playerReason = stunReason.getDbmPlayer();
                 if (playerReason.isPresent()) {
+                    carryingRescued = true;
                     var stunner = playerReason.get();
                     if (stunner instanceof Survivor s && !s.equals(carrying)) {
-                        addPoints(PointCategoryEnum.BOLDNESS, 1250, LanguageManager.getString(LanguageTextEnum.POINTS_KILLERGRASP), true);
+                        addPoints(PointCategoryEnum.BOLDNESS, 1250, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_KILLERGRASP), true);
                     }
                 }
             } else
-                addPoints(PointCategoryEnum.BOLDNESS, 1000, LanguageManager.getString(LanguageTextEnum.POINTS_KILLERSTUN), true);
+                addPoints(PointCategoryEnum.BOLDNESS, 1000, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_KILLERSTUN), true);
             ((KillerImpl) optK.get()).stun(amount);
-            StunnedKillerEventImpl event2 = new StunnedKillerEventImpl(this, amount, stunReason);
+            StunnedKillerEventImpl event2 = new StunnedKillerEventImpl(this, amount, stunReason, carryingRescued);
             getGame().runEvent(event2);
         }
     }
@@ -232,7 +238,7 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
     public void addMetWith(SurvivorImpl other) {
         if (!metWith.contains(other)) {
             metWith.add(other);
-            addPoints(PointCategoryEnum.ALTRUISM, 200, LanguageManager.getString(LanguageTextEnum.POINTS_REUNITED), true);
+            addPoints(PointCategoryEnum.ALTRUISM, 200, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_REUNITED), true);
         }
     }
 

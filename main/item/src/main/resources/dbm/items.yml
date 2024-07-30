@@ -1,5 +1,5 @@
 toolbox:
-  classpath: dev.gyongyosi.dbm.main.item.Toolbox
+  classpath: dev.gyongyosi.dbm.main.item.ToolboxImpl
   rarity:
     COMMON:
       material: WOODEN_PICKAXE
@@ -22,7 +22,7 @@ toolbox:
       durability: 320
       modifier: 2.25
 medkit:
-  classpath: dev.gyongyosi.dbm.main.item.Medkit
+  classpath: dev.gyongyosi.dbm.main.item.MedkitImpl
   rarity:
     COMMON:
       material: WOODEN_HOE

@@ -18,15 +18,36 @@ haemorrhage:
   classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.HaemorrhageImpl
   playerTypes:
     - SURVIVOR
+haste:
+  classpath: dev.gyongyosi.dbm.main.statuseffect.both.HasteImpl
+  playerTypes:
+    - SURVIVOR
+    - KILLER
 mangled:
   classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.MangledImpl
+  playerTypes:
+    - SURVIVOR
+overwhelmingPresence:
+  classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.OverwhelmingPresenceEffectImpl
+  playerTypes:
+    - SURVIVOR
+proveThyself:
+  classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.ProveThyselfEffectImpl
   playerTypes:
     - SURVIVOR
 streetwise:
   classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.StreetwiseEffectImpl
   playerTypes:
     - SURVIVOR
+thanatophobia:
+  classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.ThanatophobiaEffectImpl
+  playerTypes:
+    - SURVIVOR
 undetectable:
   classpath: dev.gyongyosi.dbm.main.statuseffect.killer.UndetectableImpl
   playerTypes:
     - KILLER
+unnervingPresence:
+  classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.UnnervingPresenceEffectImpl
+  playerTypes:
+    - SURVIVOR

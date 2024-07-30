@@ -27,11 +27,11 @@ public class CommandCreate implements Executable {
         if (PermissionManager.hasCreatorPermissions(p)) {
             Optional<CreationSession> playerSession = plugin.getCreationSession(p.getUniqueId());
             if (playerSession.isPresent()) {
-                p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_EDITING));
+                p.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_EDITING));
                 return;
             }
             plugin.joinCreationSession(p, name);
         } else
-            p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
+            p.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
     }
 }

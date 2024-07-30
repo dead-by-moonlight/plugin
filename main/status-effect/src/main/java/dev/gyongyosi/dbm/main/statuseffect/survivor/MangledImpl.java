@@ -8,11 +8,11 @@ import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
 import dev.gyongyosi.dbm.api.game.statuseffect.survivor.Mangled;
 import dev.gyongyosi.dbm.api.reflect.Inject;
-import dev.gyongyosi.dbm.api.reflect.InjectableTypeEnum;
 
+@SuppressWarnings("unused")
 public class MangledImpl implements Mangled {
 
-    @Inject(InjectableTypeEnum.STATUS_EFFECT)
+    @Inject
     private StatusEffect<Mangled> effect;
 
     @EventHandler

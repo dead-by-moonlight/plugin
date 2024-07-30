@@ -1,7 +1,229 @@
+adrenaline:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.AdrenalineImpl
+  playerTypes:
+    - SURVIVOR
+  boost: 0.5
+  seconds: 3
+  exhausted: 40
+alert:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.AlertImpl
+  playerTypes:
+    - SURVIVOR
+  seconds: 5
+balancedLanding:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.BalancedLandingImpl
+  playerTypes:
+    - SURVIVOR
+  boost: 0.5
+  seconds: 3
+  exhausted: 40
+  staggerPercentage: 0.75
+bamboozle:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.BamboozleImpl
+  playerTypes:
+    - KILLER
+bbqNChili:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.BBQnChiliImpl
+  playerTypes:
+    - KILLER
+  seconds: 5
+  range: 40
+bond:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.BondImpl
+  playerTypes:
+    - SURVIVOR
+  range: 36
+borrowedTime:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.BorrowedTimeImpl
+  playerTypes:
+    - SURVIVOR
+  enduranceSeconds: 10
+  hasteSeconds: 10
+bloodEcho:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.BloodEchoImpl
+  playerTypes:
+    - KILLER
+  cooldown: 60
+  seconds: 45
+brutalStrength:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.BrutalStrengthImpl
+  playerTypes:
+    - KILLER
+corruptIntervention:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.CorruptInterventionImpl
+  playerTypes:
+    - KILLER
+  seconds: 120
+  generators: 3
+darkSense:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.DarkSenseImpl
+  playerTypes:
+    - SURVIVOR
+  range: 24
+  seconds: 10
+decisiveStrike:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.DecisiveStrikeImpl
+  playerTypes:
+    - SURVIVOR
+  seconds: 60
+  stunSeconds: 4
+deliverance:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.DeliveranceImpl
+  playerTypes:
+    - SURVIVOR
+  seconds: 60
+desperateMeasures:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.DesperateMeasuresImpl
+  playerTypes:
+    - SURVIVOR
+  percentage: 0.14
+  maxPercentage: 0.56
+dyingLight:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.DyingLightImpl
+  playerTypes:
+    - KILLER
+  percentage: 0.03
+  maxTokens: 11
+empathy:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.EmpathyImpl
+  playerTypes:
+    - SURVIVOR
+  range: 128
 enduring:
   classpath: dev.gyongyosi.dbm.main.perk.killer.EnduringImpl
   playerTypes:
     - KILLER
+  percentage: 0.5
+hexCrowdControl:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.HexCrowdControlImpl
+  playerTypes:
+    - KILLER
+  seconds: 60
+  totemAmount: 1
+hexHauntedGround:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.HexHauntedGroundImpl
+  playerTypes:
+    - KILLER
+  seconds: 60
+  totemAmount: 2
+hexNOED:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.HexNOEDImpl
+  playerTypes:
+    - KILLER
+  percentage: 0.04
+  range:
+    min: 4
+    max: 24
+    seconds: 30
+hexRuin:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.HexRuinImpl
+  playerTypes:
+    - KILLER
+  percentage: 1
+  totemAmount: 1
+kindred:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.KindredImpl
+  playerTypes:
+    - SURVIVOR
+  otherRange: 16
+  selfRange: 16
+lethalPursuer:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.LethalPursuerImpl
+  playerTypes:
+    - KILLER
+  seconds: 9
+  delay: 2
+lightweight:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.LightweightImpl
+  playerTypes:
+    - SURVIVOR
+  seconds: 5
+lithe:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.LitheImpl
+  playerTypes:
+    - SURVIVOR
+  boost: 0.5
+  seconds: 3
+  exhausted: 40
+overwhelmingPresence:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.OverwhelmingPresenceImpl
+  playerTypes:
+    - KILLER
+  percentage: 1
+makeYourChoice:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.MakeYourChoiceImpl
+  playerTypes:
+    - KILLER
+  exposedTime: 60
+  range: 32
+  cooldown: 60
+plunderersInstinct:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.PlunderersInstinctImpl
+  playerTypes:
+    - SURVIVOR
+  range: 32
+popGoesTheWeasel:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.PopGoesTheWeaselImpl
+  playerTypes:
+    - KILLER
+  seconds: 45
+  percentage: 0.2
+proveThyself:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.ProveThyselfImpl
+  playerTypes:
+    - SURVIVOR
+  percentage: 0.1
+  maxPercentage: 0.3
+  range: 4
+rememberMe:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.RememberMeImpl
+  playerTypes:
+    - KILLER
+  maxTokens: 4
+  secondsPerToken: 6
+resurgence:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.ResurgenceImpl
+  playerTypes:
+    - SURVIVOR
+  percentage: 0.7
+saveTheBestForLast:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.SaveTheBestForLastImpl
+  playerTypes:
+    - KILLER
+  percentage: 4
+  maxTokens: 8
+  lostTokens: 2
+selfCare:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.SelfCareImpl
+  playerTypes:
+    - SURVIVOR
+  percentage: 0.35
+sloppyButcher:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.SloppyButcherImpl
+  playerTypes:
+    - KILLER
+  seconds: 90
+  haemorrhagePercentage: 0.25
+smashHit:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.SmashHitImpl
+  playerTypes:
+    - SURVIVOR
+  boost: 0.5
+  seconds: 4
+  exhausted: 20
+sprintBurst:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.SprintBurstImpl
+  playerTypes:
+    - SURVIVOR
+  boost: 0.5
+  seconds: 3
+  exhausted: 40
+starstruck:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.StarstruckImpl
+  playerTypes:
+    - KILLER
+  seconds: 30
+  cooldown: 60
 streetwise:
   classpath: dev.gyongyosi.dbm.main.perk.survivor.StreetwiseImpl
   playerTypes:
@@ -9,3 +231,43 @@ streetwise:
   range: 8
   percentage: 0.15
   linger: 300
+surge:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.SurgeImpl
+  playerTypes:
+    - KILLER
+  range: 32
+  percentage: 0.08
+thanatophobia:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.ThanatophobiaImpl
+  playerTypes:
+    - KILLER
+  percentage: 0.02
+  extraPercentage: 0.12
+unbreakable:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.UnbreakableImpl
+  playerTypes:
+    - SURVIVOR
+  percentage: 0.35
+unnervingPresence:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.UnnervingPresenceImpl
+  playerTypes:
+    - KILLER
+  oddPercentage: 0.1
+  zonePercentage: 0.6
+unrelenting:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.UnrelentingImpl
+  playerTypes:
+    - KILLER
+  percentage: 0.3
+weAreGonnaLiveForever:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.WeAreGonnaLiveForeverImpl
+  playerTypes:
+    - SURVIVOR
+  percentage: 1
+  seconds: 10
+weWillMakeIt:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.WeWillMakeItImpl
+  playerTypes:
+    - SURVIVOR
+  percentage: 1
+  seconds: 90

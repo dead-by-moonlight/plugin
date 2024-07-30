@@ -52,6 +52,11 @@ public class TestSurvivor extends SurvivorImpl {
     }
 
     @Override
+    public void setSpeedBoost(double v) {
+
+    }
+
+    @Override
     public boolean isItemInHands() {
         return isItemInHands;
     }

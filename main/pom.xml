@@ -19,7 +19,19 @@
         <module>world-object</module>
         <module>perk</module>
         <module>status-effect</module>
+      <module>event</module>
     </modules>
+
+    <repositories>
+        <repository>
+            <id>gyongyosi-releases</id>
+            <url>https://repo.gyongyosi.dev/releases</url>
+        </repository>
+        <repository>
+            <id>gyongyosi-snapshots</id>
+            <url>https://repo.gyongyosi.dev/snapshots</url>
+        </repository>
+    </repositories>
 
     <dependencies>
         <dependency>
@@ -43,8 +55,8 @@
     </dependencies>
 
     <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 </project>

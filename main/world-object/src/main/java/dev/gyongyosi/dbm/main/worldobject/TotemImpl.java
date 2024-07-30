@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.config.PerkConfig;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
 import dev.gyongyosi.dbm.api.event.player.both.modifiable.GetTotemSpeedEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.WorldInitEvent;
 import dev.gyongyosi.dbm.api.game.Game;
 import dev.gyongyosi.dbm.api.game.menu.Menu;
 import dev.gyongyosi.dbm.api.game.menu.MenuItemType;
@@ -21,7 +21,6 @@ import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.reflect.Inject;
-import dev.gyongyosi.dbm.api.reflect.InjectableTypeEnum;
 import dev.gyongyosi.dbm.main.event.player.both.modifiableevent.GetTotemSpeedEventImpl;
 import dev.gyongyosi.dbm.main.event.world.TotemPerkAddedEventImpl;
 import dev.gyongyosi.dbm.main.event.world.TotemPerkRemovedEventImpl;
@@ -29,16 +28,17 @@ import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
 import dev.gyongyosi.dbm.main.language.WorldObjectLanguageTextEnum;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
+@SuppressWarnings("unused")
 public class TotemImpl implements Totem {
 
     private static final int MAX_CLEANSE_PROGRESS = 56;
     private static final int MAX_SNUFF_PROGRESS = 4;
 
     private boolean cleansed = false;
-    private Game game = null;
-    private List<Perk<PerkCore>> perks = List.of();
+    private List<Perk<PerkCore>> perks = new ArrayList<>();
     private String hexMaterial = null;
     private String boonMaterial = null;
     private Toggleable timer = null;
@@ -51,24 +51,32 @@ public class TotemImpl implements Totem {
     private MenuProcess activeProcess = null;
     private double progress = 0;
 
-    @Inject(InjectableTypeEnum.WORLD_OBJECT)
+    @Inject
+    private Game game;
+
+    @Inject
     private WorldObject<Totem> worldObject;
 
     @Override
     public boolean isHex() {
         if (perks == null || perks.isEmpty()) return false;
-        return perks.get(0).getDbmPlayer() instanceof Killer;
+        return perks.getFirst().getDbmPlayer() instanceof Killer;
     }
 
     @Override
     public boolean isBoon() {
         if (perks == null || perks.isEmpty()) return false;
-        return perks.get(0).getDbmPlayer() instanceof Survivor;
+        return perks.getFirst().getDbmPlayer() instanceof Survivor;
     }
 
     @Override
     public boolean isCleansed() {
         return cleansed;
+    }
+
+    @Override
+    public List<Perk<PerkCore>> getPerks() {
+        return Collections.unmodifiableList(perks);
     }
 
     @Override
@@ -81,12 +89,12 @@ public class TotemImpl implements Totem {
                 TotemPerkAddedEventImpl e = new TotemPerkAddedEventImpl(game, p, worldObject);
                 game.runEvent(e);
             });
-            if (perks.get(0).getDbmPlayer() instanceof Survivor) {
+            if (perks.getFirst().getDbmPlayer() instanceof Survivor) {
                 game.getArena().setMaterial(worldObject.getBlockCoordinate(), boonMaterial);
                 var players = new ArrayList<DbmPlayer>(game.getSurvivors());
                 game.getKiller().ifPresent(players::add);
                 game.createSoundSource(SoundEffectTypeEnum.TOTEM_BLESS, players, worldObject.getBlockCoordinate().toPosition(), 0, 1, 0);
-            } else if (perks.get(0).getDbmPlayer() instanceof Killer) {
+            } else if (perks.getFirst().getDbmPlayer() instanceof Killer) {
                 game.getArena().setMaterial(worldObject.getBlockCoordinate(), hexMaterial);
             } else throw new IllegalArgumentException("Owner of Perk is neither Survivor nor Killer.");
         } else throw new IllegalStateException("Perk cannot be set.");
@@ -104,17 +112,16 @@ public class TotemImpl implements Totem {
     }
 
     @EventHandler
-    public void gameStarted(GameStartedEvent event) {
-        game = event.getGame();
+    public void gameStarted(WorldInitEvent event) {
         hexMaterial = (String) worldObject.getConfig().get("hexMaterial");
         boonMaterial = (String) worldObject.getConfig().get("boonMaterial");
         timer = game.createToggleableTimer(0, 5);
         timer.addRunnable(ToggleableEventTypeEnum.TICK, this::onInteraction);
-        cleanseMenu = worldObject.createMenu(MenuSizeEnum.ROW.getSize(), LanguageManager.getString(WorldObjectLanguageTextEnum.TOTEM_CLEANSE_TITLE));
+        cleanseMenu = worldObject.createMenu(MenuSizeEnum.ROW.getSize(), LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.TOTEM_CLEANSE_TITLE));
         cleanseProcess = worldObject.createMenuProcess(cleanseMenu);
-        blessMenu = worldObject.createMenu(MenuSizeEnum.ROW.getSize(), LanguageManager.getString(WorldObjectLanguageTextEnum.TOTEM_BLESS_TITLE));
+        blessMenu = worldObject.createMenu(MenuSizeEnum.ROW.getSize(), LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.TOTEM_BLESS_TITLE));
         blessProcess = worldObject.createMenuProcess(blessMenu);
-        snuffMenu = worldObject.createMenu(MenuSizeEnum.ROW.getSize(), LanguageManager.getString(WorldObjectLanguageTextEnum.TOTEM_SNUFF_TITLE));
+        snuffMenu = worldObject.createMenu(MenuSizeEnum.ROW.getSize(), LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.TOTEM_SNUFF_TITLE));
         snuffProcess = worldObject.createMenuProcess(snuffMenu);
     }
 
@@ -151,6 +158,13 @@ public class TotemImpl implements Totem {
         timer.off();
         progress = 0;
         player.getMenuManager().removeProcess(activeProcess);
+        if (activeProcess == cleanseProcess) {
+            cleanseMenu.clear();
+        } else if (activeProcess == blessProcess) {
+            blessMenu.clear();
+        } else if (activeProcess == snuffProcess) {
+            snuffMenu.clear();
+        }
         activeProcess = null;
     }
 
@@ -220,7 +234,7 @@ public class TotemImpl implements Totem {
     }
 
     private void updateBlessMenu(int maxProgress) {
-        int skullSlot = (int) Math.round(Math.min((progress / (double) maxProgress) * blessMenu.getSize(), 8d));
+        int skullSlot = (int) Math.round(Math.min((progress / maxProgress) * blessMenu.getSize(), 8d));
         for (int i = 0; i < skullSlot; i++) {
             blessMenu.setMenuItem(i, new MenuItemImpl(MenuItemType.BONE));
         }
@@ -229,7 +243,7 @@ public class TotemImpl implements Totem {
     }
 
     private void updateSnuffMenu(int maxProgress) {
-        int skullSlot = (int) Math.round(Math.min((progress / (double) maxProgress) * snuffMenu.getSize(), 8d));
+        int skullSlot = (int) Math.round(Math.min((progress / maxProgress) * snuffMenu.getSize(), 8d));
         for (int i = 0; i < skullSlot; i++) {
             snuffMenu.setMenuItem(i, new MenuItemImpl(MenuItemType.BONE));
         }
@@ -243,7 +257,7 @@ public class TotemImpl implements Totem {
             worldObject.getInteractingPlayers().stream()
                     .findFirst()
                     .orElseThrow()
-                    .addPoints(PointCategoryEnum.BOLDNESS, (isHex() ? 1500 : 1000), LanguageManager.getString(LanguageTextEnum.POINTS_CLEANSED), true);
+                    .addPoints(PointCategoryEnum.BOLDNESS, (isHex() ? 1500 : 1000), LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_CLEANSED), true);
             setDull();
             game.getArena().setMaterial(worldObject.getBlockCoordinate(), "REDSTONE_WIRE");
         } else if (activeProcess == blessProcess) {
@@ -251,16 +265,17 @@ public class TotemImpl implements Totem {
                 worldObject.getInteractingPlayers().stream()
                         .findFirst()
                         .orElseThrow()
-                        .addPoints(PointCategoryEnum.BOLDNESS, 1500, LanguageManager.getString(LanguageTextEnum.POINTS_BLESSING), true);
+                        .addPoints(PointCategoryEnum.BOLDNESS, 1500, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_BLESSING), true);
                 setDull();
             }
 
-            var boonPerks = worldObject.getInteractingPlayers().stream()
+            List<Perk<PerkCore>> boonPerks = new ArrayList<>();
+            worldObject.getInteractingPlayers().stream()
                     .findFirst()
                     .orElseThrow()
                     .getPerks().stream()
                     .filter(p -> p.getConfig().isBoonPerk())
-                    .toList();
+                    .forEach(boonPerks::add);
 
             this.setPerks(boonPerks);
         } else if (activeProcess == snuffProcess) {
@@ -268,7 +283,7 @@ public class TotemImpl implements Totem {
             worldObject.getInteractingPlayers().stream()
                     .findFirst()
                     .orElseThrow()
-                    .addPoints(PointCategoryEnum.DEVIOUSNESS, 500, LanguageManager.getString(LanguageTextEnum.POINTS_SNUFFED), true);
+                    .addPoints(PointCategoryEnum.DEVIOUSNESS, 500, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_SNUFFED), true);
 
         }
     }

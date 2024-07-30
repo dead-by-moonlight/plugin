@@ -3,26 +3,32 @@ package dev.gyongyosi.dbm.plugin.game.player;
 import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketContainer;
+import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.game.player.HealthImpl;
+import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import dev.gyongyosi.dbm.plugin.exception.PlayerNotFoundException;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.Arrays;
+import java.util.Objects;
 
 public class SpigotHealth extends HealthImpl {
     private final SpigotSurvivor survivor;
+    private final DbmPlugin plugin;
 
-    public SpigotHealth(SpigotSurvivor survivor) {
+    public SpigotHealth(SpigotSurvivor survivor, DbmPlugin plugin) {
         super(survivor);
         this.survivor = survivor;
+        this.plugin = plugin;
         SpigotHealManager healManager = new SpigotHealManager(survivor.getLogger(), survivor);
         setHookManager(new SpigotHookManager());
         setHealManager(healManager);
@@ -33,16 +39,16 @@ public class SpigotHealth extends HealthImpl {
         Player player = Bukkit.getPlayer(survivor.getId());
         if (player == null)
             throw new PlayerNotFoundException(survivor.getId());
-        switch (getState()) {
-            case DYING -> {
-                player.getInventory().setItemInOffHand(createRecoveryMelon());
-                player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, Integer.MAX_VALUE, 5));
-            }
-            case DEEP_WOUND -> player.getInventory().setItemInOffHand(createRecoveryMelon());
-            default -> {
-                player.getInventory().setItemInOffHand(new ItemStack(Material.AIR));
-                player.removePotionEffect(PotionEffectType.SLOW);
-            }
+
+        if (isSelfHealAllowed())
+            player.getInventory().setItemInOffHand(createRecoveryMelon());
+        else
+            player.getInventory().setItemInOffHand(new ItemStack(Material.AIR));
+
+        if (Objects.requireNonNull(getState()) == HealthStateEnum.DYING) {
+            player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, Integer.MAX_VALUE, 5));
+        } else {
+            player.removePotionEffect(PotionEffectType.SLOWNESS);
         }
         survivor.updateBars();
     }
@@ -50,8 +56,9 @@ public class SpigotHealth extends HealthImpl {
     private ItemStack createRecoveryMelon() {
         var item = new ItemStack(Material.GLISTERING_MELON_SLICE);
         var meta = item.getItemMeta();
-        meta.setDisplayName(LanguageManager.getString(LanguageTextEnum.SURVIVOR_RECOVERY_NAME));
-        meta.setLore(Arrays.asList(LanguageManager.getString(LanguageTextEnum.SURVIVOR_RECOVERY_DESCRIPTION).split("\n")));
+        meta.setDisplayName(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_RECOVERY_NAME));
+        meta.setLore(Arrays.asList(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_RECOVERY_DESCRIPTION).split("\n")));
+        meta.getPersistentDataContainer().set(plugin.getMelonKey(), PersistentDataType.BYTE, (byte) 1);
         item.setItemMeta(meta);
         return item;
     }
@@ -62,14 +69,6 @@ public class SpigotHealth extends HealthImpl {
         if (player == null)
             throw new PlayerNotFoundException(survivor.getId());
         player.setSwimming(true);
-    }
-
-    @Override
-    protected void giveSpeedBoost() throws ImplementationException {
-        var player = Bukkit.getPlayer(survivor.getId());
-        if (player == null)
-            throw new PlayerNotFoundException(survivor.getId());
-        player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 40, 2));
     }
 
     @Override

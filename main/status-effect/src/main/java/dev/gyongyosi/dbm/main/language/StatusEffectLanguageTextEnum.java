@@ -70,6 +70,16 @@ public enum StatusEffectLanguageTextEnum implements LanguageRecord {
     STATUS_EFFECTS_HAEMORRHAGE_NOTIFICATION_OFF("statuseffects.haemorrhage.notification.off", "§aThe bleeding has calmed down. You are no longer haemorrhaging!"),
     //#endregion
 
+    //#region Haste
+    STATUS_EFFECTS_HASTE_DISPLAY_NAME("statuseffects.haste.displayName", "Haste"),
+    STATUS_EFFECTS_HASTE_DESCRIPTION("statuseffects.haste.description", """
+            §fThe Haste Status Effect is
+            §fa buffing effect that boosts
+            §fa Player's Movement speed."""),
+    STATUS_EFFECTS_HASTE_NOTIFICATION_ON("statuseffects.haste.notification.on", "§aYour steps quicken as Haste takes hold."),
+    STATUS_EFFECTS_HASTE_NOTIFICATION_OFF("statuseffects.haste.notification.off", "§cYour speed returns to normal as Haste fades."),
+    //#endregion
+
     //#region Mangled
     STATUS_EFFECTS_MANGLED_DISPLAY_NAME("statuseffects.mangled.displayName", "Mangled"),
     STATUS_EFFECTS_MANGLED_DESCRIPTION("statuseffects.mangled.description", """
@@ -80,6 +90,39 @@ public enum StatusEffectLanguageTextEnum implements LanguageRecord {
             §for when being healed by other Survivors."""),
     STATUS_EFFECTS_MANGLED_NOTIFICATION_ON("statuseffects.mangled.notification.on", "§cYou've suffered serious damage. You are Mangled!"),
     STATUS_EFFECTS_MANGLED_NOTIFICATION_OFF("statuseffects.mangled.notification.off", "§aThe serious damage seems to have healed. You are no longer Mangled!"),
+    //#endregion
+
+    //#region Overwhelming Presence
+    STATUS_EFFECTS_OVERWHELMING_PRESENCE_DISPLAY_NAME("statuseffects.overwhelmingPresence.displayName", "Overwhelming Presence"),
+    STATUS_EFFECTS_OVERWHELMING_PRESENCE_DESCRIPTION("statuseffects.overwhelmingPresence.description", """
+            §fThe Status Effect of §eOverwhelming Presence Perk§f.
+            
+            §o"Shit!! I dropped the gauze!\""""),
+    STATUS_EFFECTS_OVERWHELMING_PRESENCE_NOTIFICATION_ON("statuseffects.overwhelmingPresence.notification.on", "§cYou've have become anxious due to the Killer's presence. You are using up your Items faster!"),
+    STATUS_EFFECTS_OVERWHELMING_PRESENCE_NOTIFICATION_OFF("statuseffects.overwhelmingPresence.notification.off", "§aAs you can no longer sense the Killer's presence, you are using your Items more efficiently."),
+    //#endregion
+
+    //#region Prove Thyself
+    STATUS_EFFECTS_PROVE_THYSELF_DISPLAY_NAME("statuseffects.proveThyself.displayName", "Prove Thyself"),
+    STATUS_EFFECTS_PROVE_THYSELF_DESCRIPTION("statuseffects.proveThyself.description", """
+            §fThe Status Effect of §eProve Thyself Perk§f.
+            
+            §o"Show me what you can do!"
+            §o— Dwight Fairfield"""),
+    STATUS_EFFECTS_PROVE_THYSELF_NOTIFICATION_ON("statuseffects.proveThyself.notification.on", "§aYour repair speed is boosted if your Allies help you. Prove Thyself is active!"),
+    STATUS_EFFECTS_PROVE_THYSELF_NOTIFICATION_OFF("statuseffects.proveThyself.notification.off", "§cYour repair speed returns to normal. Prove Thyself is no longer active!"),
+    //#endregion
+
+    //#region Thanatophobia
+    STATUS_EFFECTS_THANATOPHOBIA_DISPLAY_NAME("statuseffects.thanatophobia.displayName", "Thanatophobia"),
+    STATUS_EFFECTS_THANATOPHOBIA_DESCRIPTION("statuseffects.thanatophobia.description", """
+            §fThe Status Effect of
+            §eThanatophobia Perk§f.
+            
+            §o"She plays with us and
+            §orevels in our pain.\""""),
+    STATUS_EFFECTS_THANATOPHOBIA_NOTIFICATION_ON("statuseffects.thanatophobia.notification.on", "§cYou can't seem to concentrate well due to your injured Allies. Thanatophobia is active!"),
+    STATUS_EFFECTS_THANATOPHOBIA_NOTIFICATION_OFF("statuseffects.thanatophobia.notification.off", "§aYou can concentrate better now. Thanatophobia is no longer active!"),
     //#endregion
 
     //#region Streetwise
@@ -102,6 +145,16 @@ public enum StatusEffectLanguageTextEnum implements LanguageRecord {
             §eAura-reading abilities §fof Survivors."""),
     STATUS_EFFECTS_UNDETECTABLE_NOTIFICATION_ON("statuseffects.undetectable.notification.on", "§aYou have become Undetectable!"),
     STATUS_EFFECTS_UNDETECTABLE_NOTIFICATION_OFF("statuseffects.undetectable.notification.off", "§cYou are no longer Undetectable!"),
+    //#endregion
+
+    //#region Unnerving Presence
+    STATUS_EFFECTS_UNNERVING_PRESENCE_DISPLAY_NAME("statuseffects.unnervingPresence.displayName", "Unnerving Presence"),
+    STATUS_EFFECTS_UNNERVING_PRESENCE_DESCRIPTION("statuseffects.unnervingPresence.description", """
+            §fThe Status Effect of §eUnnerving Presence Perk§f.
+            
+            §o"Its presence befalls us.\""""),
+    STATUS_EFFECTS_UNNERVING_PRESENCE_NOTIFICATION_ON("statuseffects.unnervingPresence.notification.on", "§aYou have become unnervingPresence!"),
+    STATUS_EFFECTS_UNNERVING_PRESENCE_NOTIFICATION_OFF("statuseffects.unnervingPresence.notification.off", "§cYou are no longer unnervingPresence!"),
     //#endregion
     ;
 

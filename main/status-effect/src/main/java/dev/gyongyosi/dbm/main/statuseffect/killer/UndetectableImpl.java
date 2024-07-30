@@ -7,14 +7,14 @@ import dev.gyongyosi.dbm.api.game.player.Killer;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
 import dev.gyongyosi.dbm.api.game.statuseffect.killer.Undetectable;
 import dev.gyongyosi.dbm.api.reflect.Inject;
-import dev.gyongyosi.dbm.api.reflect.InjectableTypeEnum;
 
+@SuppressWarnings("unused")
 public class UndetectableImpl implements Undetectable {
 
-    @Inject(InjectableTypeEnum.STATUS_EFFECT)
+    @Inject
     private StatusEffect<Undetectable> statusEffect;
 
-    @Inject(InjectableTypeEnum.DBM_PLAYER)
+    @Inject
     private Killer killer;
 
     @EventHandler

@@ -15,13 +15,23 @@ import java.util.logging.Logger;
 
 public class EventListenerManager {
     private static final Map<Class<? extends ComponentCore>, List<EventListener>> listeners = new HashMap<>();
+    private static final List<Thread> THREADS = new ArrayList<>();
 
     private EventListenerManager() {}
 
-    public static void initializeEventListeners(Logger logger) {
-        ((ApiInstanceImpl) DeadByMoonlightApi.getApiInstance()).setFinalized();
-        DeadByMoonlightApi.getApiInstance().getComponents().forEach(component ->
-                listeners.put(component, getEventListeners(logger, component)));
+    public static void initializeEventListeners(Logger logger, AbstractApiInstance api) {
+        api.setFinalized();
+        DeadByMoonlightApi.getApiInstance().getComponents().stream()
+                .map(c -> Thread.startVirtualThread(() -> listeners.put(c, getEventListeners(logger, c))))
+                .forEach(THREADS::add);
+
+        for (var t : THREADS) {
+            try {
+                t.join();
+            } catch (InterruptedException e) {
+                t.interrupt();
+            }
+        }
     }
 
     private static List<EventListener> getEventListeners(Logger logger, Class<? extends ComponentCore> clazz) {

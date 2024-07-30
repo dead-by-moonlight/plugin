@@ -58,13 +58,13 @@ public class CreationSession {
         if (!file.exists()) {
             try {
                 file.createNewFile();
-                player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_ARENACREATED));
+                player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_ARENACREATED));
             } catch (IOException e) {
                 plugin.getLogger().severe("IOException at creating arena: " + arenaName);
-                player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_IOERROR));
+                player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_IOERROR));
             }
         } else {
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_ARENAREADY));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_ARENAREADY));
         }
         ArenaFileConfiguration fc = ArenaFileConfiguration.loadConfiguration(file);
         if (fc.get("worldname") == null)
@@ -79,12 +79,12 @@ public class CreationSession {
     public void joinSession(Player player) {
         Optional<SpigotGame> g = plugin.getGame(player.getUniqueId());
         if (g.isPresent()) {
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_INGAME));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_INGAME));
             return;
         }
         Optional<CreationSession> playersSession = plugin.getCreationSession(player.getUniqueId());
         if (playersSession.isPresent()) {
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_EDITING));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_EDITING));
             return;
         }
         this.uuids.add(player.getUniqueId());
@@ -105,12 +105,12 @@ public class CreationSession {
     private ItemStack[] makeItems() {
         List<ItemStack> items = new ArrayList<>();
 
-        items.add(makeItem(SELECTION_WAND_MATERIAL, ChatColor.GOLD, LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_ITEMS_WAND)));
-        items.add(makeItem(LOBBY_SPAWNPOINT_MATERIAL, ChatColor.GRAY, LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_ITEMS_LOBBY)));
-        items.add(makeItem(SURVIVOR_SPAWNPOINT_MATERIAL, ChatColor.YELLOW, LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_ITEMS_SURVIVOR)));
-        items.add(makeItem(KILLER_SPAWNPOINT_MATERIAL, ChatColor.RED, LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_ITEMS_KILLER)));
-        items.add(makeItem(HOOK_MATERIAL, ChatColor.DARK_GRAY, LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_ITEMS_HOOK)));
-        items.add(makeItem(EXIT_LEVER_MATERIAL, ChatColor.GREEN, LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_ITEMS_LEVER)));
+        items.add(makeItem(SELECTION_WAND_MATERIAL, ChatColor.GOLD, LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_ITEMS_WAND)));
+        items.add(makeItem(LOBBY_SPAWNPOINT_MATERIAL, ChatColor.GRAY, LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_ITEMS_LOBBY)));
+        items.add(makeItem(SURVIVOR_SPAWNPOINT_MATERIAL, ChatColor.YELLOW, LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_ITEMS_SURVIVOR)));
+        items.add(makeItem(KILLER_SPAWNPOINT_MATERIAL, ChatColor.RED, LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_ITEMS_KILLER)));
+        items.add(makeItem(HOOK_MATERIAL, ChatColor.DARK_GRAY, LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_ITEMS_HOOK)));
+        items.add(makeItem(EXIT_LEVER_MATERIAL, ChatColor.GREEN, LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_ITEMS_LEVER)));
 
         for (var w : DeadByMoonlightApi.getApiInstance().getConfigsOfType(WorldObjectConfig.class)) {
             Material m = Material.getMaterial(w.getMaterial());
@@ -176,38 +176,38 @@ public class CreationSession {
 
     public void setHook(Location location, Player player) {
         if (arena.addHook(ConvertUtil.toPosition(location)))
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_SET_HOOK));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_SET_HOOK));
     }
 
     public void removeHook(Location location, Player player) {
         if (arena.removeHook(ConvertUtil.toPosition(location)))
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_REMOVE_HOOK));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_REMOVE_HOOK));
     }
 
     public boolean setWorldObject(Block block, Player player) {
         if (block.getType() == SURVIVOR_SPAWNPOINT_MATERIAL) {
             if (arena.addSpawnpoint(ConvertUtil.toBlockCoordinate(block), SpawnPointTypeEnum.SURVIVOR))
-                player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_SET_SURVIVOR));
+                player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_SET_SURVIVOR));
         } else if (block.getType() == KILLER_SPAWNPOINT_MATERIAL) {
             if (arena.addSpawnpoint(ConvertUtil.toBlockCoordinate(block), SpawnPointTypeEnum.KILLER))
-                player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_SET_KILLER));
+                player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_SET_KILLER));
         } else if (block.getType() == LOBBY_SPAWNPOINT_MATERIAL) {
 
             arena.getLobbyCoordinate().ifPresent(b -> ConvertUtil.toLocation(b).getBlock().setType(Material.AIR));
             if (arena.addSpawnpoint(ConvertUtil.toBlockCoordinate(block), SpawnPointTypeEnum.LOBBY))
-                player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_SET_LOBBY));
+                player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_SET_LOBBY));
         } else if (block.getType() == EXIT_LEVER_MATERIAL) {
             if (isLeverLocationValid(block)) {
                 if (arena.addSpawnpoint(ConvertUtil.toBlockCoordinate(block), SpawnPointTypeEnum.LEVER))
-                    player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_SET_LEVER));
+                    player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_SET_LEVER));
             } else {
-                player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_INVALIDLEVER));
+                player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_INVALIDLEVER));
                 return false;
             }
         } else {
             WorldObjectConfig c = getConfig(block.getType());
             if (c != null && arena.addWorldObject(ConvertUtil.toBlockCoordinate(block), c)) {
-                player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_SET_WORLDOBJECT, c.getDisplayName()));
+                player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_SET_WORLDOBJECT, c.getDisplayName()));
             }
         }
         return true;
@@ -244,22 +244,22 @@ public class CreationSession {
         if (block.getType() == LOBBY_SPAWNPOINT_MATERIAL || block.getType() == SURVIVOR_SPAWNPOINT_MATERIAL || block.getType() == KILLER_SPAWNPOINT_MATERIAL || block.getType() == EXIT_LEVER_MATERIAL) {
             if (arena.removeSpawnpoint(ConvertUtil.toBlockCoordinate(block))) {
                 if (block.getType() == LOBBY_SPAWNPOINT_MATERIAL) {
-                    player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_REMOVE_LOBBY));
+                    player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_REMOVE_LOBBY));
                 } else if (block.getType() == SURVIVOR_SPAWNPOINT_MATERIAL) {
-                    player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_REMOVE_SURVIVOR));
+                    player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_REMOVE_SURVIVOR));
                 } else if (block.getType() == KILLER_SPAWNPOINT_MATERIAL) {
-                    player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_REMOVE_KILLER));
+                    player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_REMOVE_KILLER));
                 } else if (block.getType() == EXIT_LEVER_MATERIAL) {
-                    player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_REMOVE_LEVER));
+                    player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_REMOVE_LEVER));
                 }
             }
         } else if (block.getType() == HOOK_BLOCK_MATERIAL) {
             if (arena.removeHook(ConvertUtil.toPosition(block.getLocation())))
-                player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_REMOVE_HOOK));
+                player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_REMOVE_HOOK));
         } else {
             WorldObjectConfig c = getConfig(block.getType());
             if (c != null && arena.removeWorldObject(ConvertUtil.toBlockCoordinate(block), c)) {
-                player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_REMOVE_WORLDOBJECT, c.getDisplayName()));
+                player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_REMOVE_WORLDOBJECT, c.getDisplayName()));
             }
         }
     }
@@ -271,16 +271,16 @@ public class CreationSession {
             if (optional.isPresent()) {
                 SpigotWorldObjectRecord selectedRecord = optional.get();
                 if (selectedRecord.getObjectConfigs() == null) {
-                    player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_SELECT_NOCONFIG));
+                    player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_SELECT_NOCONFIG));
                 } else {
                     selectedWorldObjects.put(player.getUniqueId(), selectedRecord);
-                    player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_SELECT_SUCCESS));
+                    player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_SELECT_SUCCESS));
                 }
             } else {
-                player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_SELECT_NOTOBJECT));
+                player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_SELECT_NOTOBJECT));
             }
         } else {
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_SELECT_NOTOBJECT));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_SELECT_NOTOBJECT));
         }
     }
 
@@ -297,15 +297,15 @@ public class CreationSession {
 
     public void setVariable(Player player, String key, String value) {
         if (arena.setGlobalConfig(key, value)) {
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_SET_VARIABLE_GLOBAL_SUCCESS));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_SET_VARIABLE_GLOBAL_SUCCESS));
         } else {
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_SET_VARIABLE_GLOBAL_FAILURE));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_SET_VARIABLE_GLOBAL_FAILURE));
         }
     }
 
     public void setObjectVariable(Player player, String key, String value) {
         if (!selectedWorldObjects.containsKey(player.getUniqueId())) {
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_SET_VARIABLE_OBJECT_NOTSELECTED));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_SET_VARIABLE_OBJECT_NOTSELECTED));
             return;
         }
         SpigotWorldObjectRecord selected = selectedWorldObjects.get(player.getUniqueId());
@@ -317,11 +317,11 @@ public class CreationSession {
                 .findFirst().orElse(new HashSet<>());
 
         if (!keys.contains(key)) {
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_SET_VARIABLE_OBJECT_KEYERROR));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_SET_VARIABLE_OBJECT_KEYERROR));
             return;
         }
         selected.getObjectConfigs().put(key, VariableHelper.convertVariableValue(value));
-        player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_SET_VARIABLE_OBJECT_SUCCESS));
+        player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_SET_VARIABLE_OBJECT_SUCCESS));
     }
 
     private WorldObjectConfig getConfig(Material material) {
@@ -345,9 +345,9 @@ public class CreationSession {
 
     public void unselectWorldObject(Player player) {
         if (selectedWorldObjects.remove(player.getUniqueId()) != null) {
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_UNSELECT_SUCCESS));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_UNSELECT_SUCCESS));
         } else {
-            player.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.CREATOR_UNSELECT_FAILURE));
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_UNSELECT_FAILURE));
         }
     }
 

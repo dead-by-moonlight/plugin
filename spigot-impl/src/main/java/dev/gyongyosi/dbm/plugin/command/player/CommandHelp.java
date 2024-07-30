@@ -27,7 +27,7 @@ public class CommandHelp implements Executable {
 
     @Override
     public void execute(CommandSender sender) {
-        sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_HELP)
+        sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_HELP)
                 .replace("dbm", ChatColor.GREEN + "dbm" + ChatColor.YELLOW)
                 .replace("admin", ChatColor.RED + "admin" + ChatColor.YELLOW)
                 .replace("<", ChatColor.WHITE + "<" + ChatColor.GRAY)

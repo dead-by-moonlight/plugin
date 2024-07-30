@@ -30,7 +30,7 @@ public class PluginLanguageFile implements LanguageFile {
         if (Arrays.stream(Locale.getISOLanguages()).noneMatch(l -> l.equals(language)))
             throw new IllegalArgumentException("Language '" + language + "' is not supported.");
         this.plugin = plugin;
-        this.language = new Locale(language);
+        this.language = new Locale.Builder().setLanguage(language).build();
         configuration = YamlConfiguration.loadConfiguration(getConfigFile(language));
     }
 

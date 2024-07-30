@@ -31,16 +31,18 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class SpigotSurvivor extends SurvivorImpl {
+    private final DbmPlugin plugin;
     private final String displayName;
     private final PlayerInventory inventory;
 
     public SpigotSurvivor(DbmPlugin dbmPlugin, UUID uuid, Game game) {
         super(dbmPlugin.getLogger(), uuid, game);
+        this.plugin = dbmPlugin;
         setMenuManager(new SpigotMenuManager(this));
         var player = Objects.requireNonNull(Bukkit.getPlayer(uuid));
         this.displayName = player.getDisplayName();
         this.inventory = player.getInventory();
-        setHealth(new SpigotHealth(this));
+        setHealth(new SpigotHealth(this, dbmPlugin));
     }
 
     @Override
@@ -54,7 +56,7 @@ public class SpigotSurvivor extends SurvivorImpl {
             }
             case DEEP_WOUND -> {
                 p.setSaturation(0f);
-                int deepWoundFoodLevel = Math.round((getHealth().getDeepWoundTimeLeft() + 0.0f) / HealthImpl.START_DEEP_WOUND_TIME * 17);
+                int deepWoundFoodLevel = Math.round(13 * ((getHealth().getDeepWoundTimeLeft() + 0.0f) / HealthImpl.START_DEEP_WOUND_TIME)) + 7;
                 p.setFoodLevel(deepWoundFoodLevel);
             }
             default -> {
@@ -126,6 +128,11 @@ public class SpigotSurvivor extends SurvivorImpl {
     }
 
     @Override
+    public void setSpeedBoost(double v) {
+        PlayerUtil.setBoost(this, v);
+    }
+
+    @Override
     public boolean isItemInHands() {
         var player = Bukkit.getPlayer(getId());
         if (player == null)
@@ -168,11 +175,11 @@ public class SpigotSurvivor extends SurvivorImpl {
         if (ready) {
             item = new ItemStack(Material.GREEN_WOOL);
             im = Objects.requireNonNull(item.getItemMeta());
-            im.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_READY));
+            im.setDisplayName(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_READY));
         } else {
             item = new ItemStack(Material.RED_WOOL);
             im = Objects.requireNonNull(item.getItemMeta());
-            im.setDisplayName(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_NOTREADY));
+            im.setDisplayName(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_NOTREADY));
         }
         item.setItemMeta(im);
         inventory.setItem(8, item);
@@ -186,10 +193,7 @@ public class SpigotSurvivor extends SurvivorImpl {
     @Override
     public void cleanUp() {
         super.cleanUp();
-        setHealth(new SpigotHealth(this));
-    }
-
-    public void closedInventory() {
-        ((SpigotMenuManager) getMenuManager()).closeInventory();
+        ((HealthImpl) getHealth()).cleanUp();
+        setHealth(new SpigotHealth(this, plugin));
     }
 }

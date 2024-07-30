@@ -1,0 +1,35 @@
+package dev.gyongyosi.dbm.main.perk.killer;
+
+import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.player.killer.modifiableevent.GetAxeEfficiencyEvent;
+import dev.gyongyosi.dbm.api.event.player.killer.modifiableevent.GetKickSpeedEvent;
+import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.game.perk.Perk;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.killer.BrutalStrength;
+import dev.gyongyosi.dbm.api.reflect.Inject;
+
+@SuppressWarnings("unused")
+public class BrutalStrengthImpl implements BrutalStrength {
+
+    @Inject
+    private Perk<BrutalStrength> perk;
+
+    @EventHandler
+    public void onAxe(GetAxeEfficiencyEvent e) {
+        e.addOperation(MathOperationEnum.ADD, 1);
+    }
+
+    @EventHandler
+    public void onStart(GameStartedEvent e) {
+        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+    }
+
+    @EventHandler
+    public void onKick(GetKickSpeedEvent e) {
+        if (e.getDbmPlayer().equals(perk.getDbmPlayer())) {
+            e.addOperation(MathOperationEnum.MULTIPLY, 0.75);
+        }
+    }
+}

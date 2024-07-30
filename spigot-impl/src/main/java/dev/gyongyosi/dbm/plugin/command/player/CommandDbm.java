@@ -9,6 +9,6 @@ import org.bukkit.command.CommandSender;
 public class CommandDbm implements Executable {
     @Override
     public void execute(CommandSender sender) {
-        sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_DBM) + ChatColor.AQUA + " Made by: Kikikan");
+        sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_DBM) + ChatColor.AQUA + " Made by: Kikikan");
     }
 }

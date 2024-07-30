@@ -2,29 +2,25 @@ package dev.gyongyosi.dbm.plugin.event;
 
 import dev.gyongyosi.dbm.api.game.Hook;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
-import dev.gyongyosi.dbm.api.game.player.PointCategoryEnum;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.worldobject.Hatch;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
-import dev.gyongyosi.dbm.main.event.player.killer.KillerBrokePalletEventImpl;
 import dev.gyongyosi.dbm.main.event.player.killer.modifiableevent.GetVaultSlownessEventImpl;
 import dev.gyongyosi.dbm.main.game.GameImpl;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 import dev.gyongyosi.dbm.main.game.player.KillerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 import dev.gyongyosi.dbm.main.util.Cache;
+import dev.gyongyosi.dbm.plugin.CoreGameRule;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import dev.gyongyosi.dbm.plugin.game.player.SpigotSurvivor;
 import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
-import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -43,6 +39,7 @@ public final class KillerEventHandlers implements Listener {
     }
 
     @EventHandler
+    @SuppressWarnings("unused")
     public void onInteractEntity(PlayerInteractAtEntityEvent e) {
         Player p = e.getPlayer();
         var killerOptional = getKiller(p);
@@ -65,28 +62,13 @@ public final class KillerEventHandlers implements Listener {
             if (s.getHealth().getState() == HealthStateEnum.DYING && p.getLocation().distance(p2.getLocation()) < 1.3) {
                 killerImpl.pickup(s);
             } else if (s.getHealth().getState() == HealthStateEnum.DYING) {
-                killerImpl.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.PLAYERS_FARAWAY));
+                killerImpl.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_FARAWAY));
             }
         }
     }
 
     @EventHandler
-    public void onKillerBreak(BlockBreakEvent e) {
-        var optionalKiller = getKiller(e.getPlayer());
-        if (optionalKiller.isEmpty())
-            return;
-
-        KillerImpl killerImpl = optionalKiller.get();
-
-        if (e.getBlock().getType() == Material.STRIPPED_OAK_WOOD) {
-            killerImpl.addPoints(PointCategoryEnum.BRUTALITY, 100, LanguageManager.getString(LanguageTextEnum.POINTS_DESTRUCTION), true);
-            e.setDropItems(false);
-            KillerBrokePalletEventImpl event = new KillerBrokePalletEventImpl(killerImpl, ConvertUtil.toBlockCoordinate(e.getBlock()));
-            killerImpl.getGame().runEvent(event);
-        }
-    }
-
-    @EventHandler
+    @SuppressWarnings("unused")
     public void onMove(PlayerMoveEvent e) {
         var optionalKiller = getKiller(e.getPlayer());
         if (optionalKiller.isEmpty())
@@ -105,18 +87,18 @@ public final class KillerEventHandlers implements Listener {
             s1.updateBars();
         }
         Block vaultB = plugin.getBlockInFront(p, false);
-        if (killerImpl.getCarrying().isEmpty() && plugin.isVault(vaultB) && vaultB.getType() != Material.STRIPPED_OAK_WOOD && !p.hasPotionEffect(PotionEffectType.SLOW) && !p.isOnGround() && e.getFrom().getY() < e.getTo().getY()) {
+        if (killerImpl.getCarrying().isEmpty() && plugin.isVault(vaultB) && !CoreGameRule.getPalletMaterials().containsValue(vaultB.getType()) && !p.hasPotionEffect(PotionEffectType.SLOWNESS) && !p.isOnGround() && e.getFrom().getY() < e.getTo().getY()) {
             GetVaultSlownessEventImpl event = new GetVaultSlownessEventImpl(killerImpl);
             killerImpl.getGame().runEvent(event);
             double result = event.calculateResult();
             if (result >= 0)
-                p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 30, (int) Math.round(result)));
+                p.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 30, (int) Math.round(result)));
         }
-        if (!p.hasPotionEffect(PotionEffectType.SLOW_DIGGING))
-            p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_DIGGING, Integer.MAX_VALUE, 0));
+        if (!p.hasPotionEffect(PotionEffectType.MINING_FATIGUE))
+            p.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, Integer.MAX_VALUE, 0));
         var optC = killerImpl.getCarrying();
         if (optC.isPresent()) {
-            p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, Integer.MAX_VALUE, 2));
+            p.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, Integer.MAX_VALUE, 2));
             List<Hook> hooks = gameImpl.getArena().getAvailableHooks(ConvertUtil.toPosition(p.getLocation()));
             if (!optC.get().getMenuManager().hasMenuOpen())
                 hooks.stream()
@@ -124,7 +106,7 @@ public final class KillerEventHandlers implements Listener {
                         .findFirst()
                         .ifPresent(h -> {
                             killerImpl.hang(h);
-                            p.removePotionEffect(PotionEffectType.SLOW);
+                            p.removePotionEffect(PotionEffectType.SLOWNESS);
                         });
         }
 

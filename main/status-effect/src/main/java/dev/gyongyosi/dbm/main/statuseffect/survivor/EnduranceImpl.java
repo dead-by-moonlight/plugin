@@ -11,15 +11,15 @@ import dev.gyongyosi.dbm.api.game.statuseffect.survivor.Endurance;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.reflect.Inject;
-import dev.gyongyosi.dbm.api.reflect.InjectableTypeEnum;
 import dev.gyongyosi.dbm.main.language.StatusEffectLanguageTextEnum;
 
+@SuppressWarnings("unused")
 public class EnduranceImpl implements Endurance {
 
-    @Inject(InjectableTypeEnum.STATUS_EFFECT)
+    @Inject
     private StatusEffect<Endurance> effect;
 
-    @Inject(InjectableTypeEnum.DBM_PLAYER)
+    @Inject
     private Survivor survivor;
 
     @EventHandler
@@ -28,7 +28,7 @@ public class EnduranceImpl implements Endurance {
             e.setTo(HealthStateEnum.DEEP_WOUND);
             effect.off();
             if (e.getFrom() == HealthStateEnum.INJURED)
-                survivor.getGame().getKiller().ifPresent(k -> k.sendMessage(LanguageManager.getString(StatusEffectLanguageTextEnum.STATUS_EFFECTS_ENDURANCE_KILLER_MESSAGE)));
+                survivor.getGame().getKiller().ifPresent(k -> k.sendMessage(LanguageManager.getInstance().getString(StatusEffectLanguageTextEnum.STATUS_EFFECTS_ENDURANCE_KILLER_MESSAGE)));
         }
     }
 
@@ -36,7 +36,7 @@ public class EnduranceImpl implements Endurance {
     public void onConspicuousAction(ConspicuousEvent e) {
         if (effect.isActive() && e.getConspicuousPlayer().equals(survivor)) {
             effect.off();
-            e.getConspicuousPlayer().addPoints(PointCategoryEnum.SURVIVAL, 50, LanguageManager.getString(LanguageTextEnum.POINTS_CONSPICUOUSACTION), true);
+            e.getConspicuousPlayer().addPoints(PointCategoryEnum.SURVIVAL, 50, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_CONSPICUOUSACTION), true);
         }
     }
 }

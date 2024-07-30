@@ -36,4 +36,9 @@ public class ComponentImpl implements Component {
     protected ComponentConfig getConfig() {
         return config;
     }
+
+    @Override
+    public int compareTo(Component other) {
+        return getDisplayName().compareTo(other.getDisplayName());
+    }
 }

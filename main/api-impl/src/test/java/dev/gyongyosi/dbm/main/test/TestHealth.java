@@ -19,11 +19,6 @@ public class TestHealth extends HealthImpl {
 
     }
 
-    @Override
-    protected void giveSpeedBoost() {
-
-    }
-
     private final class TestHookManager extends HealthImpl.HookManager {
 
         TestHookManager() {

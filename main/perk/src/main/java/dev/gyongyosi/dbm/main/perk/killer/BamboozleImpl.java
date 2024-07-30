@@ -1,0 +1,35 @@
+package dev.gyongyosi.dbm.main.perk.killer;
+
+import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.player.both.VaultEvent;
+import dev.gyongyosi.dbm.api.event.player.killer.modifiableevent.GetVaultSlownessEvent;
+import dev.gyongyosi.dbm.api.game.perk.Perk;
+import dev.gyongyosi.dbm.api.game.perk.killer.Bamboozle;
+import dev.gyongyosi.dbm.api.location.BlockCoordinate;
+import dev.gyongyosi.dbm.api.reflect.Inject;
+
+@SuppressWarnings("unused")
+public class BamboozleImpl implements Bamboozle {
+
+    @Inject
+    private Perk<Bamboozle> perk;
+
+    private BlockCoordinate blockedVault = null;
+
+    @EventHandler
+    public void onVault(VaultEvent event) {
+        if (event.getDbmPlayer().equals(perk.getDbmPlayer())) {
+            if (blockedVault != null)
+                event.getGame().unblockVault(blockedVault);
+            event.getGame().blockVault(event.getBlockCoodinate(), 320);
+            blockedVault = event.getBlockCoodinate();
+        }
+    }
+
+    @EventHandler
+    public void onVaultSlowness(GetVaultSlownessEvent event) {
+        if (event.getDbmPlayer().equals(perk.getDbmPlayer()))
+            event.addOperation(MathOperationEnum.SUBTRACT, 1);
+    }
+}

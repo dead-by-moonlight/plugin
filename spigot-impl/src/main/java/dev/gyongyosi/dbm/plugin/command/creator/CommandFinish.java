@@ -23,10 +23,10 @@ public class CommandFinish implements Executable {
         Player player = (Player) sender;
         Optional<CreationSession> creationSession = plugin.getCreationSession(player.getUniqueId());
         if (creationSession.isEmpty()) {
-            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_NOTCREATING));
+            sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_NOTCREATING));
         } else {
             creationSession.get().leavePlayer(player.getUniqueId());
-            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_LEFTCREATING));
+            sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LEFTCREATING));
         }
     }
 }

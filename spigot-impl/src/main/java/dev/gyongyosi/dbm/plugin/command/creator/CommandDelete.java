@@ -27,19 +27,19 @@ public class CommandDelete implements Executable {
         if (PermissionManager.hasCreatorPermissions(p)) {
             Optional<CreationSession> playerSession = plugin.getCreationSession(p.getUniqueId());
             if (playerSession.isPresent()) {
-                p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_EDITING));
+                p.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_EDITING));
                 return;
             }
             Optional<CreationSession> arenaSession = plugin.getCreationSession(name);
             if (arenaSession.isPresent()) {
-                p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_EDITING));
+                p.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_ARENA_EDITING));
                 return;
             }
             if (plugin.deleteArena(p, name))
-                p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_DELETE_SUCCESS));
+                p.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_ARENA_DELETE_SUCCESS));
             else
-                p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_ARENA_DELETE_FAILURE));
+                p.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_ARENA_DELETE_FAILURE));
         } else
-            p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
+            p.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
     }
 }

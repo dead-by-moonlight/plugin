@@ -80,12 +80,12 @@ public class ItemImpl<T extends ItemCore> extends ComponentImpl implements Item<
 
     @Override
     public final String getItemName() {
-        return LanguageManager.getString(config.getConfigName() + "." + rarity.toString().toLowerCase() + ".name", "Unnamed Item");
+        return LanguageManager.getInstance().getString(config.getConfigName() + "." + rarity.toString().toLowerCase() + ".name", "Unnamed Item");
     }
 
     @Override
     public final String getItemDescription() {
-        return LanguageManager.getString(config.getConfigName() + "." + rarity.toString().toLowerCase() + ".description", "An Item shrouded in mystery.");
+        return LanguageManager.getInstance().getString(config.getConfigName() + "." + rarity.toString().toLowerCase() + ".description", "An Item shrouded in mystery.");
     }
 
     @Override

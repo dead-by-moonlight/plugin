@@ -38,7 +38,7 @@ public class CommandSet implements Executable {
         Player player = (Player) sender;
         Optional<CreationSession> creationSession = plugin.getCreationSession(player.getUniqueId());
         if (creationSession.isEmpty()) {
-            sender.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_NOTCREATING));
+            sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_NOTCREATING));
         } else {
             if (Boolean.TRUE.equals(isGlobal)) {
                 creationSession.get().setVariable(player, key, value);

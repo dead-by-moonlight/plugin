@@ -22,11 +22,11 @@ public class CommandStart implements Executable {
     public void execute(CommandSender sender) {
         Player p = (Player) sender;
         if (!PermissionManager.hasAdminPermissions(p)) {
-            p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
+            p.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_PERMISSION));
             return;
         }
         if (game == null) {
-            p.sendMessage(LanguageManager.getString(SpigotLanguageTextEnum.COMMANDS_NOTINGAME));
+            p.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_NOTINGAME));
             return;
         }
         game.start(GameStartTypeEnum.ADMIN);

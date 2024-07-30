@@ -5,7 +5,8 @@ import dev.gyongyosi.dbm.api.config.ComponentOwner;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.api.language.LanguageFile;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.main.ApiInstanceImpl;
+import dev.gyongyosi.dbm.main.SingleThreadApiInstance;
+import dev.gyongyosi.dbm.main.language.LanguageManagerImpl;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +23,7 @@ class CreateComponentOwnerTest {
         Logger logger = Logger.getLogger(CreateComponentOwnerTest.class.getName());
         LanguageFile lf = new LanguageFileImpl();
         Map<String, Object> woMap = Map.of(
-                "generator.classpath", "dev.gyongyosi.dbm.main.test.worldobject.GeneratorTest",
+                "generator.classpath", "dev.gyongyosi.dbm.main.test.worldobject.TestGenerator",
                 "generator.material", "ENDER_CHEST",
                 "generator.spawn.amount", 7,
                 "generator.spawn.horizontalDistance", 40,
@@ -30,21 +31,21 @@ class CreateComponentOwnerTest {
                 "generator.repairAmount", 5
         );
         ComponentOwner o = new ComponentOwner(logger, List.of(lf), null, null, null, woMap, null);
-        LanguageManager.setPrimary(Locale.ENGLISH);
-        LanguageManager.setSecondary(Locale.ENGLISH);
+        LanguageManagerImpl.setPrimary(Locale.ENGLISH);
+        LanguageManagerImpl.setSecondary(Locale.ENGLISH);
         var field = DeadByMoonlightApi.class.getDeclaredField("apiInstance");
         field.setAccessible(true);
-        field.set(null, new ApiInstanceImpl());
+        field.set(null, new SingleThreadApiInstance(null));
         DeadByMoonlightApi.getApiInstance().registerComponentOwner(o);
-        Assertions.assertEquals("testString", LanguageManager.getString("test").get());
-        Assertions.assertTrue(DeadByMoonlightApi.getApiInstance().getComponentsOfType(WorldObjectCore.class).size() == 1);
+        Assertions.assertEquals("testString", LanguageManager.getInstance().getString("test").orElseThrow());
+        Assertions.assertEquals(1, DeadByMoonlightApi.getApiInstance().getComponentsOfType(WorldObjectCore.class).size());
     }
 
     static class LanguageFileImpl implements LanguageFile {
 
         @Override
         public Locale getLanguage() {
-            return new Locale("en");
+            return new Locale.Builder().setLanguage("en").build();
         }
 
         @Override

@@ -47,7 +47,7 @@ public abstract class SkillCheckImpl implements SkillCheck {
         this.skillCheckTimer = skillCheckTimer;
         this.skillCheckTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::timerTick);
 
-        menuImpl = new MenuImpl(MenuSizeEnum.CHEST.getSize(), LanguageManager.getString(LanguageTextEnum.SKILLCHECK_SKILLCHECK));
+        menuImpl = new MenuImpl(MenuSizeEnum.CHEST.getSize(), LanguageManager.getInstance().getString(LanguageTextEnum.SKILLCHECK_SKILLCHECK));
         menuImpl.setMenuClickHandler(this::clickHandler);
         menuProcessImpl = new MenuProcessImpl(menuImpl, s -> end(false));
 
@@ -56,7 +56,7 @@ public abstract class SkillCheckImpl implements SkillCheck {
 
         failRunnableList.add(() -> Cache.getPlayer(uuid).ifPresent(
                 p -> p.getGame().getKiller().ifPresent(
-                        k -> k.alert(new AlertReasonBuilder().withSkillCheckFail().withDbmPlayer(p).build(), p.getLocation())
+                        k -> k.alert(new AlertReasonBuilder().setSkillCheckFail().setDbmPlayer(p).build(), p.getLocation())
                 )
         ));
         var player = Cache.getPlayer(uuid).orElseThrow();
@@ -93,12 +93,12 @@ public abstract class SkillCheckImpl implements SkillCheck {
     protected MenuItemImpl createItem(MenuItemType type) {
         var menuItem = new MenuItemImpl(type);
         String name = switch (type) {
-            case GREEN_WOOL -> LanguageManager.getString(LanguageTextEnum.SKILLCHECK_GOOD);
-            case LIME_WOOL -> LanguageManager.getString(LanguageTextEnum.SKILLCHECK_GREAT);
-            case RED_WOOL -> LanguageManager.getString(LanguageTextEnum.SKILLCHECK_CLICK);
-            case BLACK_WOOL -> LanguageManager.getString(LanguageTextEnum.SKILLCHECK_CURSOR);
-            case WHITE_WOOL -> LanguageManager.getString(LanguageTextEnum.SKILLCHECK_FAIL);
-            case GRAY_WOOL -> LanguageManager.getString(LanguageTextEnum.SKILLCHECK_WARNING);
+            case GREEN_WOOL -> LanguageManager.getInstance().getString(LanguageTextEnum.SKILLCHECK_GOOD);
+            case LIME_WOOL -> LanguageManager.getInstance().getString(LanguageTextEnum.SKILLCHECK_GREAT);
+            case RED_WOOL -> LanguageManager.getInstance().getString(LanguageTextEnum.SKILLCHECK_CLICK);
+            case BLACK_WOOL -> LanguageManager.getInstance().getString(LanguageTextEnum.SKILLCHECK_CURSOR);
+            case WHITE_WOOL -> LanguageManager.getInstance().getString(LanguageTextEnum.SKILLCHECK_FAIL);
+            case GRAY_WOOL -> LanguageManager.getInstance().getString(LanguageTextEnum.SKILLCHECK_WARNING);
             default -> "";
         };
         menuItem.setTitle(name);

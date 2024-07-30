@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.plugin.language;
 
-import dev.gyongyosi.dbm.api.language.LanguageManager;
+import dev.gyongyosi.dbm.main.language.LanguageManagerImpl;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -81,8 +81,8 @@ public class LanguageHelper {
             secondary = ENGLISH;
         }
 
-        LanguageManager.setPrimary(new Locale(primary));
-        LanguageManager.setSecondary(new Locale(secondary));
+        LanguageManagerImpl.setPrimary(new Locale.Builder().setLanguage(primary).build());
+        LanguageManagerImpl.setSecondary(new Locale.Builder().setLanguage(secondary).build());
         try {
             lang.save(file);
         } catch (IOException e) {

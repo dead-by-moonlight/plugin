@@ -28,7 +28,7 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
     protected final BlockCoordinate lever;
     private final BlockCoordinate bottomLeft;
     private final BlockCoordinate topRight;
-    private final Menu menu = new MenuImpl(MenuSizeEnum.ROW.getSize(), LanguageManager.getString(LanguageTextEnum.EXIT_LEVER));
+    private final Menu menu = new MenuImpl(MenuSizeEnum.ROW.getSize(), LanguageManager.getInstance().getString(LanguageTextEnum.EXIT_LEVER));
     private final MenuProcess menuProcess = new MenuProcessImpl(menu, this::stopInteraction);
 
     private boolean isPowered = false;
@@ -43,6 +43,16 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
         this.lever = lever;
         this.bottomLeft = bottomLeft;
         this.topRight = topRight;
+    }
+
+    @Override
+    public int getMaxProgress() {
+        return MAX_EXIT_PROGRESS;
+    }
+
+    @Override
+    public double getProgress() {
+        return progress;
     }
 
     @Override
@@ -122,7 +132,7 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
         game.runEvent(event);
         double result = event.calculateResult();
         progress += result;
-        interactingSurvivor.addPoints(PointCategoryEnum.OBJECTIVES, result * 62.5, LanguageManager.getString(LanguageTextEnum.POINTS_UNLOCKING), false);
+        interactingSurvivor.addPoints(PointCategoryEnum.OBJECTIVES, result * 62.5, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_UNLOCKING), false);
         if (progress > MAX_EXIT_PROGRESS) {
             setOpen(true);
         } else {

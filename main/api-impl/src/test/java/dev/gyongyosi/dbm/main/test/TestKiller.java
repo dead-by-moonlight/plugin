@@ -50,6 +50,11 @@ public class TestKiller extends KillerImpl {
     }
 
     @Override
+    public void setSpeedBoost(double v) {
+
+    }
+
+    @Override
     public void stun(int duration) {
 
     }

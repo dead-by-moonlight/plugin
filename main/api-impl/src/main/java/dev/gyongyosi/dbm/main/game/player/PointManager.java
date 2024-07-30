@@ -41,7 +41,7 @@ public class PointManager {
             // TODO
             //if (getPlayer() != null) // If the player disconnects mid-game
             dbmPlayer.sendMessage(
-                    new MessageBuilder().setMessage(LanguageManager.getString("core.points.category." + pointCategory.toString().toLowerCase(Locale.ROOT)).orElse("<Text not found>")).setColor(MessageColorEnum.DARK_GREEN).toMessage(),
+                    new MessageBuilder().setMessage(LanguageManager.getInstance().getString("core.points.category." + pointCategory.toString().toLowerCase(Locale.ROOT)).orElse("<Text not found>")).setColor(MessageColorEnum.DARK_GREEN).toMessage(),
                     new MessageBuilder().setMessage(": ").toMessage(),
                     new MessageBuilder().setMessage(lastReason + " +" + f.format(accumulatedPoints) + " (" + f.format(points[slot]) + "/" + MAX_POINTS + ")").setColor(MessageColorEnum.GREEN).toMessage()
             );

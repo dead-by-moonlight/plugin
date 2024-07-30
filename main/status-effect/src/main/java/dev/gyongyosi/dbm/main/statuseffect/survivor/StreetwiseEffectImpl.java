@@ -10,22 +10,17 @@ import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
 import dev.gyongyosi.dbm.api.game.statuseffect.survivor.StreetwiseEffect;
 import dev.gyongyosi.dbm.api.reflect.Inject;
-import dev.gyongyosi.dbm.api.reflect.InjectableTypeEnum;
 
-import java.util.logging.Logger;
-
+@SuppressWarnings("unused")
 public class StreetwiseEffectImpl implements StreetwiseEffect {
 
     private double percentage = 0;
 
-    @Inject(InjectableTypeEnum.DBM_PLAYER)
+    @Inject
     private Survivor survivor;
 
-    @Inject(InjectableTypeEnum.STATUS_EFFECT)
+    @Inject
     private StatusEffect<StreetwiseEffect> statusEffect;
-
-    @Inject(InjectableTypeEnum.LOGGER)
-    private Logger logger;
 
     @EventHandler
     public void onStart(GameStartedEvent e) {

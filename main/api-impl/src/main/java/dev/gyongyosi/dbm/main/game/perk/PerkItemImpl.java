@@ -26,10 +26,10 @@ public class PerkItemImpl implements PerkItem {
     @Override
     public void setAmount(int amount) {
         var oldAmount = this.amount;
-        if (amount > 1)
+        if (amount > 0)
             this.amount = amount;
         else
-            throw new IllegalArgumentException("Amount must be greater than 1");
+            throw new IllegalArgumentException("Amount must be greater than 0");
         changed = (changed || oldAmount != amount);
     }
 
