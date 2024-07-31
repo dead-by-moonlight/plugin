@@ -1,7 +1,7 @@
 package dev.gyongyosi.dbm.plugin.game.worldobject;
 
+import dev.gyongyosi.dbm.helper.spigot.util.ConvertUtil;
 import dev.gyongyosi.dbm.main.worldobject.HatchImpl;
-import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
 import org.bukkit.Material;
 import org.bukkit.block.data.Openable;
 

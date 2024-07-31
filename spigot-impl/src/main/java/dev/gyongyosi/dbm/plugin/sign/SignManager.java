@@ -1,7 +1,7 @@
 package dev.gyongyosi.dbm.plugin.sign;
 
+import dev.gyongyosi.dbm.helper.spigot.util.ConvertUtil;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
-import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.Block;

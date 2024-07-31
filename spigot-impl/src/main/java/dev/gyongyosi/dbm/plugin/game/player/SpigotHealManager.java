@@ -2,10 +2,10 @@ package dev.gyongyosi.dbm.plugin.game.player;
 
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.skillcheck.SkillCheck;
+import dev.gyongyosi.dbm.helper.spigot.util.ConvertUtil;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.game.player.HealManager;
 import dev.gyongyosi.dbm.plugin.exception.PlayerNotFoundException;
-import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Particle;
 import org.bukkit.Sound;

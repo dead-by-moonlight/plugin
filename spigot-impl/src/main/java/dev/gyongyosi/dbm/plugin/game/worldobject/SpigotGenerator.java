@@ -4,8 +4,8 @@ import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.location.Position;
+import dev.gyongyosi.dbm.helper.spigot.util.ConvertUtil;
 import dev.gyongyosi.dbm.main.worldobject.GeneratorImpl;
-import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
 import org.bukkit.*;
 
 import java.util.ArrayList;

@@ -1,10 +1,10 @@
 package dev.gyongyosi.dbm.plugin.game;
 
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
+import dev.gyongyosi.dbm.helper.spigot.util.ConvertUtil;
+import dev.gyongyosi.dbm.helper.spigot.util.SpigotBlockCoordinate;
 import dev.gyongyosi.dbm.main.game.ExitGateImpl;
 import dev.gyongyosi.dbm.plugin.util.BlockBackup;
-import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
-import dev.gyongyosi.dbm.plugin.util.SpigotBlockCoordinate;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;

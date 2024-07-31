@@ -2,11 +2,11 @@ package dev.gyongyosi.dbm.plugin.game;
 
 import dev.gyongyosi.dbm.api.game.ExitGate;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
+import dev.gyongyosi.dbm.helper.spigot.util.ConvertUtil;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
 import dev.gyongyosi.dbm.main.game.ExitGateImpl;
 import dev.gyongyosi.dbm.main.game.PlayArena;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
-import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
 import org.bukkit.Material;
 
 import java.util.ArrayList;

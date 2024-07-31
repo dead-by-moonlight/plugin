@@ -1,5 +1,6 @@
 package dev.gyongyosi.dbm.plugin.util;
 
+import dev.gyongyosi.dbm.helper.spigot.util.SpigotBlockCoordinate;
 import dev.gyongyosi.dbm.main.util.WorldObjectRecordImpl;
 import org.bukkit.configuration.serialization.ConfigurationSerializable;
 

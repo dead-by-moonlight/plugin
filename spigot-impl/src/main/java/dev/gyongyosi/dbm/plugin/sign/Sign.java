@@ -1,13 +1,13 @@
 package dev.gyongyosi.dbm.plugin.sign;
 
 import dev.gyongyosi.dbm.api.language.LanguageManager;
+import dev.gyongyosi.dbm.helper.spigot.util.ConvertUtil;
+import dev.gyongyosi.dbm.helper.spigot.util.SpigotBlockCoordinate;
 import dev.gyongyosi.dbm.plugin.ArenaLoader;
 import dev.gyongyosi.dbm.plugin.CreationSession;
 import dev.gyongyosi.dbm.plugin.DbmPlugin;
 import dev.gyongyosi.dbm.plugin.game.SpigotGame;
 import dev.gyongyosi.dbm.plugin.language.SpigotLanguageTextEnum;
-import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
-import dev.gyongyosi.dbm.plugin.util.SpigotBlockCoordinate;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.configuration.serialization.ConfigurationSerializable;

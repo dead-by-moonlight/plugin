@@ -3,6 +3,8 @@ package dev.gyongyosi.dbm.plugin.util;
 import com.google.common.base.Preconditions;
 import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
+import dev.gyongyosi.dbm.helper.spigot.DbmPluginHelper;
+import dev.gyongyosi.dbm.helper.spigot.util.ConvertUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.configuration.InvalidConfigurationException;

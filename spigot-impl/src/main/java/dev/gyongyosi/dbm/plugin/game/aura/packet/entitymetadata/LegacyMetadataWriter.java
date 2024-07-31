@@ -6,7 +6,7 @@ import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.PacketContainer;
 import com.comphenix.protocol.wrappers.WrappedDataWatcher;
 import dev.gyongyosi.dbm.api.location.Position;
-import dev.gyongyosi.dbm.plugin.util.ConvertUtil;
+import dev.gyongyosi.dbm.helper.spigot.util.ConvertUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
