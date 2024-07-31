@@ -213,11 +213,21 @@ public abstract class GameImpl implements Game {
     }
 
     @Override
-    public boolean updateObjective(String objectiveName, int value) {
-        boolean added = !objectivesMap.containsKey(objectiveName);
-        objectivesMap.put(objectiveName, value);
-        updateObjectivesDisplay();
-        return added;
+    public boolean updateObjective(String objectiveName, Integer value) {
+        if (objectiveName == null) {
+            updateObjectivesDisplay();
+            return false;
+        }
+        if (value != null) {
+            boolean added = !objectivesMap.containsKey(objectiveName);
+            objectivesMap.put(objectiveName, value);
+            updateObjectivesDisplay();
+            return added;
+        } else {
+            var i = objectivesMap.remove(objectiveName);
+            updateObjectivesDisplay();
+            return i != null;
+        }
     }
 
     @Override

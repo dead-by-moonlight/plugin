@@ -315,10 +315,10 @@ public abstract class HealthImpl implements Health {
     }
 
     void setEscaped(EscapeReasonEnum method) {
-        state = HealthStateEnum.ESCAPED;
         survivor.addPoints(PointCategoryEnum.SURVIVAL, 5000, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_SURVIVED), true);
         survivor.getGame().announce(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_ESCAPED, survivor.getDisplayName()));
         survivor.getGame().runEvent(new SurvivorEscapedEventImpl(survivor, method));
+        state = HealthStateEnum.ESCAPED;
         survivor.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ESCAPED_TITLE),
                 LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ESCAPED_SUBTITLE), 10, 60, 10);
         ((GameImpl) survivor.getGame()).tryEnd(false);

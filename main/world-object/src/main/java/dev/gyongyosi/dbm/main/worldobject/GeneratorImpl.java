@@ -232,8 +232,7 @@ public abstract class GeneratorImpl implements Generator {
         kickSurvivors();
         if (killerAuraVisibility != null)
             worldObject.getAura().removeVisibility(killerAuraVisibility);
-        // TODO
-        //game.updateObjective();
+        game.updateObjective(null, null);
         try {
             showCompleted();
         } catch (ImplementationException e) {

@@ -10,6 +10,7 @@ import dev.gyongyosi.dbm.api.game.sound.SoundEffectTypeEnum;
 import dev.gyongyosi.dbm.api.game.sound.SoundSource;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
+import dev.gyongyosi.dbm.api.game.worldobject.Generator;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
@@ -61,8 +62,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.scoreboard.Scoreboard;
-import org.bukkit.scoreboard.Team;
+import org.bukkit.scoreboard.*;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -86,6 +86,7 @@ public class SpigotGame extends GameImpl {
 
     private Scoreboard scoreboard = null;
     private Team team = null;
+    private Objective objective = null;
 
     public SpigotGame(DbmPlugin dbmPlugin, Map<String, Object> arenaConfiguration) {
         super(dbmPlugin.getLogger(), arenaConfiguration);
@@ -134,8 +135,7 @@ public class SpigotGame extends GameImpl {
             joinGame(s);
             player.setWalkSpeed(NORMAL_MOVEMENT_SPEED);
             playerMap.put(player.getUniqueId(), s);
-            // TODO
-            //game.updateObjective();
+            updateObjectivesDisplay();
         } else if (getInProgress())
             player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_INPROGRESS));
         else if (contains(player.getUniqueId()))
@@ -262,6 +262,7 @@ public class SpigotGame extends GameImpl {
         team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
         getSpigotSurvivors().forEach(s -> addTeam(Bukkit.getPlayer(s.getId())));
         getSpigotKiller().ifPresent(k -> addTeam(Bukkit.getPlayer(k.getId())));
+        updateObjectivesDisplay();
     }
 
     private void addTeam(Player player) {
@@ -485,7 +486,56 @@ public class SpigotGame extends GameImpl {
 
     @Override
     public void updateObjectivesDisplay() {
-        // TODO
+        if (scoreboard != null) {
+            if (objective != null)
+                objective.unregister();
+            objective = scoreboard.registerNewObjective(getArenaName(), Criteria.DUMMY, getArenaName(), RenderType.INTEGER);
+            objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+            for (var e : getObjectivesMap().entrySet()) {
+                objective.getScore(e.getKey()).setScore(e.getValue());
+            }
+            if (arena != null) {
+                var repairAmount = (int) arena.getWorldObjectsOfType(Generator.class).stream().findFirst().orElseThrow().getGlobalConfigMap().get("repairAmount");
+                repairAmount -= (int) arena.getWorldObjectsOfType(Generator.class).stream().filter(g -> g.getCore().isDone()).count();
+                objective.getScore(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_SCOREBOARD_GENERATOR)).setScore(repairAmount);
+            }
+            getSurvivors().forEach(s -> {
+                String color = "";
+                switch (s.getHealth().getState()) {
+                    case HEALTHY:
+                        color += ChatColor.GREEN;
+                        break;
+                    case INJURED:
+                        color += ChatColor.YELLOW;
+                        break;
+                    case DEEP_WOUND:
+                        color += ChatColor.LIGHT_PURPLE;
+                        break;
+                    case DYING:
+                        color += ChatColor.RED;
+                        break;
+                    case ON_KILLER:
+                        color += ChatColor.GRAY;
+                        break;
+                    case ON_HOOK:
+                        color += ChatColor.DARK_RED;
+                        break;
+                    case ESCAPED:
+                        color += ChatColor.GOLD;
+                        break;
+                    case DEAD:
+                        color += ChatColor.STRIKETHROUGH;
+                        break;
+                }
+                Player p = Bukkit.getPlayer(s.getId());
+                objective.getScore(color + s.getDisplayName()).setScore(2 - p.getLevel() + (s.getHealth().getState() == HealthStateEnum.DEAD ? 1 : 0));
+            });
+            Optional<Killer> k = getKiller();
+            if (k.isPresent()) {
+                int points = getSurvivors().stream().mapToInt(s -> 2 - Bukkit.getPlayer(s.getId()).getPlayer().getLevel() + (s.getHealth().getState() == HealthStateEnum.DEAD ? 1 : 0)).sum();
+                objective.getScore(ChatColor.DARK_PURPLE + k.get().getDisplayName()).setScore(points);
+            }
+        }
     }
 
     private ItemStack getAxe() {
