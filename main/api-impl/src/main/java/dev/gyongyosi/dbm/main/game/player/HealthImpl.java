@@ -272,6 +272,7 @@ public abstract class HealthImpl implements Health {
 
     protected void setOnKiller() {
         changeHealthState(HealthStateEnum.ON_KILLER);
+        survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_TIP_PICKED));
     }
 
     @Override
@@ -285,7 +286,7 @@ public abstract class HealthImpl implements Health {
             if (hookCount == 3) {
                 hookManager.sacrifice();
             } else {
-                game.announce(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_HANGED, survivor.getDisplayName()));
+                game.announce(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_HOOKED, survivor.getDisplayName()));
                 hookManager.onHook();
             }
         }
@@ -454,7 +455,7 @@ public abstract class HealthImpl implements Health {
         private void enterSecondState() {
             hookCount = 2;
             survivor.getGame().getKiller().ifPresent(killer -> killer.addPoints(PointCategoryEnum.SACRIFICE, 200, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_ENTITY), true));
-            survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_TIP_HANGED));
+            survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_TIP_HOOKED));
             struggleTimer.on();
         }
 
