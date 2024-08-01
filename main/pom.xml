@@ -22,17 +22,6 @@
         <module>event</module>
     </modules>
 
-    <repositories>
-        <repository>
-            <id>gyongyosi-releases</id>
-            <url>https://repo.gyongyosi.dev/releases</url>
-        </repository>
-        <repository>
-            <id>gyongyosi-snapshots</id>
-            <url>https://repo.gyongyosi.dev/snapshots</url>
-        </repository>
-    </repositories>
-
     <dependencies>
         <dependency>
             <groupId>dev.gyongyosi.dbm</groupId>

@@ -2,6 +2,8 @@ package dev.gyongyosi.dbm.main.config;
 
 import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
 import dev.gyongyosi.dbm.api.config.ComponentOwner;
+import dev.gyongyosi.dbm.api.config.ComponentOwnerBuilder;
+import dev.gyongyosi.dbm.api.config.WorldObjectConfig;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.api.language.LanguageFile;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
@@ -30,7 +32,7 @@ class CreateComponentOwnerTest {
                 "generator.spawn.verticalDistance", 0,
                 "generator.repairAmount", 5
         );
-        ComponentOwner o = new ComponentOwner(logger, List.of(lf), null, null, null, woMap, null);
+        ComponentOwner o = new ComponentOwnerBuilder(logger).addLanguageFile(lf).setConfig(WorldObjectConfig.class, woMap).build();
         LanguageManagerImpl.setPrimary(Locale.ENGLISH);
         LanguageManagerImpl.setSecondary(Locale.ENGLISH);
         var field = DeadByMoonlightApi.class.getDeclaredField("apiInstance");

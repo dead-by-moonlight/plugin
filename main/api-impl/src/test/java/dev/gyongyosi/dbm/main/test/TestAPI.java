@@ -2,6 +2,9 @@ package dev.gyongyosi.dbm.main.test;
 
 import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
 import dev.gyongyosi.dbm.api.config.ComponentOwner;
+import dev.gyongyosi.dbm.api.config.ComponentOwnerBuilder;
+import dev.gyongyosi.dbm.api.config.GameComponentConfig;
+import dev.gyongyosi.dbm.api.config.ItemConfig;
 import dev.gyongyosi.dbm.api.game.gamecomponent.GameComponentCore;
 import dev.gyongyosi.dbm.api.game.item.ItemCore;
 import dev.gyongyosi.dbm.api.game.item.RarityEnum;
@@ -53,7 +56,8 @@ public class TestAPI {
         } catch (NoSuchFieldException | IllegalAccessException e) {
             throw new RuntimeException(e);
         }
-        DeadByMoonlightApi.getApiInstance().registerComponentOwner(new ComponentOwner(LOGGER, null, null, items, gameComponents, null, null));
+        var owner = new ComponentOwnerBuilder(LOGGER).setConfig(ItemConfig.class, items).setConfig(GameComponentConfig.class, gameComponents).build();
+        DeadByMoonlightApi.getApiInstance().registerComponentOwner(owner);
         EventListenerManager.initializeEventListeners(LOGGER, (SingleThreadApiInstance)DeadByMoonlightApi.getApiInstance());
     }
 }
