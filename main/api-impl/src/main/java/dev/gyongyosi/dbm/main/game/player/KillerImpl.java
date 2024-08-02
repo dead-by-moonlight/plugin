@@ -2,10 +2,7 @@ package dev.gyongyosi.dbm.main.game.player;
 
 import dev.gyongyosi.dbm.api.game.Game;
 import dev.gyongyosi.dbm.api.game.Hook;
-import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
-import dev.gyongyosi.dbm.api.game.player.Killer;
-import dev.gyongyosi.dbm.api.game.player.PointCategoryEnum;
-import dev.gyongyosi.dbm.api.game.player.Survivor;
+import dev.gyongyosi.dbm.api.game.player.*;
 import dev.gyongyosi.dbm.api.game.reason.AlertReason;
 import dev.gyongyosi.dbm.api.game.reason.AuraReasonBuilder;
 import dev.gyongyosi.dbm.api.game.sound.SoundEffectTypeEnum;
@@ -33,8 +30,10 @@ import java.util.logging.Logger;
 public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
     private SurvivorImpl carryingSurvivorImpl;
     private Toggleable basicAttackTimer;
+    private Toggleable lungeAttackTimer;
     private final Map<Hook, UUID> hookAuras = new HashMap<>();
     protected final Map<Toggleable, Integer> alertMap = new HashMap<>();
+    private boolean lungeSuccessful = false;
 
     protected KillerImpl(Logger logger, UUID uuid, Game game) {
         super(logger, uuid, game);
@@ -59,16 +58,52 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
         return basicAttackTimer != null && basicAttackTimer.isOn();
     }
 
+    public boolean isLunging() {
+        return lungeAttackTimer != null && lungeAttackTimer.isOn();
+    }
+
+    public void startLunge() {
+        if (!isLunging() && !isAttackCooldown()) {
+            if (lungeAttackTimer == null) {
+                lungeAttackTimer = getGame().createToggleable(20);
+                lungeAttackTimer.addRunnable(ToggleableEventTypeEnum.OFF, this::stopLunge);
+            }
+            lungeAttackTimer.on();
+            try {
+                setLunging(true);
+            } catch (ImplementationException e) {
+                logger.log(Level.WARNING, "There was an error while setting lunge status.", e);
+            }
+        }
+    }
+
+    private void stopLunge() {
+        try {
+            setLunging(false);
+        } catch (ImplementationException e) {
+            logger.log(Level.WARNING, "There was an error while setting lunge status.", e);
+        } finally {
+            if (!lungeSuccessful)
+                missedAttack(AttackTypeEnum.LUNGE);
+            lungeSuccessful = false;
+        }
+    }
+
+    protected abstract void setLunging(boolean value) throws ImplementationException;
+
     @Override
     public void attack(Survivor survivor) {
-        KillerAboutToHitEventImpl event = new KillerAboutToHitEventImpl(this, survivor);
+        AttackTypeEnum attackType = isLunging() ? AttackTypeEnum.LUNGE : AttackTypeEnum.QUICK;
+        KillerAboutToHitEventImpl event = new KillerAboutToHitEventImpl(this, survivor, attackType);
         getGame().runEvent(event);
         if (event.isCancelled()) {
-            missedAttack();
+            missedAttack(attackType);
             return;
         }
         survivor.damage();
-        GetSuccessfulAttackCooldownEventImpl event2 = new GetSuccessfulAttackCooldownEventImpl(this, survivor);
+        if (isLunging())
+            lungeSuccessful = true;
+        GetSuccessfulAttackCooldownEventImpl event2 = new GetSuccessfulAttackCooldownEventImpl(this, survivor, attackType);
         getGame().runEvent(event2);
         if (!event2.isCancelled()) {
             int result = (int) Math.round(event2.calculateResult());
@@ -98,8 +133,10 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
             if (!event3.isCancelled())
                 survivor.addPoints(PointCategoryEnum.ALTRUISM, 200, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_PROTECTION), true);
         }
-        KillerHitEventImpl event3 = new KillerHitEventImpl(this, survivor);
+        KillerHitEventImpl event3 = new KillerHitEventImpl(this, survivor, attackType);
         getGame().runEvent(event3);
+        if (lungeAttackTimer != null)
+            lungeAttackTimer.off();
     }
 
     @Override
@@ -115,8 +152,8 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
             showAlertEffect(position);
     }
 
-    public void missedAttack() {
-        GetMissedAttackCooldownEventImpl event = new GetMissedAttackCooldownEventImpl(this);
+    public void missedAttack(AttackTypeEnum attackType) {
+        GetMissedAttackCooldownEventImpl event = new GetMissedAttackCooldownEventImpl(this, attackType);
         getGame().runEvent(event);
         if (!event.isCancelled()) {
             basicAttackTimer = createMissedAttackToggleable(Math.round(event.calculateResult()));

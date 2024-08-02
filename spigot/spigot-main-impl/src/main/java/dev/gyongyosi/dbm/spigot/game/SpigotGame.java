@@ -68,6 +68,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class SpigotGame extends GameImpl {
+    public static final float KILLER_LUNGE_MOVEMENT_SPEED = 0.43125f;
     public static final float KILLER_MOVEMENT_SPEED = 0.2875f;
     public static final float NORMAL_MOVEMENT_SPEED = 0.2f;
 
@@ -459,7 +460,7 @@ public class SpigotGame extends GameImpl {
         pi.setItem(0, null);
 
         if (dbmPlayerImpl instanceof Killer) {
-            pi.setItemInOffHand(new ItemStack(Material.DIAMOND_SWORD, 1));
+            pi.setItemInOffHand(getWeapon());
             pi.setItem(0, getAxe());
         }
 
@@ -541,7 +542,8 @@ public class SpigotGame extends GameImpl {
     private ItemStack getAxe() {
         ItemStack axe = new ItemStack(Material.IRON_AXE, 1);
         ItemMeta c = Bukkit.getItemFactory().getItemMeta(Material.IRON_AXE);
-        assert c != null;
+        if (c == null)
+            throw new NullPointerException();
         c.setDisplayName(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.KILLER_AXE_NAME));
         c.setLore(Arrays.asList(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.KILLER_AXE_LORE).split("\n")));
         c.setUnbreakable(true);
@@ -555,6 +557,16 @@ public class SpigotGame extends GameImpl {
 
         axe.setItemMeta(c);
         return axe;
+    }
+
+    private ItemStack getWeapon() {
+        ItemStack weapon = new ItemStack(Material.DIAMOND_SWORD, 1);
+        ItemMeta meta = Bukkit.getItemFactory().getItemMeta(Material.DIAMOND_SWORD);
+        if (meta == null)
+            throw new NullPointerException();
+        meta.getPersistentDataContainer().set(dbmPlugin.getWeaponKey(), PersistentDataType.BYTE, (byte) 1);
+        weapon.setItemMeta(meta);
+        return weapon;
     }
 
     public Set<dev.gyongyosi.dbm.spigot.game.player.SpigotSurvivor> getSpigotSurvivors() {

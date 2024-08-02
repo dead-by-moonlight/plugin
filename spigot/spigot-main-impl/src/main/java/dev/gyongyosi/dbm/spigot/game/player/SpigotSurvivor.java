@@ -18,7 +18,9 @@ import dev.gyongyosi.dbm.spigot.game.SpigotSkillCheck;
 import dev.gyongyosi.dbm.spigot.game.player.menu.SpigotMenuManager;
 import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import org.bukkit.Bukkit;
+import org.bukkit.Effect;
 import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -33,6 +35,7 @@ public class SpigotSurvivor extends SurvivorImpl {
     private final DbmPlugin plugin;
     private final String displayName;
     private final PlayerInventory inventory;
+    private Effect playerEffect = null;
 
     public SpigotSurvivor(DbmPlugin dbmPlugin, UUID uuid, Game game) {
         super(dbmPlugin.getLogger(), uuid, game);
@@ -41,7 +44,7 @@ public class SpigotSurvivor extends SurvivorImpl {
         var player = Objects.requireNonNull(Bukkit.getPlayer(uuid));
         this.displayName = player.getDisplayName();
         this.inventory = player.getInventory();
-        setHealth(new dev.gyongyosi.dbm.spigot.game.player.SpigotHealth(this, dbmPlugin));
+        setHealth(new SpigotHealth(this, dbmPlugin));
     }
 
     @Override

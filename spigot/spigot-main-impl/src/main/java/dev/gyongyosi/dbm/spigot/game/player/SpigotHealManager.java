@@ -25,6 +25,17 @@ public class SpigotHealManager extends HealManager {
     }
 
     @Override
+    protected void showHealEffect() {
+        var effectLoc = SpigotConverter.getInstance().toLocation(survivor.getLocation()).clone().add(0, 1.25, 0);
+        effectLoc.getWorld().spawnParticle(Particle.HEART, effectLoc, 1, 0.5, 0.2, 0.5);
+    }
+
+    @Override
+    protected void showMendEffect() {
+        showHealEffect();
+    }
+
+    @Override
     protected void showFailRunnableEffect(Survivor s) throws ImplementationException {
         Player p = Bukkit.getPlayer(s.getId());
         if (p == null)

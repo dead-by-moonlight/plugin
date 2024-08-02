@@ -4,6 +4,7 @@ import dev.gyongyosi.dbm.api.game.Game;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.api.message.Message;
+import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.game.player.KillerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 
@@ -51,6 +52,11 @@ public class TestKiller extends KillerImpl {
 
     @Override
     public void setSpeedBoost(double v) {
+
+    }
+
+    @Override
+    protected void setLunging(boolean value) {
 
     }
 

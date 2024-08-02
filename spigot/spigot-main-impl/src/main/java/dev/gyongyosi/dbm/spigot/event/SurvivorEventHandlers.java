@@ -1,10 +1,7 @@
 package dev.gyongyosi.dbm.spigot.event;
 
 import dev.gyongyosi.dbm.api.game.ExitGate;
-import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
-import dev.gyongyosi.dbm.api.game.player.Killer;
-import dev.gyongyosi.dbm.api.game.player.PointCategoryEnum;
-import dev.gyongyosi.dbm.api.game.player.Survivor;
+import dev.gyongyosi.dbm.api.game.player.*;
 import dev.gyongyosi.dbm.api.game.reason.EscapeReasonEnum;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
@@ -185,7 +182,7 @@ public final class SurvivorEventHandlers implements Listener {
         }
         if (!isValidHit(damager, damagee)) {
             e.setCancelled(true);
-            killerImpl.missedAttack();
+            killerImpl.missedAttack(killerImpl.isLunging() ? AttackTypeEnum.LUNGE : AttackTypeEnum.QUICK);
             return;
         }
         if (killerImpl.isAttackCooldown()) {

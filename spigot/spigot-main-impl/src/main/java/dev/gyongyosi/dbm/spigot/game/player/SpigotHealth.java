@@ -4,12 +4,15 @@ import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketContainer;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
+import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.game.player.HealthImpl;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
 import dev.gyongyosi.dbm.spigot.exception.PlayerNotFoundException;
+import dev.gyongyosi.dbm.spigot.game.player.effect.Effect;
+import dev.gyongyosi.dbm.spigot.game.player.effect.EffectManager;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -24,6 +27,7 @@ import java.util.Objects;
 public class SpigotHealth extends HealthImpl {
     private final SpigotSurvivor survivor;
     private final dev.gyongyosi.dbm.spigot.DbmPlugin plugin;
+    private Effect effect = null;
 
     public SpigotHealth(SpigotSurvivor survivor, DbmPlugin plugin) {
         super(survivor);
@@ -32,13 +36,22 @@ public class SpigotHealth extends HealthImpl {
         SpigotHealManager healManager = new SpigotHealManager(survivor.getLogger(), survivor);
         setHookManager(new SpigotHookManager());
         setHealManager(healManager);
+        var effectTimer = survivor.getGame().createToggleableTimer(0, 20);
+        effectTimer.addRunnable(ToggleableEventTypeEnum.TICK, () -> {
+            if (effect != null) {
+                effect.tick(survivor.getLocation());
+            }
+        });
+        effectTimer.on();
     }
 
     @Override
     protected void updatePlayer() throws ImplementationException {
         Player player = Bukkit.getPlayer(survivor.getId());
         if (player == null)
-            throw new dev.gyongyosi.dbm.spigot.exception.PlayerNotFoundException(survivor.getId());
+            throw new PlayerNotFoundException(survivor.getId());
+
+        effect = EffectManager.getEffect(getState());
 
         if (isSelfHealAllowed())
             player.getInventory().setItemInOffHand(createRecoveryMelon());
@@ -67,7 +80,7 @@ public class SpigotHealth extends HealthImpl {
     protected void setPlayerOnGround() throws dev.gyongyosi.dbm.spigot.exception.PlayerNotFoundException {
         var player = Bukkit.getPlayer(survivor.getId());
         if (player == null)
-            throw new dev.gyongyosi.dbm.spigot.exception.PlayerNotFoundException(survivor.getId());
+            throw new PlayerNotFoundException(survivor.getId());
         player.setSwimming(true);
     }
 
@@ -91,7 +104,7 @@ public class SpigotHealth extends HealthImpl {
         protected void simulateDamage() throws ImplementationException {
             Player player = Bukkit.getPlayer(survivor.getId());
             if (player == null)
-                throw new dev.gyongyosi.dbm.spigot.exception.PlayerNotFoundException(survivor.getId());
+                throw new PlayerNotFoundException(survivor.getId());
             PacketContainer packet = ProtocolLibrary.getProtocolManager().createPacket(PacketType.Play.Server.ENTITY_STATUS);
             packet.getIntegers().write(0, player.getEntityId());
             packet.getBytes().write(0, (byte) 2);

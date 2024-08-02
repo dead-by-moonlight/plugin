@@ -13,6 +13,7 @@ import dev.gyongyosi.dbm.main.game.player.KillerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
 import dev.gyongyosi.dbm.spigot.exception.PlayerNotFoundException;
+import dev.gyongyosi.dbm.spigot.game.SpigotGame;
 import dev.gyongyosi.dbm.spigot.game.player.menu.SpigotMenuManager;
 import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import org.bukkit.*;
@@ -98,6 +99,18 @@ public class SpigotKiller extends KillerImpl {
         Map<String, Object> pars = new HashMap<>();
         pars.put("duration", duration);
         player.sendMessage(LanguageManager.getInstance().substituteToString(SpigotLanguageTextEnum.KILLER_STUNNED, pars));
+    }
+
+    @Override
+    protected void setLunging(boolean value) throws ImplementationException {
+        var p = Bukkit.getPlayer(getId());
+        if (p == null)
+            throw new PlayerNotFoundException(getId());
+        if (value) {
+            p.setWalkSpeed(SpigotGame.KILLER_LUNGE_MOVEMENT_SPEED);
+        } else {
+            p.setWalkSpeed(SpigotGame.KILLER_MOVEMENT_SPEED);
+        }
     }
 
     @Override

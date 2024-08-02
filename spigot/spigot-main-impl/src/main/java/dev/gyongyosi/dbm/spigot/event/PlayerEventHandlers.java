@@ -3,6 +3,7 @@ package dev.gyongyosi.dbm.spigot.event;
 import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
 import dev.gyongyosi.dbm.api.game.menu.ClickType;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
+import dev.gyongyosi.dbm.api.game.player.InteractionType;
 import dev.gyongyosi.dbm.api.game.player.Killer;
 import dev.gyongyosi.dbm.api.game.player.PointCategoryEnum;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
@@ -19,6 +20,7 @@ import dev.gyongyosi.dbm.main.event.player.killer.KillerBrokePalletEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.ItemInteractionEventImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuClickArgsImpl;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
+import dev.gyongyosi.dbm.main.game.player.KillerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 import dev.gyongyosi.dbm.main.util.Cache;
 import dev.gyongyosi.dbm.spigot.CoreGameRule;
@@ -101,7 +103,7 @@ public final class PlayerEventHandlers implements Listener {
         BlockCoordinate vaultCoordinate = SpigotConverter.getInstance().toBlockCoordinate(vaultB);
         boolean isVault = plugin.isVault(vaultB) && p.getLocation().getY() - p.getLocation().getBlockY() == 0 &&
                 (
-                        (optKiller.isPresent() && !CoreGameRule.getPalletMaterials().containsValue(vaultB.getType()) && optKiller.get().getCarrying().isEmpty())
+                        (optKiller.isPresent() && !CoreGameRule.getPalletMaterials().containsValue(vaultB.getType()) && optKiller.get().getCarrying().isEmpty() && !optKiller.get().isLunging() && !optKiller.get().isAttackCooldown())
                                 ||
                                 (optSurvivor.isPresent() && optSurvivor.get().canInteract() && !game.isVaultBlocked(vaultCoordinate))
                 );
@@ -254,8 +256,15 @@ public final class PlayerEventHandlers implements Listener {
                     isSurvivor = true;
                 } else {
                     Optional<SpigotKiller> optionalKiller = game.getSpigotKiller();
-                    if (optionalKiller.isPresent() && optionalKiller.get().getId().equals(e.getPlayer().getUniqueId()))
+                    if (optionalKiller.isPresent() && optionalKiller.get().getId().equals(e.getPlayer().getUniqueId())) {
                         player = optionalKiller.get();
+
+                        if (e.getHand() == EquipmentSlot.OFF_HAND && e.getPlayer().getInventory().getItemInOffHand().getItemMeta() != null
+                                && e.getPlayer().getInventory().getItemInOffHand().getItemMeta().getPersistentDataContainer().has(plugin.getWeaponKey())
+                                && SpigotConverter.getInstance().toInteraction(e.getAction()) == InteractionType.RIGHT_CLICK) {
+                            ((KillerImpl)player).startLunge();
+                        }
+                    }
                     else
                         player = null;
                 }
@@ -274,7 +283,6 @@ public final class PlayerEventHandlers implements Listener {
                         pallets.forEach(b -> b.setType(CoreGameRule.getPalletMaterials().get(b.getType())));
                         var palletCoordinates = pallets.stream()
                                 .map(SpigotConverter.getInstance()::toBlockCoordinate)
-                                .map(b->(BlockCoordinate)b)
                                 .toList();
                         game.dropPallet(palletCoordinates, s);
                     }

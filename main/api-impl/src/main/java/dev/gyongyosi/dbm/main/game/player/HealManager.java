@@ -230,6 +230,7 @@ public abstract class HealManager {
             if (progress > maxProgress)
                 progress = maxProgress;
             updateInventory();
+            showHealEffect();
             if (state != HealthStateEnum.ON_HOOK)
                 survivorImpl.updateBars();
             if (progress == maxProgress) {
@@ -269,11 +270,15 @@ public abstract class HealManager {
             if (progress > maxProgress)
                 progress = maxProgress;
             updateInventory();
+            showMendEffect();
             survivorImpl.updateBars();
             if (progress == maxProgress)
                 healFinished();
         }
     }
+
+    protected abstract void showHealEffect();
+    protected abstract void showMendEffect();
 
     private boolean moreHealPoints() {
         return survivorImpl.getGame().isEndgame() || survivorImpl.getGame().getExitGatesPowered();

@@ -65,6 +65,7 @@ public class DbmPlugin extends JavaPlugin {
     private final List<CreationSession> creationSessionList = new ArrayList<>();
 
     private static final String KILLER_AXE_ID = "killer-axe";
+    private static final String KILLER_WEAPON_ID = "killer-weapon";
     private static final String SURVIVOR_MELON_ID = "survivor-melon";
     private NamespacedKey axeKey = null;
     private NamespacedKey melonKey = null;
@@ -359,6 +360,13 @@ public class DbmPlugin extends JavaPlugin {
     public NamespacedKey getMelonKey() {
         if (melonKey == null) {
             melonKey = new NamespacedKey(this, SURVIVOR_MELON_ID);
+        }
+        return melonKey;
+    }
+
+    public NamespacedKey getWeaponKey() {
+        if (melonKey == null) {
+            melonKey = new NamespacedKey(this, KILLER_WEAPON_ID);
         }
         return melonKey;
     }
