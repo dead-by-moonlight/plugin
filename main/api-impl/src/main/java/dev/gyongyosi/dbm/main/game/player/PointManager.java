@@ -10,10 +10,7 @@ import dev.gyongyosi.dbm.api.message.MessageColorEnum;
 import dev.gyongyosi.dbm.main.event.player.both.modifiableevent.GetPointsEventImpl;
 
 import java.text.DecimalFormat;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
+import java.util.*;
 
 public class PointManager {
     private static final int MAX_POINTS = 8000;
@@ -30,6 +27,7 @@ public class PointManager {
     }
 
     void init() {
+        Arrays.fill(points, 0);
         this.timer = dbmPlayer.getGame().createToggleable(40);
         this.timer.addRunnable(ToggleableEventTypeEnum.OFF, this::reset);
     }

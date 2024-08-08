@@ -8,11 +8,11 @@ import dev.gyongyosi.dbm.api.game.item.RarityEnum;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.main.util.Cache;
+import dev.gyongyosi.dbm.spigot.DbmPlugin;
+import dev.gyongyosi.dbm.spigot.command.CommandUsage;
 import dev.gyongyosi.dbm.spigot.command.Executable;
 import dev.gyongyosi.dbm.spigot.command.player.CommandHelp;
-import dev.gyongyosi.dbm.spigot.DbmPlugin;
-import dev.gyongyosi.dbm.spigot.command.test.CommandSkillCheck;
-import dev.gyongyosi.dbm.spigot.command.CommandUsage;
+import dev.gyongyosi.dbm.spigot.command.test.*;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -23,7 +23,7 @@ import java.util.List;
 
 public class TestCommandFactory implements CommandFactory {
     @Override
-    public Executable makeCommand(dev.gyongyosi.dbm.spigot.DbmPlugin plugin, String[] args, CommandSender commandSender) {
+    public Executable makeCommand(DbmPlugin plugin, String[] args, CommandSender commandSender) {
 
         var opt = Cache.getPlayer(((Player) commandSender).getUniqueId());
         DbmPlayer player = opt.orElse(null);
@@ -35,7 +35,7 @@ public class TestCommandFactory implements CommandFactory {
             switch (args[1].toLowerCase()) {
                 case "aura" -> {
                     if (state == CommandUsage.IN_GAME && args.length > 3)
-                        return new dev.gyongyosi.dbm.spigot.command.test.CommandAura(player, args[2], Boolean.parseBoolean(args[3]));
+                        return new CommandAura(player, args[2], Boolean.parseBoolean(args[3]));
                 }
                 case "skillcheck" -> {
                     if (state == CommandUsage.IN_GAME && args.length > 2)
@@ -43,30 +43,35 @@ public class TestCommandFactory implements CommandFactory {
                 }
                 case "open" -> {
                     if (state == CommandUsage.IN_GAME && args.length > 2)
-                        return new dev.gyongyosi.dbm.spigot.command.test.CommandOpen(player, args[2]);
+                        return new CommandOpen(player, args[2]);
                 }
                 case "close" -> {
                     if (state == CommandUsage.IN_GAME && args.length > 2)
-                        return new dev.gyongyosi.dbm.spigot.command.test.CommandClose(player, args[2]);
+                        return new CommandClose(player, args[2]);
                 }
                 case "damage" -> {
                     if (state == CommandUsage.IN_GAME)
-                        return new dev.gyongyosi.dbm.spigot.command.test.CommandDamage(player);
+                        return new CommandDamage(player);
                 }
                 case "give" -> {
                     if (state == CommandUsage.IN_GAME && args.length > 3)
-                        return new dev.gyongyosi.dbm.spigot.command.test.CommandGive(player, args[2], args[3]);
+                        return new CommandGive(player, args[2], args[3]);
                 }
                 case "power" -> {
                     if (state == CommandUsage.IN_GAME)
-                        return new dev.gyongyosi.dbm.spigot.command.test.CommandPower(player);
+                        return new CommandPower(player);
                 }
                 case "statuseffect" -> {
                     if (state == CommandUsage.IN_GAME && args.length > 3) {
                         if (args.length > 4)
-                            return new dev.gyongyosi.dbm.spigot.command.test.CommandStatusEffect(player, args[2], Boolean.parseBoolean(args[3]), Long.parseLong(args[4]));
+                            return new CommandStatusEffect(player, args[2], Boolean.parseBoolean(args[3]), Long.parseLong(args[4]));
                         else if (args[3].equalsIgnoreCase("false"))
-                            return new dev.gyongyosi.dbm.spigot.command.test.CommandStatusEffect(player, args[2], Boolean.parseBoolean(args[3]), 0);
+                            return new CommandStatusEffect(player, args[2], Boolean.parseBoolean(args[3]), 0);
+                    }
+                }
+                case "heal" -> {
+                    if (state == CommandUsage.IN_GAME) {
+                        return new CommandHeal(player);
                     }
                 }
                 default -> {
@@ -96,6 +101,7 @@ public class TestCommandFactory implements CommandFactory {
                 list.add("give");
                 list.add("power");
                 list.add("statuseffect");
+                list.add("heal");
             }
         } else if (args.length == 3) {
             if (args[1].equalsIgnoreCase("aura")) {

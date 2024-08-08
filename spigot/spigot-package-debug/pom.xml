@@ -47,7 +47,7 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-shade-plugin</artifactId>
-                    <version>3.4.1</version>
+                    <version>3.5.3</version>
                     <executions>
                         <execution>
                             <phase>package</phase>
@@ -62,6 +62,12 @@
                                             <exclude>META-INF/*.MF</exclude>
                                         </excludes>
                                     </filter>
+                                    <filter>
+                                        <artifact>org.bstats:*</artifact>
+                                        <excludes>
+                                            <exclude>META-INF/*.MF</exclude>
+                                        </excludes>
+                                    </filter>
                                 </filters>
                                 <transformers>
                                     <!-- This transformer adds the version information to the MANIFEST.MF -->
@@ -71,6 +77,12 @@
                                         </manifestEntries>
                                     </transformer>
                                 </transformers>
+                                <relocations>
+                                    <relocation>
+                                        <pattern>org.bstats</pattern>
+                                        <shadedPattern>dev.gyongyosi.dbm.spigot.util</shadedPattern>
+                                    </relocation>
+                                </relocations>
                                 <artifactSet>
                                     <includes>
                                         <include>dev.gyongyosi.dbm:api</include>
@@ -84,6 +96,8 @@
                                         <include>dev.gyongyosi.dbm:spigot-helper</include>
                                         <include>dev.gyongyosi.dbm:spigot-main-impl</include>
                                         <include>dev.gyongyosi.dbm:spigot-helper-impl</include>
+                                        <include>org.bstats:bstats-base</include>
+                                        <include>org.bstats:bstats-bukkit</include>
                                     </includes>
                                 </artifactSet>
                                 <outputFile>${dir.debug}/DeadByMoonlightSpigot_debug.jar</outputFile>

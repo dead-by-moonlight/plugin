@@ -184,6 +184,10 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
 
     protected abstract void sendTle(Message title, Message subtitle, int fadeIn, int stay, int fadeOut) throws ImplementationException;
 
+    public List<Double> getPoints() {
+        return pointManager.getPoints();
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

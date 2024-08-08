@@ -63,7 +63,7 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
     }
 
     public void startLunge() {
-        if (!isLunging() && !isAttackCooldown()) {
+        if (!isLunging() && !isAttackCooldown() && carryingSurvivorImpl == null) {
             if (lungeAttackTimer == null) {
                 lungeAttackTimer = getGame().createToggleable(20);
                 lungeAttackTimer.addRunnable(ToggleableEventTypeEnum.OFF, this::stopLunge);
@@ -200,6 +200,10 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
                         var id = h.getAura().setVisibility(reason);
                         id.ifPresent(uuid -> hookAuras.put(h, uuid));
                     }
+                }
+                if (isLunging()) {
+                    lungeSuccessful = true; // No missed attack cooldown on Survivor pick up right click
+                    lungeAttackTimer.off();
                 }
                 sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.KILLER_TIP_PICKED));
 

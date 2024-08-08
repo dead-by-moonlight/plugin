@@ -9,12 +9,14 @@ import dev.gyongyosi.dbm.api.game.worldobject.Hatch;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
+import dev.gyongyosi.dbm.api.location.Point3D;
 import dev.gyongyosi.dbm.helper.spigot.util.SpigotConverter;
 import dev.gyongyosi.dbm.main.event.player.survivor.FallSlowEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.SurvivorEscapedEventImpl;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 import dev.gyongyosi.dbm.main.game.player.KillerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
+import dev.gyongyosi.dbm.main.game.player.hitbox.*;
 import dev.gyongyosi.dbm.main.util.Cache;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
 import dev.gyongyosi.dbm.spigot.game.SpigotGame;
@@ -28,8 +30,8 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.AnaloguePowerable;
 import org.bukkit.block.data.Bisected;
+import org.bukkit.block.data.MultipleFacing;
 import org.bukkit.block.data.Powerable;
-import org.bukkit.block.data.type.Fence;
 import org.bukkit.block.data.type.Gate;
 import org.bukkit.block.data.type.Slab;
 import org.bukkit.entity.EntityType;
@@ -46,10 +48,8 @@ import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-import org.bukkit.util.Vector;
 
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 public final class SurvivorEventHandlers implements Listener {
     private final DbmPlugin plugin;
@@ -180,9 +180,10 @@ public final class SurvivorEventHandlers implements Listener {
             e.setCancelled(true);
             return;
         }
-        if (!isValidHit(damager, damagee)) {
+        var attackType = killerImpl.isLunging() ? AttackTypeEnum.LUNGE : AttackTypeEnum.QUICK;
+        if (!isValidHit(damager, damagee, attackType)) {
             e.setCancelled(true);
-            killerImpl.missedAttack(killerImpl.isLunging() ? AttackTypeEnum.LUNGE : AttackTypeEnum.QUICK);
+            killerImpl.missedAttack(attackType);
             return;
         }
         if (killerImpl.isAttackCooldown()) {
@@ -263,49 +264,108 @@ public final class SurvivorEventHandlers implements Listener {
         }
     }
 
-    private boolean isValidHit(Player killer, Player survivor) {
+    private boolean isValidHit(Player killer, Player survivor, AttackTypeEnum attackType) {
         Location sLoc = survivor.getLocation();
         Location kLoc = killer.getLocation();
+        double range;
+        if (attackType == AttackTypeEnum.QUICK)
+            range = 1;
+        else
+            range = 10;
         if (sLoc.distance(kLoc) < 1)
             return true;
-        else if (sLoc.distance(kLoc) > 2.7) {
+        else if (sLoc.distance(kLoc) > range) {
             killer.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_FARAWAY));
             return false;
         }
-        for (int i = 1; i < 3; i++) {
-            Vector originalV = sLoc.toVector().subtract(kLoc.clone().add(0, i, 0).toVector());
-            Vector v = originalV.clone().normalize().multiply(0.1);
-            Vector v2 = v.clone();
-            while (v2.length() < originalV.length()) {
-                Vector v3 = kLoc.clone().add(0, i, 0).toVector().add(v2);
-                Block b = v3.toLocation(killer.getWorld()).getBlock();
-                if (b.getType().isSolid() && ((!(b.getBlockData() instanceof Slab slab)) || slab.getType() != Slab.Type.BOTTOM) &&
-                        (!(b.getBlockData() instanceof Fence fence) || isFenceBad(fence, kLoc.getYaw())) &&
-                        (!(b.getBlockData() instanceof Bisected)) && (!(b.getBlockData() instanceof Gate gate) || !gate.isOpen()) &&
-                        (!(b.getBlockData() instanceof Powerable) || b.getType().isOccluding()) && (!(b.getBlockData() instanceof AnaloguePowerable))
-                ) {
-                    killer.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.KILLER_BLOCKED));
-                    return false;
-                }
-                v2 = v2.multiply(1.1);
-            }
+        var points = LineOfSightCalculator.calculateLineOfSight(SpigotConverter.getInstance().toPosition(kLoc), SpigotConverter.getInstance().toPosition(sLoc), killer.isSneaking(), 0.25);
+        var blockingBlock = points.stream()
+                .filter(p -> isBlockBlocking(
+                        new Location(kLoc.getWorld(), p.getX().doubleValue(), p.getY().doubleValue(), p.getZ().doubleValue()).getBlock(),
+                        p, kLoc.getYaw()))
+                .findFirst();
+        if (blockingBlock.isPresent()) {
+            var p = blockingBlock.get();
+            killer.sendMessage("This block is blocking your path: " + p);
+            killer.sendMessage("Block: " + new Location(kLoc.getWorld(), p.getX().doubleValue(), p.getY().doubleValue(), p.getZ().doubleValue()).getBlock());
+
+            killer.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.KILLER_BLOCKED));
+            return false;
         }
 
         return true;
     }
 
-    private boolean isFenceBad(Fence fence, float yaw) {
-        if (fence.getFaces().size() > 1) {
-            if (fence.getFaces().contains(BlockFace.EAST) && fence.getFaces().contains(BlockFace.WEST))
-                return true;
-            if (fence.getFaces().contains(BlockFace.NORTH) && fence.getFaces().contains(BlockFace.SOUTH))
-                return true;
-            if ((fence.getFaces().contains(BlockFace.EAST) && fence.getFaces().contains(BlockFace.SOUTH)) || (fence.getFaces().contains(BlockFace.WEST) && fence.getFaces().contains(BlockFace.NORTH)))
-                return ((yaw >= 270 && yaw <= 360) || (yaw <= 180 && yaw >= 90));
-            if ((fence.getFaces().contains(BlockFace.EAST) && fence.getFaces().contains(BlockFace.NORTH)) || (fence.getFaces().contains(BlockFace.WEST) && fence.getFaces().contains(BlockFace.SOUTH)))
-                return ((yaw >= 180 && yaw <= 270) || (yaw <= 90 && yaw >= 0));
+    private boolean isBlockBlocking(Block b, Point3D point, double yaw) {
+        if (!b.getType().isSolid()) {
+            return false;
         }
-        return false;
+        if (b.getBlockData() instanceof AnaloguePowerable || b.getBlockData() instanceof Bisected) {
+            return false;
+        }
+        if (b.getBlockData() instanceof MultipleFacing facing) {
+            return areAttackFacingsDisallowed(facing.getFaces().stream().toList(), getFace(yaw), QuadrantEnum.fromPoint3D(point));
+        }
+        if (b.getBlockData() instanceof Slab slab) {
+            if (slab.getType() == Slab.Type.DOUBLE)
+                return true;
+            return getType(point.getY().doubleValue()) == slab.getType();
+        }
+        if (b.getBlockData() instanceof Gate) {
+            return true;
+        }
+        if (b.getBlockData() instanceof Powerable) {
+            return b.getType().isOccluding();
+        }
+        plugin.getLogger().info("No rule defined for " + b.getType() + ", returning true");
+        return true;
+    }
+
+    private Slab.Type getType(double y) {
+        double fractionalPart = y % 1;
+        if (fractionalPart >= 0) {
+            if (fractionalPart < 0.5)
+                return Slab.Type.BOTTOM;
+            else
+                return Slab.Type.TOP;
+        } else {
+            if (fractionalPart >= -0.5)
+                return Slab.Type.TOP;
+            else
+                return Slab.Type.BOTTOM;
+        }
+    }
+
+    private boolean areAttackFacingsDisallowed(List<BlockFace> faces, BlockFace attack, QuadrantEnum quadrant) {
+        if (faces.isEmpty())
+            return false;
+
+        Set<MultipleFacingDirectionEnum> set = EnumSet.noneOf(MultipleFacingDirectionEnum.class);
+        faces.stream().map(face -> MultipleFacingDirectionEnum.valueOf(face.toString()))
+                .forEach(set::add);
+
+        return MultipleFacingHitCalculator.isBlocked(set, MultipleFacingAttackDirectionEnum.valueOf("TOWARDS_" + attack.toString()), quadrant);
+
+    }
+
+    private BlockFace getFace(double yaw) {
+        if (-22.5 <= yaw && yaw <= 22.5) {
+            return BlockFace.SOUTH;
+        } else if (22.5 < yaw && yaw < 67.5) {
+            return BlockFace.SOUTH_WEST;
+        } else if (67.5 <= yaw && yaw <= 112.5) {
+            return BlockFace.WEST;
+        } else if (112.5 < yaw && yaw < 157.5) {
+            return BlockFace.NORTH_WEST;
+        } else if (-67.5 < yaw && yaw < -22.5) {
+            return BlockFace.SOUTH_EAST;
+        } else if (-112.5 <= yaw && yaw <= -67.5) {
+            return BlockFace.EAST;
+        } else if (-157.5 < yaw && yaw < -112.5) {
+            return BlockFace.NORTH_EAST;
+        } else {
+            return BlockFace.NORTH;
+        }
     }
 
     private class ScratchMark {

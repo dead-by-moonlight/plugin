@@ -34,7 +34,9 @@ import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 import dev.gyongyosi.dbm.main.game.worldobject.WorldObjectImpl;
 import dev.gyongyosi.dbm.spigot.ArenaLoader;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
+import dev.gyongyosi.dbm.spigot.SettingsLoader;
 import dev.gyongyosi.dbm.spigot.exception.PlayerNotFoundException;
+import dev.gyongyosi.dbm.spigot.integration.VaultIntegration;
 import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.spigot.exception.WorldNotFoundException;
 import dev.gyongyosi.dbm.spigot.game.aura.AuraFactory;
@@ -406,6 +408,8 @@ public class SpigotGame extends GameImpl {
                     p.removePotionEffect(PotionEffectType.DOLPHINS_GRACE);
                     removeTeam(p);
                 });
+
+        VaultIntegration.addBalance(dbmPlugin, this);
     }
 
     //region Object Aura
@@ -569,11 +573,11 @@ public class SpigotGame extends GameImpl {
         return weapon;
     }
 
-    public Set<dev.gyongyosi.dbm.spigot.game.player.SpigotSurvivor> getSpigotSurvivors() {
+    public Set<SpigotSurvivor> getSpigotSurvivors() {
         return getSurvivorImpls().stream().map(s -> (SpigotSurvivor) s).collect(Collectors.toSet());
     }
 
-    public Optional<dev.gyongyosi.dbm.spigot.game.player.SpigotKiller> getSpigotKiller() {
+    public Optional<SpigotKiller> getSpigotKiller() {
         return Optional.ofNullable((SpigotKiller) getKillerImpl().orElse(null));
     }
 

@@ -10,6 +10,7 @@ import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.helper.spigot.SpigotHelper;
 import dev.gyongyosi.dbm.helper.spigot.SpigotHelperInstanceImpl;
+import dev.gyongyosi.dbm.spigot.integration.BStatsIntegration;
 import dev.gyongyosi.dbm.spigot.util.SpigotBlockCoordinate;
 import dev.gyongyosi.dbm.helper.spigot.util.SpigotConverter;
 import dev.gyongyosi.dbm.main.AbstractApiInstance;
@@ -32,6 +33,9 @@ import dev.gyongyosi.dbm.spigot.game.SpigotGame;
 import dev.gyongyosi.dbm.spigot.game.aura.AuraFactory;
 import dev.gyongyosi.dbm.spigot.sign.Sign;
 import dev.gyongyosi.dbm.spigot.sign.SignManager;
+import net.milkbowl.vault.economy.Economy;
+import org.bstats.bukkit.Metrics;
+import org.bstats.charts.SimplePie;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -43,6 +47,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.PluginDescriptionFile;
+import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.java.JavaPluginLoader;
 
@@ -71,6 +76,7 @@ public class DbmPlugin extends JavaPlugin {
     private NamespacedKey melonKey = null;
     private static final int EXIT_GATE_MAX_LENGTH = 16;
     private boolean error = false;
+    private Economy econ = null;
 
     public DbmPlugin() {
         super();
@@ -151,6 +157,13 @@ public class DbmPlugin extends JavaPlugin {
             this.setEnabled(false);
             return;
         }
+        var economy = setupEconomy();
+        if (economy && !SettingsLoader.isVaultIntegration()) {
+            getLogger().warning("Vault is enabled, but integration is turned off.");
+        } else if (!economy && SettingsLoader.isVaultIntegration()) {
+            getLogger().severe("Vault is not enabled, but integration is turned on, disabling integration.");
+            SettingsLoader.disableVaultIntegration();
+        }
         getLogger().info("Registering Spigot event handlers");
         getServer().getPluginManager().registerEvents(new PlayerEventHandlers(this), this);
         getServer().getPluginManager().registerEvents(new SurvivorEventHandlers(this), this);
@@ -177,6 +190,19 @@ public class DbmPlugin extends JavaPlugin {
         dev.gyongyosi.dbm.spigot.ArenaLoader.getArenaNames().forEach(this::addGame);
         getLogger().log(Level.INFO, "API Version: {0}", DeadByMoonlightApi.getApiInstance().getApiVersion());
         getLogger().log(Level.INFO, "Plugin Version: {0}", getDescription().getVersion());
+        BStatsIntegration.initBStats(this);
+    }
+
+    private boolean setupEconomy() {
+        if (getServer().getPluginManager().getPlugin("Vault") == null) {
+            return false;
+        }
+        RegisteredServiceProvider<Economy> rsp = getServer().getServicesManager().getRegistration(Economy.class);
+        if (rsp == null) {
+            return false;
+        }
+        econ = rsp.getProvider();
+        return true;
     }
 
     @Override
@@ -369,6 +395,10 @@ public class DbmPlugin extends JavaPlugin {
             melonKey = new NamespacedKey(this, KILLER_WEAPON_ID);
         }
         return melonKey;
+    }
+
+    public Economy getEconomy() {
+        return econ;
     }
 
     public boolean isInRow(Position position, BlockCoordinate b1, BlockCoordinate b2) {
