@@ -121,6 +121,11 @@ hexRuin:
     - KILLER
   percentage: 1
   totemAmount: 1
+insidious:
+  classpath: dev.gyongyosi.dbm.main.perk.killer.InsidiousImpl
+  playerTypes:
+    - KILLER
+  seconds: 2
 kindred:
   classpath: dev.gyongyosi.dbm.main.perk.survivor.KindredImpl
   playerTypes:

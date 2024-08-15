@@ -1,0 +1,62 @@
+package dev.gyongyosi.dbm.main.perk.killer;
+
+import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
+import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.game.perk.Perk;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.killer.Insidious;
+import dev.gyongyosi.dbm.api.game.statuseffect.killer.Undetectable;
+import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
+import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
+import dev.gyongyosi.dbm.api.reflect.Inject;
+
+@SuppressWarnings("unused")
+public class InsidiousImpl implements Insidious {
+    @Inject
+    private Perk<Insidious> perk;
+
+    private boolean enabled = false;
+    private long requiredTicks = Long.MAX_VALUE;
+    private long ticks = 0;
+
+    @EventHandler
+    public void onStart(GameStartedEvent e) {
+        long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
+        requiredTicks = seconds * 20;
+        Toggleable timer = e.getGame().createToggleableTimer(0, 1);
+        timer.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);
+        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        timer.on();
+    }
+
+    private void onTick() {
+        if (ticks < requiredTicks)
+            ticks++;
+        else {
+            if (!enabled) {
+                setUndetectableEffect(true);
+                enabled = true;
+            }
+        }
+    }
+
+    @EventHandler
+    public void onMove(PlayerMoveEvent e) {
+        if (e.getDbmPlayer().equals(perk.getDbmPlayer()) && e.getTo().distance(e.getFrom()) > 0.0001) {
+            ticks = 0;
+            enabled = false;
+            setUndetectableEffect(false);
+        }
+    }
+
+    private void setUndetectableEffect(boolean value) {
+        perk.getDbmPlayer().getStatusEffectOfType(Undetectable.class).ifPresent(u -> {
+            if (value)
+                u.on();
+            else
+                u.off();
+        });
+        perk.getPerkItem().setStatus(value ? PerkStatus.ENABLED : PerkStatus.DISABLED);
+    }
+}

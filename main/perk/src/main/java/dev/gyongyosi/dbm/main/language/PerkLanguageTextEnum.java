@@ -397,6 +397,17 @@ public enum PerkLanguageTextEnum implements LanguageRecord {
             §o"A curse is upon you.
             §oIt will cause your ruin.\""""),
 
+    INSIDIOUS_DISPLAY_NAME("perks.insidious.displayName", "Insidious"),
+    INSIDIOUS_DESCRIPTION("perks.insidious.description", """
+            §fUnlocks the stealth ability.
+            
+            §fGrants the Undetectable Status
+            §fEffect after standing
+            §fstill for §e{seconds} §fseconds.
+            
+            §fThis effect lasts until you
+            §fstart moving again."""),
+
     KINDRED_DISPLAY_NAME("perks.kindred.displayName", "Kindred"),
     KINDRED_DESCRIPTION("perks.kindred.description", """
             §fUnlocks potential in your
