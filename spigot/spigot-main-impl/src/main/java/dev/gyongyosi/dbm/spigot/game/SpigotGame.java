@@ -1,7 +1,6 @@
 package dev.gyongyosi.dbm.spigot.game;
 
 import dev.gyongyosi.dbm.api.game.Hook;
-import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.player.*;
 import dev.gyongyosi.dbm.api.game.reason.DeathReasonEnum;
 import dev.gyongyosi.dbm.api.game.reason.SkillCheckReason;
@@ -35,19 +34,18 @@ import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 import dev.gyongyosi.dbm.main.game.worldobject.WorldObjectImpl;
 import dev.gyongyosi.dbm.spigot.ArenaLoader;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
-import dev.gyongyosi.dbm.spigot.SettingsLoader;
 import dev.gyongyosi.dbm.spigot.exception.PlayerNotFoundException;
-import dev.gyongyosi.dbm.spigot.integration.VaultIntegration;
-import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.spigot.exception.WorldNotFoundException;
 import dev.gyongyosi.dbm.spigot.game.aura.AuraFactory;
 import dev.gyongyosi.dbm.spigot.game.aura.ObjectSpigotAura;
 import dev.gyongyosi.dbm.spigot.game.aura.PlayerSpigotAura;
+import dev.gyongyosi.dbm.spigot.game.player.PlayerUtil;
 import dev.gyongyosi.dbm.spigot.game.player.SpigotKiller;
 import dev.gyongyosi.dbm.spigot.game.player.SpigotSurvivor;
+import dev.gyongyosi.dbm.spigot.integration.VaultIntegration;
+import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.spigot.util.BlockBackup;
 import dev.gyongyosi.dbm.spigot.util.PlayerBackup;
-import dev.gyongyosi.dbm.spigot.game.player.PlayerUtil;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.*;
@@ -78,9 +76,9 @@ public class SpigotGame extends GameImpl {
     public static final float NORMAL_MOVEMENT_SPEED = 0.2f;
 
     private final DbmPlugin dbmPlugin;
-    private final List<dev.gyongyosi.dbm.spigot.util.PlayerBackup> playerBackupList = new ArrayList<>();
+    private final List<PlayerBackup> playerBackupList = new ArrayList<>();
     private final Map<UUID, DbmPlayerImpl> playerMap = new HashMap<>();
-    private final Stack<dev.gyongyosi.dbm.spigot.util.BlockBackup> toRestoreStack = new Stack<>();
+    private final Stack<BlockBackup> toRestoreStack = new Stack<>();
     private final Map<MenuImpl, Inventory> inventoryMap = new HashMap<>();
     private final int entityViewDistance;
     private BukkitTask toggleableTask;
@@ -116,7 +114,7 @@ public class SpigotGame extends GameImpl {
     public Optional<SkillCheck> createSkillCheck(Survivor survivor, SkillCheckReason reason, int goodSize, SkillCheckSpeedEnum speed) {
         if (goodSize > 16)
             throw new IllegalArgumentException("Good size cannot be greater than 16");
-        dev.gyongyosi.dbm.spigot.game.SpigotSkillCheck sc = new SpigotSkillCheck(dbmPlugin, survivor.getId(), goodSize, speed, createToggleableTimer(0, speed.getDelay()));
+        SpigotSkillCheck sc = new SpigotSkillCheck(dbmPlugin, survivor.getId(), goodSize, speed, createToggleableTimer(0, speed.getDelay()));
         SkillCheckInitEventImpl e = new SkillCheckInitEventImpl(survivor, reason, sc);
         runEvent(e);
         if (e.isCancelled())
@@ -126,7 +124,7 @@ public class SpigotGame extends GameImpl {
 
     public void joinGame(Player player) {
         if (!contains(player.getUniqueId()) && !getInProgress() && dbmPlugin.getGame(player.getUniqueId()).isEmpty() && !isFull()) {
-            playerBackupList.add(new dev.gyongyosi.dbm.spigot.util.PlayerBackup(player.getUniqueId()));
+            playerBackupList.add(new PlayerBackup(player.getUniqueId()));
             player.teleport(SpigotConverter.getInstance().toLocation(getLobbyCoordinate()).setDirection(player.getLocation().getDirection()));
             player.setGameMode(GameMode.SURVIVAL);
             player.setExp(0);
@@ -135,8 +133,8 @@ public class SpigotGame extends GameImpl {
             for (PotionEffect effect : new ArrayList<>(player.getActivePotionEffects())) {
                 player.removePotionEffect(effect.getType());
             }
-            SurvivorImpl s = new dev.gyongyosi.dbm.spigot.game.player.SpigotSurvivor(dbmPlugin, player.getUniqueId(), this);
-            var aura = dev.gyongyosi.dbm.spigot.game.aura.AuraFactory.getInstance().instantiatePlayerSpigotAura(s);
+            SurvivorImpl s = new SpigotSurvivor(dbmPlugin, player.getUniqueId(), this);
+            var aura = AuraFactory.getInstance().instantiatePlayerSpigotAura(s);
             s.setAura(aura);
             joinGame(s);
             player.setWalkSpeed(NORMAL_MOVEMENT_SPEED);
@@ -170,20 +168,20 @@ public class SpigotGame extends GameImpl {
     }
 
     public boolean switchTeam(Player player) {
-        dev.gyongyosi.dbm.spigot.game.aura.PlayerSpigotAura spigotPlayerAura;
+        PlayerSpigotAura spigotPlayerAura;
         if (isKiller(player.getUniqueId())) {
             leaveGame((KillerImpl) getKiller().orElseThrow());
-            var survivor = new dev.gyongyosi.dbm.spigot.game.player.SpigotSurvivor(dbmPlugin, player.getUniqueId(), this);
-            spigotPlayerAura = dev.gyongyosi.dbm.spigot.game.aura.AuraFactory.getInstance().instantiatePlayerSpigotAura(survivor);
+            var survivor = new SpigotSurvivor(dbmPlugin, player.getUniqueId(), this);
+            spigotPlayerAura = AuraFactory.getInstance().instantiatePlayerSpigotAura(survivor);
             survivor.setAura(spigotPlayerAura);
             joinGame(survivor);
             player.setWalkSpeed(NORMAL_MOVEMENT_SPEED);
             return true;
         } else if (isSurvivor(player.getUniqueId()) && getKiller().isEmpty()) {
             leaveGame(getSurvivor(player.getUniqueId()));
-            var killer = new dev.gyongyosi.dbm.spigot.game.player.SpigotKiller(dbmPlugin, player.getUniqueId(), this);
+            var killer = new SpigotKiller(dbmPlugin, player.getUniqueId(), this);
             joinGame(killer);
-            spigotPlayerAura = dev.gyongyosi.dbm.spigot.game.aura.AuraFactory.getInstance().instantiatePlayerSpigotAura(killer);
+            spigotPlayerAura = AuraFactory.getInstance().instantiatePlayerSpigotAura(killer);
             killer.setAura(spigotPlayerAura);
             player.setWalkSpeed(KILLER_MOVEMENT_SPEED);
             return true;
@@ -207,7 +205,7 @@ public class SpigotGame extends GameImpl {
         // game.updateObjective();
         player.setWalkSpeed(NORMAL_MOVEMENT_SPEED);
         removeTeam(player);
-        dev.gyongyosi.dbm.spigot.util.PlayerBackup e = null;
+        PlayerBackup e = null;
         for (PlayerBackup pb : playerBackupList) {
             if (pb.uuid.equals(player.getUniqueId())) {
                 e = pb;
@@ -230,11 +228,11 @@ public class SpigotGame extends GameImpl {
             dbmPlayer = getSurvivor(player.getUniqueId());
 
         if (arena != null) {
-            arena.getWorldObjectList().stream().map(WorldObject::getAura).map(a -> (dev.gyongyosi.dbm.spigot.game.aura.ObjectSpigotAura) a).forEach(a -> a.playerLeftDistance(dbmPlayer));
-            arena.getHookList().stream().map(Hook::getAura).map(a -> (dev.gyongyosi.dbm.spigot.game.aura.ObjectSpigotAura) a).forEach(a -> a.playerLeftDistance(dbmPlayer));
+            arena.getWorldObjectList().stream().map(WorldObject::getAura).map(a -> (ObjectSpigotAura) a).forEach(a -> a.playerLeftDistance(dbmPlayer));
+            arena.getHookList().stream().map(Hook::getAura).map(a -> (ObjectSpigotAura) a).forEach(a -> a.playerLeftDistance(dbmPlayer));
         }
 
-        getSurvivors().stream().map(Survivor::getAura).map(a -> (dev.gyongyosi.dbm.spigot.game.aura.PlayerSpigotAura)a).forEach(a -> a.removePlayer(dbmPlayer));
+        getSurvivors().stream().map(Survivor::getAura).map(a -> (PlayerSpigotAura)a).forEach(a -> a.removePlayer(dbmPlayer));
         getKiller().map(Killer::getAura).map(a -> (PlayerSpigotAura)a).ifPresent(a -> a.removePlayer(dbmPlayer));
     }
 
@@ -364,20 +362,20 @@ public class SpigotGame extends GameImpl {
         var h = (HookImpl) hook;
         var playerPos = h.getPlayerPosition();
         var auraPos = new Position(playerPos.getWorldName(), playerPos.getX().doubleValue(), playerPos.getY().doubleValue() + 1.5, playerPos.getZ().doubleValue(), playerPos.getYaw(), playerPos.getPitch());
-        h.setAura(dev.gyongyosi.dbm.spigot.game.aura.AuraFactory.getInstance().instantiateObjectSpigotAura(h, auraPos));
+        h.setAura(AuraFactory.getInstance().instantiateObjectSpigotAura(h, auraPos));
     }
 
     private void worldObjectInit(WorldObjectImpl<?> worldObjectImpl) {
         BlockCoordinate bc = worldObjectImpl.getBlockCoordinate();
-        Position auraPosition = new Position(bc.getWorldName(), bc.getX().doubleValue() + 0.5, bc.getY().doubleValue() + 0.5, bc.getZ().doubleValue() + 0.5, 0, 0);
+        Position auraPosition = new Position(bc.getWorldName(), bc.getX().doubleValue() + 0.5, bc.getY().doubleValue(), bc.getZ().doubleValue() + 0.5, 0, 0);
         worldObjectImpl.setAura(AuraFactory.getInstance().instantiateObjectSpigotAura(worldObjectImpl.getCore(), auraPosition));
     }
 
     @Override
     public void cleanUp() {
         toggleableTask.cancel();
-        arena.getWorldObjectList().stream().map(WorldObject::getAura).map(a -> (dev.gyongyosi.dbm.spigot.game.aura.ObjectSpigotAura) a).forEach(dev.gyongyosi.dbm.spigot.game.aura.ObjectSpigotAura::cleanUp);
-        arena.getHookList().stream().map(Hook::getAura).map(a -> (dev.gyongyosi.dbm.spigot.game.aura.ObjectSpigotAura) a).forEach(dev.gyongyosi.dbm.spigot.game.aura.ObjectSpigotAura::cleanUp);
+        arena.getWorldObjectList().stream().map(WorldObject::getAura).map(a -> (ObjectSpigotAura) a).forEach(ObjectSpigotAura::cleanUp);
+        arena.getHookList().stream().map(Hook::getAura).map(a -> (ObjectSpigotAura) a).forEach(ObjectSpigotAura::cleanUp);
         inventoryMap.clear();
         while (!toRestoreStack.isEmpty()) {
             var b = toRestoreStack.pop();
@@ -467,7 +465,7 @@ public class SpigotGame extends GameImpl {
     }
 
     private void updateWorldObjectAuraForPlayer(WorldObjectImpl<?> w, DbmPlayerImpl dbmPlayerImpl) {
-        dev.gyongyosi.dbm.spigot.game.aura.ObjectSpigotAura a = (dev.gyongyosi.dbm.spigot.game.aura.ObjectSpigotAura) w.getAura();
+        ObjectSpigotAura a = (ObjectSpigotAura) w.getAura();
         boolean inNow = dbmPlayerImpl.getLocation().distance(w.getBlockCoordinate().toPosition()) < entityViewDistance;
         boolean wasIn = a.isPlayerInDistance(dbmPlayerImpl);
         if (inNow == wasIn)
@@ -628,7 +626,7 @@ public class SpigotGame extends GameImpl {
     }
 
     public void addRecoverBlock(Block block) {
-        dev.gyongyosi.dbm.spigot.util.BlockBackup bp = new BlockBackup(block);
+        BlockBackup bp = new BlockBackup(block);
         toRestoreStack.push(bp);
     }
 

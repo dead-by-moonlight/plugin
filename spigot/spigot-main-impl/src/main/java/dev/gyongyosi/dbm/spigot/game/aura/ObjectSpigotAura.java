@@ -8,9 +8,9 @@ import dev.gyongyosi.dbm.api.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.main.game.HookImpl;
 import dev.gyongyosi.dbm.main.util.Cache;
-import dev.gyongyosi.dbm.spigot.game.aura.packet.entitymetadata.MetadataWriter;
 import dev.gyongyosi.dbm.spigot.game.aura.packet.createentity.CreateEntityWriter;
 import dev.gyongyosi.dbm.spigot.game.aura.packet.destroyentity.RemoveEntityWriter;
+import dev.gyongyosi.dbm.spigot.game.aura.packet.entitymetadata.MetadataWriter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -19,33 +19,36 @@ import java.util.*;
 
 public class ObjectSpigotAura extends AbstractSpigotAura {
     private final Set<UUID> playersInViewDistance = new LinkedHashSet<>();
-    private final dev.gyongyosi.dbm.spigot.game.aura.packet.createentity.CreateEntityWriter createEntityWriter;
+    private final CreateEntityWriter createEntityWriter;
     private final MetadataWriter metadataWriter;
-    private final dev.gyongyosi.dbm.spigot.game.aura.packet.destroyentity.RemoveEntityWriter removeEntityWriter;
+    private final RemoveEntityWriter removeEntityWriter;
     private final int entityId;
     private final Position auraPosition;
+    private final EntityType entityType;
     private boolean created = false;
 
-    ObjectSpigotAura(WorldObjectCore worldObjectCore, Position auraPosition, dev.gyongyosi.dbm.spigot.game.aura.packet.createentity.CreateEntityWriter createEntityWriter, MetadataWriter metadataWriter, dev.gyongyosi.dbm.spigot.game.aura.packet.destroyentity.RemoveEntityWriter removeEntityWriter) {
+    ObjectSpigotAura(WorldObjectCore worldObjectCore, Position auraPosition, CreateEntityWriter createEntityWriter, MetadataWriter metadataWriter, RemoveEntityWriter removeEntityWriter, EntityType entityType) {
         super(worldObjectCore);
-        entityId = new Random().nextInt();
+        this.entityId = new Random().nextInt();
         this.auraPosition = auraPosition;
         this.createEntityWriter = createEntityWriter;
         this.metadataWriter = metadataWriter;
         this.removeEntityWriter = removeEntityWriter;
+        this.entityType = entityType;
     }
 
     ObjectSpigotAura(HookImpl hook, Position auraPosition, CreateEntityWriter createEntityWriter, MetadataWriter metadataWriter, RemoveEntityWriter removeEntityWriter) {
         super(hook);
-        entityId = new Random().nextInt();
+        this.entityId = new Random().nextInt();
         this.auraPosition = auraPosition;
         this.createEntityWriter = createEntityWriter;
         this.metadataWriter = metadataWriter;
         this.removeEntityWriter = removeEntityWriter;
+        this.entityType = EntityType.ENDER_PEARL;
     }
 
     protected PacketContainer createEntityPacket() {
-        return createEntityWriter.createEntityPacket(EntityType.ENDER_PEARL, entityId, auraPosition);
+        return createEntityWriter.createEntityPacket(entityType, entityId, auraPosition);
     }
 
     @Override
@@ -90,7 +93,7 @@ public class ObjectSpigotAura extends AbstractSpigotAura {
         ProtocolManager pm = ProtocolLibrary.getProtocolManager();
         Player player = Bukkit.getPlayer(dbmPlayerImpl.getId());
         pm.sendServerPacket(player, packet);
-        packet = metadataWriter.createNoGravityPacket(entityId);
+        packet = metadataWriter.createNoGravityPacket(entityId, entityType);
         if (packet != null)
             pm.sendServerPacket(player, packet);
         created = true;

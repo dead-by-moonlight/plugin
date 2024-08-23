@@ -31,7 +31,7 @@ public class LegacyMetadataWriter implements MetadataWriter {
 
         } else {
             watcher = new WrappedDataWatcher();
-            b = 0;
+            b = 0b00100000;
         }
         WrappedDataWatcher.Serializer serializer = WrappedDataWatcher.Registry.get(Byte.class);
 
@@ -44,11 +44,11 @@ public class LegacyMetadataWriter implements MetadataWriter {
     }
 
     @Override
-    public PacketContainer createNoGravityPacket(int entityId) {
+    public PacketContainer createNoGravityPacket(int entityId, EntityType entityType) {
         ProtocolManager pm = ProtocolLibrary.getProtocolManager();
         PacketContainer packet = pm.createPacket(PacketType.Play.Server.ENTITY_METADATA);
         packet.getModifier().write(0, entityId);
-        Entity e = Bukkit.getWorld(auraPosition.getWorldName()).spawnEntity(SpigotConverter.getInstance().toLocation(auraPosition), EntityType.ENDER_PEARL);
+        Entity e = Bukkit.getWorld(auraPosition.getWorldName()).spawnEntity(SpigotConverter.getInstance().toLocation(auraPosition), entityType);
         e.setGravity(false);
         e.setSilent(true);
         WrappedDataWatcher watcher = WrappedDataWatcher.getEntityWatcher(e).deepClone();
