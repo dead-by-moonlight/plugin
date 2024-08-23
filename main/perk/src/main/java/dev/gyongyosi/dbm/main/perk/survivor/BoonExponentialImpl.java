@@ -1,0 +1,58 @@
+package dev.gyongyosi.dbm.main.perk.survivor;
+
+import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealSpeedEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRecoverMaxPercentageEvent;
+import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TotemPerkAddedEvent;
+import dev.gyongyosi.dbm.api.event.world.TotemPerkRemovedEvent;
+import dev.gyongyosi.dbm.api.game.perk.Perk;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.survivor.BoonExponential;
+import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
+import dev.gyongyosi.dbm.api.game.worldobject.Totem;
+import dev.gyongyosi.dbm.api.reflect.Inject;
+
+@SuppressWarnings("unused")
+public class BoonExponentialImpl implements BoonExponential {
+    @Inject
+    private Perk<BoonExponential> perk;
+
+    private double percentage = 1;
+
+    private Totem totem = null;
+
+    @EventHandler
+    public void onStart(GameStartedEvent e) {
+        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
+    }
+
+    @EventHandler
+    public void onAddTotem(TotemPerkAddedEvent e) {
+        if (e.getPerk().equals(perk)) {
+            totem = e.getTotem().getCore();
+            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        }
+    }
+
+    @EventHandler
+    public void onRemoveTotem(TotemPerkRemovedEvent e) {
+        if (e.getPerk().equals(perk)) {
+            totem = null;
+            perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        }
+    }
+
+    @EventHandler
+    public void onHeal(GetHealSpeedEvent e) {
+        if (totem != null  && e.getHealed().getHealth().getState() == HealthStateEnum.DYING && e.isSelfHeal() && totem.isInBoonRange(e.getDbmPlayer().getLocation()))
+            e.addOperation(MathOperationEnum.MULTIPLY, 1 + percentage);
+    }
+
+    @EventHandler
+    public void onRecover(GetRecoverMaxPercentageEvent e) {
+        if (totem != null && totem.isInBoonRange(e.getDbmPlayer().getLocation()))
+            e.addOperation(MathOperationEnum.MULTIPLY, 1.053);
+    }
+}

@@ -29,3 +29,4 @@ totem:
   defaultArenaGlobalConfigs:
     spawn:
       amount: 5
+    boonRange: 24

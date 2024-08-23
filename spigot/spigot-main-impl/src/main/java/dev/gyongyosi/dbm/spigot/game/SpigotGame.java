@@ -1,6 +1,7 @@
 package dev.gyongyosi.dbm.spigot.game;
 
 import dev.gyongyosi.dbm.api.game.Hook;
+import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.player.*;
 import dev.gyongyosi.dbm.api.game.reason.DeathReasonEnum;
 import dev.gyongyosi.dbm.api.game.reason.SkillCheckReason;
@@ -47,6 +48,8 @@ import dev.gyongyosi.dbm.spigot.game.player.SpigotSurvivor;
 import dev.gyongyosi.dbm.spigot.util.BlockBackup;
 import dev.gyongyosi.dbm.spigot.util.PlayerBackup;
 import dev.gyongyosi.dbm.spigot.game.player.PlayerUtil;
+import net.md_5.bungee.api.chat.HoverEvent;
+import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.boss.BarColor;
@@ -410,6 +413,49 @@ public class SpigotGame extends GameImpl {
                 });
 
         VaultIntegration.addBalance(dbmPlugin, this);
+    }
+
+    @Override
+    protected void announcePoints(){
+        List<TextComponent> message = new ArrayList<>();
+        message.add(new TextComponent(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_RESULTS)));
+        for (SpigotSurvivor survivor : getSpigotSurvivors()){
+            List<Double> points = survivor.getPoints();
+            TextComponent textComponent = new TextComponent((survivor.getHealth().getState() == HealthStateEnum.ESCAPED ? ChatColor.GREEN : ChatColor.RED) + "" + ChatColor.UNDERLINE + survivor.getDisplayName() + ChatColor.RESET + ChatColor.WHITE + ": " + points.get(0) + " + " + points.get(1) + " + " + points.get(2) + " + " + points.get(3) + " = " + points.get(4));
+            getEndGameText(survivor, textComponent);
+            message.add(textComponent);
+        }
+        var optK = getSpigotKiller();
+        if (optK.isPresent()) {
+            var killer = optK.get();
+            List<Double> points = killer.getPoints();
+            TextComponent textComponent = new TextComponent(ChatColor.GRAY + "" + ChatColor.UNDERLINE + killer.getDisplayName() + ChatColor.RESET + ChatColor.WHITE + ": " + points.get(0) + " + " + points.get(1) + " + " + points.get(2) + " + " + points.get(3) + " = " + points.get(4));
+            getEndGameText(killer, textComponent);
+            message.add(textComponent);
+        }
+        sendAll(message);
+    }
+
+    private void getEndGameText(DbmPlayer player, TextComponent textComponent){
+        var perks = player.getPerks().stream().toList();
+        TextComponent[] components = new TextComponent[perks.size() + 1];
+        if (!perks.isEmpty()) {
+            components[0] = new TextComponent(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_PERKS_YES));
+            for (int i = 0; i < perks.size(); i++){
+                components[i+1] = new TextComponent("\n" + ChatColor.GREEN + perks.get(i).getDisplayName());
+            }
+        }
+        else {
+            components[0] = new TextComponent(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_PERKS_NO));
+        }
+        textComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, components));
+    }
+
+    private void sendAll(List<TextComponent> list){
+        getSurvivors().stream().map(DbmPlayer::getId).map(Bukkit::getPlayer).filter(Objects::nonNull).forEach(p ->
+                list.forEach(msg -> p.spigot().sendMessage(msg)));
+        getKiller().map(DbmPlayer::getId).map(Bukkit::getPlayer).ifPresent(p ->
+                list.forEach(msg -> p.spigot().sendMessage(msg)));
     }
 
     //region Object Aura

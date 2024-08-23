@@ -1,0 +1,86 @@
+package dev.gyongyosi.dbm.main.perk.survivor;
+
+import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.aura.AddAuraReasonEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetScratchMarkDurationEvent;
+import dev.gyongyosi.dbm.api.event.world.WorldInitEvent;
+import dev.gyongyosi.dbm.api.game.perk.Perk;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.survivor.Distortion;
+import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
+import dev.gyongyosi.dbm.api.game.player.Killer;
+import dev.gyongyosi.dbm.api.game.player.Survivor;
+import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
+import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
+import dev.gyongyosi.dbm.api.reflect.Inject;
+
+@SuppressWarnings("unused")
+public class DistortionImpl implements Distortion {
+
+    @Inject
+    private Perk<Distortion> perk;
+
+    private int maxTokens = 3;
+    private int tokens = 3;
+    private long rechargeTicks = 600;
+    private long ticks = 0;
+
+    private Toggleable tokenToggleable = null;
+    private Killer killer = null;
+
+    @EventHandler
+    public void onStart(WorldInitEvent e) {
+        tokens = ((Number)perk.getConfig().get("tokens")).intValue();
+        maxTokens = tokens;
+        long seconds = ((Number)perk.getConfig().get("seconds")).longValue();
+        rechargeTicks = ((Number)perk.getConfig().get("rechargeSeconds")).longValue() * 20;
+        tokenToggleable = e.getGame().createToggleable(seconds * 20);
+        Toggleable rechargeTimer = e.getGame().createToggleableTimer(0, 1);
+        rechargeTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);
+        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setAmount(tokens);
+        var optK = e.getGame().getKiller();
+        optK.ifPresent(value -> killer = value);
+    }
+
+    private void onTick() {
+        if (killer != null && tokens < maxTokens && killer.isInTerrorRadius(perk.getDbmPlayer().getLocation())) {
+            ticks++;
+            if (ticks == rechargeTicks) {
+                setTokens(tokens + 1);
+                ticks = 0;
+            }
+        }
+    }
+
+    private void setTokens(int token) {
+        tokens = token;
+        if (tokens > 1)
+            perk.getPerkItem().setAmount(tokens);
+        if (tokens == 0)
+            perk.getPerkItem().setStatus(PerkStatus.READY);
+        else
+            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+    }
+
+    @EventHandler
+    public void onAura(AddAuraReasonEvent e) {
+        if (perk.getDbmPlayer().equals(e.getPlayer()) && (!(perk.getDbmPlayer() instanceof Survivor s) || s.getHealth().getState() != HealthStateEnum.DYING)) {
+            if (!tokenToggleable.isOn() && tokens > 0) {
+                e.setCancelled(true);
+                setTokens(tokens - 1);
+                tokenToggleable.on();
+            }
+            else if (tokenToggleable.isOn()) {
+                e.setCancelled(true);
+            }
+        }
+    }
+
+    @EventHandler
+    public void getScratchMark(GetScratchMarkDurationEvent e) {
+        if (tokenToggleable.isOn()) {
+            e.setCancelled(true);
+        }
+    }
+}

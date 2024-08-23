@@ -25,7 +25,7 @@ public class UndetectableImpl implements Undetectable {
 
     @EventHandler
     public void addAuraReason(AddAuraReasonEvent e) {
-        if (statusEffect.isActive() && e.getPlayer().equals(killer) && !e.getWatcher().equals(killer))
+        if (statusEffect.isActive() && killer.equals(e.getPlayer()) && !e.getWatcher().equals(killer))
             e.setCancelled(true);
     }
 }

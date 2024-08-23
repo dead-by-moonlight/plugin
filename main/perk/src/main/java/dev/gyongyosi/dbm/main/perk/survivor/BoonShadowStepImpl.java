@@ -1,0 +1,98 @@
+package dev.gyongyosi.dbm.main.perk.survivor;
+
+import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.aura.AddAuraReasonEvent;
+import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetScratchMarkDurationEvent;
+import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TotemPerkAddedEvent;
+import dev.gyongyosi.dbm.api.event.world.TotemPerkRemovedEvent;
+import dev.gyongyosi.dbm.api.game.perk.Perk;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.survivor.BoonShadowStep;
+import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
+import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
+import dev.gyongyosi.dbm.api.game.worldobject.Totem;
+import dev.gyongyosi.dbm.api.reflect.Inject;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+public class BoonShadowStepImpl implements BoonShadowStep {
+
+    @Inject
+    private Perk<BoonShadowStep> perk;
+
+    private Totem totem = null;
+
+    private long seconds = 4;
+
+    private final Set<DbmPlayer> inRangePlayers = new HashSet<>();
+    private final Map<DbmPlayer, Long> playersLinger = new HashMap<>();
+
+    @EventHandler
+    public void onStart(GameStartedEvent e) {
+        seconds = ((Number) perk.getConfig().get("seconds")).longValue();
+        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        var timer = e.getGame().createToggleableTimer(0, 20);
+        timer.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);
+        timer.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
+        timer.on();
+    }
+
+    private void onOff() {
+        playersLinger.clear();
+    }
+
+    private void onTick() {
+        playersLinger.replaceAll((p, t) -> totem.isInBoonRange(p.getLocation()) ? t : t - 1);
+        var toRemove = playersLinger.entrySet().stream().filter(e -> e.getValue() == 0).toList();
+        toRemove.forEach(e -> playersLinger.remove(e.getKey()));
+    }
+
+    @EventHandler
+    public void onAddTotem(TotemPerkAddedEvent e) {
+        if (e.getPerk().equals(perk)) {
+            totem = e.getTotem().getCore();
+            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        }
+    }
+
+    @EventHandler
+    public void onRemoveTotem(TotemPerkRemovedEvent e) {
+        if (e.getPerk().equals(perk)) {
+            totem = null;
+            inRangePlayers.clear();
+            perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        }
+    }
+
+    @EventHandler
+    public void onScratchMark(GetScratchMarkDurationEvent e) {
+        // TODO: ScratchMarkDurationEvent automatic refresh on every second for example
+        if (totem != null && (inRangePlayers.contains(e.getDbmPlayer()) || playersLinger.containsKey(e.getDbmPlayer()))) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onAura(AddAuraReasonEvent e) {
+        if (totem != null && e.getPlayer() != null && (inRangePlayers.contains(e.getPlayer()) || playersLinger.containsKey(e.getPlayer()))) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onMove(PlayerMoveEvent e) {
+        if (totem != null) {
+            if (totem.isInBoonRange(e.getFrom()) && !totem.isInBoonRange(e.getTo())) {
+                inRangePlayers.remove(e.getDbmPlayer());
+            } else if (totem.isInBoonRange(e.getTo())) {
+                inRangePlayers.add(e.getDbmPlayer());
+                playersLinger.put(e.getDbmPlayer(), seconds);
+            }
+        }
+    }
+}

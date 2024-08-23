@@ -264,9 +264,9 @@ public abstract class GeneratorImpl implements Generator {
 
     @Override
     public void kickSurvivors() {
-        for (var p : worldObject.getInteractingPlayers()) {
+        for (var p : new ArrayList<>(worldObject.getInteractingPlayers())) {
             if (p instanceof Survivor) {
-                stopInteraction(p);
+                worldObject.stopInteraction(p);
             }
         }
     }
@@ -331,7 +331,7 @@ public abstract class GeneratorImpl implements Generator {
             regressStart(event2.calculateResult(), 1);
             GeneratorKickedEventImpl kickEvent = new GeneratorKickedEventImpl(game, this);
             game.runEvent(kickEvent);
-            stopInteraction(killer);
+            worldObject.stopInteraction(killer);
         }
     }
 

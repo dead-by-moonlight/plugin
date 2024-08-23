@@ -46,6 +46,7 @@ import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetInitialOb
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetItemRarityEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetStunDistanceEventImpl;
 import dev.gyongyosi.dbm.main.event.world.EndgameCollapseEventImpl;
+import dev.gyongyosi.dbm.main.event.world.GameFinishedEventImpl;
 import dev.gyongyosi.dbm.main.event.world.GameStartedEventImpl;
 import dev.gyongyosi.dbm.main.event.world.WorldInitEventImpl;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
@@ -719,8 +720,10 @@ public abstract class GameImpl implements Game {
     }
 
     public final void tryEnd(boolean forceful) {
-        if (killerImpl == null || !areThereLivingSurvivors() || forceful)
+        if (killerImpl == null || !areThereLivingSurvivors() || forceful) {
+            runEvent(new GameFinishedEventImpl(this, forceful));
             end();
+        }
     }
 
     public void survivorDied(Survivor survivor) {
@@ -737,7 +740,9 @@ public abstract class GameImpl implements Game {
 
     private void end() {
         if (inProgress) {
+            arena.getWorldObjectsOfType(Totem.class).forEach(t -> t.getCore().setDull());
             cleanUp();
+            announcePoints();
             inProgress = false;
             toggleableList.stream().filter(Toggleable::isOn).forEach(Toggleable::off);
             toggleableList.clear();
@@ -780,6 +785,8 @@ public abstract class GameImpl implements Game {
             items.clear();
         }
     }
+
+    protected abstract void announcePoints();
 
     protected abstract void showEndgameCollapse() throws ImplementationException;
 

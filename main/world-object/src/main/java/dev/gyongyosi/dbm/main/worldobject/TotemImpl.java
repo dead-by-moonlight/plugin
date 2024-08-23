@@ -13,6 +13,8 @@ import dev.gyongyosi.dbm.api.game.menu.MenuSizeEnum;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
 import dev.gyongyosi.dbm.api.game.player.*;
+import dev.gyongyosi.dbm.api.game.reason.AuraReason;
+import dev.gyongyosi.dbm.api.game.reason.AuraReasonBuilder;
 import dev.gyongyosi.dbm.api.game.sound.SoundEffectTypeEnum;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
@@ -20,6 +22,7 @@ import dev.gyongyosi.dbm.api.game.worldobject.Totem;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
+import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.api.reflect.Inject;
 import dev.gyongyosi.dbm.main.event.player.both.modifiableevent.GetTotemSpeedEventImpl;
 import dev.gyongyosi.dbm.main.event.world.TotemPerkAddedEventImpl;
@@ -27,9 +30,7 @@ import dev.gyongyosi.dbm.main.event.world.TotemPerkRemovedEventImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
 import dev.gyongyosi.dbm.main.language.WorldObjectLanguageTextEnum;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 @SuppressWarnings("unused")
 public class TotemImpl implements Totem {
@@ -50,6 +51,8 @@ public class TotemImpl implements Totem {
     private MenuProcess snuffProcess = null;
     private MenuProcess activeProcess = null;
     private double progress = 0;
+
+    private final List<UUID> auraIds = new ArrayList<>();
 
     @Inject
     private Game game;
@@ -84,6 +87,7 @@ public class TotemImpl implements Totem {
         if (!perks.isEmpty() && perks.stream().allMatch(p -> p.getConfig().isBoonPerk() || p.getConfig().getHexTotemAmount() > 0) && !isCleansed()) {
             if (!this.perks.isEmpty())
                 setDull();
+            removeOtherBoonTotems(perks);
             this.perks = perks;
             this.perks.forEach(p -> {
                 TotemPerkAddedEventImpl e = new TotemPerkAddedEventImpl(game, p, worldObject);
@@ -94,10 +98,23 @@ public class TotemImpl implements Totem {
                 var players = new ArrayList<DbmPlayer>(game.getSurvivors());
                 game.getKiller().ifPresent(players::add);
                 game.createSoundSource(SoundEffectTypeEnum.TOTEM_BLESS, players, worldObject.getBlockCoordinate().toPosition(), 0, 1, 0);
+                game.getSurvivors().stream().map(s -> worldObject.getAura().setVisibility(createReason(s))).forEach(o -> o.ifPresent(auraIds::add));
             } else if (perks.getFirst().getDbmPlayer() instanceof Killer) {
                 game.getArena().setMaterial(worldObject.getBlockCoordinate(), hexMaterial);
             } else throw new IllegalArgumentException("Owner of Perk is neither Survivor nor Killer.");
         } else throw new IllegalStateException("Perk cannot be set.");
+    }
+
+    private void removeOtherBoonTotems(List<Perk<PerkCore>> perks) {
+        Map<Totem, List<Perk<PerkCore>>> perkMap = new HashMap<>();
+        game.getArena().getWorldObjectsOfType(Totem.class).stream()
+                .map(WorldObject::getCore)
+                .filter(t -> t.getPerks().stream().anyMatch(perks::contains))
+                .forEach(Totem::setDull);
+    }
+
+    private AuraReason createReason(DbmPlayer dbmPlayer) {
+        return new AuraReasonBuilder().setDbmPlayer(dbmPlayer).setVisibility(true).setWorldObject(worldObject).build();
     }
 
     @Override
@@ -109,6 +126,13 @@ public class TotemImpl implements Totem {
         });
         this.perks = List.of();
         game.getArena().setMaterial(worldObject.getBlockCoordinate(), worldObject.getConfig().getMaterial());
+        auraIds.forEach(worldObject.getAura()::removeVisibility);
+        auraIds.clear();
+    }
+
+    @Override
+    public boolean isInBoonRange(Position position) {
+        return isBoon() && worldObject.getBlockCoordinate().distance(position).doubleValue() <= ((Number) worldObject.getGlobalConfigMap().get("boonRange")).doubleValue();
     }
 
     @EventHandler
@@ -189,8 +213,7 @@ public class TotemImpl implements Totem {
 
         if (progress >= maxProgress) {
             onDone();
-            player.getMenuManager().removeProcess(activeProcess);
-            timer.off();
+            worldObject.stopInteraction(player);
         } else {
             updateMenu(maxProgress);
         }

@@ -33,6 +33,31 @@ bond:
   playerTypes:
     - SURVIVOR
   range: 36
+boonCircleOfHealing:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.BoonCircleOfHealingImpl
+  playerTypes:
+    - SURVIVOR
+  boonPerk: true
+  percentage: 1
+boonDarkTheory:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.BoonDarkTheoryImpl
+  playerTypes:
+    - SURVIVOR
+  boonPerk: true
+  percentage: 0.02
+  seconds: 4
+boonExponential:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.BoonExponentialImpl
+  playerTypes:
+    - SURVIVOR
+  boonPerk: true
+  percentage: 1
+boonShadowStep:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.BoonShadowStepImpl
+  playerTypes:
+    - SURVIVOR
+  boonPerk: true
+  seconds: 4
 borrowedTime:
   classpath: dev.gyongyosi.dbm.main.perk.survivor.BorrowedTimeImpl
   playerTypes:
@@ -78,6 +103,13 @@ desperateMeasures:
     - SURVIVOR
   percentage: 0.14
   maxPercentage: 0.56
+distortion:
+  classpath: dev.gyongyosi.dbm.main.perk.survivor.DistortionImpl
+  playerTypes:
+    - SURVIVOR
+  tokens: 3
+  seconds: 10
+  rechargeSeconds: 30
 dyingLight:
   classpath: dev.gyongyosi.dbm.main.perk.killer.DyingLightImpl
   playerTypes:

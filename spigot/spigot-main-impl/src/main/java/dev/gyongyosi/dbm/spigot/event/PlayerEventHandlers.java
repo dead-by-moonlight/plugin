@@ -258,8 +258,8 @@ public final class PlayerEventHandlers implements Listener {
                     Optional<SpigotKiller> optionalKiller = game.getSpigotKiller();
                     if (optionalKiller.isPresent() && optionalKiller.get().getId().equals(e.getPlayer().getUniqueId())) {
                         player = optionalKiller.get();
-
-                        if (e.getHand() == EquipmentSlot.OFF_HAND && e.getPlayer().getInventory().getItemInOffHand().getItemMeta() != null
+                        if ((e.getClickedBlock() == null || game.getArena().getInteractable(SpigotConverter.getInstance().toBlockCoordinate(e.getClickedBlock())).isEmpty())
+                                && e.getHand() == EquipmentSlot.OFF_HAND && e.getPlayer().getInventory().getItemInOffHand().getItemMeta() != null
                                 && e.getPlayer().getInventory().getItemInOffHand().getItemMeta().getPersistentDataContainer().has(plugin.getWeaponKey())
                                 && SpigotConverter.getInstance().toInteraction(e.getAction()) == InteractionType.RIGHT_CLICK) {
                             ((KillerImpl)player).startLunge();
@@ -270,9 +270,8 @@ public final class PlayerEventHandlers implements Listener {
                 }
                 if (player == null || e.getHand() == EquipmentSlot.OFF_HAND || (player instanceof Survivor s && !s.getHealth().getState().isInGame()))
                     return;
-                if (e.hasBlock() && e.getHand() != EquipmentSlot.OFF_HAND) {
+                if (e.hasBlock() && e.getClickedBlock() != null && e.getHand() != EquipmentSlot.OFF_HAND) {
                     Block block = e.getClickedBlock();
-                    assert block != null;
 
                     // Pallet throw
                     if (CoreGameRule.getPalletMaterials().containsKey(block.getType()) && isSurvivor) {
@@ -381,13 +380,14 @@ public final class PlayerEventHandlers implements Listener {
                                 }
                             } else if (e.getCurrentItem().getType() == Material.WHITE_WOOL) {
                                 int index = LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_PERKLIST).split(" ").length;
-                                int page = Integer.parseInt(e.getView().getTitle().split(" ")[index]);
+                                int page = Integer.parseInt(e.getView().getTitle().split(" ")[index]) - 1;
+                                int maxPage = (int) Math.floor(DeadByMoonlightApi.getApiInstance().getComponentsOfType(PerkCore.class).size() / 27D);
                                 switch (e.getSlot()) {
                                     case 27 -> pl.openInventory(plugin.makePerkList(isKiller, 0));
-                                    case 30 -> pl.openInventory(plugin.makePerkList(isKiller, page - 1));
-                                    case 32 -> pl.openInventory(plugin.makePerkList(isKiller, page + 1));
+                                    case 30 -> pl.openInventory(plugin.makePerkList(isKiller, page > 1 ? page - 1 : 0));
+                                    case 32 -> pl.openInventory(plugin.makePerkList(isKiller, page < maxPage ? page + 1 : maxPage));
                                     case 35 ->
-                                            pl.openInventory(plugin.makePerkList(isKiller, (int) Math.ceil(DeadByMoonlightApi.getApiInstance().getComponentsOfType(PerkCore.class).size() / 27D)));
+                                            pl.openInventory(plugin.makePerkList(isKiller, maxPage));
                                     default -> throw new IllegalStateException("No action was defined for that slot.");
                                 }
                             } else if (e.getCurrentItem().getType() == Material.ENDER_CHEST)

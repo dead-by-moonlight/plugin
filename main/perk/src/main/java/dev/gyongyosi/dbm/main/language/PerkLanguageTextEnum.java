@@ -122,6 +122,68 @@ public enum PerkLanguageTextEnum implements LanguageRecord {
             §othat I can survive!"
             §o— Dwight Fairfield"""),
 
+    BOON_CIRCLE_OF_HEALING_DISPLAY_NAME("perks.boonCircleOfHealing.displayName", "Boon: Circle of Healing"),
+    BOON_CIRCLE_OF_HEALING_DESCRIPTION("perks.boonCircleOfHealing.description", """
+            §fA Boon that offers comfort amidst the terror.
+            
+            §fAll Survivors benefit from the following
+            §feffects when inside the Boon Totem's radius:
+            
+            §f- Increases Altruistic Healing speeds by §e{percentage*100}%
+            §f  when not using a Med-Kit.
+            §f- If a Survivor is injured, their Aura will be
+            §f  revealed to all other Survivors.
+            
+            §fSurvivors can only be affected by one
+            §finstance of Boon: Circle of Healing at a time.
+            
+            §o"Try this, it is better than anything
+            §oyou'll find in a pharmacy." — Mikaela Reid"""),
+
+    BOON_DARK_THEORY_DISPLAY_NAME("perks.boonDarkTheory.displayName", "Boon: Dark Theory"),
+    BOON_DARK_THEORY_DESCRIPTION("perks.boonDarkTheory.description", """
+            §fYour obsessive study of the paranormal has
+            §fgiven you unprecedented knowledge of other
+            §fRealms and planes of existence.
+            
+            §fAll Survivors benefit from the following
+            §feffects when inside the Boon Totem's radius:
+            
+            §f- Grants a §e+{percentage*100}% §fHaste Status Effect.
+            §f  - This effect lingers for §e{seconds} §fseconds after
+            §f    leaving the Boon Totem's range."""),
+
+    BOON_EXPONENTIAL_DISPLAY_NAME("perks.boonExponential.displayName", "Boon: Exponential"),
+    BOON_EXPONENTIAL_DESCRIPTION("perks.boonExponential.description", """
+            §fWhen it seems like your number is up,
+            §fyou consider ways to recalculate the odds.
+            
+            §fAll Survivors benefit from the following
+            §feffects when inside the Boon Totem's radius:
+            
+            §f- §e{percentage*100}% §fbonus to the Recovery speed.
+            §f- Unlocks the Self-Recovery ability,
+            §f  allowing you to fully recover from
+            §f  the Dying State.
+            
+            §o"It is not our time to die... probably."
+            §o— Jonah Vasquez"""),
+
+    BOON_SHADOW_STEP_DISPLAY_NAME("perks.boonShadowStep.displayName", "Boon: Shadow Step"),
+    BOON_SHADOW_STEP_DESCRIPTION("perks.boonShadowStep.description", """
+            §fA Boon that conceals the truth.
+            
+            §fAll Survivors benefit from the following
+            §feffects when inside the Boon Totem's radius:
+            
+            §f- Scratch Marks are suppressed.
+            §f- Auras are hidden from The Killer.
+            §fBoth effects linger for §e{seconds} §fseconds after
+            §fleaving the Boon Totem's range.
+            
+            §o"Stick to the shadows and cover
+            §oyour tracks." — Mikaela Reid"""),
+
     BORROWED_TIME_DISPLAY_NAME("perks.borrowedTime.displayName", "Borrowed Time"),
     BORROWED_TIME_DESCRIPTION("perks.borrowedTime.description", """
             §fYou are fuelled with an
@@ -264,6 +326,32 @@ public enum PerkLanguageTextEnum implements LanguageRecord {
             §owrecking ball, build
             §ostronger walls."
             §o— Felix Richter"""),
+
+    DISTORTION_DISPLAY_NAME("perks.distortion.displayName", "Distortion"),
+    DISTORTION_DESCRIPTION("perks.distortion.description", """
+            §fStart the Trial with §e{tokens} §fTokens.
+           
+            §fWhenever the Killer attempts to read your Aura,
+            §fDistortion activates, consuming 1 Token, and
+            §fthe following effects apply:
+            
+            §f- Blocks your Aura from being read for the next §e{seconds} §fseconds.
+            §f- Suppresses the creation of Scratch Marks for the
+            §f  next §e{seconds} §fseconds.
+            
+            §fFor every §e{rechargeSeconds} §fseconds you are within the Killer's
+            §fTerror Radius, Distortion recharges 1 Token.
+            
+            §fDistortion cannot accumulate more Tokens than
+            §fits initial count.
+            
+            §fDistortion does not activate when you are in the Dying State.
+            
+            §o"Death Fooled by the Cloak of Falcon Feathers.
+            §oSketch inspired by a few sleepless nights during
+            §owinter. Exploration of Norse mythology: bravery
+            §ocan conceal your flaws, even when you are at your
+            §omost vulnerable." — Jeff, pencil on tone paper, 12x12\""""),
 
     DYING_LIGHT_DISPLAY_NAME("perks.dyingLight.displayName", "Dying Light"),
     DYING_LIGHT_DESCRIPTION("perks.dyingLight.description", """

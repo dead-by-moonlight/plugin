@@ -34,7 +34,7 @@ public class UnbreakableImpl implements Unbreakable {
     @EventHandler
     public void onHeal(GetHealSpeedEvent e) {
         if (e.getDbmPlayer().equals(survivor) && survivor.getHealth().getState() == HealthStateEnum.DYING && e.getHealed().equals(survivor))
-            e.addOperation(MathOperationEnum.MULTIPLY, 1 - percentage);
+            e.addOperation(MathOperationEnum.MULTIPLY, 1 + percentage);
     }
 
     @EventHandler

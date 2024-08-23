@@ -306,12 +306,12 @@ public class DbmPlugin extends JavaPlugin {
                 .sorted()
                 .toList();
 
-        Inventory inv = Bukkit.createInventory(null, (perkList.size() >= 27 ? 36 : 27), LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_PERKLIST) + (perkList.size() >= 27 ? (" " + (page + 1)) : ""));
+        Inventory inv = Bukkit.createInventory(null, (perkList.size() > 27 ? 36 : 27), LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_PERKLIST) + (perkList.size() > 27 ? (" " + (page + 1)) : ""));
         int currentSlot = 0;
         for (int i = 27 * page; i < perkList.size() && currentSlot < 27; i++) {
             inv.setItem(currentSlot++, SpigotConverter.getInstance().getPerkItem(perkList.get(i)));
         }
-        if (perkList.size() >= 27) {
+        if (perkList.size() > 27) {
             inv.setItem(27, createWool(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_PAGES_FIRST)));
             inv.setItem(30, createWool(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_PAGES_PREVIOUS)));
             inv.setItem(32, createWool(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_PAGES_NEXT)));

@@ -64,6 +64,11 @@ public class TestGame extends GameImpl {
     }
 
     @Override
+    protected void announcePoints() {
+
+    }
+
+    @Override
     protected void showEndgameCollapse() {
 
     }
