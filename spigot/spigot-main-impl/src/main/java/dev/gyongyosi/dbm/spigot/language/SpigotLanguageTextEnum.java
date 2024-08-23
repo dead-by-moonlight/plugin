@@ -42,7 +42,6 @@ public enum SpigotLanguageTextEnum implements LanguageRecord {
     COMMANDS_INGAME("core.commands.inGame", "§eYou are currently in a game."),
     COMMANDS_NOTCREATING("core.commands.notCreating", "§eYou are not in a creation session."),
     COMMANDS_NOTINGAME("core.commands.notInGame", "§eYou are not in a game."),
-    COMMANDS_RELOAD("core.commands.reload", "§aThe Arenas, config files and translations were reloaded!"),
     COMMANDS_PERMISSION("core.commands.permission", "§cYou don't have permission to do that."),
     //#endregion
 

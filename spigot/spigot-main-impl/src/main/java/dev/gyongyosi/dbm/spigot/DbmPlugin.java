@@ -10,8 +10,6 @@ import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.helper.spigot.SpigotHelper;
 import dev.gyongyosi.dbm.helper.spigot.SpigotHelperInstanceImpl;
-import dev.gyongyosi.dbm.spigot.integration.BStatsIntegration;
-import dev.gyongyosi.dbm.spigot.util.SpigotBlockCoordinate;
 import dev.gyongyosi.dbm.helper.spigot.util.SpigotConverter;
 import dev.gyongyosi.dbm.main.AbstractApiInstance;
 import dev.gyongyosi.dbm.main.EventListenerManager;
@@ -21,21 +19,21 @@ import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
 import dev.gyongyosi.dbm.main.game.perk.PerkItemImpl;
 import dev.gyongyosi.dbm.main.util.Cache;
 import dev.gyongyosi.dbm.spigot.command.CommandManager;
-import dev.gyongyosi.dbm.spigot.language.LanguageHelper;
-import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.spigot.command.PermissionManager;
-import dev.gyongyosi.dbm.spigot.util.SpigotWorldObjectRecord;
 import dev.gyongyosi.dbm.spigot.event.CreatorEventHandlers;
 import dev.gyongyosi.dbm.spigot.event.KillerEventHandlers;
 import dev.gyongyosi.dbm.spigot.event.PlayerEventHandlers;
 import dev.gyongyosi.dbm.spigot.event.SurvivorEventHandlers;
 import dev.gyongyosi.dbm.spigot.game.SpigotGame;
 import dev.gyongyosi.dbm.spigot.game.aura.AuraFactory;
+import dev.gyongyosi.dbm.spigot.integration.BStatsIntegration;
+import dev.gyongyosi.dbm.spigot.language.LanguageHelper;
+import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.spigot.sign.Sign;
 import dev.gyongyosi.dbm.spigot.sign.SignManager;
+import dev.gyongyosi.dbm.spigot.util.SpigotBlockCoordinate;
+import dev.gyongyosi.dbm.spigot.util.SpigotWorldObjectRecord;
 import net.milkbowl.vault.economy.Economy;
-import org.bstats.bukkit.Metrics;
-import org.bstats.charts.SimplePie;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -225,6 +223,7 @@ public class DbmPlugin extends JavaPlugin {
         gameList.add(g);
     }
 
+    // TODO
     public void reload() {
         // TODO
         SignManager.reset();

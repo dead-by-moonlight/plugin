@@ -1,10 +1,9 @@
 package dev.gyongyosi.dbm.spigot.command.factory;
 
+import dev.gyongyosi.dbm.spigot.DbmPlugin;
 import dev.gyongyosi.dbm.spigot.command.Executable;
-import dev.gyongyosi.dbm.spigot.command.admin.CommandReload;
 import dev.gyongyosi.dbm.spigot.command.admin.CommandStart;
 import dev.gyongyosi.dbm.spigot.command.player.CommandHelp;
-import dev.gyongyosi.dbm.spigot.DbmPlugin;
 import dev.gyongyosi.dbm.spigot.game.SpigotGame;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -17,16 +16,15 @@ import java.util.Optional;
 public class AdminCommandFactory implements CommandFactory {
     @Override
     public Executable makeCommand(dev.gyongyosi.dbm.spigot.DbmPlugin plugin, String[] args, CommandSender commandSender) {
-        // TODO
         if (args.length > 1) {
             switch (args[1].toLowerCase()) {
-                case "reload" -> {
-                    return new CommandReload(plugin);
-                }
                 case "start" -> {
                     return new CommandStart(plugin.getGame(((Player) commandSender).getUniqueId()).orElse(null));
                 }
-                    /*
+                    /* TODO
+                case "reload" -> {
+                    return new CommandReload(plugin);
+                }
                 case "disable":
                     if (args.length == 4)
                         return new CommandAToggle(plugin, false, args[2].toLowerCase(), args[3].toLowerCase());
@@ -51,15 +49,14 @@ public class AdminCommandFactory implements CommandFactory {
     @Override
     public List<String> suggestCommands(DbmPlugin plugin, Player player, String[] args) {
         List<String> list = new ArrayList<>();
-
         if (args.length == 2) {
             Optional<SpigotGame> g = plugin.getGame(player.getUniqueId());
             if (g.isPresent()) {
                 list.add("start");
             }
+            /* TODO
             list.add("reload");
-            // TODO
-            /*list.add("disable");
+            list.add("disable");
             list.add("enable");
             list.add("list");*/
         }
