@@ -26,12 +26,12 @@ import dev.gyongyosi.dbm.main.util.Cache;
 import dev.gyongyosi.dbm.spigot.CoreGameRule;
 import dev.gyongyosi.dbm.spigot.CreationSession;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
+import dev.gyongyosi.dbm.spigot.command.PermissionManager;
 import dev.gyongyosi.dbm.spigot.game.SpigotGame;
 import dev.gyongyosi.dbm.spigot.game.player.SpigotKiller;
 import dev.gyongyosi.dbm.spigot.game.player.SpigotSurvivor;
 import dev.gyongyosi.dbm.spigot.game.player.menu.SpigotMenuManager;
 import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
-import dev.gyongyosi.dbm.spigot.command.PermissionManager;
 import dev.gyongyosi.dbm.spigot.sign.Sign;
 import dev.gyongyosi.dbm.spigot.sign.SignManager;
 import org.bukkit.*;
@@ -235,7 +235,9 @@ public final class PlayerEventHandlers implements Listener {
                     }
                     case TRAPPED_CHEST -> e.getPlayer().openInventory(makeTeamChangeInventory());
                     case RED_WOOL, GREEN_WOOL -> e.getPlayer().openInventory(makeReadyInventory());
-                    default -> throw new IllegalStateException("No action was defined for that item type.");
+                    default -> {
+                        // No action is necessary
+                    }
                 }
             } else if (game.getInProgress()) {
                 DbmPlayerImpl player;
