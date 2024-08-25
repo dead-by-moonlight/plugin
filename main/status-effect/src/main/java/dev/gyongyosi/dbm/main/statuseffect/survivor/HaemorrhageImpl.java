@@ -45,7 +45,12 @@ public class HaemorrhageImpl implements Haemorrhage {
             survivor.getGame().runEvent(e);
             double percentage = e.calculateResult();
             var amount = percentage * survivor.getHealth().getMaxHealProgress();
-            survivor.getHealth().setHealProgress(survivor.getHealth().getHealProgress() - amount);
+            var currProgress = survivor.getHealth().getHealProgress();
+            if (currProgress > 0) {
+                if (currProgress - amount < 0)
+                    amount = currProgress;
+                survivor.getHealth().setHealProgress(currProgress - amount);
+            }
         }
     }
 

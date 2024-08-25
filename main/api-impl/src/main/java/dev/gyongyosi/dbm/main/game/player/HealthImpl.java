@@ -193,6 +193,8 @@ public abstract class HealthImpl implements Health {
 
     @Override
     public void setHealProgress(double progress) {
+        if (progress < 0)
+            throw new IllegalArgumentException("Progress cannot be a negative value.");
         healManager.setHealProgress(progress);
     }
 
