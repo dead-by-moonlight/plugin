@@ -219,7 +219,7 @@ public class DbmPlugin extends JavaPlugin {
     }
 
     private void addGame(String arenaName) {
-        dev.gyongyosi.dbm.spigot.game.SpigotGame g = new dev.gyongyosi.dbm.spigot.game.SpigotGame(this, dev.gyongyosi.dbm.spigot.ArenaLoader.getArenaConfiguration(arenaName));
+        dev.gyongyosi.dbm.spigot.game.SpigotGame g = new SpigotGame(this, ArenaLoader.getArenaConfiguration(arenaName));
         gameList.add(g);
     }
 
@@ -234,7 +234,7 @@ public class DbmPlugin extends JavaPlugin {
         gameList.removeIf(g -> g.getArenaName().equals(arenaName));
     }
 
-    public Optional<dev.gyongyosi.dbm.spigot.game.SpigotGame> getGame(String arenaName) {
+    public Optional<SpigotGame> getGame(String arenaName) {
         for (dev.gyongyosi.dbm.spigot.game.SpigotGame g : gameList) {
             if (g.getArenaName().equals(arenaName))
                 return Optional.of(g);
@@ -242,9 +242,9 @@ public class DbmPlugin extends JavaPlugin {
         return Optional.empty();
     }
 
-    public Optional<dev.gyongyosi.dbm.spigot.game.SpigotGame> getGame(UUID uuid) {
+    public Optional<SpigotGame> getGame(UUID uuid) {
         var p = Cache.getPlayer(uuid);
-        return p.map(dbmPlayer -> (dev.gyongyosi.dbm.spigot.game.SpigotGame) dbmPlayer.getGame());
+        return p.map(dbmPlayer -> (SpigotGame) dbmPlayer.getGame());
     }
 
     public List<SpigotGame> getGameList() {

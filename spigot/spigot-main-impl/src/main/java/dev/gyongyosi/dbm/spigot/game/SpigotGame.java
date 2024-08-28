@@ -17,6 +17,7 @@ import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.api.message.Message;
+import dev.gyongyosi.dbm.api.util.Pair;
 import dev.gyongyosi.dbm.helper.spigot.util.SpigotConverter;
 import dev.gyongyosi.dbm.main.event.player.killer.modifiableevent.GetAxeEfficiencyEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.SkillCheckInitEventImpl;
@@ -88,16 +89,24 @@ public class SpigotGame extends GameImpl {
     private BossBar endgameCollapseBar;
     private double endgameCollapseProgress = MAX_ENDGAME_COLLAPSE_PROGRESS;
 
-    private Scoreboard scoreboard = null;
-    private Team team = null;
-    private Objective objective = null;
+    private Scoreboard scoreboard;
+    private Team team;
+    private Objective objective;
 
     public SpigotGame(DbmPlugin dbmPlugin, Map<String, Object> arenaConfiguration) {
         super(dbmPlugin.getLogger(), arenaConfiguration);
-        setVaultManager(new SpigotVaultManager());
         this.dbmPlugin = Objects.requireNonNull(dbmPlugin);
+        setLobbyManager(new SpigotLobbyManager());
+        setVaultManager(new SpigotVaultManager());
         YamlConfiguration config = Bukkit.spigot().getConfig();
         entityViewDistance = config.getInt("world-settings.default.entity-tracking-range.other");
+        setupLobbyScoreboard();
+    }
+
+    private void setupLobbyScoreboard() {
+        scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
+        team = scoreboard.registerNewTeam("lobby");
+        updateLobbyScoreboard();
     }
 
     @Override
@@ -139,7 +148,8 @@ public class SpigotGame extends GameImpl {
             joinGame(s);
             player.setWalkSpeed(NORMAL_MOVEMENT_SPEED);
             playerMap.put(player.getUniqueId(), s);
-            updateObjectivesDisplay();
+            addTeam(player);
+            updateLobbyScoreboard();
         } else if (getInProgress())
             player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_INPROGRESS));
         else if (contains(player.getUniqueId()))
@@ -261,11 +271,17 @@ public class SpigotGame extends GameImpl {
         toggleableTask = Bukkit.getScheduler().runTaskTimer(dbmPlugin, this::tick, 0, 1);
         getSpigotSurvivors().forEach(this::updateObjectAuras);
         getSpigotKiller().ifPresent(this::updateObjectAuras);
+        getSpigotSurvivors().stream().map(DbmPlayer::getId).map(Bukkit::getPlayer).filter(Objects::nonNull).forEach(this::removeTeam);
+        getSpigotKiller().map(DbmPlayer::getId).map(Bukkit::getPlayer).ifPresent(this::removeTeam);
+        team.unregister();
+        team = null;
+        objective.unregister();
+        objective = null;
         scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
         team = scoreboard.registerNewTeam(arena.getName());
         team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
-        getSpigotSurvivors().forEach(s -> addTeam(Bukkit.getPlayer(s.getId())));
-        getSpigotKiller().ifPresent(k -> addTeam(Bukkit.getPlayer(k.getId())));
+        getSpigotSurvivors().stream().map(DbmPlayer::getId).map(Bukkit::getPlayer).filter(Objects::nonNull).forEach(this::addTeam);
+        getSpigotKiller().map(DbmPlayer::getId).map(Bukkit::getPlayer).ifPresent(this::addTeam);
         updateObjectivesDisplay();
     }
 
@@ -411,6 +427,7 @@ public class SpigotGame extends GameImpl {
                 });
 
         VaultIntegration.addBalance(dbmPlugin, this);
+        setupLobbyScoreboard();
     }
 
     @Override
@@ -531,6 +548,25 @@ public class SpigotGame extends GameImpl {
         player.getInventory().setContents(makePlayerInventory());
         PlayerUtil.updatePerkItems(dbmPlayer);
         dbmPlayer.setReady(false);
+    }
+
+    @Override
+    protected void refreshLobbySidebar() {
+        updateLobbyScoreboard();
+    }
+
+    public void updateLobbyScoreboard() {
+        if (!getInProgress()) {
+            if (objective != null)
+                objective.unregister();
+            objective = scoreboard.registerNewObjective(getArenaName(), Criteria.DUMMY, getArenaName(), RenderType.INTEGER);
+            objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+            for (var s : getSurvivorImpls()) {
+                objective.getScore(s.getDisplayName()).setScore(s.getReady() ? 1 : 0);
+            }
+            getKillerImpl().ifPresent(k -> objective.getScore(k.getDisplayName()).setScore(k.getReady() ? 1 : 0));
+            objective.getScore(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_COUNTDOWN_SCOREBOARD)).setScore((int) getRemainingCountdown());
+        }
     }
 
     @Override
@@ -671,6 +707,64 @@ public class SpigotGame extends GameImpl {
             if (menuItem == null || ((MenuItemImpl) menuItem).isChanged()) {
                 inv.setItem(i, SpigotConverter.getInstance().toItemStack(menuItem));
             }
+        }
+    }
+
+    private class SpigotLobbyManager extends LobbyManager {
+        private BukkitTask task = Bukkit.getScheduler().runTaskTimer(dbmPlugin, this::tick, 0, 20);
+        private final List<Runnable> runnables = new ArrayList<>();
+        private boolean isOn = false;
+
+        private void tick() {
+            if (isOn)
+                runnables.forEach(Runnable::run);
+        }
+
+        @Override
+        protected Toggleable createTimer() {
+            return new Toggleable() {
+
+                @Override
+                public void on() {
+                    isOn = true;
+                }
+
+                @Override
+                public void off() {
+                    isOn = false;
+                }
+
+                @Override
+                public boolean isOn() {
+                    return isOn;
+                }
+
+                @Override
+                public void reset() {
+
+                }
+
+                @Override
+                public boolean isTimer() {
+                    return true;
+                }
+
+                @Override
+                public List<Pair<Integer, Runnable>> getRunnableList(ToggleableEventTypeEnum toggleableEventTypeEnum) {
+                    return List.of();
+                }
+
+                @Override
+                public int addRunnable(ToggleableEventTypeEnum toggleableEventTypeEnum, Runnable runnable, int i) {
+                    runnables.add(runnable);
+                    return 0;
+                }
+
+                @Override
+                public Runnable removeRunnable(int i) {
+                    return null;
+                }
+            };
         }
     }
 

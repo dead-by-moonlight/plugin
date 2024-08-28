@@ -5,6 +5,7 @@ import dev.gyongyosi.dbm.api.game.reason.SkillCheckReason;
 import dev.gyongyosi.dbm.api.game.skillcheck.SkillCheck;
 import dev.gyongyosi.dbm.api.game.skillcheck.SkillCheckSpeedEnum;
 import dev.gyongyosi.dbm.api.game.sound.SoundSource;
+import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.api.message.Message;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
@@ -21,6 +22,7 @@ public class TestGame extends GameImpl {
 
     public TestGame() {
         super(LOGGER, Map.of("spawnpoints.lobby", new BlockCoordinate("test", 0, 0, 0, 0, 0, 0, null), "players.maximumSurvivors", 4));
+        setLobbyManager(new TestLobbyManager());
         setVaultManager(new TestVaultManager());
     }
 
@@ -45,6 +47,11 @@ public class TestGame extends GameImpl {
 
     @Override
     protected void playSound(SoundSource soundSource) {
+
+    }
+
+    @Override
+    protected void refreshLobbySidebar() {
 
     }
 
@@ -106,6 +113,14 @@ public class TestGame extends GameImpl {
     @Override
     protected int getMinimumSurvivorAmount() {
         return 0;
+    }
+
+    private class TestLobbyManager extends LobbyManager {
+
+        @Override
+        protected Toggleable createTimer() {
+            return createToggleableTimer(0, 20);
+        }
     }
 
     private class TestVaultManager extends VaultManager {

@@ -84,10 +84,10 @@ public abstract class GameImpl implements Game {
     private final Map<String, Integer> objectivesMap = new HashMap<>();
     protected final List<Toggleable> toggleableList = new ArrayList<>();
     protected final List<SoundSourceImpl> soundSourceList = new ArrayList<>();
-    private final LobbyManager lobbyManager = new LobbyManager();
     private final InjectHelper injectHelper = new InjectHelper();
 
     private KillerImpl killerImpl;
+    private LobbyManager lobbyManager = null;
     protected PlayArena arena;
     private boolean inProgress = false;
     private VaultManager vaultManager;
@@ -106,6 +106,10 @@ public abstract class GameImpl implements Game {
 
     protected void setVaultManager(VaultManager vaultManager) {
         this.vaultManager = vaultManager;
+    }
+
+    protected void setLobbyManager(LobbyManager lobbyManager) {
+        this.lobbyManager = lobbyManager;
     }
 
     protected final BlockCoordinate getLobbyCoordinate() {
@@ -542,7 +546,10 @@ public abstract class GameImpl implements Game {
 
     public void readyChanged() {
         lobbyManager.controlLobbyCountdown();
+        refreshLobbySidebar();
     }
+
+    protected abstract void refreshLobbySidebar();
 
     public void start(GameStartTypeEnum startType) {
         try {
@@ -824,19 +831,20 @@ public abstract class GameImpl implements Game {
 
     protected abstract int getMinimumSurvivorAmount();
 
-    private final class LobbyManager {
+    protected long getRemainingCountdown() {
+        return lobbyManager.remaining;
+    }
+
+    protected abstract class LobbyManager {
         private static final long SECONDS = 60;
         private Toggleable lobbyTimer;
         private long remaining = SECONDS;
 
-        LobbyManager() {
-            createTimer();
+        protected LobbyManager() {
+
         }
 
-        private void createTimer() {
-            this.lobbyTimer = createToggleableTimer(5, 20);
-            this.lobbyTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::tick);
-        }
+        protected abstract Toggleable createTimer();
 
         private boolean playerCountRequirementFulfilled() {
             if (getKiller().isPresent()) {
@@ -857,6 +865,10 @@ public abstract class GameImpl implements Game {
 
 
         private void controlLobbyCountdown() {
+            if (lobbyTimer == null) {
+                this.lobbyTimer = createTimer();
+                this.lobbyTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::tick);
+            }
             if (getInProgress())
                 lobbyManager.off();
             else if (hasReady() && playerCountRequirementFulfilled())
@@ -900,6 +912,7 @@ public abstract class GameImpl implements Game {
                     announceTime();
                 }
             }
+            refreshLobbySidebar();
         }
 
         private boolean isEveryoneReady() {
