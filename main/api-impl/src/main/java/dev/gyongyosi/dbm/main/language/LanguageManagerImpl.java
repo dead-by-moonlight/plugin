@@ -2,7 +2,6 @@ package dev.gyongyosi.dbm.main.language;
 
 import dev.gyongyosi.dbm.api.language.LanguageFile;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.api.language.LanguageRecord;
 
 import java.text.DecimalFormat;
 import java.util.*;
@@ -39,40 +38,8 @@ public class LanguageManagerImpl implements LanguageManager {
     }
 
     @Override
-    public String getString(String path, String defaultText) {
-        Optional<String> s = getString(path);
-        return s.orElse(defaultText);
-    }
-
-    @Override
-    public String getString(String path, String defaultText, Object... args) {
-        Optional<String> s = getString(path);
-        var str = s.orElse(defaultText);
-        return String.format(str, args);
-    }
-
-    @Override
-    public String getString(LanguageRecord languageRecord) {
-        Optional<String> s = getString(languageRecord.getPath());
-        return s.orElse(languageRecord.getDefaultText());
-    }
-
-    @Override
-    public String getString(LanguageRecord languageRecord, Object... args) {
-        Optional<String> s = getString(languageRecord.getPath());
-        var str = s.orElse(languageRecord.getDefaultText());
-        return String.format(str, args);
-    }
-
-    @Override
     public String substituteToString(String string, Map<String, Object> parameters) {
         return substituteToLine(string, parameters);
-    }
-
-    @Override
-    public String substituteToString(LanguageRecord languageRecord, Map<String, Object> parameters) {
-        var s = getString(languageRecord.getPath()).orElse(languageRecord.getDefaultText());
-        return substituteToLine(s, parameters);
     }
 
     /**

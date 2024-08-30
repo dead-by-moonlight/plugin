@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.main;
 
-import dev.gyongyosi.dbm.api.ApiInstance;
+import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
 import dev.gyongyosi.dbm.api.Version;
 import dev.gyongyosi.dbm.api.config.*;
 import dev.gyongyosi.dbm.api.exception.AnnotationException;
@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public abstract class AbstractApiInstance implements ApiInstance {
+public abstract class AbstractApiInstance implements DeadByMoonlightApi {
     protected static final LanguageManagerImpl LANGUAGE_MANAGER = new LanguageManagerImpl();
     protected static final Set<Class<? extends ComponentConfig>> AVAILABLE_CONFIG_CLASSES = Set.of(PerkConfig.class, ItemConfig.class, GameComponentConfig.class, WorldObjectConfig.class, StatusEffectConfig.class);
     protected static final Set<ComponentOwner> REGISTERED_COMPONENT_OWNERS = new HashSet<>();

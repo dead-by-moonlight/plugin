@@ -20,7 +20,7 @@ public class ParallelApiInstance extends AbstractApiInstance {
             throw new IllegalStateException("Dead by Moonlight API has been finalized, " +
                     "try calling this method sooner in the initialization process.");
         if (REGISTERED_COMPONENT_OWNERS.contains(owner))
-            throw new IllegalStateException("This ComponentOwner has already been registered.");
+            throw new IllegalArgumentException("This ComponentOwner has already been registered.");
 
         if (owner.getLanguageFileList() != null)
             owner.getLanguageFileList().stream()
