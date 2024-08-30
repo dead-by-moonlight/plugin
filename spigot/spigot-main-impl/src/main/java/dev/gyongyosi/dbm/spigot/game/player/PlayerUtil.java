@@ -1,5 +1,6 @@
 package dev.gyongyosi.dbm.spigot.game.player;
 
+import dev.gyongyosi.dbm.api.Component;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.helper.spigot.util.SpigotConverter;
@@ -14,6 +15,7 @@ import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Comparator;
 import java.util.Objects;
 
 public class PlayerUtil {
@@ -25,7 +27,7 @@ public class PlayerUtil {
         var player = Bukkit.getPlayer(dbmPlayer.getId());
         if (player == null)
             throw new PlayerNotFoundException(dbmPlayer.getId());
-        var iterator = dbmPlayer.getPerks().iterator();
+        var iterator = dbmPlayer.getPerks().stream().sorted(Comparator.comparing(Component::getDisplayName)).iterator();
         for (int i = 3; i < 7 && iterator.hasNext(); i++) {
             player.getInventory().setItem(i, SpigotConverter.getInstance().getPerkItem(iterator.next()));
         }

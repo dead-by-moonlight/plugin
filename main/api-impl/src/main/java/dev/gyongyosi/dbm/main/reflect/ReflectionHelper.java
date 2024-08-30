@@ -4,12 +4,15 @@ import dev.gyongyosi.dbm.api.game.Game;
 import dev.gyongyosi.dbm.api.game.gamecomponent.GameComponent;
 import dev.gyongyosi.dbm.api.game.item.Item;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
+import dev.gyongyosi.dbm.api.game.perk.PerkCore;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.Killer;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
 import dev.gyongyosi.dbm.api.game.worldobject.Totem;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
+import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
+import dev.gyongyosi.dbm.main.game.perk.PerkItemImpl;
 
 import java.lang.reflect.Field;
 import java.util.logging.Logger;
@@ -43,5 +46,11 @@ public class ReflectionHelper {
         } else if (f.getType().isAssignableFrom(Totem.class)) {
             return InjectableTypeEnum.TOTEM;
         } else throw new IllegalArgumentException("Unknown type: " + f.getType().getName());
+    }
+
+    public static <T extends PerkCore> PerkImpl<T> createPerk(Class<T> perkClass) {
+        var perk = new PerkImpl<>(perkClass);
+        perk.setPerkItem(new PerkItemImpl(perk.getDisplayName()));
+        return perk;
     }
 }

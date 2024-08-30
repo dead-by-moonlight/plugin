@@ -22,6 +22,7 @@ import dev.gyongyosi.dbm.main.game.menu.MenuClickArgsImpl;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 import dev.gyongyosi.dbm.main.game.player.KillerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
+import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 import dev.gyongyosi.dbm.main.util.Cache;
 import dev.gyongyosi.dbm.spigot.CoreGameRule;
 import dev.gyongyosi.dbm.spigot.CreationSession;
@@ -374,7 +375,7 @@ public final class PlayerEventHandlers implements Listener {
                             if (e.getCurrentItem().getType() == Material.ENCHANTED_BOOK && e.getCurrentItem().getItemMeta() != null) {
                                 try {
                                     var perkClass = (Class<PerkCore>) Class.forName(e.getCurrentItem().getItemMeta().getPersistentDataContainer().get(Objects.requireNonNull(NamespacedKey.fromString("classpath")), PersistentDataType.STRING));
-                                    var perk = plugin.createPerk(perkClass);
+                                    var perk = ReflectionHelper.createPerk(perkClass);
                                     perk.setDbmPlayer(player);
                                     player.addPerk(perk);
                                 } catch (ClassNotFoundException ex) {

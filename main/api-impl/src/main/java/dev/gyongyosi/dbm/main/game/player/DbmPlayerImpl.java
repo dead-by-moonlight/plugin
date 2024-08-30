@@ -6,6 +6,7 @@ import dev.gyongyosi.dbm.api.game.menu.MenuManager;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
+import dev.gyongyosi.dbm.api.game.player.DbmPlayerTypeEnum;
 import dev.gyongyosi.dbm.api.game.player.PointCategoryEnum;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffectCore;
@@ -15,6 +16,9 @@ import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
 import dev.gyongyosi.dbm.main.game.GameImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuManagerImpl;
+import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
+import dev.gyongyosi.dbm.main.game.perk.PerkItemImpl;
+import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 
 import java.util.*;
 import java.util.logging.Level;
@@ -24,7 +28,7 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
 
     private static final int MAX_PERKS = 4;
     private static final long JUMP_COOLDOWN = 10;
-    private static final HashMap<UUID, ArrayList<PerkCore>> selectedPerks = new HashMap<>();
+    private static final HashMap<UUID, List<Class<? extends PerkCore>>> selectedPerks = new HashMap<>();
     protected final Logger logger;
     private final Set<StatusEffect<StatusEffectCore>> statusEffects = new HashSet<>();
     protected final Set<Perk<PerkCore>> perks = new HashSet<>();
@@ -43,6 +47,7 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
         this.pointManager = new PointManager(this);
         pointManager.init();
         this.jumpTimer = game.createToggleable(DbmPlayerImpl.JUMP_COOLDOWN);
+        loadSavedPerks();
     }
 
     @Override
@@ -52,6 +57,24 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
 
     public static void removeSavedPerks(UUID uuid) {
         selectedPerks.remove(uuid);
+    }
+
+    public <T extends PerkCore> PerkImpl<T> createPerk(Class<T> perkClass) {
+        var perk = new PerkImpl<>(perkClass);
+        perk.setPerkItem(new PerkItemImpl(perk.getDisplayName()));
+        return perk;
+    }
+
+    protected void loadSavedPerks() {
+        if (selectedPerks.containsKey(uuid)) {
+            for (var clazz : selectedPerks.get(uuid)) {
+                var perk = ReflectionHelper.createPerk(clazz);
+                var playerType = DbmPlayerTypeEnum.getByObject(this).orElseThrow();
+                if (perk.getConfig().getPlayerTypes().contains(playerType)) {
+                    addPerk((Perk<PerkCore>) perk);
+                }
+            }
+        }
     }
 
     public void addPerk(Perk<PerkCore> perk) {
@@ -67,6 +90,9 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
             logger.log(Level.WARNING, "There was an error while trying to update Perk items.", e);
             sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
         }
+        List<Class<? extends PerkCore>> list = new ArrayList<>();
+        perks.stream().map(Perk::getCore).map(PerkCore::getClass).forEach(list::add);
+        selectedPerks.put(uuid, list);
     }
 
     protected abstract void updatePerkItems() throws ImplementationException;

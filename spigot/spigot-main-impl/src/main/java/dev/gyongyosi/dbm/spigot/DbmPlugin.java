@@ -16,7 +16,7 @@ import dev.gyongyosi.dbm.main.EventListenerManager;
 import dev.gyongyosi.dbm.main.ParallelApiInstance;
 import dev.gyongyosi.dbm.main.SingleThreadApiInstance;
 import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
-import dev.gyongyosi.dbm.main.game.perk.PerkItemImpl;
+import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 import dev.gyongyosi.dbm.main.util.Cache;
 import dev.gyongyosi.dbm.spigot.command.CommandManager;
 import dev.gyongyosi.dbm.spigot.command.PermissionManager;
@@ -292,15 +292,9 @@ public class DbmPlugin extends JavaPlugin {
         return false;
     }
 
-    public <T extends PerkCore> PerkImpl<T> createPerk(Class<T> perkClass) {
-        var perk = new PerkImpl<>(perkClass);
-        perk.setPerkItem(new PerkItemImpl(perk.getDisplayName()));
-        return perk;
-    }
-
     public Inventory makePerkList(boolean killer, int page) {
         List<PerkImpl<PerkCore>> perkList = DeadByMoonlightApi.getApiInstance().getComponentsOfType(PerkCore.class).stream()
-                .map(this::createPerk)
+                .map(ReflectionHelper::createPerk)
                 .filter(p -> (killer && p.getConfig().getPlayerTypes().contains(DbmPlayerTypeEnum.KILLER)) || (!killer && p.getConfig().getPlayerTypes().contains(DbmPlayerTypeEnum.SURVIVOR)))
                 .sorted()
                 .toList();
