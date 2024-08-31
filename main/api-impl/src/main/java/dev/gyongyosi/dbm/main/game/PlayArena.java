@@ -1,8 +1,8 @@
 package dev.gyongyosi.dbm.main.game;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
-import dev.gyongyosi.dbm.api.config.ComponentOwner;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.WorldObjectConfig;
+import dev.gyongyosi.dbm.api.extension.Extension;
 import dev.gyongyosi.dbm.api.game.Arena;
 import dev.gyongyosi.dbm.api.game.ExitGate;
 import dev.gyongyosi.dbm.api.game.Hook;
@@ -19,6 +19,7 @@ import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
 import dev.gyongyosi.dbm.main.game.worldobject.WorldObjectImpl;
 import dev.gyongyosi.dbm.main.reflect.ComponentInjector;
 import dev.gyongyosi.dbm.main.reflect.InjectableTypeEnum;
+import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 import dev.gyongyosi.dbm.main.util.GeneratingArenaImpl;
 
 import java.util.*;
@@ -151,8 +152,8 @@ public abstract class PlayArena implements Arena {
 
     private List<String> getArenaErrorsForWorldObjects(Map<String, Object> settings) {
         List<String> errorMessages = new ArrayList<>();
-        DeadByMoonlightApi.getApiInstance().getComponentsOfType(WorldObjectCore.class).stream()
-                .map(DeadByMoonlightApi.getApiInstance()::instantiateCore)
+        ApiHolder.getApi().getComponentsOfType(WorldObjectCore.class).stream()
+                .map(ReflectionHelper::instantiateCore)
                 .map(c -> c.getArenaConfigurationErrorList(settings))
                 .filter(Objects::nonNull)
                 .forEach(errorMessages::addAll);
@@ -181,7 +182,7 @@ public abstract class PlayArena implements Arena {
         Map<WorldObjectConfig, Stack<WorldObjectRecord>> selectedWorldObjects = new HashMap<>();
 
         List<Pair<WorldObjectConfig, List<WorldObjectRecord>>> worldObjectsInConfig = new ArrayList<>();
-        DeadByMoonlightApi.getApiInstance().getConfigsOfType(WorldObjectConfig.class).stream()
+        ApiHolder.getApi().getConfigsOfType(WorldObjectConfig.class).stream()
                 .map(c -> getAllRecords(c, settings))
                 .filter(Objects::nonNull)
                 .forEach(worldObjectsInConfig::add);
@@ -199,7 +200,7 @@ public abstract class PlayArena implements Arena {
             int amount = (int) settings.get("globalConfigs." + pair.first().getConfigName() + ".spawn.amount");
             WorldObjectImpl<?> checkerObject = createWorldObject(config, null, null);
             assert checkerObject != null;
-            ComponentInjector.injectComponent(checkerObject.getCore(), DeadByMoonlightApi.getApiInstance().getOwnerOf(checkerObject.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
+            ComponentInjector.injectComponent(checkerObject.getCore(), ApiHolder.getApi().getExtensionOf(checkerObject.getCore().getClass()).map(Extension::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
             ComponentInjector.injectComponent(checkerObject.getCore(), checkerObject, InjectableTypeEnum.WORLD_OBJECT);
             if (!generateWorldObjects(pair.first(), pair.second(), generatingArenaImpl, checkerObject.getCore(), amount)) {
                 fairWorldObjectGeneration = false;

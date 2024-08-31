@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.main.game.statuseffect;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.StatusEffectConfig;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
@@ -11,6 +11,7 @@ import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.main.ComponentImpl;
 import dev.gyongyosi.dbm.main.event.player.both.StatusEffectEventImpl;
 import dev.gyongyosi.dbm.main.event.player.both.modifiableevent.GetStatusEffectLengthImpl;
+import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 
 public class StatusEffectImpl<T extends StatusEffectCore> extends ComponentImpl implements StatusEffect<T> {
     private final T core;
@@ -21,8 +22,8 @@ public class StatusEffectImpl<T extends StatusEffectCore> extends ComponentImpl 
     private long delay = 0;
 
     public StatusEffectImpl(Class<T> clazz) {
-        super(DeadByMoonlightApi.getApiInstance().getOwnerOf(clazz).orElseThrow(), DeadByMoonlightApi.getApiInstance().getConfigOfCore(clazz).orElseThrow());
-        this.core = DeadByMoonlightApi.getApiInstance().instantiateCore(clazz);
+        super(ApiHolder.getApi().getExtensionOf(clazz).orElseThrow(), ApiHolder.getApi().getConfigOfCore(clazz).orElseThrow());
+        this.core = ReflectionHelper.instantiateCore(clazz);
     }
 
     @Override

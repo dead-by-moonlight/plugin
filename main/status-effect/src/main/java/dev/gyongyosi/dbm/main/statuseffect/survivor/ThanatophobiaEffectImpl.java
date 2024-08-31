@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.main.statuseffect.survivor;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.Modifiable;
@@ -36,7 +36,7 @@ public class ThanatophobiaEffectImpl implements ThanatophobiaEffect {
 
     @EventHandler
     public void onStart(GameStartedEvent e) {
-        var optC = DeadByMoonlightApi.getApiInstance().getConfigOfCore(Thanatophobia.class);
+        var optC = ApiHolder.getApi().getConfigOfCore(Thanatophobia.class);
         if (optC.isPresent()) {
             var config = optC.get();
             percentage = ((Number) config.get("percentage")).doubleValue();

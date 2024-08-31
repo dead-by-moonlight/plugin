@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.spigot.command.factory;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.ComponentConfig;
 import dev.gyongyosi.dbm.api.config.StatusEffectConfig;
 import dev.gyongyosi.dbm.api.game.item.ItemCore;
@@ -118,12 +118,12 @@ public class TestCommandFactory implements CommandFactory {
                         .map(Survivor::getDisplayName)
                         .forEach(list::add);
             } else if (args[1].equalsIgnoreCase("give")) {
-                DeadByMoonlightApi.getApiInstance().getComponentsOfType(ItemCore.class).stream().map(Class::getSimpleName).forEach(list::add);
+                ApiHolder.getApi().getComponentsOfType(ItemCore.class).stream().map(Class::getSimpleName).forEach(list::add);
             } else if (args[1].equalsIgnoreCase("open") || args[1].equalsIgnoreCase("close")) {
                 list.add("gates");
                 list.add("hatch");
             } else if (args[1].equalsIgnoreCase("statuseffect")) {
-                DeadByMoonlightApi.getApiInstance().getConfigsOfType(StatusEffectConfig.class).stream()
+                ApiHolder.getApi().getConfigsOfType(StatusEffectConfig.class).stream()
                         .map(ComponentConfig::getConfigName)
                         .forEach(list::add);
             }

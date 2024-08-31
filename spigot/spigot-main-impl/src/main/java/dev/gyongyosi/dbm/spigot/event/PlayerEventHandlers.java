@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.spigot.event;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.game.menu.ClickType;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
 import dev.gyongyosi.dbm.api.game.player.InteractionType;
@@ -384,7 +384,7 @@ public final class PlayerEventHandlers implements Listener {
                             } else if (e.getCurrentItem().getType() == Material.WHITE_WOOL) {
                                 int index = LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_PERKLIST).split(" ").length;
                                 int page = Integer.parseInt(e.getView().getTitle().split(" ")[index]) - 1;
-                                int maxPage = (int) Math.floor(DeadByMoonlightApi.getApiInstance().getComponentsOfType(PerkCore.class).size() / 27D);
+                                int maxPage = (int) Math.floor(ApiHolder.getApi().getComponentsOfType(PerkCore.class).size() / 27D);
                                 switch (e.getSlot()) {
                                     case 27 -> pl.openInventory(plugin.makePerkList(isKiller, 0));
                                     case 30 -> pl.openInventory(plugin.makePerkList(isKiller, page > 1 ? page - 1 : 0));

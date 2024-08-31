@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.main.game.worldobject;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.WorldObjectConfig;
 import dev.gyongyosi.dbm.api.game.Aura;
 import dev.gyongyosi.dbm.api.game.menu.Menu;
@@ -19,6 +19,7 @@ import dev.gyongyosi.dbm.main.event.player.both.WorldObjectInteractionStartedImp
 import dev.gyongyosi.dbm.main.event.player.both.WorldObjectInteractionStoppedImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuProcessImpl;
+import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -34,8 +35,8 @@ public class WorldObjectImpl<T extends WorldObjectCore> extends ComponentImpl im
 
 
     public WorldObjectImpl(Class<T> clazz, BlockCoordinate blockCoordinate, Map<String, Object> globalConfigs, Map<String, Object> objectConfigs) {
-        super(DeadByMoonlightApi.getApiInstance().getOwnerOf(clazz).orElseThrow(), DeadByMoonlightApi.getApiInstance().getConfigOfCore(clazz).orElseThrow());
-        this.worldObjectCore = DeadByMoonlightApi.getApiInstance().instantiateCore(clazz);
+        super(ApiHolder.getApi().getExtensionOf(clazz).orElseThrow(), ApiHolder.getApi().getConfigOfCore(clazz).orElseThrow());
+        this.worldObjectCore = ReflectionHelper.instantiateCore(clazz);
         this.blockCoordinate = blockCoordinate;
         if (globalConfigs != null)
             this.globalConfigs.putAll(globalConfigs);

@@ -1,7 +1,7 @@
 package dev.gyongyosi.dbm.main;
 
 import dev.gyongyosi.dbm.api.Version;
-import dev.gyongyosi.dbm.api.config.ComponentOwner;
+import dev.gyongyosi.dbm.api.extension.Extension;
 
 public class SingleThreadApiInstance extends AbstractApiInstance {
     public SingleThreadApiInstance(Version apiVersion) {
@@ -9,19 +9,19 @@ public class SingleThreadApiInstance extends AbstractApiInstance {
     }
 
     @Override
-    public void registerComponentOwner(ComponentOwner owner) {
+    public void registerExtension(Extension extension) {
         if (finalized)
             throw new IllegalStateException("Dead by Moonlight API has been finalized, " +
                     "try calling this method sooner in the initialization process.");
-        if (REGISTERED_COMPONENT_OWNERS.contains(owner))
+        if (REGISTERED_EXTENSION.contains(extension))
             throw new IllegalArgumentException("This ComponentOwner has already been registered.");
 
-        if (owner.getLanguageFileList() != null)
-            owner.getLanguageFileList().forEach(LANGUAGE_MANAGER::addLanguageFile);
+        if (extension.getLanguageFileList() != null)
+            extension.getLanguageFileList().forEach(LANGUAGE_MANAGER::addLanguageFile);
 
-        AVAILABLE_CONFIG_CLASSES.forEach(c -> loadComponentsOfType(owner, c));
+        AVAILABLE_CONFIG_CLASSES.forEach(c -> loadComponentsOfType(extension, c));
 
-        REGISTERED_COMPONENT_OWNERS.add(owner);
+        REGISTERED_EXTENSION.add(extension);
     }
 
     @Override

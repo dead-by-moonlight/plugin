@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.main.statuseffect.survivor;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.SkillCheckInitEvent;
@@ -21,7 +21,7 @@ public class UnnervingPresenceEffectImpl implements UnnervingPresenceEffect {
 
     @EventHandler
     public void onStart(GameStartedEvent e) {
-        var perkConfig = DeadByMoonlightApi.getApiInstance().getConfigOfCore(UnnervingPresence.class).orElseThrow();
+        var perkConfig = ApiHolder.getApi().getConfigOfCore(UnnervingPresence.class).orElseThrow();
         oddPercentage = ((Number) perkConfig.get("oddPercentage")).doubleValue();
         zonePercentage = ((Number) perkConfig.get("zonePercentage")).doubleValue();
     }

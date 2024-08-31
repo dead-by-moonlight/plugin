@@ -12,7 +12,6 @@ import dev.gyongyosi.dbm.main.language.LanguageManagerImpl;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -38,9 +37,9 @@ class CreateComponentOwnerTest {
         var field = DeadByMoonlightApi.class.getDeclaredField("apiInstance");
         field.setAccessible(true);
         field.set(null, new SingleThreadApiInstance(null));
-        DeadByMoonlightApi.getApiInstance().registerComponentOwner(o);
+        ApiHolder.getApi().registerComponentOwner(o);
         Assertions.assertEquals("testString", LanguageManager.getInstance().getString("test").orElseThrow());
-        Assertions.assertEquals(1, DeadByMoonlightApi.getApiInstance().getComponentsOfType(WorldObjectCore.class).size());
+        Assertions.assertEquals(1, ApiHolder.getApi().getComponentsOfType(WorldObjectCore.class).size());
     }
 
     static class LanguageFileImpl implements LanguageFile {

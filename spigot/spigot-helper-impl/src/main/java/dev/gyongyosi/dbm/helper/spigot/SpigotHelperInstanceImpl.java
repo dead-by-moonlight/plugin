@@ -1,8 +1,9 @@
 package dev.gyongyosi.dbm.helper.spigot;
 
 import dev.gyongyosi.dbm.api.config.*;
+import dev.gyongyosi.dbm.api.extension.Extension;
+import dev.gyongyosi.dbm.api.extension.ExtensionBuilder;
 import dev.gyongyosi.dbm.api.language.LanguageFile;
-import dev.gyongyosi.dbm.api.reflect.ComponentTypeEnum;
 import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
 import dev.gyongyosi.dbm.helper.spigot.exception.FileException;
 import dev.gyongyosi.dbm.helper.spigot.language.PluginLanguageFile;
@@ -21,21 +22,21 @@ import java.util.*;
 import java.util.logging.Level;
 
 public class SpigotHelperInstanceImpl implements SpigotHelperInstance {
-    private static final Map<JavaPlugin, ComponentOwner> OWNER_MAP = new HashMap<>();
-    private static final Map<ComponentTypeEnum, Set<String>> NOT_EXPORTED_PATHS = new EnumMap<>(ComponentTypeEnum.class);
+    private static final Map<JavaPlugin, Extension> EXTENSION_MAP = new HashMap<>();
+    private static final Map<Class<? extends ComponentConfig>, Set<String>> NOT_EXPORTED_PATHS = new HashMap<>();
     private static final String CLASSPATH = "classpath";
     private static final SpigotConverter CONVERTER = new Converter();
     static {
-        NOT_EXPORTED_PATHS.put(ComponentTypeEnum.GAME_COMPONENT, Set.of(CLASSPATH));
-        NOT_EXPORTED_PATHS.put(ComponentTypeEnum.ITEM, Set.of(CLASSPATH));
-        NOT_EXPORTED_PATHS.put(ComponentTypeEnum.WORLD_OBJECT, Set.of(CLASSPATH));
-        NOT_EXPORTED_PATHS.put(ComponentTypeEnum.STATUS_EFFECT, Set.of(CLASSPATH, "playerTypes"));
-        NOT_EXPORTED_PATHS.put(ComponentTypeEnum.PERK, Set.of(CLASSPATH, "playerTypes", "totemAmount", "boonPerk"));
+        NOT_EXPORTED_PATHS.put(GameComponentConfig.class, Set.of(CLASSPATH));
+        NOT_EXPORTED_PATHS.put(ItemConfig.class, Set.of(CLASSPATH));
+        NOT_EXPORTED_PATHS.put(WorldObjectConfig.class, Set.of(CLASSPATH));
+        NOT_EXPORTED_PATHS.put(StatusEffectConfig.class, Set.of(CLASSPATH, "playerTypes"));
+        NOT_EXPORTED_PATHS.put(PerkConfig.class, Set.of(CLASSPATH, "playerTypes", "totemAmount", "boonPerk"));
     }
 
     @Override
-    public ComponentOwner getComponentOwner(JavaPlugin plugin) {
-        ComponentOwner o = OWNER_MAP.get(plugin);
+    public Extension getExtension(JavaPlugin plugin) {
+        Extension o = EXTENSION_MAP.get(plugin);
         if (o != null)
             return o;
 
@@ -53,30 +54,30 @@ public class SpigotHelperInstanceImpl implements SpigotHelperInstance {
             }
         }
 
-        o = new ComponentOwnerBuilder(plugin.getLogger())
+        o = new ExtensionBuilder(plugin.getLogger())
                 .addLanguageFiles(list)
-                .setConfig(PerkConfig.class, getConfig(plugin, "dbm/perks.yml", ComponentTypeEnum.PERK))
-                .setConfig(ItemConfig.class, getConfig(plugin, "dbm/items.yml", ComponentTypeEnum.ITEM))
-                .setConfig(GameComponentConfig.class, getConfig(plugin, "dbm/gamecomponents.yml", ComponentTypeEnum.GAME_COMPONENT))
-                .setConfig(WorldObjectConfig.class, getConfig(plugin, "dbm/worldobjects.yml", ComponentTypeEnum.WORLD_OBJECT))
-                .setConfig(StatusEffectConfig.class, getConfig(plugin, "dbm/statuseffects.yml", ComponentTypeEnum.STATUS_EFFECT))
+                .setConfig(PerkConfig.class, getConfig(plugin, "dbm/perks.yml", PerkConfig.class))
+                .setConfig(ItemConfig.class, getConfig(plugin, "dbm/items.yml", ItemConfig.class))
+                .setConfig(GameComponentConfig.class, getConfig(plugin, "dbm/gamecomponents.yml", GameComponentConfig.class))
+                .setConfig(WorldObjectConfig.class, getConfig(plugin, "dbm/worldobjects.yml", WorldObjectConfig.class))
+                .setConfig(StatusEffectConfig.class, getConfig(plugin, "dbm/statuseffects.yml", StatusEffectConfig.class))
                 .build();
-        OWNER_MAP.put(plugin, o);
+        EXTENSION_MAP.put(plugin, o);
         return o;
     }
 
-    private Map<String, Object> getConfig(JavaPlugin plugin, String path, ComponentTypeEnum type) {
+    private Map<String, Object> getConfig(JavaPlugin plugin, String path, Class<? extends ComponentConfig> clazz) {
         InputStream is = plugin.getResource(path);
         if (is != null) {
             YamlConfiguration c = YamlConfiguration.loadConfiguration(new InputStreamReader(is));
             File customizableConfig = new File(plugin.getDataFolder(), "config/" + getFileName(path));
             if (!customizableConfig.exists()) {
                 plugin.getLogger().log(Level.INFO, "Customizable config file was not found for file '{0}', creating one with the default values.", path);
-                saveNewCustomizableConfig(customizableConfig, c, type);
-                return getConfig(plugin, path, type);
+                saveNewCustomizableConfig(customizableConfig, c, clazz);
+                return getConfig(plugin, path, clazz);
             } else {
                 YamlConfiguration custom = YamlConfiguration.loadConfiguration(customizableConfig);
-                loadCustomizedConfig(c, custom, type);
+                loadCustomizedConfig(c, custom, clazz);
                 return createNestedMapFromConfiguration(c);
             }
         } else {
@@ -84,8 +85,8 @@ public class SpigotHelperInstanceImpl implements SpigotHelperInstance {
         }
     }
 
-    private void loadCustomizedConfig(YamlConfiguration c, YamlConfiguration custom, ComponentTypeEnum type) {
-        removeNotExportedValues(custom, type);
+    private void loadCustomizedConfig(YamlConfiguration c, YamlConfiguration custom, Class<? extends ComponentConfig> clazz) {
+        removeNotExportedValues(custom, clazz);
         for (var entry : custom.getValues(true).entrySet()) {
             if (!(entry.getValue() instanceof MemorySection)) {
                 c.set(entry.getKey(), entry.getValue());
@@ -93,8 +94,8 @@ public class SpigotHelperInstanceImpl implements SpigotHelperInstance {
         }
     }
 
-    private void saveNewCustomizableConfig(File f, YamlConfiguration c, ComponentTypeEnum type) {
-        removeNotExportedValues(c, type);
+    private void saveNewCustomizableConfig(File f, YamlConfiguration c, Class<? extends ComponentConfig> clazz) {
+        removeNotExportedValues(c, clazz);
         try {
             c.save(f);
         } catch (IOException e) {
@@ -102,10 +103,10 @@ public class SpigotHelperInstanceImpl implements SpigotHelperInstance {
         }
     }
 
-    private void removeNotExportedValues(MemoryConfiguration c, ComponentTypeEnum type) {
+    private void removeNotExportedValues(MemoryConfiguration c, Class<? extends ComponentConfig> clazz) {
         for (var entry : c.getValues(false).entrySet()) {
             for (var subEntry : ((MemorySection)entry.getValue()).getValues(false).entrySet()) {
-                if (NOT_EXPORTED_PATHS.get(type).contains(subEntry.getKey()))
+                if (NOT_EXPORTED_PATHS.get(clazz).contains(subEntry.getKey()))
                     c.set(entry.getKey() + "." + subEntry.getKey(), null);
             }
         }

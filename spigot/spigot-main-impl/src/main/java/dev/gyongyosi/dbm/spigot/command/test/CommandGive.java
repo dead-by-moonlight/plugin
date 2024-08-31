@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.spigot.command.test;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.game.item.Item;
 import dev.gyongyosi.dbm.api.game.item.ItemCore;
 import dev.gyongyosi.dbm.api.game.item.RarityEnum;
@@ -16,7 +16,7 @@ public class CommandGive implements Executable {
 
     public CommandGive(DbmPlayer dbmPlayer, String type, String rarity) {
         this.dbmPlayer = dbmPlayer;
-        itemCore = DeadByMoonlightApi.getApiInstance().getComponentsOfType(ItemCore.class).stream()
+        itemCore = ApiHolder.getApi().getComponentsOfType(ItemCore.class).stream()
                 .filter(c -> c.getSimpleName().equals(type))
                 .findFirst().orElseThrow();
         rarityEnum = RarityEnum.valueOf(rarity);

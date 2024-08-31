@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.main.statuseffect.survivor;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairSpeedEvent;
@@ -32,7 +32,7 @@ public class ProveThyselfEffectImpl implements ProveThyselfEffect {
 
     @EventHandler
     public void onStart(GameStartedEvent e) {
-        var perkConfig = DeadByMoonlightApi.getApiInstance().getConfigOfCore(ProveThyself.class).orElseThrow();
+        var perkConfig = ApiHolder.getApi().getConfigOfCore(ProveThyself.class).orElseThrow();
         percentage = ((Number) perkConfig.get("percentage")).doubleValue();
         maxPercentage = ((Number) perkConfig.get("maxPercentage")).doubleValue();
         range = ((Number) perkConfig.get("range")).doubleValue();

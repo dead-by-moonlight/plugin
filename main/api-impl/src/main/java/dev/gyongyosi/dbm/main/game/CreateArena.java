@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.main.game;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.GameComponentConfig;
 import dev.gyongyosi.dbm.api.config.ItemConfig;
 import dev.gyongyosi.dbm.api.config.PerkConfig;
@@ -38,7 +38,7 @@ public class CreateArena {
 
     private void updateGlobalConfigs() {
         Map<String, Object> map = ((Map<String, Object>) settings.get(GLOBAL_CONFIGS));
-        DeadByMoonlightApi.getApiInstance().getConfigsOfType(WorldObjectConfig.class).forEach(
+        ApiHolder.getApi().getConfigsOfType(WorldObjectConfig.class).forEach(
                 c -> c.getDefaultArenaGlobalConfig().forEach(
                         (k, v) -> {
                             if (!map.containsKey(k)) {
@@ -48,21 +48,21 @@ public class CreateArena {
                 )
         );
 
-        DeadByMoonlightApi.getApiInstance().getConfigsOfType(GameComponentConfig.class).forEach(
+        ApiHolder.getApi().getConfigsOfType(GameComponentConfig.class).forEach(
                 c -> {
                     if (!map.containsKey(c.getConfigName() + ENABLED))
                         map.put(c.getConfigName() + ENABLED, true);
                 }
         );
 
-        DeadByMoonlightApi.getApiInstance().getConfigsOfType(PerkConfig.class).forEach(
+        ApiHolder.getApi().getConfigsOfType(PerkConfig.class).forEach(
                 c -> {
                     if (!map.containsKey(c.getConfigName() + ENABLED))
                         map.put(c.getConfigName() + ENABLED, true);
                 }
         );
 
-        DeadByMoonlightApi.getApiInstance().getConfigsOfType(ItemConfig.class).forEach(
+        ApiHolder.getApi().getConfigsOfType(ItemConfig.class).forEach(
                 c -> {
                     if (!map.containsKey(c.getConfigName() + ENABLED))
                         map.put(c.getConfigName() + ENABLED, true);

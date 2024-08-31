@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.spigot.game;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.WorldObjectConfig;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.api.location.Position;
@@ -38,7 +38,7 @@ public class SpigotCreateArena extends CreateArena {
             SpigotConverter.getInstance().toLocation(getLobbyCoordinate().get()).getBlock().setType(CreationSession.LOBBY_SPAWNPOINT_MATERIAL);
         }
 
-        DeadByMoonlightApi.getApiInstance().getConfigsOfType(WorldObjectConfig.class).forEach(w -> {
+        ApiHolder.getApi().getConfigsOfType(WorldObjectConfig.class).forEach(w -> {
             Set<SpigotWorldObjectRecord> records = getRecords(w.getConfigName());
             if (!records.isEmpty()) {
                 records.forEach(r -> SpigotConverter.getInstance().placeBlock(r.getCoordinate(), Material.getMaterial(w.getMaterial())));
@@ -68,7 +68,7 @@ public class SpigotCreateArena extends CreateArena {
             SpigotConverter.getInstance().toLocation(getLobbyCoordinate().get()).getBlock().setType(Material.AIR);
         }
 
-        DeadByMoonlightApi.getApiInstance().getConfigsOfType(WorldObjectConfig.class).forEach(w -> {
+        ApiHolder.getApi().getConfigsOfType(WorldObjectConfig.class).forEach(w -> {
             Set<SpigotWorldObjectRecord> records = getRecords(w.getConfigName());
             if (!records.isEmpty()) {
                 records.forEach(r -> SpigotConverter.getInstance().placeBlock(r.getCoordinate(), Material.AIR));
@@ -105,7 +105,7 @@ public class SpigotCreateArena extends CreateArena {
     }
 
     public Optional<WorldObjectConfig> getWorldObjectConfig(BlockCoordinate blockCoordinate) {
-        for (var c : DeadByMoonlightApi.getApiInstance().getConfigsOfType(WorldObjectConfig.class)) {
+        for (var c : ApiHolder.getApi().getConfigsOfType(WorldObjectConfig.class)) {
             var records = getRecords(c.getConfigName());
             var found = records.stream()
                     .filter(x -> x.equals(new SpigotWorldObjectRecord(blockCoordinate, null)))

@@ -1,16 +1,16 @@
 package dev.gyongyosi.dbm.spigot.command.factory;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.WorldObjectConfig;
 import dev.gyongyosi.dbm.spigot.ArenaLoader;
+import dev.gyongyosi.dbm.spigot.CreationSession;
+import dev.gyongyosi.dbm.spigot.DbmPlugin;
 import dev.gyongyosi.dbm.spigot.command.Executable;
 import dev.gyongyosi.dbm.spigot.command.creator.CommandCreate;
 import dev.gyongyosi.dbm.spigot.command.creator.CommandDelete;
 import dev.gyongyosi.dbm.spigot.command.creator.CommandFinish;
 import dev.gyongyosi.dbm.spigot.command.creator.CommandSet;
 import dev.gyongyosi.dbm.spigot.command.player.CommandHelp;
-import dev.gyongyosi.dbm.spigot.CreationSession;
-import dev.gyongyosi.dbm.spigot.DbmPlugin;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -99,7 +99,7 @@ public class CreatorCommandFactory implements CommandFactory {
 
     private List<String> getGlobalWorldObjectConfigKeys() {
         List<String> list = new ArrayList<>();
-        DeadByMoonlightApi.getApiInstance().getConfigsOfType(WorldObjectConfig.class).stream()
+        ApiHolder.getApi().getConfigsOfType(WorldObjectConfig.class).stream()
                 .map(WorldObjectConfig::getDefaultArenaGlobalConfig)
                 .map(Map::keySet)
                 .forEach(list::addAll);

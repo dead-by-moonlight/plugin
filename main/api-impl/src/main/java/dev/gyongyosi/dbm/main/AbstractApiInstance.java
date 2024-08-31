@@ -6,16 +6,17 @@ import dev.gyongyosi.dbm.api.config.*;
 import dev.gyongyosi.dbm.api.exception.AnnotationException;
 import dev.gyongyosi.dbm.api.exception.ConstructorException;
 import dev.gyongyosi.dbm.api.exception.InterfaceImplementationException;
+import dev.gyongyosi.dbm.api.extension.Extension;
 import dev.gyongyosi.dbm.api.game.ComponentCore;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.reflect.Inject;
 import dev.gyongyosi.dbm.main.language.LanguageManagerImpl;
+import dev.gyongyosi.dbm.main.reflect.ComponentTypeEnum;
 import dev.gyongyosi.dbm.main.reflect.InjectableTypeEnum;
 import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -25,9 +26,9 @@ import java.util.logging.Logger;
 public abstract class AbstractApiInstance implements DeadByMoonlightApi {
     protected static final LanguageManagerImpl LANGUAGE_MANAGER = new LanguageManagerImpl();
     protected static final Set<Class<? extends ComponentConfig>> AVAILABLE_CONFIG_CLASSES = Set.of(PerkConfig.class, ItemConfig.class, GameComponentConfig.class, WorldObjectConfig.class, StatusEffectConfig.class);
-    protected static final Set<ComponentOwner> REGISTERED_COMPONENT_OWNERS = new HashSet<>();
-    private static final Map<ComponentOwner, Queue<Class<? extends ComponentCore>>> REGISTERED_COMPONENTS = new ConcurrentHashMap<>();
-    private static final Map<Class<? extends ComponentCore>, ComponentOwner> COMPONENT_OWNER_MAP = new ConcurrentHashMap<>();
+    protected static final Set<Extension> REGISTERED_EXTENSION = new HashSet<>();
+    private static final Map<Extension, Queue<Class<? extends ComponentCore>>> REGISTERED_COMPONENTS = new ConcurrentHashMap<>();
+    private static final Map<Class<? extends ComponentCore>, Extension> COMPONENT_EXTENSION_MAP = new ConcurrentHashMap<>();
     private static final Map<Class<? extends ComponentCore>, ComponentConfig> COMPONENT_CONFIGS = new ConcurrentHashMap<>();
     private static final Map<Class<? extends ComponentConfig>, String> NAME_MAP = new HashMap<>();
     private static final Map<Class<? extends PerkCore>, List<Field>> PERK_TOTEM_MAP = new ConcurrentHashMap<>();
@@ -55,19 +56,19 @@ public abstract class AbstractApiInstance implements DeadByMoonlightApi {
         return LANGUAGE_MANAGER;
     }
 
-    protected  <T extends ComponentConfig> void loadComponentsOfType(ComponentOwner owner, Class<T> clazz) {
+    protected  <T extends ComponentConfig> void loadComponentsOfType(Extension extension, Class<T> clazz) {
         final var errorMsg = "There was an error while trying to load '%s'.";
         List<String> loaded = new ArrayList<>();
         List<String> notLoaded = new ArrayList<>();
-        List<T> configs = owner.getConfigsOfType(clazz);
+        List<T> configs = extension.getConfigsOfType(clazz);
         if (configs != null) {
             for (T c : configs) {
                 if (c.isEnabled()) {
                     try {
-                        addComponent(owner, c);
+                        addComponent(extension, c);
                         loaded.add(c.getDisplayName());
                     } catch (Exception e) {
-                        owner.getLogger().log(Level.SEVERE, String.format(errorMsg, c.getConfigName()), e);
+                        extension.getLogger().log(Level.SEVERE, String.format(errorMsg, c.getConfigName()), e);
                         try {
                             var field = clazz.getSuperclass().getDeclaredField("isLoaded");
                             field.setAccessible(true);
@@ -81,8 +82,8 @@ public abstract class AbstractApiInstance implements DeadByMoonlightApi {
                 }
             }
         }
-        logLoaded(owner.getLogger(), clazz, loaded);
-        logNotLoaded(owner.getLogger(), clazz, notLoaded);
+        logLoaded(extension.getLogger(), clazz, loaded);
+        logNotLoaded(extension.getLogger(), clazz, notLoaded);
     }
 
     private void logLoaded(Logger logger, Class<? extends ComponentConfig> clazz, List<String> loaded) {
@@ -109,14 +110,14 @@ public abstract class AbstractApiInstance implements DeadByMoonlightApi {
     }
 
     @Override
-    public Optional<ComponentOwner> getOwnerOf(Class<? extends ComponentCore> coreClass) {
-        var owner = COMPONENT_OWNER_MAP.get(coreClass);
+    public Optional<Extension> getExtensionOf(Class<? extends ComponentCore> coreClass) {
+        var owner = COMPONENT_EXTENSION_MAP.get(coreClass);
         if (owner != null)
             return Optional.of(owner);
-        var implementation = COMPONENT_OWNER_MAP.keySet().stream()
+        var implementation = COMPONENT_EXTENSION_MAP.keySet().stream()
                 .filter(coreClass::isAssignableFrom)
                 .findFirst();
-        return implementation.map(COMPONENT_OWNER_MAP::get);
+        return implementation.map(COMPONENT_EXTENSION_MAP::get);
     }
 
     @Override
@@ -134,7 +135,7 @@ public abstract class AbstractApiInstance implements DeadByMoonlightApi {
     @SuppressWarnings("unchecked")
     public List<Class<ComponentCore>> getComponents() {
         List<Class<ComponentCore>> result = new ArrayList<>();
-        for (var owner : REGISTERED_COMPONENT_OWNERS) {
+        for (var owner : REGISTERED_EXTENSION) {
             var components = REGISTERED_COMPONENTS.get(owner);
             if (components != null) {
                 for (var component : components) {
@@ -149,7 +150,7 @@ public abstract class AbstractApiInstance implements DeadByMoonlightApi {
     @SuppressWarnings("unchecked")
     public <T extends ComponentCore> List<Class<T>> getComponentsOfType(Class<T> clazz) {
         List<Class<T>> result = new ArrayList<>();
-        for (var owner : REGISTERED_COMPONENT_OWNERS) {
+        for (var owner : REGISTERED_EXTENSION) {
             var components = REGISTERED_COMPONENTS.get(owner);
             if (components != null) {
                 components.stream().filter(clazz::isAssignableFrom)
@@ -163,20 +164,10 @@ public abstract class AbstractApiInstance implements DeadByMoonlightApi {
     @Override
     public <T extends ComponentConfig> List<T> getConfigsOfType(Class<T> clazz) {
         List<T> result = new ArrayList<>();
-        for (var owner : REGISTERED_COMPONENT_OWNERS) {
+        for (var owner : REGISTERED_EXTENSION) {
             result.addAll(owner.getConfigsOfType(clazz));
         }
         return result;
-    }
-
-    @Override
-    public <T extends ComponentCore> T instantiateCore(Class<T> clazz) {
-        try {
-            return clazz.getConstructor().newInstance();
-        } catch (InstantiationException | IllegalAccessException | InvocationTargetException |
-                 NoSuchMethodException e) {
-            throw new IllegalStateException("Couldn't instantiate class '" + clazz.getSimpleName() + "'.", e);
-        }
     }
 
     @Override
@@ -190,7 +181,7 @@ public abstract class AbstractApiInstance implements DeadByMoonlightApi {
         else return List.of();
     }
 
-    private <T extends ComponentConfig> void addComponent(ComponentOwner owner, T config) throws ConstructorException,
+    private <T extends ComponentConfig> void addComponent(Extension owner, T config) throws ConstructorException,
             AnnotationException, InterfaceImplementationException {
         try {
             var coreClazz = getClassForName(config.getClassPath(), config.getCoreType());
@@ -202,7 +193,7 @@ public abstract class AbstractApiInstance implements DeadByMoonlightApi {
             analyze(coreClazz);
             var list = REGISTERED_COMPONENTS.computeIfAbsent(owner, k -> new ConcurrentLinkedQueue<>());
             list.add(coreClazz);
-            COMPONENT_OWNER_MAP.put(coreClazz, owner);
+            COMPONENT_EXTENSION_MAP.put(coreClazz, owner);
             COMPONENT_CONFIGS.put(coreClazz, config);
         } catch (NoSuchMethodException e) {
             throw new ConstructorException(config.getClassPath() + EMPTY_CONSTRUCTOR_WAS_NOT_FOUND, e);
@@ -220,8 +211,14 @@ public abstract class AbstractApiInstance implements DeadByMoonlightApi {
                 continue;
 
             var injectableType = ReflectionHelper.getInjectableType(f);
-            if (!injectableType.getInjectable().contains(config.getComponentType()))
-                throw new AnnotationException(injectableType + " is not allowed in class type of " + config.getComponentType());
+            ComponentTypeEnum componentTypeEnum;
+            try {
+                componentTypeEnum = ReflectionHelper.getTypeFromConfig(config.getClass());
+            } catch (Exception e) {
+                throw new AnnotationException("Could not determine component type.", e);
+            }
+            if (!injectableType.getInjectable().contains(componentTypeEnum))
+                throw new AnnotationException(injectableType + " is not allowed in class type of " + componentTypeEnum);
         }
     }
 

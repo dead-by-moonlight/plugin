@@ -1,7 +1,7 @@
 package dev.gyongyosi.dbm.main;
 
 import dev.gyongyosi.dbm.api.Version;
-import dev.gyongyosi.dbm.api.config.ComponentOwner;
+import dev.gyongyosi.dbm.api.extension.Extension;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,11 +15,11 @@ public class ParallelApiInstance extends AbstractApiInstance {
     }
 
     @Override
-    public void registerComponentOwner(ComponentOwner owner) {
+    public void registerExtension(Extension owner) {
         if (finalized)
             throw new IllegalStateException("Dead by Moonlight API has been finalized, " +
                     "try calling this method sooner in the initialization process.");
-        if (REGISTERED_COMPONENT_OWNERS.contains(owner))
+        if (REGISTERED_EXTENSION.contains(owner))
             throw new IllegalArgumentException("This ComponentOwner has already been registered.");
 
         if (owner.getLanguageFileList() != null)
@@ -31,7 +31,7 @@ public class ParallelApiInstance extends AbstractApiInstance {
                 .map(c -> Thread.startVirtualThread(() -> loadComponentsOfType(owner, c)))
                 .forEach(THREADS::add);
 
-        REGISTERED_COMPONENT_OWNERS.add(owner);
+        REGISTERED_EXTENSION.add(owner);
     }
 
     @Override

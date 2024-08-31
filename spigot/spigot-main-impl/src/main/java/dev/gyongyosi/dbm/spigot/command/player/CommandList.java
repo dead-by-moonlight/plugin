@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.spigot.command.player;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.*;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayerTypeEnum;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
@@ -9,9 +9,9 @@ import dev.gyongyosi.dbm.spigot.ArenaLoader;
 import dev.gyongyosi.dbm.spigot.CreationSession;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
 import dev.gyongyosi.dbm.spigot.command.Executable;
+import dev.gyongyosi.dbm.spigot.command.PermissionManager;
 import dev.gyongyosi.dbm.spigot.game.SpigotGame;
 import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
-import dev.gyongyosi.dbm.spigot.command.PermissionManager;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -93,22 +93,22 @@ public class CommandList implements Executable {
             sendPerks(player, false);
         } else if (object.equalsIgnoreCase("items")) {
             sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_ITEMS));
-            var configs = new ArrayList<ComponentConfig>(DeadByMoonlightApi.getApiInstance().getConfigsOfType(ItemConfig.class));
+            var configs = new ArrayList<ComponentConfig>(ApiHolder.getApi().getConfigsOfType(ItemConfig.class));
             Collections.sort(configs);
             configs.forEach(c -> player.spigot().sendMessage(SpigotConverter.getInstance().toTextComponent(c)));
         } else if (object.equalsIgnoreCase("gamecomponents")) {
             sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_GAMECOMPONENTS));
-            var configs = new ArrayList<ComponentConfig>(DeadByMoonlightApi.getApiInstance().getConfigsOfType(GameComponentConfig.class));
+            var configs = new ArrayList<ComponentConfig>(ApiHolder.getApi().getConfigsOfType(GameComponentConfig.class));
             Collections.sort(configs);
             configs.forEach(c -> player.spigot().sendMessage(SpigotConverter.getInstance().toTextComponent(c)));
         } else if (object.equalsIgnoreCase("worldobjects")) {
             sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_WORLDOBJECTS));
-            var configs = new ArrayList<ComponentConfig>(DeadByMoonlightApi.getApiInstance().getConfigsOfType(WorldObjectConfig.class));
+            var configs = new ArrayList<ComponentConfig>(ApiHolder.getApi().getConfigsOfType(WorldObjectConfig.class));
             Collections.sort(configs);
             configs.forEach(c -> player.spigot().sendMessage(SpigotConverter.getInstance().toTextComponent(c)));
         } else if (object.equalsIgnoreCase("statuseffects")) {
             sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_STATUSEFFECTS));
-            var configs = new ArrayList<ComponentConfig>(DeadByMoonlightApi.getApiInstance().getConfigsOfType(StatusEffectConfig.class));
+            var configs = new ArrayList<ComponentConfig>(ApiHolder.getApi().getConfigsOfType(StatusEffectConfig.class));
             Collections.sort(configs);
             configs.forEach(c -> player.spigot().sendMessage(SpigotConverter.getInstance().toTextComponent(c)));
         } else {
@@ -118,7 +118,7 @@ public class CommandList implements Executable {
 
     private void sendPerks(Player player, boolean isSurvivor) {
         var configs = new ArrayList<ComponentConfig>();
-        for (var config : DeadByMoonlightApi.getApiInstance().getConfigsOfType(PerkConfig.class)) {
+        for (var config : ApiHolder.getApi().getConfigsOfType(PerkConfig.class)) {
             if ((config.getPlayerTypes().contains(DbmPlayerTypeEnum.SURVIVOR) && isSurvivor) || (config.getPlayerTypes().contains(DbmPlayerTypeEnum.KILLER) && !isSurvivor)) {
                 configs.add(config);
             }

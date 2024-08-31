@@ -1,17 +1,17 @@
 package dev.gyongyosi.dbm.spigot;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.WorldObjectConfig;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.helper.spigot.util.SpigotConverter;
 import dev.gyongyosi.dbm.main.util.SpawnPointTypeEnum;
 import dev.gyongyosi.dbm.main.util.VariableHelper;
+import dev.gyongyosi.dbm.spigot.arena.ArenaFileConfiguration;
+import dev.gyongyosi.dbm.spigot.game.SpigotCreateArena;
 import dev.gyongyosi.dbm.spigot.game.SpigotGame;
 import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
-import dev.gyongyosi.dbm.spigot.util.SpigotWorldObjectRecord;
-import dev.gyongyosi.dbm.spigot.game.SpigotCreateArena;
-import dev.gyongyosi.dbm.spigot.arena.ArenaFileConfiguration;
 import dev.gyongyosi.dbm.spigot.util.PlayerBackup;
+import dev.gyongyosi.dbm.spigot.util.SpigotWorldObjectRecord;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
@@ -112,7 +112,7 @@ public class CreationSession {
         items.add(makeItem(HOOK_MATERIAL, ChatColor.DARK_GRAY, LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_ITEMS_HOOK)));
         items.add(makeItem(EXIT_LEVER_MATERIAL, ChatColor.GREEN, LanguageManager.getInstance().getString(SpigotLanguageTextEnum.CREATOR_ITEMS_LEVER)));
 
-        for (var w : DeadByMoonlightApi.getApiInstance().getConfigsOfType(WorldObjectConfig.class)) {
+        for (var w : ApiHolder.getApi().getConfigsOfType(WorldObjectConfig.class)) {
             Material m = Material.getMaterial(w.getMaterial());
             if (m == null) {
                 plugin.getLogger().severe("Creator Item Material was not found for WorldObject: " + w.getClassPath());
@@ -326,7 +326,7 @@ public class CreationSession {
 
     private WorldObjectConfig getConfig(Material material) {
         WorldObjectConfig c = null;
-        for (var config : DeadByMoonlightApi.getApiInstance().getConfigsOfType(WorldObjectConfig.class)) {
+        for (var config : ApiHolder.getApi().getConfigsOfType(WorldObjectConfig.class)) {
             if (Material.getMaterial(config.getMaterial()) == material) {
                 c = config;
                 break;

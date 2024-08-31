@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.main.statuseffect.survivor;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetItemUsageEvent;
@@ -24,7 +24,7 @@ public class StreetwiseEffectImpl implements StreetwiseEffect {
 
     @EventHandler
     public void onStart(GameStartedEvent e) {
-        var perkConfig = DeadByMoonlightApi.getApiInstance().getConfigOfCore(Streetwise.class).orElseThrow();
+        var perkConfig = ApiHolder.getApi().getConfigOfCore(Streetwise.class).orElseThrow();
         percentage = ((Number) perkConfig.get("percentage")).doubleValue();
     }
 

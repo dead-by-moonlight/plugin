@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.main;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.event.Event;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.game.ComponentCore;
@@ -21,7 +21,7 @@ public class EventListenerManager {
 
     public static void initializeEventListeners(Logger logger, AbstractApiInstance api) {
         api.setFinalized();
-        DeadByMoonlightApi.getApiInstance().getComponents().stream()
+        ApiHolder.getApi().getComponents().stream()
                 .map(c -> Thread.startVirtualThread(() -> listeners.put(c, getEventListeners(logger, c))))
                 .forEach(THREADS::add);
 

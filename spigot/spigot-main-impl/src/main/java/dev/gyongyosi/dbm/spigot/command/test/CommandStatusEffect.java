@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.spigot.command.test;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.StatusEffectConfig;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffectCore;
@@ -18,7 +18,7 @@ public class CommandStatusEffect implements Executable {
         this.player = player;
         this.active = active;
         this.time = time;
-        var config = DeadByMoonlightApi.getApiInstance().getConfigsOfType(StatusEffectConfig.class).stream()
+        var config = ApiHolder.getApi().getConfigsOfType(StatusEffectConfig.class).stream()
                 .filter(c -> c.getConfigName().equalsIgnoreCase(statusEffect))
                 .findFirst().orElseThrow();
         try {

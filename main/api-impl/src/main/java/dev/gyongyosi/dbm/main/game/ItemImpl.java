@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.main.game;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.ItemConfig;
 import dev.gyongyosi.dbm.api.event.Event;
 import dev.gyongyosi.dbm.api.game.Game;
@@ -17,6 +17,7 @@ import dev.gyongyosi.dbm.main.event.world.ItemAboutToBreakEventImpl;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
+import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 
 import java.util.Collections;
 import java.util.Map;
@@ -39,8 +40,8 @@ public class ItemImpl<T extends ItemCore> extends ComponentImpl implements Item<
     private Survivor holder;
 
     ItemImpl(Class<T> clazz, RarityEnum rarity, Map<String, Object> values, Game game) {
-        super(DeadByMoonlightApi.getApiInstance().getOwnerOf(clazz).orElseThrow(), DeadByMoonlightApi.getApiInstance().getConfigOfCore(clazz).orElseThrow());
-        this.itemCore = DeadByMoonlightApi.getApiInstance().instantiateCore(clazz);
+        super(ApiHolder.getApi().getExtensionOf(clazz).orElseThrow(), ApiHolder.getApi().getConfigOfCore(clazz).orElseThrow());
+        this.itemCore = ReflectionHelper.instantiateCore(clazz);
         this.game = game;
         this.config = (ItemConfig) super.getConfig();
         this.rarity = rarity;
@@ -106,7 +107,7 @@ public class ItemImpl<T extends ItemCore> extends ComponentImpl implements Item<
         try {
             ((SurvivorImpl) holder).setItemInInventory();
         } catch (ImplementationException e1) {
-            getOwner().getLogger().log(Level.WARNING, "There was an error while setting the Item in the Player's Inventory.", e);
+            getExtension().getLogger().log(Level.WARNING, "There was an error while setting the Item in the Player's Inventory.", e);
         }
     }
 

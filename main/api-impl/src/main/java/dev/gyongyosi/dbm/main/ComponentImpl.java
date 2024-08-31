@@ -2,20 +2,20 @@ package dev.gyongyosi.dbm.main;
 
 import dev.gyongyosi.dbm.api.Component;
 import dev.gyongyosi.dbm.api.config.ComponentConfig;
-import dev.gyongyosi.dbm.api.config.ComponentOwner;
+import dev.gyongyosi.dbm.api.extension.Extension;
 
 public class ComponentImpl implements Component {
-    private final ComponentOwner owner;
+    private final Extension extension;
     private final ComponentConfig config;
 
-    public ComponentImpl(ComponentOwner owner, ComponentConfig config) {
-        this.owner = owner;
+    public ComponentImpl(Extension extension, ComponentConfig config) {
+        this.extension = extension;
         this.config = config;
     }
 
     @Override
-    public final ComponentOwner getOwner() {
-        return owner;
+    public final Extension getExtension() {
+        return extension;
     }
 
     @Override

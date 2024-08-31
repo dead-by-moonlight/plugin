@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.main.game.perk;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.PerkConfig;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
@@ -8,6 +8,7 @@ import dev.gyongyosi.dbm.api.game.perk.PerkItem;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.main.ComponentImpl;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
+import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 
 public class PerkImpl<T extends PerkCore> extends ComponentImpl implements Perk<T> {
     private final T perkCore;
@@ -15,8 +16,8 @@ public class PerkImpl<T extends PerkCore> extends ComponentImpl implements Perk<
     private DbmPlayerImpl dbmPlayerImpl;
 
     public PerkImpl(Class<T> perkCore) {
-        super(DeadByMoonlightApi.getApiInstance().getOwnerOf(perkCore).orElseThrow(), DeadByMoonlightApi.getApiInstance().getConfigOfCore(perkCore).orElseThrow());
-        this.perkCore = DeadByMoonlightApi.getApiInstance().instantiateCore(perkCore);
+        super(ApiHolder.getApi().getExtensionOf(perkCore).orElseThrow(), ApiHolder.getApi().getConfigOfCore(perkCore).orElseThrow());
+        this.perkCore = ReflectionHelper.instantiateCore(perkCore);
     }
 
     @Override

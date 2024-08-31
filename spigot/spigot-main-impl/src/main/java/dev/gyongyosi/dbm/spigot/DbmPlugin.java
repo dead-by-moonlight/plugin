@@ -1,8 +1,9 @@
 package dev.gyongyosi.dbm.spigot;
 
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
 import dev.gyongyosi.dbm.api.Version;
-import dev.gyongyosi.dbm.api.config.ComponentOwner;
+import dev.gyongyosi.dbm.api.extension.Extension;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayerTypeEnum;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
@@ -122,13 +123,13 @@ public class DbmPlugin extends JavaPlugin {
         getLogger().info("Initializing languages");
         langInit();
         getLogger().info("Registering core components");
-        ComponentOwner o = SpigotHelper.getInstance().getComponentOwner(this);
+        Extension extension = SpigotHelper.getInstance().getExtension(this);
         try {
             var f = DeadByMoonlightApi.class.getDeclaredField("apiInstance");
             f.setAccessible(true);
             f.set(null, SettingsLoader.isParallelLoad() ?
                     new ParallelApiInstance(getVersionFromManifest()) : new SingleThreadApiInstance(getVersionFromManifest()));
-            DeadByMoonlightApi.getApiInstance().registerComponentOwner(o);
+            ApiHolder.getApi().registerExtension(extension);
         } catch (Exception e) {
             getLogger().log(Level.SEVERE, "Failed to register core components.", e);
             error = true;
@@ -180,13 +181,13 @@ public class DbmPlugin extends JavaPlugin {
         getLogger().info("Initializing signs");
         dev.gyongyosi.dbm.spigot.sign.SignManager.getInstance(this);
         getLogger().info("Initializing DbM event listeners");
-        EventListenerManager.initializeEventListeners(getLogger(), (AbstractApiInstance) DeadByMoonlightApi.getApiInstance());
+        EventListenerManager.initializeEventListeners(getLogger(), (AbstractApiInstance) ApiHolder.getApi());
         getLogger().info("Initialization was completed successfully, the API is now finalized");
         getLogger().info("Initializing Arenas");
         dev.gyongyosi.dbm.spigot.ArenaLoader.initialize(this);
         getLogger().info("Creating Trials");
         dev.gyongyosi.dbm.spigot.ArenaLoader.getArenaNames().forEach(this::addGame);
-        getLogger().log(Level.INFO, "API Version: {0}", DeadByMoonlightApi.getApiInstance().getApiVersion());
+        getLogger().log(Level.INFO, "API Version: {0}", ApiHolder.getApi().getApiVersion());
         getLogger().log(Level.INFO, "Plugin Version: {0}", getDescription().getVersion());
         BStatsIntegration.initBStats(this);
     }
@@ -293,7 +294,7 @@ public class DbmPlugin extends JavaPlugin {
     }
 
     public Inventory makePerkList(boolean killer, int page) {
-        List<PerkImpl<PerkCore>> perkList = DeadByMoonlightApi.getApiInstance().getComponentsOfType(PerkCore.class).stream()
+        List<PerkImpl<PerkCore>> perkList = ApiHolder.getApi().getComponentsOfType(PerkCore.class).stream()
                 .map(ReflectionHelper::createPerk)
                 .filter(p -> (killer && p.getConfig().getPlayerTypes().contains(DbmPlayerTypeEnum.KILLER)) || (!killer && p.getConfig().getPlayerTypes().contains(DbmPlayerTypeEnum.SURVIVOR)))
                 .sorted()

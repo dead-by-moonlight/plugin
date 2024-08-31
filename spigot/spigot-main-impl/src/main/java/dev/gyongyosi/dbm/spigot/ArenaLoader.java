@@ -1,12 +1,12 @@
 package dev.gyongyosi.dbm.spigot;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.WorldObjectConfig;
 import dev.gyongyosi.dbm.api.game.Arena;
 import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
-import dev.gyongyosi.dbm.spigot.game.SpigotPlayArena;
 import dev.gyongyosi.dbm.spigot.arena.ArenaFileConfiguration;
+import dev.gyongyosi.dbm.spigot.game.SpigotPlayArena;
 import dev.gyongyosi.dbm.spigot.util.SpigotWorldObjectRecord;
 import org.bukkit.Bukkit;
 
@@ -85,7 +85,7 @@ public final class ArenaLoader {
     }
 
     private static void updateConfigs(Map<String, Object> map) {
-        for (var config : DeadByMoonlightApi.getApiInstance().getConfigsOfType(WorldObjectConfig.class)) {
+        for (var config : ApiHolder.getApi().getConfigsOfType(WorldObjectConfig.class)) {
             var globalConfig = config.getDefaultArenaGlobalConfig();
             String globalConfigPrefix = "globalConfigs.";
             for (var globalEntry : globalConfig.entrySet()) {

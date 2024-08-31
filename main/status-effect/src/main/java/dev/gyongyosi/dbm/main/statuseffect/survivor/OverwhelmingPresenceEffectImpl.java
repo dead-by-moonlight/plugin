@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.main.statuseffect.survivor;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetItemUsageEvent;
@@ -20,7 +20,7 @@ public class OverwhelmingPresenceEffectImpl implements OverwhelmingPresenceEffec
 
     @EventHandler
     public void onStart(GameStartedEvent e) {
-        var perkConfig = DeadByMoonlightApi.getApiInstance().getConfigOfCore(OverwhelmingPresence.class).orElseThrow();
+        var perkConfig = ApiHolder.getApi().getConfigOfCore(OverwhelmingPresence.class).orElseThrow();
         percentage = ((Number) perkConfig.get("percentage")).doubleValue();
     }
 

@@ -1,7 +1,5 @@
 package dev.gyongyosi.dbm.main.reflect;
 
-import dev.gyongyosi.dbm.api.reflect.ComponentTypeEnum;
-
 import java.util.EnumSet;
 import java.util.Set;
 

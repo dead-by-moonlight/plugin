@@ -1,13 +1,13 @@
 package dev.gyongyosi.dbm.main.game;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
-import dev.gyongyosi.dbm.api.config.ComponentOwner;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.GameComponentConfig;
 import dev.gyongyosi.dbm.api.config.ItemConfig;
 import dev.gyongyosi.dbm.api.config.StatusEffectConfig;
 import dev.gyongyosi.dbm.api.event.Cancellable;
 import dev.gyongyosi.dbm.api.event.Event;
 import dev.gyongyosi.dbm.api.event.PlayerEvent;
+import dev.gyongyosi.dbm.api.extension.Extension;
 import dev.gyongyosi.dbm.api.game.Arena;
 import dev.gyongyosi.dbm.api.game.ComponentCore;
 import dev.gyongyosi.dbm.api.game.Game;
@@ -290,7 +290,7 @@ public abstract class GameImpl implements Game {
 
     @Override
     public <T extends ItemCore> Item<T> createItemOfType(Class<T> itemClass, RarityEnum rarity) {
-        var config = DeadByMoonlightApi.getApiInstance().getConfigOfCore(itemClass);
+        var config = ApiHolder.getApi().getConfigOfCore(itemClass);
         if (config.isEmpty())
             throw new IllegalArgumentException("ItemClass '" + itemClass.getName() + "' was not found in ItemConfigs.");
 
@@ -335,7 +335,7 @@ public abstract class GameImpl implements Game {
 
     @Override
     public Optional<Item<ItemCore>> createRandomItem(Survivor survivor) {
-        var itemCores = DeadByMoonlightApi.getApiInstance().getComponentsOfType(ItemCore.class);
+        var itemCores = ApiHolder.getApi().getComponentsOfType(ItemCore.class);
         var selectedItemClass = itemCores.get(ThreadLocalRandom.current().nextInt(itemCores.size()));
         return handleClass(selectedItemClass, survivor);
     }
@@ -436,7 +436,7 @@ public abstract class GameImpl implements Game {
         eventListeners.addAll(playerListeners);
 
         List<EventListener> itemListeners = new ArrayList<>();
-        for (var itemCoreClass : DeadByMoonlightApi.getApiInstance().getComponentsOfType(ItemCore.class)) {
+        for (var itemCoreClass : ApiHolder.getApi().getComponentsOfType(ItemCore.class)) {
             if (loadedClasses.contains(itemCoreClass))
                 continue;
             itemListeners.addAll(EventListenerManager.getListeners(itemCoreClass));
@@ -659,7 +659,7 @@ public abstract class GameImpl implements Game {
     }
 
     private void instantiateStatusEffect(DbmPlayerImpl player, Predicate<StatusEffectConfig> predicate) {
-        DeadByMoonlightApi.getApiInstance().getConfigsOfType(StatusEffectConfig.class).stream()
+        ApiHolder.getApi().getConfigsOfType(StatusEffectConfig.class).stream()
                 .filter(predicate)
                 .map(config -> {
                     try {
@@ -678,7 +678,7 @@ public abstract class GameImpl implements Game {
     }
 
     private void instantiateGameComponents() {
-        for (var config : DeadByMoonlightApi.getApiInstance().getConfigsOfType(GameComponentConfig.class)) {
+        for (var config : ApiHolder.getApi().getConfigsOfType(GameComponentConfig.class)) {
             try {
                 var clazz = getClassForName(config.getClassPath(), GameComponentCore.class);
                 gameComponents.add(new GameComponentImpl<>(clazz));
@@ -931,7 +931,7 @@ public abstract class GameImpl implements Game {
         }
 
         void injectItem(ItemImpl<? extends ItemCore> item) {
-            ComponentInjector.injectComponent(item.getCore(), DeadByMoonlightApi.getApiInstance().getOwnerOf(item.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
+            ComponentInjector.injectComponent(item.getCore(), ApiHolder.getApi().getExtensionOf(item.getCore().getClass()).map(Extension::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
             ComponentInjector.injectComponent(item.getCore(), GameImpl.this, InjectableTypeEnum.GAME);
             ComponentInjector.injectComponent(item.getCore(), item, InjectableTypeEnum.ITEM);
         }
@@ -946,14 +946,14 @@ public abstract class GameImpl implements Game {
 
         private void injectGameComponents() {
             for (var gc : gameComponents) {
-                ComponentInjector.injectComponent(gc.getCore(), DeadByMoonlightApi.getApiInstance().getOwnerOf(gc.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
+                ComponentInjector.injectComponent(gc.getCore(), ApiHolder.getApi().getExtensionOf(gc.getCore().getClass()).map(Extension::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
                 ComponentInjector.injectComponent(gc.getCore(), GameImpl.this, InjectableTypeEnum.GAME);
             }
         }
 
         private void injectWorldObjects() {
             for (var wo : arena.getWorldObjectList()) {
-                ComponentInjector.injectComponent(wo.getCore(), DeadByMoonlightApi.getApiInstance().getOwnerOf(wo.getCore().getClass()).map(ComponentOwner::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
+                ComponentInjector.injectComponent(wo.getCore(), ApiHolder.getApi().getExtensionOf(wo.getCore().getClass()).map(Extension::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
                 ComponentInjector.injectComponent(wo.getCore(), GameImpl.this, InjectableTypeEnum.GAME);
                 ComponentInjector.injectComponent(wo.getCore(), wo, InjectableTypeEnum.WORLD_OBJECT);
             }
@@ -979,7 +979,7 @@ public abstract class GameImpl implements Game {
 
         private void injectTotems(Perk<? extends PerkCore> p) {
             // TODO
-            var fields = ((AbstractApiInstance)DeadByMoonlightApi.getApiInstance()).getTotemFields(p.getCore().getClass());
+            var fields = ((AbstractApiInstance)ApiHolder.getApi()).getTotemFields(p.getCore().getClass());
             if (fields.isEmpty())
                 return;
 
@@ -1020,7 +1020,7 @@ public abstract class GameImpl implements Game {
         }
 
         private void injectPlayerOwned(ComponentCore core, DbmPlayer player) {
-            ComponentInjector.injectComponent(core, DeadByMoonlightApi.getApiInstance().getOwnerOf(core.getClass()).map(ComponentOwner::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
+            ComponentInjector.injectComponent(core, ApiHolder.getApi().getExtensionOf(core.getClass()).map(Extension::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
             ComponentInjector.injectComponent(core, GameImpl.this, InjectableTypeEnum.GAME);
             if (player instanceof Survivor s)
                 ComponentInjector.injectComponent(core, s, InjectableTypeEnum.SURVIVOR);

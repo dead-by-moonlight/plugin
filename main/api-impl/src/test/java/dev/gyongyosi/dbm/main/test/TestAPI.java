@@ -1,7 +1,6 @@
 package dev.gyongyosi.dbm.main.test;
 
 import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
-import dev.gyongyosi.dbm.api.config.ComponentOwner;
 import dev.gyongyosi.dbm.api.config.ComponentOwnerBuilder;
 import dev.gyongyosi.dbm.api.config.GameComponentConfig;
 import dev.gyongyosi.dbm.api.config.ItemConfig;
@@ -57,7 +56,7 @@ public class TestAPI {
             throw new RuntimeException(e);
         }
         var owner = new ComponentOwnerBuilder(LOGGER).setConfig(ItemConfig.class, items).setConfig(GameComponentConfig.class, gameComponents).build();
-        DeadByMoonlightApi.getApiInstance().registerComponentOwner(owner);
-        EventListenerManager.initializeEventListeners(LOGGER, (SingleThreadApiInstance)DeadByMoonlightApi.getApiInstance());
+        ApiHolder.getApi().registerComponentOwner(owner);
+        EventListenerManager.initializeEventListeners(LOGGER, (SingleThreadApiInstance)ApiHolder.getApi());
     }
 }
