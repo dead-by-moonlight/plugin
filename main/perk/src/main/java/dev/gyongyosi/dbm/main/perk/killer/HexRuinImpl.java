@@ -2,8 +2,8 @@ package dev.gyongyosi.dbm.main.perk.killer;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.both.WorldObjectInteractionStopped;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
 import dev.gyongyosi.dbm.api.event.world.TotemPerkRemovedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.HexRuin;
@@ -23,7 +23,7 @@ public class HexRuinImpl implements HexRuin {
     private double percentage = 9;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         if (totem != null) {
             perk.getPerkItem().setStatus(PerkStatus.ENABLED);

@@ -10,8 +10,8 @@ import dev.gyongyosi.dbm.api.event.PlayerEvent;
 import dev.gyongyosi.dbm.api.extension.Extension;
 import dev.gyongyosi.dbm.api.game.Arena;
 import dev.gyongyosi.dbm.api.game.ComponentCore;
-import dev.gyongyosi.dbm.api.game.Game;
-import dev.gyongyosi.dbm.api.game.GameStartTypeEnum;
+import dev.gyongyosi.dbm.api.game.Trial;
+import dev.gyongyosi.dbm.api.game.TrialStartTypeEnum;
 import dev.gyongyosi.dbm.api.game.gamecomponent.GameComponent;
 import dev.gyongyosi.dbm.api.game.gamecomponent.GameComponentCore;
 import dev.gyongyosi.dbm.api.game.item.Item;
@@ -46,8 +46,8 @@ import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetInitialOb
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetItemRarityEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetStunDistanceEventImpl;
 import dev.gyongyosi.dbm.main.event.world.EndgameCollapseEventImpl;
-import dev.gyongyosi.dbm.main.event.world.GameFinishedEventImpl;
-import dev.gyongyosi.dbm.main.event.world.GameStartedEventImpl;
+import dev.gyongyosi.dbm.main.event.world.TrialFinishedEventImpl;
+import dev.gyongyosi.dbm.main.event.world.TrialStartedEventImpl;
 import dev.gyongyosi.dbm.main.event.world.WorldInitEventImpl;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
@@ -69,7 +69,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
-public abstract class GameImpl implements Game {
+public abstract class TrialImpl implements Trial {
     private static final Set<Class<? extends PlayerEvent>> ALLOWED_PLAYER_NOT_IN_GAME_EVENTS = Set.of(HealthStateChangedEventImpl.class);
 
     private final Logger logger;
@@ -97,7 +97,7 @@ public abstract class GameImpl implements Game {
     protected boolean endGame = false;
     private Survivor obsession = null;
 
-    protected GameImpl(Logger logger, Map<String, Object> arenaConfiguration) {
+    protected TrialImpl(Logger logger, Map<String, Object> arenaConfiguration) {
         this.logger = logger;
         this.arenaConfiguration = arenaConfiguration;
         this.lobbyCoordinate = (BlockCoordinate) arenaConfiguration.get("spawnpoints.lobby");
@@ -551,9 +551,9 @@ public abstract class GameImpl implements Game {
 
     protected abstract void refreshLobbySidebar();
 
-    public void start(GameStartTypeEnum startType) {
+    public void start(TrialStartTypeEnum startType) {
         try {
-            if (startType == GameStartTypeEnum.ADMIN || startType == GameStartTypeEnum.NORMAL) {
+            if (startType == TrialStartTypeEnum.ADMIN || startType == TrialStartTypeEnum.NORMAL) {
                 this.inventoryTimer = createToggleableTimer(0, 1);
                 this.inventoryTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::updateMenus, Integer.MAX_VALUE);
                 this.inventoryTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::updatePerkItems, Integer.MAX_VALUE - 1);
@@ -576,7 +576,7 @@ public abstract class GameImpl implements Game {
                 if (obsession == null && !shuffledSurvivors.isEmpty()) {
                     setObsession(shuffledSurvivors.get(0));
                 }
-                runEvent(new GameStartedEventImpl(this, startType));
+                runEvent(new TrialStartedEventImpl(this, startType));
             } else
                 throw new IllegalStateException("StartType unknown: " + startType);
         } catch (InvalidArenaException e) {
@@ -728,7 +728,7 @@ public abstract class GameImpl implements Game {
 
     public final void tryEnd(boolean forceful) {
         if (killerImpl == null || !areThereLivingSurvivors() || forceful) {
-            runEvent(new GameFinishedEventImpl(this, forceful));
+            runEvent(new TrialFinishedEventImpl(this, forceful));
             end();
         }
     }
@@ -901,11 +901,11 @@ public abstract class GameImpl implements Game {
         private void tick() {
             remaining--;
             if (isEveryoneReady()) {
-                start(GameStartTypeEnum.NORMAL);
+                start(TrialStartTypeEnum.NORMAL);
                 lobbyTimer.off();
             } else if (remaining == 0) {
                 if (hasReady())
-                    start(GameStartTypeEnum.NORMAL);
+                    start(TrialStartTypeEnum.NORMAL);
                 lobbyTimer.off();
             } else {
                 if (remaining % 10 == 0) {
@@ -932,7 +932,7 @@ public abstract class GameImpl implements Game {
 
         void injectItem(ItemImpl<? extends ItemCore> item) {
             ComponentInjector.injectComponent(item.getCore(), ApiHolder.getApi().getExtensionOf(item.getCore().getClass()).map(Extension::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
-            ComponentInjector.injectComponent(item.getCore(), GameImpl.this, InjectableTypeEnum.GAME);
+            ComponentInjector.injectComponent(item.getCore(), TrialImpl.this, InjectableTypeEnum.GAME);
             ComponentInjector.injectComponent(item.getCore(), item, InjectableTypeEnum.ITEM);
         }
 
@@ -947,14 +947,14 @@ public abstract class GameImpl implements Game {
         private void injectGameComponents() {
             for (var gc : gameComponents) {
                 ComponentInjector.injectComponent(gc.getCore(), ApiHolder.getApi().getExtensionOf(gc.getCore().getClass()).map(Extension::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
-                ComponentInjector.injectComponent(gc.getCore(), GameImpl.this, InjectableTypeEnum.GAME);
+                ComponentInjector.injectComponent(gc.getCore(), TrialImpl.this, InjectableTypeEnum.GAME);
             }
         }
 
         private void injectWorldObjects() {
             for (var wo : arena.getWorldObjectList()) {
                 ComponentInjector.injectComponent(wo.getCore(), ApiHolder.getApi().getExtensionOf(wo.getCore().getClass()).map(Extension::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
-                ComponentInjector.injectComponent(wo.getCore(), GameImpl.this, InjectableTypeEnum.GAME);
+                ComponentInjector.injectComponent(wo.getCore(), TrialImpl.this, InjectableTypeEnum.GAME);
                 ComponentInjector.injectComponent(wo.getCore(), wo, InjectableTypeEnum.WORLD_OBJECT);
             }
         }
@@ -1021,7 +1021,7 @@ public abstract class GameImpl implements Game {
 
         private void injectPlayerOwned(ComponentCore core, DbmPlayer player) {
             ComponentInjector.injectComponent(core, ApiHolder.getApi().getExtensionOf(core.getClass()).map(Extension::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
-            ComponentInjector.injectComponent(core, GameImpl.this, InjectableTypeEnum.GAME);
+            ComponentInjector.injectComponent(core, TrialImpl.this, InjectableTypeEnum.GAME);
             if (player instanceof Survivor s)
                 ComponentInjector.injectComponent(core, s, InjectableTypeEnum.SURVIVOR);
             else if (player instanceof Killer k)
@@ -1034,7 +1034,7 @@ public abstract class GameImpl implements Game {
         private Toggleable vaultTimer;
 
         protected VaultManager() {
-            this.vaultTimer = GameImpl.this.createToggleableTimer(0, 1);
+            this.vaultTimer = TrialImpl.this.createToggleableTimer(0, 1);
             this.vaultTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);
         }
 
@@ -1060,7 +1060,7 @@ public abstract class GameImpl implements Game {
 
         private void clear() {
             blockedVaults.clear();
-            this.vaultTimer = GameImpl.this.createToggleableTimer(0, 1);
+            this.vaultTimer = TrialImpl.this.createToggleableTimer(0, 1);
             this.vaultTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);
         }
 

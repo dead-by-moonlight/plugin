@@ -1,7 +1,7 @@
 package dev.gyongyosi.dbm.main.event.world;
 
 import dev.gyongyosi.dbm.api.event.world.GeneratorCompletedEvent;
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.worldobject.Generator;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
@@ -16,8 +16,8 @@ public class GeneratorCompletedEventImpl extends EventImpl implements GeneratorC
 
     private final WorldObject<Generator> generator;
 
-    public GeneratorCompletedEventImpl(Game game, WorldObject<Generator> generator) {
-        super(game);
+    public GeneratorCompletedEventImpl(Trial trial, WorldObject<Generator> generator) {
+        super(trial);
         this.generator = generator;
         generator.getInteractingPlayers().forEach(p -> {
             if (p instanceof Survivor s)

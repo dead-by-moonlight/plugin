@@ -10,7 +10,7 @@ import dev.gyongyosi.dbm.spigot.CreationSession;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
 import dev.gyongyosi.dbm.spigot.command.Executable;
 import dev.gyongyosi.dbm.spigot.command.PermissionManager;
-import dev.gyongyosi.dbm.spigot.game.SpigotGame;
+import dev.gyongyosi.dbm.spigot.game.SpigotTrial;
 import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.HoverEvent;
@@ -44,23 +44,23 @@ public class CommandList implements Executable {
 
         if (object.equalsIgnoreCase("arenas")) {
             player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_ARENAS));
-            for (SpigotGame g : plugin.getGameList()) {
+            for (SpigotTrial g : plugin.getGameList()) {
                 TextComponent component = new TextComponent(g.getArenaName());
                 component.setUnderlined(true);
-                Optional<SpigotGame> gameOptional = plugin.getGame(g.getArenaName());
+                Optional<SpigotTrial> gameOptional = plugin.getGame(g.getArenaName());
                 if (gameOptional.isEmpty()) {
                     return;
                 }
-                SpigotGame game = gameOptional.get();
-                if (game.getInProgress())
+                SpigotTrial trial = gameOptional.get();
+                if (trial.getInProgress())
                     component.setColor(net.md_5.bungee.api.ChatColor.YELLOW);
                 else
                     component.setColor(net.md_5.bungee.api.ChatColor.GREEN);
                 Text[] components = new Text[2];
-                components[0] = new Text(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_PLAYERS) + " " + game.getPlayerCount() + "/" + g.getMaxPlayerAmount() + "\n");
-                if (game.getInProgress())
+                components[0] = new Text(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_PLAYERS) + " " + trial.getPlayerCount() + "/" + g.getMaxPlayerAmount() + "\n");
+                if (trial.getInProgress())
                     components[1] = new Text(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_PROGRESS));
-                else if (game.isFull())
+                else if (trial.isFull())
                     components[1] = new Text(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_FULL));
                 else
                     components[1] = new Text(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_JOIN));

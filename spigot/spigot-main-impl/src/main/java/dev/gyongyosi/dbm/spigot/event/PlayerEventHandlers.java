@@ -28,7 +28,7 @@ import dev.gyongyosi.dbm.spigot.CoreGameRule;
 import dev.gyongyosi.dbm.spigot.CreationSession;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
 import dev.gyongyosi.dbm.spigot.command.PermissionManager;
-import dev.gyongyosi.dbm.spigot.game.SpigotGame;
+import dev.gyongyosi.dbm.spigot.game.SpigotTrial;
 import dev.gyongyosi.dbm.spigot.game.player.SpigotKiller;
 import dev.gyongyosi.dbm.spigot.game.player.SpigotSurvivor;
 import dev.gyongyosi.dbm.spigot.game.player.menu.SpigotMenuManager;
@@ -73,7 +73,7 @@ public final class PlayerEventHandlers implements Listener {
         if (pl.isEmpty())
             return;
         var player = pl.get();
-        var game = ((SpigotGame) player.getGame());
+        var game = ((SpigotTrial) player.getTrial());
         if (!game.getInProgress())
             return;
 
@@ -118,7 +118,7 @@ public final class PlayerEventHandlers implements Listener {
                 if (p.isSprinting() && killer.isPresent()) {
                     killer.get().alert(new AlertReasonBuilder().setFastVault().setDbmPlayer(player).build(), SpigotConverter.getInstance().toPosition(p.getLocation()));
                 }
-                player.getGame().runEvent(new VaultEventImpl(player, p.isSprinting(), vaultCoordinate));
+                player.getTrial().runEvent(new VaultEventImpl(player, p.isSprinting(), vaultCoordinate));
                 if (player instanceof SurvivorImpl s) {
                     s.vaultBlock(vaultCoordinate, !CoreGameRule.getPalletMaterials().containsValue(vaultB.getType()));
                     if (game.getKiller().isPresent() && game.getKiller().get().isInTerrorRadius(SpigotConverter.getInstance().toPosition(p.getLocation())) && p.isSprinting())
@@ -134,13 +134,13 @@ public final class PlayerEventHandlers implements Listener {
             }
         }
 
-        player.getGame().runEvent(new PlayerMoveEventImpl(player, SpigotConverter.getInstance().toPosition(e.getFrom()), SpigotConverter.getInstance().toPosition(e.getTo())));
+        player.getTrial().runEvent(new PlayerMoveEventImpl(player, SpigotConverter.getInstance().toPosition(e.getFrom()), SpigotConverter.getInstance().toPosition(e.getTo())));
     }
 
     @EventHandler
     @SuppressWarnings("unused")
     public void onDisconnect(PlayerQuitEvent e) {
-        Optional<SpigotGame> g = plugin.getGame(e.getPlayer().getUniqueId());
+        Optional<SpigotTrial> g = plugin.getGame(e.getPlayer().getUniqueId());
         g.ifPresent(game -> game.leaveGame(e.getPlayer()));
         Optional<CreationSession> c = plugin.getCreationSession(e.getPlayer().getUniqueId());
         c.ifPresent(creationSession -> creationSession.leavePlayer(e.getPlayer().getUniqueId()));
@@ -151,7 +151,7 @@ public final class PlayerEventHandlers implements Listener {
     @SuppressWarnings("unused")
     public void onCommand(PlayerCommandPreprocessEvent event) {
         Player p = event.getPlayer();
-        Optional<SpigotGame> optG = plugin.getGame(p.getUniqueId());
+        Optional<SpigotTrial> optG = plugin.getGame(p.getUniqueId());
         if (optG.isPresent()) {
             if (!event.getMessage().startsWith("/dbm")) {
                 event.setCancelled(true);
@@ -195,7 +195,7 @@ public final class PlayerEventHandlers implements Listener {
                 if (optP.isEmpty())
                     return;
                 var player = optP.get();
-                if (player instanceof Survivor || !player.getGame().getInProgress() && !CoreGameRule.getPalletMaterials().containsValue(event.getBlock().getType())) {
+                if (player instanceof Survivor || !player.getTrial().getInProgress() && !CoreGameRule.getPalletMaterials().containsValue(event.getBlock().getType())) {
                     event.setCancelled(true);
                 } else if (player instanceof Killer k) {
                     var itemStack = event.getPlayer().getInventory().getItemInMainHand();
@@ -213,7 +213,7 @@ public final class PlayerEventHandlers implements Listener {
                             .map(b -> (BlockCoordinate)b)
                             .toList();
                     KillerBrokePalletEventImpl e = new KillerBrokePalletEventImpl(k, pList);
-                    k.getGame().runEvent(e);
+                    k.getTrial().runEvent(e);
                 }
             }
         }
@@ -221,14 +221,14 @@ public final class PlayerEventHandlers implements Listener {
 
     @EventHandler
     public void onInteract(PlayerInteractEvent e) {
-        Optional<SpigotGame> optionalGame = plugin.getGame(e.getPlayer().getUniqueId());
+        Optional<SpigotTrial> optionalGame = plugin.getGame(e.getPlayer().getUniqueId());
         if (optionalGame.isPresent()) {
-            SpigotGame game = optionalGame.get();
+            SpigotTrial trial = optionalGame.get();
             e.setCancelled(!e.hasBlock() || !CoreGameRule.getPalletMaterials().containsValue(e.getClickedBlock().getType()));
-            if (!game.getInProgress() && e.getItem() != null && (e.getAction() == Action.RIGHT_CLICK_AIR || e.getAction() == Action.RIGHT_CLICK_BLOCK)) {
+            if (!trial.getInProgress() && e.getItem() != null && (e.getAction() == Action.RIGHT_CLICK_AIR || e.getAction() == Action.RIGHT_CLICK_BLOCK)) {
                 switch (e.getItem().getType()) {
                     case CHEST -> {
-                        Optional<Killer> optionalKiller = game.getKiller();
+                        Optional<Killer> optionalKiller = trial.getKiller();
                         if (optionalKiller.isPresent() && optionalKiller.get().getId().equals(e.getPlayer().getUniqueId()))
                             e.getPlayer().openInventory(plugin.makePerkList(true, 0));
                         else
@@ -240,9 +240,9 @@ public final class PlayerEventHandlers implements Listener {
                         // No action is necessary
                     }
                 }
-            } else if (game.getInProgress()) {
+            } else if (trial.getInProgress()) {
                 DbmPlayerImpl player;
-                Optional<SpigotSurvivor> optionalSurvivor = game.getSpigotSurvivors().stream().filter(s -> s.getId().equals(e.getPlayer().getUniqueId())).findFirst();
+                Optional<SpigotSurvivor> optionalSurvivor = trial.getSpigotSurvivors().stream().filter(s -> s.getId().equals(e.getPlayer().getUniqueId())).findFirst();
                 boolean isSurvivor = false;
                 if (optionalSurvivor.isPresent()) {
                     var survivor = optionalSurvivor.get();
@@ -258,10 +258,10 @@ public final class PlayerEventHandlers implements Listener {
                     player = optionalSurvivor.get();
                     isSurvivor = true;
                 } else {
-                    Optional<SpigotKiller> optionalKiller = game.getSpigotKiller();
+                    Optional<SpigotKiller> optionalKiller = trial.getSpigotKiller();
                     if (optionalKiller.isPresent() && optionalKiller.get().getId().equals(e.getPlayer().getUniqueId())) {
                         player = optionalKiller.get();
-                        if ((e.getClickedBlock() == null || game.getArena().getInteractable(SpigotConverter.getInstance().toBlockCoordinate(e.getClickedBlock())).isEmpty())
+                        if ((e.getClickedBlock() == null || trial.getArena().getInteractable(SpigotConverter.getInstance().toBlockCoordinate(e.getClickedBlock())).isEmpty())
                                 && e.getHand() == EquipmentSlot.OFF_HAND && e.getPlayer().getInventory().getItemInOffHand().getItemMeta() != null
                                 && e.getPlayer().getInventory().getItemInOffHand().getItemMeta().getPersistentDataContainer().has(plugin.getWeaponKey())
                                 && SpigotConverter.getInstance().toInteraction(e.getAction()) == InteractionType.RIGHT_CLICK) {
@@ -281,15 +281,15 @@ public final class PlayerEventHandlers implements Listener {
                         var pallets = new HashSet<Block>();
                         getPallets(block, pallets, false);
                         SurvivorImpl s = (SurvivorImpl) player;
-                        pallets.forEach(game::addRecoverBlock);
+                        pallets.forEach(trial::addRecoverBlock);
                         pallets.forEach(b -> b.setType(CoreGameRule.getPalletMaterials().get(b.getType())));
                         var palletCoordinates = pallets.stream()
                                 .map(SpigotConverter.getInstance()::toBlockCoordinate)
                                 .toList();
-                        game.dropPallet(palletCoordinates, s);
+                        trial.dropPallet(palletCoordinates, s);
                     }
 
-                    Optional<Interactable> optInt = game.getArena().getInteractable(SpigotConverter.getInstance().toBlockCoordinate(block));
+                    Optional<Interactable> optInt = trial.getArena().getInteractable(SpigotConverter.getInstance().toBlockCoordinate(block));
                     if (optInt.isEmpty())
                         return;
 
@@ -323,7 +323,7 @@ public final class PlayerEventHandlers implements Listener {
             var item = optItem.get();
             if (item.isUsable() && survivor.isItemInHands()) {
                 var event = new ItemInteractionEventImpl(survivor, item);
-                survivor.getGame().runEvent(event);
+                survivor.getTrial().runEvent(event);
                 if (!event.isCancelled()) {
                     item.getCore().interact();
                     return true;
@@ -359,9 +359,9 @@ public final class PlayerEventHandlers implements Listener {
         List<HumanEntity> viewers = new ArrayList<>(e.getViewers());
         for (HumanEntity p : viewers) {
             if (p instanceof Player pl) {
-                Optional<SpigotGame> optionalGame = plugin.getGame(pl.getUniqueId());
+                Optional<SpigotTrial> optionalGame = plugin.getGame(pl.getUniqueId());
                 if (optionalGame.isPresent()) {
-                    SpigotGame g = optionalGame.get();
+                    SpigotTrial g = optionalGame.get();
                     e.setCancelled(true);
                     DbmPlayerImpl player;
                     Optional<Killer> k = g.getKiller();
@@ -439,7 +439,7 @@ public final class PlayerEventHandlers implements Listener {
     @SuppressWarnings("unused")
     public void onEntityDamage(EntityDamageEvent e) {
         if (e.getEntity() instanceof Player) {
-            Optional<SpigotGame> g = plugin.getGame(e.getEntity().getUniqueId());
+            Optional<SpigotTrial> g = plugin.getGame(e.getEntity().getUniqueId());
             if (g.isPresent() && e.getCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK)
                 e.setCancelled(true);
         }
@@ -452,8 +452,8 @@ public final class PlayerEventHandlers implements Listener {
         if (optPlayer.isEmpty())
             return;
         DbmPlayerImpl player = optPlayer.get();
-        SpigotGame game = (SpigotGame) player.getGame();
-        if (!game.getInProgress())
+        SpigotTrial trial = (SpigotTrial) player.getTrial();
+        if (!trial.getInProgress())
             return;
         ((SpigotMenuManager)player.getMenuManager()).closeInventory();
     }
@@ -492,33 +492,33 @@ public final class PlayerEventHandlers implements Listener {
         return inventory;
     }
 
-    private void joinSurvivor(SpigotGame game, Player p) {
-        boolean isIn = game.getSurvivors().stream().anyMatch(s -> s.getId().equals(p.getUniqueId()));
+    private void joinSurvivor(SpigotTrial trial, Player p) {
+        boolean isIn = trial.getSurvivors().stream().anyMatch(s -> s.getId().equals(p.getUniqueId()));
         if (isIn)
             p.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_TEAM_FAIL_SURVIVOR));
         else {
             boolean isKiller = false;
-            var optK = game.getKiller();
+            var optK = trial.getKiller();
             if (optK.isPresent())
                 isKiller = optK.get().getId().equals(p.getUniqueId());
             if (isKiller) {
-                game.switchTeam(p);
+                trial.switchTeam(p);
             }
             p.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_TEAM_SUCCESS_SURVIVOR));
         }
     }
 
-    private void joinKiller(SpigotGame game, Player player) {
-        var optK = game.getKiller();
+    private void joinKiller(SpigotTrial trial, Player player) {
+        var optK = trial.getKiller();
         if (optK.isPresent()) {
             if (optK.get().getId().equals(player.getUniqueId()))
                 player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_TEAM_FAIL_KILLERALREADYYOU));
             else
                 player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_TEAM_FAIL_KILLERALREADYSELECTED));
         } else {
-            boolean isSurvivor = game.getSurvivors().stream().anyMatch(s -> s.getId().equals(player.getUniqueId()));
+            boolean isSurvivor = trial.getSurvivors().stream().anyMatch(s -> s.getId().equals(player.getUniqueId()));
             if (isSurvivor) {
-                game.switchTeam(player);
+                trial.switchTeam(player);
                 player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_TEAM_SUCCESS_KILLER));
             } else
                 throw new IllegalStateException(player.getDisplayName() + " must be a Survivor before trying to switch to Killer.");

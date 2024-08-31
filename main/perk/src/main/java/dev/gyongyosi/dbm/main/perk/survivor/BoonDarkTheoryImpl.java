@@ -2,15 +2,13 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
 import dev.gyongyosi.dbm.api.event.world.TotemPerkAddedEvent;
 import dev.gyongyosi.dbm.api.event.world.TotemPerkRemovedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
-import dev.gyongyosi.dbm.api.game.perk.survivor.BoonCircleOfHealing;
 import dev.gyongyosi.dbm.api.game.perk.survivor.BoonDarkTheory;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
-import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
 import dev.gyongyosi.dbm.api.game.statuseffect.both.Haste;
@@ -18,7 +16,9 @@ import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.game.worldobject.Totem;
 import dev.gyongyosi.dbm.api.reflect.Inject;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 @SuppressWarnings("unused")
 public class BoonDarkTheoryImpl implements BoonDarkTheory {
@@ -33,10 +33,10 @@ public class BoonDarkTheoryImpl implements BoonDarkTheory {
     private final Map<DbmPlayer, UUID> effectIdMap = new HashMap<>();
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        var timer = e.getGame().createToggleableTimer(0, 20);
+        var timer = e.getTrial().createToggleableTimer(0, 20);
         timer.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);
         timer.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
         timer.on();

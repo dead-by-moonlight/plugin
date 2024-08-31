@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.main.game.player;
 
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.item.Item;
 import dev.gyongyosi.dbm.api.game.item.ItemCore;
 import dev.gyongyosi.dbm.api.game.player.*;
@@ -43,8 +43,8 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
 
     private SkillCheckImpl skillCheckImpl;
 
-    protected SurvivorImpl(Logger logger, UUID uuid, Game game) {
-        super(logger, uuid, game);
+    protected SurvivorImpl(Logger logger, UUID uuid, Trial trial) {
+        super(logger, uuid, trial);
     }
 
     protected void setHealth(HealthImpl healthImpl) {
@@ -58,7 +58,7 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
 
     public void setSprinting(boolean sprinting) {
         if (this.sprinting != sprinting) {
-            getGame().runEvent(new SprintChangeEventImpl(this, sprinting));
+            getTrial().runEvent(new SprintChangeEventImpl(this, sprinting));
         }
         this.sprinting = sprinting;
         if (!sprinting)
@@ -94,7 +94,7 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
     @Override
     public void damage() {
         SurvivorAboutToBeDamagedEventImpl event = new SurvivorAboutToBeDamagedEventImpl(this);
-        getGame().runEvent(event);
+        getTrial().runEvent(event);
         if (event.isCancelled())
             return;
         healthImpl.damage();
@@ -163,7 +163,7 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
         if (EnumSet.of(HealthStateEnum.INJURED, HealthStateEnum.DYING, HealthStateEnum.ON_HOOK).contains(healthImpl.getState())
                 || (healthImpl.getState() == HealthStateEnum.ON_KILLER && healer == this)) {
             CanBeHealedEventImpl event = new CanBeHealedEventImpl(this, healer);
-            getGame().runEvent(event);
+            getTrial().runEvent(event);
             return !event.isCancelled();
         }
         return false;
@@ -177,10 +177,10 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
      */
     public void stun(int duration, Reason stunReason) {
         GetStunDurationEventImpl event = new GetStunDurationEventImpl(this, duration);
-        getGame().runEvent(event);
+        getTrial().runEvent(event);
         int amount = (int) Math.round(event.calculateResult());
 
-        Optional<Killer> optK = getGame().getKiller();
+        Optional<Killer> optK = getTrial().getKiller();
         if (amount > 0 && optK.isPresent()) {
             var killer = optK.get();
             var optC = killer.getCarrying();
@@ -199,7 +199,7 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
                 addPoints(PointCategoryEnum.BOLDNESS, 1000, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_KILLERSTUN), true);
             ((KillerImpl) optK.get()).stun(amount);
             StunnedKillerEventImpl event2 = new StunnedKillerEventImpl(this, amount, stunReason, carryingRescued);
-            getGame().runEvent(event2);
+            getTrial().runEvent(event2);
         }
     }
 
@@ -217,14 +217,14 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
             vaultedCount = 1;
         }
         if (vaultedCount >= 3 && shouldBlock) {
-            getGame().blockVault(block, 240);
+            getTrial().blockVault(block, 240);
         }
     }
 
     public int getScratchMarkDuration() {
         if (scratchMarkDuration == -1) {
             GetScratchMarkDurationEventImpl event = new GetScratchMarkDurationEventImpl(this);
-            getGame().runEvent(event);
+            getTrial().runEvent(event);
             scratchMarkDuration = event.isCancelled() ? 0 : (int) Math.max(Math.round(event.calculateResult()), 0);
         }
         return scratchMarkDuration;
@@ -243,7 +243,7 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
     }
 
     public boolean hasNotMetWithEveryone() {
-        return !metWith.containsAll(getGame().getSurvivors());
+        return !metWith.containsAll(getTrial().getSurvivors());
     }
 
     @Override

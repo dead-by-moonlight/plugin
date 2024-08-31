@@ -14,6 +14,6 @@ public class CommandPower implements Executable {
 
     @Override
     public void execute(CommandSender sender) {
-        player.getGame().getArena().getExitGateList().stream().map(e -> (ExitGateImpl) e).forEach(e -> e.setPowered(true));
+        player.getTrial().getArena().getExitGateList().stream().map(e -> (ExitGateImpl) e).forEach(e -> e.setPowered(true));
     }
 }

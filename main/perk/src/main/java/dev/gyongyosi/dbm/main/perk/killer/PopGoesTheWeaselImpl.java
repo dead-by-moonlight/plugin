@@ -2,8 +2,8 @@ package dev.gyongyosi.dbm.main.perk.killer;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
 import dev.gyongyosi.dbm.api.event.world.GeneratorKickedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.PopGoesTheWeasel;
@@ -22,10 +22,10 @@ public class PopGoesTheWeaselImpl implements PopGoesTheWeasel {
     private Toggleable toggleable = null;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
-        toggleable = e.getGame().createToggleable(seconds * 20);
+        toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.ON, () -> perk.getPerkItem().setStatus(PerkStatus.ENABLED));
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, () -> perk.getPerkItem().setStatus(PerkStatus.DISABLED));
     }

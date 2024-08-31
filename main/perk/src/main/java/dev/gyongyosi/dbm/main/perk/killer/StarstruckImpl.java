@@ -3,7 +3,7 @@ package dev.gyongyosi.dbm.main.perk.killer;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.Starstruck;
@@ -28,10 +28,10 @@ public class StarstruckImpl implements Starstruck {
     private Toggleable toggleable = null;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         long cooldown = ((Number) perk.getConfig().get("cooldown")).longValue();
-        toggleable = e.getGame().createToggleable(cooldown * 20);
+        toggleable = e.getTrial().createToggleable(cooldown * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.ON, () -> perk.getPerkItem().setStatus(PerkStatus.DISABLED));
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, () -> perk.getPerkItem().setStatus(PerkStatus.READY));
     }
@@ -51,7 +51,7 @@ public class StarstruckImpl implements Starstruck {
             if (!e.getDbmPlayer().equals(killer))
                 processPlayer(e.getDbmPlayer(), e.getTo());
             else
-                e.getGame().getSurvivors().forEach(s -> processPlayer(s, s.getLocation()));
+                e.getTrial().getSurvivors().forEach(s -> processPlayer(s, s.getLocation()));
         }
     }
 

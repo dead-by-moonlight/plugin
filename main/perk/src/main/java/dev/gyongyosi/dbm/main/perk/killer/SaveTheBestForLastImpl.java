@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.killer.KillerHitEvent;
 import dev.gyongyosi.dbm.api.event.player.killer.modifiableevent.GetSuccessfulAttackCooldownEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.SaveTheBestForLast;
@@ -23,7 +23,7 @@ public class SaveTheBestForLastImpl implements SaveTheBestForLast {
     private int lostTokens = 2;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         maxTokens = ((Number) perk.getConfig().get("maxTokens")).intValue();
         lostTokens = ((Number) perk.getConfig().get("lostTokens")).intValue();
@@ -31,7 +31,7 @@ public class SaveTheBestForLastImpl implements SaveTheBestForLast {
 
     @EventHandler
     public void onHit(KillerHitEvent event) {
-        Survivor obsession = event.getDbmPlayer().getGame().getObsession();
+        Survivor obsession = event.getDbmPlayer().getTrial().getObsession();
         if (event.getHitSurvivor().equals(obsession)) {
             int amount = perk.getPerkItem().getAmount();
             amount = Math.max(0, amount - lostTokens);

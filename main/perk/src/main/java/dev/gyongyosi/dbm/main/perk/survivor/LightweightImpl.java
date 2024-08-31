@@ -3,7 +3,7 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetScratchMarkDurationEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Lightweight;
@@ -18,7 +18,7 @@ public class LightweightImpl implements Lightweight {
     private long seconds = 5;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         perk.getPerkItem().setStatus(PerkStatus.ENABLED);
     }

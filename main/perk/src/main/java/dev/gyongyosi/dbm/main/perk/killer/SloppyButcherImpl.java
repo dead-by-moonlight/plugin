@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.killer.KillerHitEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHaemorrhagePercentageEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.SloppyButcher;
@@ -32,7 +32,7 @@ public class SloppyButcherImpl implements SloppyButcher {
     private double haemorrhagePercentage = 0.25;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         seconds = ((Number)perk.getConfig().get("seconds")).longValue();
         haemorrhagePercentage = ((Number)perk.getConfig().get("haemorrhagePercentage")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatus.ENABLED);
@@ -52,7 +52,7 @@ public class SloppyButcherImpl implements SloppyButcher {
         if (toggleable != null) {
             toggleable.reset();
         } else {
-            toggleable = e.getGame().createToggleable(seconds * 20);
+            toggleable = e.getTrial().createToggleable(seconds * 20);
             toggleable.addRunnable(ToggleableEventTypeEnum.OFF, () -> removePlayer(player));
             toggleableMap.put(player, toggleable);
             players.add(player);

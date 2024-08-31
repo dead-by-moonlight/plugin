@@ -29,7 +29,7 @@ public class TestCommandFactory implements CommandFactory {
         DbmPlayer player = opt.orElse(null);
         CommandUsage state =
                 player == null ? CommandUsage.ON_SERVER :
-                        (player.getGame().getInProgress() ? CommandUsage.IN_GAME : CommandUsage.IN_LOBBY);
+                        (player.getTrial().getInProgress() ? CommandUsage.IN_GAME : CommandUsage.IN_LOBBY);
 
         if (args.length > 1) {
             switch (args[1].toLowerCase()) {
@@ -108,13 +108,13 @@ public class TestCommandFactory implements CommandFactory {
                 List<String> names = new ArrayList<>();
                 names.add("worldobjects");
                 names.add("hooks");
-                dbmPlayer.getGame().getSurvivors().stream()
+                dbmPlayer.getTrial().getSurvivors().stream()
                         .map(DbmPlayer::getDisplayName)
                         .forEach(names::add);
-                dbmPlayer.getGame().getKiller().ifPresent(k -> names.add(k.getDisplayName()));
+                dbmPlayer.getTrial().getKiller().ifPresent(k -> names.add(k.getDisplayName()));
                 list.addAll(names);
             } else if (args[1].equalsIgnoreCase("skillcheck")) {
-                dbmPlayer.getGame().getSurvivors().stream()
+                dbmPlayer.getTrial().getSurvivors().stream()
                         .map(Survivor::getDisplayName)
                         .forEach(list::add);
             } else if (args[1].equalsIgnoreCase("give")) {
@@ -146,7 +146,7 @@ public class TestCommandFactory implements CommandFactory {
     private CommandUsage getUsage(DbmPlayer dbmPlayer) {
         if (dbmPlayer == null)
             return CommandUsage.ON_SERVER;
-        if (dbmPlayer.getGame().getInProgress())
+        if (dbmPlayer.getTrial().getInProgress())
             return CommandUsage.IN_GAME;
         else
             return CommandUsage.IN_LOBBY;

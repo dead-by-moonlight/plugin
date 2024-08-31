@@ -5,14 +5,13 @@ import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealSpeedEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
 import dev.gyongyosi.dbm.api.event.world.TotemPerkAddedEvent;
 import dev.gyongyosi.dbm.api.event.world.TotemPerkRemovedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.item.Medkit;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.BoonCircleOfHealing;
-import dev.gyongyosi.dbm.api.game.perk.survivor.BoonShadowStep;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
@@ -37,7 +36,7 @@ public class BoonCircleOfHealingImpl implements BoonCircleOfHealing {
     private final Map<DbmPlayer, List<UUID>> auraMap = new HashMap<>();
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
     }
 
@@ -56,7 +55,7 @@ public class BoonCircleOfHealingImpl implements BoonCircleOfHealing {
             auraMap.forEach((player, uuids) -> uuids.forEach(id -> player.getAura().removeVisibility(id)));
             auraMap.clear();
             perk.getPerkItem().setStatus(PerkStatus.DISABLED);
-            for (var id : e.getGame().getSurvivors().stream().map(Survivor::getId).toList()) {
+            for (var id : e.getTrial().getSurvivors().stream().map(Survivor::getId).toList()) {
                 var instance = ID_MAP.get(id);
                 if (instance == this)
                     ID_MAP.remove(id);
@@ -101,7 +100,7 @@ public class BoonCircleOfHealingImpl implements BoonCircleOfHealing {
     }
 
     private void addPlayer(DbmPlayer player) {
-        var otherSurvivors = player.getGame().getSurvivors().stream()
+        var otherSurvivors = player.getTrial().getSurvivors().stream()
                 .filter(s -> !s.equals(player))
                 .toList();
         List<UUID> ids = new ArrayList<>();

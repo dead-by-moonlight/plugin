@@ -1,7 +1,7 @@
 package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.ProveThyself;
@@ -20,16 +20,16 @@ public class ProveThyselfImpl implements ProveThyself {
     private double range = 4;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         range = ((Number) perk.getConfig().get("range")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatus.ENABLED);
         perk.getDbmPlayer().getStatusEffectOfType(ProveThyselfEffect.class).ifPresent(StatusEffect::on);
-        var toggleable = e.getGame().createToggleableTimer(0, 5);
+        var toggleable = e.getTrial().createToggleableTimer(0, 5);
         toggleable.addRunnable(ToggleableEventTypeEnum.TICK, this::giveProveThyself);
     }
 
     private void giveProveThyself() {
-        for (Survivor s : perk.getDbmPlayer().getGame().getSurvivors()) {
+        for (Survivor s : perk.getDbmPlayer().getTrial().getSurvivors()) {
             if (s.getLocation().distance(perk.getDbmPlayer().getLocation()) <= range) {
                 s.getStatusEffectOfType(ProveThyselfEffect.class).ifPresent(StatusEffect::on);
             } else {

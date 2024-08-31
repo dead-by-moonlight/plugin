@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HookRescueEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Kindred;
@@ -31,7 +31,7 @@ public class KindredImpl implements Kindred {
     private double otherRange = 16;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         selfRange = ((Number)perk.getConfig().get("selfRange")).doubleValue();
         otherRange = ((Number)perk.getConfig().get("otherRange")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatus.DISABLED);
@@ -75,29 +75,29 @@ public class KindredImpl implements Kindred {
     private void handleKillerAura(KillerAuraStatus status) {
         switch (status) {
             case ALL -> {
-                for (var s : perk.getDbmPlayer().getGame().getSurvivors().stream()
+                for (var s : perk.getDbmPlayer().getTrial().getSurvivors().stream()
                         .filter(s -> s.getHealth().getState().isInGame())
                         .toList()) {
-                    addAura(s, s.getGame().getKiller().orElseThrow());
+                    addAura(s, s.getTrial().getKiller().orElseThrow());
                 }
             }
             case PERK_USER -> {
                 for (var e : auraSeeMap.entrySet()) {
                     if (!e.getKey().equals(perk.getDbmPlayer())) {
                         e.getValue().stream()
-                                .filter(p -> p.first().equals(p.first().getGame().getKiller().orElseThrow()))
+                                .filter(p -> p.first().equals(p.first().getTrial().getKiller().orElseThrow()))
                                 .forEach(p -> p.first().getAura().removeVisibility(p.second()));
                     }
                 }
                 var perkUserList = auraSeeMap.getOrDefault(perk.getDbmPlayer(), new ArrayList<>());
-                if (perkUserList.stream().noneMatch(p -> p.first().equals(perk.getDbmPlayer().getGame().getKiller().orElseThrow()))) {
-                    addAura(perk.getDbmPlayer(), perk.getDbmPlayer().getGame().getKiller().orElseThrow());
+                if (perkUserList.stream().noneMatch(p -> p.first().equals(perk.getDbmPlayer().getTrial().getKiller().orElseThrow()))) {
+                    addAura(perk.getDbmPlayer(), perk.getDbmPlayer().getTrial().getKiller().orElseThrow());
                 }
             }
             case NONE -> {
                 for (var e : auraSeeMap.entrySet()) {
                     var list = e.getValue();
-                    list.removeIf(p -> p.first().equals(perk.getDbmPlayer().getGame().getKiller().orElseThrow()));
+                    list.removeIf(p -> p.first().equals(perk.getDbmPlayer().getTrial().getKiller().orElseThrow()));
                 }
             }
         }
@@ -111,7 +111,7 @@ public class KindredImpl implements Kindred {
     private void activate() {
         perk.getPerkItem().setStatus(PerkStatus.ENABLED);
         if (hookedSurvivors.contains(perk.getDbmPlayer())) {
-            for (var s : perk.getDbmPlayer().getGame().getSurvivors().stream()
+            for (var s : perk.getDbmPlayer().getTrial().getSurvivors().stream()
                     .filter(s -> s.getHealth().getState().isInGame())
                     .toList()) {
                 handlePlayer(s);
@@ -122,7 +122,7 @@ public class KindredImpl implements Kindred {
     }
 
     private void handlePlayer(DbmPlayer player) {
-        for (var s : perk.getDbmPlayer().getGame().getSurvivors().stream()
+        for (var s : perk.getDbmPlayer().getTrial().getSurvivors().stream()
                 .filter(s -> s.getHealth().getState().isInGame() && !s.equals(player))
                 .toList()) {
             addAura(player, s);
@@ -152,7 +152,7 @@ public class KindredImpl implements Kindred {
     }
 
     private void removeOtherAuras() {
-        for (var s : perk.getDbmPlayer().getGame().getSurvivors().stream()
+        for (var s : perk.getDbmPlayer().getTrial().getSurvivors().stream()
                 .filter(s -> !s.equals(perk.getDbmPlayer()))
                 .toList()) {
             var list = auraSeeMap.getOrDefault(s, new ArrayList<>());

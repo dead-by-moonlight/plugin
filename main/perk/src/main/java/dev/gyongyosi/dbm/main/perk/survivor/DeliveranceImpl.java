@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.SafeHookRescueEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetAttemptChanceEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Deliverance;
@@ -23,7 +23,7 @@ public class DeliveranceImpl implements Deliverance {
     private boolean used = false;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         perk.getPerkItem().setStatus(PerkStatus.DISABLED);
     }

@@ -1,7 +1,7 @@
 package dev.gyongyosi.dbm.main.game.player;
 
-import dev.gyongyosi.dbm.api.game.Game;
 import dev.gyongyosi.dbm.api.game.Hook;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.player.*;
 import dev.gyongyosi.dbm.api.game.reason.AlertReason;
 import dev.gyongyosi.dbm.api.game.reason.AuraReasonBuilder;
@@ -35,14 +35,14 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
     protected final Map<Toggleable, Integer> alertMap = new HashMap<>();
     private boolean lungeSuccessful = false;
 
-    protected KillerImpl(Logger logger, UUID uuid, Game game) {
-        super(logger, uuid, game);
+    protected KillerImpl(Logger logger, UUID uuid, Trial trial) {
+        super(logger, uuid, trial);
     }
 
     @Override
     public boolean isInTerrorRadius(BlockCoordinate blockCoordinate) {
         GetKillerTerrorRadiusEventImpl event = new GetKillerTerrorRadiusEventImpl(this);
-        getGame().runEvent(event);
+        getTrial().runEvent(event);
         Position blockPos = blockCoordinate.toPosition();
         return (blockPos.distance(getLocation()) <= event.calculateResult());
     }
@@ -50,7 +50,7 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
     @Override
     public boolean isInTerrorRadius(Position position) {
         GetKillerTerrorRadiusEventImpl event = new GetKillerTerrorRadiusEventImpl(this);
-        getGame().runEvent(event);
+        getTrial().runEvent(event);
         return (position.distance(getLocation()) <= event.calculateResult());
     }
 
@@ -65,7 +65,7 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
     public void startLunge() {
         if (!isLunging() && !isAttackCooldown() && carryingSurvivorImpl == null) {
             if (lungeAttackTimer == null) {
-                lungeAttackTimer = getGame().createToggleable(20);
+                lungeAttackTimer = getTrial().createToggleable(20);
                 lungeAttackTimer.addRunnable(ToggleableEventTypeEnum.OFF, this::stopLunge);
             }
             lungeAttackTimer.on();
@@ -95,7 +95,7 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
     public void attack(Survivor survivor) {
         AttackTypeEnum attackType = isLunging() ? AttackTypeEnum.LUNGE : AttackTypeEnum.QUICK;
         KillerAboutToHitEventImpl event = new KillerAboutToHitEventImpl(this, survivor, attackType);
-        getGame().runEvent(event);
+        getTrial().runEvent(event);
         if (event.isCancelled()) {
             missedAttack(attackType);
             return;
@@ -104,7 +104,7 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
         if (isLunging())
             lungeSuccessful = true;
         GetSuccessfulAttackCooldownEventImpl event2 = new GetSuccessfulAttackCooldownEventImpl(this, survivor, attackType);
-        getGame().runEvent(event2);
+        getTrial().runEvent(event2);
         if (!event2.isCancelled()) {
             int result = (int) Math.round(event2.calculateResult());
             if (result > 0) {
@@ -121,7 +121,7 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
         addPoints(PointCategoryEnum.BRUTALITY, 300, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_HIT), true);
         // Protected Survivors check
         Set<Survivor> protectedSurvs = new LinkedHashSet<>();
-        for (var s : getGame().getSurvivors().stream().filter(s -> s.getHealth().getState().isInGame()).toList()) {
+        for (var s : getTrial().getSurvivors().stream().filter(s -> s.getHealth().getState().isInGame()).toList()) {
             if ((!s.equals(survivor) && s.getLocation().distance(getLocation()) <= 10 && (s.getHealth().getState() == HealthStateEnum.INJURED || s.getHealth().getState() == HealthStateEnum.DEEP_WOUND)) || getCarrying().isPresent()) {
                 protectedSurvs.add(s);
                 break;
@@ -129,12 +129,12 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
         }
         if (!protectedSurvs.isEmpty()) {
             ProtectionHitEventImpl event3 = new ProtectionHitEventImpl(survivor, protectedSurvs);
-            getGame().runEvent(event3);
+            getTrial().runEvent(event3);
             if (!event3.isCancelled())
                 survivor.addPoints(PointCategoryEnum.ALTRUISM, 200, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_PROTECTION), true);
         }
         KillerHitEventImpl event3 = new KillerHitEventImpl(this, survivor, attackType);
-        getGame().runEvent(event3);
+        getTrial().runEvent(event3);
         if (lungeAttackTimer != null)
             lungeAttackTimer.off();
     }
@@ -147,14 +147,14 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
     @Override
     public void alert(AlertReason reason, Position position) {
         KillerAlertEventImpl event = new KillerAlertEventImpl(this, reason);
-        getGame().runEvent(event);
+        getTrial().runEvent(event);
         if (!event.isCancelled())
             showAlertEffect(position);
     }
 
     public void missedAttack(AttackTypeEnum attackType) {
         GetMissedAttackCooldownEventImpl event = new GetMissedAttackCooldownEventImpl(this, attackType);
-        getGame().runEvent(event);
+        getTrial().runEvent(event);
         if (!event.isCancelled()) {
             basicAttackTimer = createMissedAttackToggleable(Math.round(event.calculateResult()));
             basicAttackTimer.on();
@@ -195,7 +195,7 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
                 carryingSurvivorImpl = s;
                 ((HealthImpl) s.getHealth()).setOnKiller();
                 var reason = new AuraReasonBuilder().setDbmPlayer(this).setVisibility(true).build();
-                for (Hook h : getGame().getArena().getHookList()) {
+                for (Hook h : getTrial().getArena().getHookList()) {
                     if (h.isFree()) {
                         var id = h.getAura().setVisibility(reason);
                         id.ifPresent(uuid -> hookAuras.put(h, uuid));
@@ -232,18 +232,18 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
             sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
         }
         addPoints(PointCategoryEnum.SACRIFICE, 500, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_HOOKED), true);
-        if (getGame().isEndgame())
+        if (getTrial().isEndgame())
             addPoints(PointCategoryEnum.SACRIFICE, 250, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_LATEHOOK), true);
-        getGame().runEvent(new KillerHangEventImpl(this, carrying, h));
+        getTrial().runEvent(new KillerHangEventImpl(this, carrying, h));
         carrying.getHealth().setOnHook(h);
-        if (getGame().getInProgress()) {
+        if (getTrial().getInProgress()) {
             clearHookAuras();
         }
         removeCarryingSurvivor();
     }
 
     private void clearHookAuras() {
-        getGame().getArena().getHookList().stream().filter(hookAuras::containsKey).forEach(
+        getTrial().getArena().getHookList().stream().filter(hookAuras::containsKey).forEach(
                 h -> h.getAura().removeVisibility(hookAuras.get(h))
         );
     }
@@ -251,7 +251,7 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
     protected abstract void showStunEffect(int duration) throws ImplementationException;
 
     private void showAlertEffect(Position position) {
-        var timer = getGame().createToggleableTimer(0, 5);
+        var timer = getTrial().createToggleableTimer(0, 5);
         alertMap.put(timer, 0);
         timer.addRunnable(ToggleableEventTypeEnum.TICK, () -> {
             try {
@@ -262,14 +262,14 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
             }
 
         });
-        var sound = getGame().createSoundSource(SoundEffectTypeEnum.KILLER_ALERT, List.of(this), position, 1, 1, 0);
+        var sound = getTrial().createSoundSource(SoundEffectTypeEnum.KILLER_ALERT, List.of(this), position, 1, 1, 0);
         sound.on();
     }
 
     protected abstract void alertEffectTick(Toggleable toggleable, Position position) throws ImplementationException;
 
     protected Toggleable createMissedAttackToggleable(long duration) {
-        return getGame().createToggleable(duration);
+        return getTrial().createToggleable(duration);
     }
 
     protected abstract void showAttackEffect(int duration) throws ImplementationException;

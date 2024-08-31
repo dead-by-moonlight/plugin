@@ -6,6 +6,6 @@ import dev.gyongyosi.dbm.main.event.ModifiablePlayerEventImpl;
 
 public class GetInitialObsessionEventImpl extends ModifiablePlayerEventImpl implements GetInitialObsessionEvent {
     public GetInitialObsessionEventImpl(Survivor survivor) {
-        super(survivor, 100d / (survivor.getGame().getSurvivors().size() * 100d));
+        super(survivor, 100d / (survivor.getTrial().getSurvivors().size() * 100d));
     }
 }

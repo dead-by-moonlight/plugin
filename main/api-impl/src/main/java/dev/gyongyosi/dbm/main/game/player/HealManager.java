@@ -56,7 +56,7 @@ public abstract class HealManager {
     protected HealManager(Logger logger, SurvivorImpl survivorImpl) {
         this.logger = Objects.requireNonNull(logger);
         this.survivorImpl = Objects.requireNonNull(survivorImpl);
-        this.timer = survivorImpl.getGame().createToggleableTimer(0, 10);
+        this.timer = survivorImpl.getTrial().createToggleableTimer(0, 10);
         this.timer.addRunnable(ToggleableEventTypeEnum.TICK, this::cooldownTickEvent);
         menuImpl = new MenuImpl(MenuSizeEnum.ROW.getSize(), survivorImpl.getDisplayName());
         menuProcessImpl = new MenuProcessImpl(menuImpl, s -> removeSurvivor((SurvivorImpl) s));
@@ -138,7 +138,7 @@ public abstract class HealManager {
 
     private double getRecoveryProgress() {
         var e = new GetRecoverMaxPercentageEventImpl(survivorImpl);
-        survivorImpl.getGame().runEvent(e);
+        survivorImpl.getTrial().runEvent(e);
         double maxRecoveryPercentage = Math.clamp(e.calculateResult(), 0.0, 1.0);
         return MAX_HEAL_PROGRESS * maxRecoveryPercentage;
     }
@@ -153,7 +153,7 @@ public abstract class HealManager {
                 GetHealSpeedEventImpl event = new GetHealSpeedEventImpl(s, survivorImpl);
                 if (s.equals(survivorImpl) && state == HealthStateEnum.DYING)
                     event.addOperation(MathOperationEnum.DIVIDE, 2);
-                s.getGame().runEvent(event);
+                s.getTrial().runEvent(event);
                 double thisHealAmount = event.calculateResult();
                 if (event.isSelfHeal() && state == HealthStateEnum.DYING) {
                     var recoveryProgress = getRecoveryProgress();
@@ -185,9 +185,9 @@ public abstract class HealManager {
                 if (state != HealthStateEnum.ON_KILLER && state != HealthStateEnum.ON_HOOK && (state != HealthStateEnum.DYING || !survivorImpl.equals(s))) {
                     double chance = r.nextDouble();
                     GetSkillCheckChanceEventImpl event2 = new GetSkillCheckChanceEventImpl(s, new SkillCheckReasonBuilder().setHealing(true).setDbmPlayer(s).build(), HEAL_SKILL_CHECK_CHANCE);
-                    s.getGame().runEvent(event2);
+                    s.getTrial().runEvent(event2);
                     if (!event2.isCancelled() && chance < event2.calculateResult() && s.getSkillCheck().isEmpty()) {
-                        var optional = survivorImpl.getGame().createSkillCheck(s, new SkillCheckReasonBuilder().setHealing(true).setDbmPlayer(survivorImpl).build());
+                        var optional = survivorImpl.getTrial().createSkillCheck(s, new SkillCheckReasonBuilder().setHealing(true).setDbmPlayer(survivorImpl).build());
                         if (optional.isEmpty())
                             return;
 
@@ -203,11 +203,11 @@ public abstract class HealManager {
                         });
                         sc.addFailRunnable(() -> {
                             this.progress = Math.max(0, this.progress - getMaxProgress() * 0.4);
-                            survivorImpl.getGame().getKiller().ifPresent(killer -> killer.alert(new AlertReasonBuilder().setSkillCheckFail().setDbmPlayer(s).build(), survivorImpl.getLocation()));
+                            survivorImpl.getTrial().getKiller().ifPresent(killer -> killer.alert(new AlertReasonBuilder().setSkillCheckFail().setDbmPlayer(s).build(), survivorImpl.getLocation()));
                             for (var s2 : copyHealers()) {
                                 s2.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_HEAL_FAIL, s.getDisplayName()));
                             }
-                            for (Survivor s2 : survivorImpl.getGame().getSurvivors()) {
+                            for (Survivor s2 : survivorImpl.getTrial().getSurvivors()) {
                                 try {
                                     showFailRunnableEffect(s2);
                                 } catch (ImplementationException e) {
@@ -216,9 +216,9 @@ public abstract class HealManager {
                                 }
                             }
                             updateInventory();
-                            var players = new ArrayList<DbmPlayer>(survivorImpl.getGame().getSurvivors());
-                            survivorImpl.getGame().getKiller().ifPresent(players::add);
-                            var sound = survivorImpl.getGame().createSoundSource(SoundEffectTypeEnum.HEAL_SKILL_CHECK_FAIL, players, survivorImpl.getLocation(), 32, 1, 0);
+                            var players = new ArrayList<DbmPlayer>(survivorImpl.getTrial().getSurvivors());
+                            survivorImpl.getTrial().getKiller().ifPresent(players::add);
+                            var sound = survivorImpl.getTrial().createSoundSource(SoundEffectTypeEnum.HEAL_SKILL_CHECK_FAIL, players, survivorImpl.getLocation(), 32, 1, 0);
                             sound.on();
                         });
                         s.showSkillCheck(sc);
@@ -281,7 +281,7 @@ public abstract class HealManager {
     protected abstract void showMendEffect();
 
     private boolean moreHealPoints() {
-        return survivorImpl.getGame().isEndgame() || survivorImpl.getGame().getExitGatesPowered();
+        return survivorImpl.getTrial().isEndgame() || survivorImpl.getTrial().getExitGatesPowered();
     }
 
     protected void setHealProgress(double progress) {
@@ -301,7 +301,7 @@ public abstract class HealManager {
         switch (state) {
             case INJURED -> {
                 survivorImpl.getHealth().setHealthy();
-                if (survivorImpl.getGame().isEndgame())
+                if (survivorImpl.getTrial().isEndgame())
                     for (var s : healers) {
                         if (!s.equals(survivorImpl))
                             s.addPoints(PointCategoryEnum.ALTRUISM, 750, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_LATEHEAL), true);
@@ -324,7 +324,7 @@ public abstract class HealManager {
             case ON_KILLER -> {
                 survivorImpl.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_WIGGLED));
                 survivorImpl.stun(60, new ReasonBuilder().setDbmPlayer(survivorImpl).build());
-                var optK = survivorImpl.getGame().getKiller();
+                var optK = survivorImpl.getTrial().getKiller();
                 if (optK.isPresent()) {
                     var k = (KillerImpl) optK.get();
                     try {
@@ -339,18 +339,18 @@ public abstract class HealManager {
             }
             case ON_HOOK -> {
                 var unhooker = healers.iterator().next();
-                if (survivorImpl.getGame().isEndgame())
+                if (survivorImpl.getTrial().isEndgame())
                     unhooker.addPoints(PointCategoryEnum.ALTRUISM, 2000, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_LATERESCUE), true);
                 else
                     unhooker.addPoints(PointCategoryEnum.ALTRUISM, moreHealPoints() ? 1500 : 1000, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_UNHOOK), true);
                 survivorImpl.getHealth().setInjured(false);
                 ((HealthImpl) survivorImpl.getHealth()).getHookManager().setUnhooker(unhooker);
-                var hook = survivorImpl.getGame().getArena().getHookList().stream()
+                var hook = survivorImpl.getTrial().getArena().getHookList().stream()
                         .filter(h -> h.getSurvivor().isPresent())
                         .filter(h -> h.getSurvivor().get().equals(survivorImpl))
                         .findFirst().orElseThrow();
                 ((HookImpl) hook).setSurvivor(null);
-                survivorImpl.getGame().runEvent(new HookRescueEventImpl(survivorImpl, unhooker));
+                survivorImpl.getTrial().runEvent(new HookRescueEventImpl(survivorImpl, unhooker));
                 survivorImpl.getStatusEffectOfType(Endurance.class).ifPresent(e -> e.on(200));
                 survivorImpl.getStatusEffectOfType(Haste.class).ifPresent(h -> {
                     h.getCore().addBoost(0.1, 200);
@@ -366,7 +366,7 @@ public abstract class HealManager {
         if (newState == HealthStateEnum.HEALTHY) {
             kickHealers();
         }
-        survivorImpl.getGame().runEvent(new HealFinishedEventImpl(survivorImpl, healers.copy(), state, newState));
+        survivorImpl.getTrial().runEvent(new HealFinishedEventImpl(survivorImpl, healers.copy(), state, newState));
     }
 
     public void resetProgress() {
@@ -389,7 +389,7 @@ public abstract class HealManager {
     private void attempt() {
         double chance = r.nextDouble();
         GetAttemptChanceEventImpl event = new GetAttemptChanceEventImpl(survivorImpl);
-        survivorImpl.getGame().runEvent(event);
+        survivorImpl.getTrial().runEvent(event);
         double requiredChance = event.calculateResult();
         if (chance <= requiredChance) {
             survivorImpl.addPoints(PointCategoryEnum.SURVIVAL, 1500, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_HOOKESCAPE), true);

@@ -2,8 +2,8 @@ package dev.gyongyosi.dbm.main.game.menu;
 
 import dev.gyongyosi.dbm.api.game.menu.MenuSizeEnum;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
-import dev.gyongyosi.dbm.main.test.TestGame;
 import dev.gyongyosi.dbm.main.test.TestSurvivor;
+import dev.gyongyosi.dbm.main.test.TestTrial;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,7 +24,7 @@ class MenuManagerImplTest {
 
     @Test
     void testMenuManager() {
-        TestGame game = new TestGame();
+        TestTrial game = new TestTrial();
         TestSurvivor survivor = new TestSurvivor(UUID.randomUUID(), game);
         var testProcess = new MenuProcessImpl(new MenuImpl(MenuSizeEnum.ROW.getSize(), "test"), MenuManagerImplTest.exit);
         var testProcess2 = new MenuProcessImpl(new MenuImpl(MenuSizeEnum.ROW.getSize(), "test2"), MenuManagerImplTest.exit);

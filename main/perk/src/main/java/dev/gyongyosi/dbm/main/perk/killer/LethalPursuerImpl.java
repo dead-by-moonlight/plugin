@@ -3,7 +3,7 @@ package dev.gyongyosi.dbm.main.perk.killer;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.both.modifiable.GetPlayerAuraVisibilityRemovalDelayEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.CorruptIntervention;
@@ -29,7 +29,7 @@ public class LethalPursuerImpl implements LethalPursuer {
     private long delay = 2;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         delay = ((Number) perk.getConfig().get("delay")).longValue();
         start();
@@ -43,12 +43,12 @@ public class LethalPursuerImpl implements LethalPursuer {
     }
 
     private void start() {
-        for (Survivor survivor : perk.getDbmPlayer().getGame().getSurvivors()) {
+        for (Survivor survivor : perk.getDbmPlayer().getTrial().getSurvivors()) {
             var reason = createReason();
             var optId = survivor.getAura().setVisibility(reason);
             optId.ifPresent(uuid -> auras.put(uuid, survivor));
         }
-        var t = perk.getDbmPlayer().getGame().createToggleable(seconds * 20);
+        var t = perk.getDbmPlayer().getTrial().createToggleable(seconds * 20);
         t.addRunnable(ToggleableEventTypeEnum.OFF, this::end);
         t.on();
         perk.getPerkItem().setStatus(PerkStatus.ENABLED);

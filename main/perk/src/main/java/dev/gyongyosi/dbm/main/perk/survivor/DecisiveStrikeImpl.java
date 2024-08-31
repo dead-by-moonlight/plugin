@@ -5,7 +5,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HookRescueEvent;
 import dev.gyongyosi.dbm.api.event.world.ExitGatesPoweredEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.DecisiveStrike;
@@ -33,11 +33,11 @@ public class DecisiveStrikeImpl implements DecisiveStrike {
     private boolean disabled = false;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         stunSeconds = ((Number) perk.getConfig().get("stunSeconds")).intValue();
         perk.getPerkItem().setStatus(PerkStatus.DISABLED);
-        toggleable = e.getGame().createToggleable(seconds * 20);
+        toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.ON, () -> perk.getPerkItem().setStatus(PerkStatus.ENABLED));
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, () -> perk.getPerkItem().setStatus(PerkStatus.DISABLED));
     }
@@ -58,7 +58,7 @@ public class DecisiveStrikeImpl implements DecisiveStrike {
 
     private void activate() {
         var survivor = (Survivor) perk.getDbmPlayer();
-        var optSC = perk.getDbmPlayer().getGame().createSkillCheck(survivor, createSkillCheckReason(), 1, SkillCheckSpeedEnum.NORMAL);
+        var optSC = perk.getDbmPlayer().getTrial().createSkillCheck(survivor, createSkillCheckReason(), 1, SkillCheckSpeedEnum.NORMAL);
         if (optSC.isPresent()) {
             var skillCheck = optSC.get();
             skillCheck.addGreatRunnable(this::stun);
@@ -72,7 +72,7 @@ public class DecisiveStrikeImpl implements DecisiveStrike {
     private void stun() {
         var survivor = (Survivor) perk.getDbmPlayer();
         survivor.stun(stunSeconds * 20, createStunReason());
-        survivor.getGame().setObsession(survivor);
+        survivor.getTrial().setObsession(survivor);
     }
 
     private SkillCheckReason createSkillCheckReason() {

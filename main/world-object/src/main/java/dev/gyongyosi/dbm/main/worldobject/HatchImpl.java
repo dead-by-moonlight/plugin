@@ -3,8 +3,8 @@ package dev.gyongyosi.dbm.main.worldobject;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.InteractionType;
@@ -26,7 +26,7 @@ public abstract class HatchImpl implements Hatch {
     protected WorldObject<Hatch> worldObject;
 
     @Inject
-    protected Game game;
+    protected Trial trial;
 
     @Override
     public boolean isOpen() {
@@ -43,14 +43,14 @@ public abstract class HatchImpl implements Hatch {
                 open();
             else
                 close();
-            game.runEvent(new HatchEventImpl(game, worldObject));
+            trial.runEvent(new HatchEventImpl(trial, worldObject));
         }
     }
 
     @Override
     public void startInteraction(DbmPlayer player, InteractionType type) {
         setOpen(false);
-        player.getGame().startEndgame();
+        player.getTrial().startEndgame();
     }
 
     @EventHandler
@@ -63,9 +63,9 @@ public abstract class HatchImpl implements Hatch {
 
     @EventHandler
     @SuppressWarnings("unused")
-    public void onStart(GameStartedEvent e) {
-        materials.add(game.getArena().getMaterial(worldObject.getBlockCoordinate().addY(-1)));
-        materials.add(game.getArena().getMaterial(worldObject.getBlockCoordinate().addY(-2)));
+    public void onStart(TrialStartedEvent e) {
+        materials.add(trial.getArena().getMaterial(worldObject.getBlockCoordinate().addY(-1)));
+        materials.add(trial.getArena().getMaterial(worldObject.getBlockCoordinate().addY(-2)));
         hide();
         shown = false;
     }
@@ -74,7 +74,7 @@ public abstract class HatchImpl implements Hatch {
     @SuppressWarnings("unused")
     public void onStateChange(HealthStateChangedEvent e) {
         if (!e.getTo().isInGame()) {
-            var inGame = e.getDbmPlayer().getGame().getSurvivorsWithState(HealthStateEnum.HEALTHY, HealthStateEnum.INJURED,
+            var inGame = e.getDbmPlayer().getTrial().getSurvivorsWithState(HealthStateEnum.HEALTHY, HealthStateEnum.INJURED,
                     HealthStateEnum.DEEP_WOUND, HealthStateEnum.DYING, HealthStateEnum.ON_KILLER, HealthStateEnum.ON_HOOK);
             if (inGame.size() == 1) {
                 if (!shown) {

@@ -31,11 +31,11 @@ public class BrokenImpl implements Broken {
     public void turnedOn(long delay) {
         if (survivor.getHealth().getState() == HealthStateEnum.HEALTHY)
             survivor.getHealth().setInjured(false);
-        survivor.getGame().announce(LanguageManager.getInstance().getString(StatusEffectLanguageTextEnum.STATUS_EFFECTS_BROKEN_ANNOUNCEMENT_ON, survivor.getDisplayName()));
+        survivor.getTrial().announce(LanguageManager.getInstance().getString(StatusEffectLanguageTextEnum.STATUS_EFFECTS_BROKEN_ANNOUNCEMENT_ON, survivor.getDisplayName()));
     }
 
     @Override
     public void turnedOff() {
-        survivor.getGame().announce(LanguageManager.getInstance().getString(StatusEffectLanguageTextEnum.STATUS_EFFECTS_BROKEN_ANNOUNCEMENT_OFF, survivor.getDisplayName()));
+        survivor.getTrial().announce(LanguageManager.getInstance().getString(StatusEffectLanguageTextEnum.STATUS_EFFECTS_BROKEN_ANNOUNCEMENT_OFF, survivor.getDisplayName()));
     }
 }

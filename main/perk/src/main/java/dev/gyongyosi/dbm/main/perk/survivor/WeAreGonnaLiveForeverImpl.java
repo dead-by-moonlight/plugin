@@ -8,7 +8,7 @@ import dev.gyongyosi.dbm.api.event.player.survivor.ProtectionHitEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.SafeHookRescueEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.StunnedKillerEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealSpeedEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.WeAreGonnaLiveForever;
@@ -38,7 +38,7 @@ public class WeAreGonnaLiveForeverImpl implements WeAreGonnaLiveForever {
     private int tokens = 0;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         percentage = ((Number)perk.getConfig().get("percentage")).doubleValue();
         seconds = ((Number)perk.getConfig().get("seconds")).longValue();
         perk.getPerkItem().setStatus(PerkStatus.READY);
@@ -77,7 +77,7 @@ public class WeAreGonnaLiveForeverImpl implements WeAreGonnaLiveForever {
         if (e.getBeforeState() == HealthStateEnum.DYING && e.getHealers().contains(survivor) && tokens > 0) {
             e.getDbmPlayer().getStatusEffectOfType(Endurance.class).ifPresent(end -> {
                 end.on(seconds * 20);
-                var toggleable = e.getGame().createToggleable(seconds * 20);
+                var toggleable = e.getTrial().createToggleable(seconds * 20);
                 toggleable.addRunnable(ToggleableEventTypeEnum.OFF, () -> onOff(e.getDbmPlayer()));
                 toggleable.on();
             });

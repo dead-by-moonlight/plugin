@@ -1,9 +1,9 @@
 package dev.gyongyosi.dbm.main.test;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
-import dev.gyongyosi.dbm.api.config.ComponentOwnerBuilder;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.GameComponentConfig;
 import dev.gyongyosi.dbm.api.config.ItemConfig;
+import dev.gyongyosi.dbm.api.extension.ExtensionBuilder;
 import dev.gyongyosi.dbm.api.game.gamecomponent.GameComponentCore;
 import dev.gyongyosi.dbm.api.game.item.ItemCore;
 import dev.gyongyosi.dbm.api.game.item.RarityEnum;
@@ -49,14 +49,14 @@ public class TestAPI {
             gameComponents.put(cName + ".classpath", componentClass.getName());
         }
         try {
-            var f = DeadByMoonlightApi.class.getDeclaredField("apiInstance");
+            var f = ApiHolder.class.getDeclaredField("deadByMoonlightApi");
             f.setAccessible(true);
             f.set(null, new SingleThreadApiInstance(null));
         } catch (NoSuchFieldException | IllegalAccessException e) {
             throw new RuntimeException(e);
         }
-        var owner = new ComponentOwnerBuilder(LOGGER).setConfig(ItemConfig.class, items).setConfig(GameComponentConfig.class, gameComponents).build();
-        ApiHolder.getApi().registerComponentOwner(owner);
+        var extension = new ExtensionBuilder(LOGGER).setConfig(ItemConfig.class, items).setConfig(GameComponentConfig.class, gameComponents).build();
+        ApiHolder.getApi().registerExtension(extension);
         EventListenerManager.initializeEventListeners(LOGGER, (SingleThreadApiInstance)ApiHolder.getApi());
     }
 }

@@ -2,7 +2,7 @@ package dev.gyongyosi.dbm.main.perk.killer;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.Surge;
@@ -20,7 +20,7 @@ public class SurgeImpl implements Surge {
     private double percentage = 0.08;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         range = ((Number) perk.getConfig().get("range")).doubleValue();
         percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatus.ENABLED);
@@ -29,7 +29,7 @@ public class SurgeImpl implements Surge {
     @EventHandler
     public void onDying(HealthStateChangedEvent e) {
         if (e.getTo() == HealthStateEnum.DYING) {
-            e.getGame().getArena().getWorldObjectsOfType(Generator.class).stream()
+            e.getTrial().getArena().getWorldObjectsOfType(Generator.class).stream()
                     .filter(g -> e.getDbmPlayer().getLocation().distance(g.getBlockCoordinate()).doubleValue() < range)
                     .forEach(g -> g.getCore().regressStart(g.getCore().getMaxProgress() * percentage, 1));
         }

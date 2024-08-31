@@ -34,12 +34,12 @@ public class DistortionImpl implements Distortion {
         maxTokens = tokens;
         long seconds = ((Number)perk.getConfig().get("seconds")).longValue();
         rechargeTicks = ((Number)perk.getConfig().get("rechargeSeconds")).longValue() * 20;
-        tokenToggleable = e.getGame().createToggleable(seconds * 20);
-        Toggleable rechargeTimer = e.getGame().createToggleableTimer(0, 1);
+        tokenToggleable = e.getTrial().createToggleable(seconds * 20);
+        Toggleable rechargeTimer = e.getTrial().createToggleableTimer(0, 1);
         rechargeTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);
         perk.getPerkItem().setStatus(PerkStatus.ENABLED);
         perk.getPerkItem().setAmount(tokens);
-        var optK = e.getGame().getKiller();
+        var optK = e.getTrial().getKiller();
         optK.ifPresent(value -> killer = value);
     }
 

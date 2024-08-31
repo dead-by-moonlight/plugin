@@ -17,7 +17,7 @@ public class AddAuraReasonEventImpl extends CancellableEventImpl implements AddA
 
 
     public AddAuraReasonEventImpl(Aura aura, AuraReason auraReason, DbmPlayer player) {
-        super(auraReason.getDbmPlayer().orElseThrow().getGame());
+        super(auraReason.getDbmPlayer().orElseThrow().getTrial());
         this.aura = aura;
         this.auraReason = auraReason;
         this.player = player;
@@ -26,7 +26,7 @@ public class AddAuraReasonEventImpl extends CancellableEventImpl implements AddA
     }
 
     public AddAuraReasonEventImpl(Aura aura, AuraReason auraReason, WorldObjectCore worldObjectCore) {
-        super(auraReason.getDbmPlayer().orElseThrow().getGame());
+        super(auraReason.getDbmPlayer().orElseThrow().getTrial());
         this.aura = aura;
         this.auraReason = auraReason;
         this.player = null;
@@ -35,7 +35,7 @@ public class AddAuraReasonEventImpl extends CancellableEventImpl implements AddA
     }
 
     public AddAuraReasonEventImpl(Aura aura, AuraReason auraReason, Hook hook) {
-        super(auraReason.getDbmPlayer().orElseThrow().getGame());
+        super(auraReason.getDbmPlayer().orElseThrow().getTrial());
         this.aura = aura;
         this.auraReason = auraReason;
         this.player = null;

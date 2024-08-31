@@ -28,7 +28,7 @@ public class EnduranceImpl implements Endurance {
             e.setTo(HealthStateEnum.DEEP_WOUND);
             effect.off();
             if (e.getFrom() == HealthStateEnum.INJURED)
-                survivor.getGame().getKiller().ifPresent(k -> k.sendMessage(LanguageManager.getInstance().getString(StatusEffectLanguageTextEnum.STATUS_EFFECTS_ENDURANCE_KILLER_MESSAGE)));
+                survivor.getTrial().getKiller().ifPresent(k -> k.sendMessage(LanguageManager.getInstance().getString(StatusEffectLanguageTextEnum.STATUS_EFFECTS_ENDURANCE_KILLER_MESSAGE)));
         }
     }
 

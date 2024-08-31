@@ -2,7 +2,7 @@ package dev.gyongyosi.dbm.main.perk.killer;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.BloodEcho;
@@ -26,10 +26,10 @@ public class BloodEchoImpl implements BloodEcho {
     private long seconds = 45;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         long cooldown = ((Number) perk.getConfig().get("cooldown")).longValue();
-        toggleable = e.getGame().createToggleable(cooldown * 20);
+        toggleable = e.getTrial().createToggleable(cooldown * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
         perk.getPerkItem().setStatus(PerkStatus.ENABLED);
     }
@@ -41,7 +41,7 @@ public class BloodEchoImpl implements BloodEcho {
     @EventHandler
     public void onHook(HealthStateChangedEvent event){
         if (event.getTo() == HealthStateEnum.ON_HOOK && !toggleable.isOn()){
-            for (Survivor s : event.getGame().getSurvivorsWithState(HealthStateEnum.INJURED, HealthStateEnum.DEEP_WOUND)){
+            for (Survivor s : event.getTrial().getSurvivorsWithState(HealthStateEnum.INJURED, HealthStateEnum.DEEP_WOUND)){
                 var optHae = s.getStatusEffectOfType(Haemorrhage.class);
                 optHae.ifPresent(hae -> hae.on(seconds * 20));
                 var optExh = s.getStatusEffectOfType(Exhausted.class);

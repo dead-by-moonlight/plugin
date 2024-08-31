@@ -23,9 +23,9 @@ import dev.gyongyosi.dbm.main.event.player.killer.modifiableevent.GetAxeEfficien
 import dev.gyongyosi.dbm.main.event.player.survivor.SkillCheckInitEventImpl;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
-import dev.gyongyosi.dbm.main.game.GameImpl;
 import dev.gyongyosi.dbm.main.game.HookImpl;
 import dev.gyongyosi.dbm.main.game.PlayArena;
+import dev.gyongyosi.dbm.main.game.TrialImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
 import dev.gyongyosi.dbm.main.game.perk.PerkItemImpl;
@@ -71,7 +71,7 @@ import org.bukkit.scoreboard.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class SpigotGame extends GameImpl {
+public class SpigotTrial extends TrialImpl {
     public static final float KILLER_LUNGE_MOVEMENT_SPEED = 0.43125f;
     public static final float KILLER_MOVEMENT_SPEED = 0.2875f;
     public static final float NORMAL_MOVEMENT_SPEED = 0.2f;
@@ -93,7 +93,7 @@ public class SpigotGame extends GameImpl {
     private Team team;
     private Objective objective;
 
-    public SpigotGame(DbmPlugin dbmPlugin, Map<String, Object> arenaConfiguration) {
+    public SpigotTrial(DbmPlugin dbmPlugin, Map<String, Object> arenaConfiguration) {
         super(dbmPlugin.getLogger(), arenaConfiguration);
         this.dbmPlugin = Objects.requireNonNull(dbmPlugin);
         setLobbyManager(new SpigotLobbyManager());

@@ -9,15 +9,15 @@ public class SpigotHatch extends HatchImpl {
     @Override
     protected void hide() {
         SpigotConverter.getInstance().getBlock(worldObject.getBlockCoordinate()).setType(Material.AIR);
-        game.getArena().setMaterial(worldObject.getBlockCoordinate().addY(-1), materials.get(0));
-        game.getArena().setMaterial(worldObject.getBlockCoordinate().addY(-2), materials.get(1));
+        trial.getArena().setMaterial(worldObject.getBlockCoordinate().addY(-1), materials.get(0));
+        trial.getArena().setMaterial(worldObject.getBlockCoordinate().addY(-2), materials.get(1));
     }
 
     @Override
     protected void show() {
         SpigotConverter.getInstance().placeBlock(worldObject.getBlockCoordinate(), Material.getMaterial(worldObject.getConfig().getMaterial()));
-        game.getArena().setMaterial(worldObject.getBlockCoordinate().addY(-1), Material.AIR.toString());
-        game.getArena().setMaterial(worldObject.getBlockCoordinate().addY(-2), Material.AIR.toString());
+        trial.getArena().setMaterial(worldObject.getBlockCoordinate().addY(-1), Material.AIR.toString());
+        trial.getArena().setMaterial(worldObject.getBlockCoordinate().addY(-2), Material.AIR.toString());
     }
 
     @Override

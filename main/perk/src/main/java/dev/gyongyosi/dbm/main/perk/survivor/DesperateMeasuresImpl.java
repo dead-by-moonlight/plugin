@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealSpeedEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.DesperateMeasures;
@@ -21,7 +21,7 @@ public class DesperateMeasuresImpl implements DesperateMeasures {
     private double maxPercentage = 0.56;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         maxPercentage = ((Number) perk.getConfig().get("maxPercentage")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatus.DISABLED);
@@ -43,6 +43,6 @@ public class DesperateMeasuresImpl implements DesperateMeasures {
     }
 
     private int getCount() {
-        return perk.getDbmPlayer().getGame().getSurvivorsWithState(HealthStateEnum.INJURED, HealthStateEnum.DEEP_WOUND, HealthStateEnum.ON_HOOK, HealthStateEnum.ON_KILLER, HealthStateEnum.DYING).size();
+        return perk.getDbmPlayer().getTrial().getSurvivorsWithState(HealthStateEnum.INJURED, HealthStateEnum.DEEP_WOUND, HealthStateEnum.ON_HOOK, HealthStateEnum.ON_KILLER, HealthStateEnum.DYING).size();
     }
 }

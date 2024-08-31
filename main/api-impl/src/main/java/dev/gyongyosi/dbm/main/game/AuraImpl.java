@@ -58,7 +58,7 @@ public abstract class AuraImpl implements Aura {
         else
             throw new IllegalStateException("Nothing owns this Aura.");
 
-        player.getGame().runEvent(event);
+        player.getTrial().runEvent(event);
         if (event.isCancelled())
             return Optional.empty();
 
@@ -79,12 +79,12 @@ public abstract class AuraImpl implements Aura {
         DbmPlayer player = reason.getDbmPlayer().orElseThrow();
         if (ownerPlayer != null) {
             GetPlayerAuraVisibilityRemovalDelayEventImpl e = new GetPlayerAuraVisibilityRemovalDelayEventImpl(ownerPlayer, player);
-            ownerPlayer.getGame().runEvent(e);
+            ownerPlayer.getTrial().runEvent(e);
             long delay = Math.round(e.calculateResult());
             if (delay == 0) {
                 removeReason(uuid, player);
             } else {
-                var t = ownerPlayer.getGame().createToggleable(delay);
+                var t = ownerPlayer.getTrial().createToggleable(delay);
                 t.addRunnable(ToggleableEventTypeEnum.OFF, () -> removeReason(uuid, player));
                 t.on();
             }

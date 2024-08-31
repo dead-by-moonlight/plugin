@@ -2,7 +2,7 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.world.ExitGatesPoweredEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Adrenaline;
@@ -25,12 +25,12 @@ public class AdrenalineImpl implements Adrenaline {
     private Toggleable toggleable = null;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         boost = ((Number) perk.getConfig().get("boost")).doubleValue();
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         exhausted = ((Number) perk.getConfig().get("exhausted")).longValue();
         perk.getPerkItem().setStatus(PerkStatus.DISABLED);
-        toggleable = e.getGame().createToggleable(seconds * 20);
+        toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
     }
 

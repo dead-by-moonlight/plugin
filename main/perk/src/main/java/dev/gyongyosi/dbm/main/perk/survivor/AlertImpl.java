@@ -3,8 +3,8 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.killer.KillerBrokePalletEvent;
 import dev.gyongyosi.dbm.api.event.player.killer.KillerHitEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Alert;
@@ -27,16 +27,16 @@ public class AlertImpl implements Alert {
     private UUID uuid = null;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         perk.getPerkItem().setStatus(PerkStatus.READY);
-        toggleable = e.getGame().createToggleable(seconds * 20);
+        toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
     }
 
     private void onOff() {
         if (uuid != null) {
-            perk.getDbmPlayer().getGame().getKiller().ifPresent(k -> k.getAura().removeVisibility(uuid));
+            perk.getDbmPlayer().getTrial().getKiller().ifPresent(k -> k.getAura().removeVisibility(uuid));
             uuid = null;
         }
         perk.getPerkItem().setStatus(PerkStatus.READY);
@@ -44,19 +44,19 @@ public class AlertImpl implements Alert {
 
     @EventHandler
     public void onBreak(KillerBrokePalletEvent e) {
-        activate(e.getGame());
+        activate(e.getTrial());
     }
 
     @EventHandler
     public void onDamage(KillerHitEvent e) {
-        activate(e.getGame());
+        activate(e.getTrial());
     }
 
-    private void activate(Game game) {
+    private void activate(Trial trial) {
         if (uuid != null) {
             toggleable.off();
         }
-        var optK = game.getKiller();
+        var optK = trial.getKiller();
         if (optK.isPresent()) {
             var optUUID = optK.get().getAura().setVisibility(getReason());
             if (optUUID.isPresent()) {

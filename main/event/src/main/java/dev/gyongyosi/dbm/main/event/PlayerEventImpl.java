@@ -8,7 +8,7 @@ public class PlayerEventImpl extends EventImpl implements PlayerEvent {
     private final DbmPlayer dbmPlayer;
 
     public PlayerEventImpl(DbmPlayer dbmPlayer) {
-        super(dbmPlayer.getGame());
+        super(dbmPlayer.getTrial());
         this.dbmPlayer = dbmPlayer;
     }
 

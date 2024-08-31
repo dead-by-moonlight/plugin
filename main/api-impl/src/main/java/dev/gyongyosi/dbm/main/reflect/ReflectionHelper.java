@@ -2,7 +2,7 @@ package dev.gyongyosi.dbm.main.reflect;
 
 import dev.gyongyosi.dbm.api.config.*;
 import dev.gyongyosi.dbm.api.game.ComponentCore;
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.gamecomponent.GameComponent;
 import dev.gyongyosi.dbm.api.game.item.Item;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
@@ -28,7 +28,7 @@ public class ReflectionHelper {
     public static InjectableTypeEnum getInjectableType(Field f) {
         if (f.getType().isAssignableFrom(Logger.class)) {
             return InjectableTypeEnum.LOGGER;
-        } else if (f.getType().isAssignableFrom(Game.class)) {
+        } else if (f.getType().isAssignableFrom(Trial.class)) {
             return InjectableTypeEnum.GAME;
         } else if (f.getType().isAssignableFrom(Killer.class)) {
             return InjectableTypeEnum.KILLER;

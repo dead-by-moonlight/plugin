@@ -55,12 +55,12 @@ public abstract class SkillCheckImpl implements SkillCheck {
         greatPos = new Random().nextInt(indexes.size() - (3 + goodSize)) + 3;
 
         failRunnableList.add(() -> Cache.getPlayer(uuid).ifPresent(
-                p -> p.getGame().getKiller().ifPresent(
+                p -> p.getTrial().getKiller().ifPresent(
                         k -> k.alert(new AlertReasonBuilder().setSkillCheckFail().setDbmPlayer(p).build(), p.getLocation())
                 )
         ));
         var player = Cache.getPlayer(uuid).orElseThrow();
-        this.notificationSound = player.getGame().createSoundSource(SoundEffectTypeEnum.SKILL_CHECK_NOTIFICATION, List.of(player), player.getLocation(), 0, 1, 0);
+        this.notificationSound = player.getTrial().createSoundSource(SoundEffectTypeEnum.SKILL_CHECK_NOTIFICATION, List.of(player), player.getLocation(), 0, 1, 0);
         init();
     }
 

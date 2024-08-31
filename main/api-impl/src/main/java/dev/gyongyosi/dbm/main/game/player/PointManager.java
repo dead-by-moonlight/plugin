@@ -28,7 +28,7 @@ public class PointManager {
 
     void init() {
         Arrays.fill(points, 0);
-        this.timer = dbmPlayer.getGame().createToggleable(40);
+        this.timer = dbmPlayer.getTrial().createToggleable(40);
         this.timer.addRunnable(ToggleableEventTypeEnum.OFF, this::reset);
     }
 
@@ -55,7 +55,7 @@ public class PointManager {
         if ((this.pointCategory != category || !reason.equalsIgnoreCase(lastReason)))
             reset();
         GetPointsEventImpl event = new GetPointsEventImpl(dbmPlayer, category, amount);
-        dbmPlayer.getGame().runEvent(event);
+        dbmPlayer.getTrial().runEvent(event);
         this.pointCategory = category;
         accumulatedPoints += event.calculateResult();
         lastReason = reason;

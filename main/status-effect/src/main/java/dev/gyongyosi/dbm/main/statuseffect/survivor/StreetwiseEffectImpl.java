@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetItemUsageEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Streetwise;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
@@ -23,7 +23,7 @@ public class StreetwiseEffectImpl implements StreetwiseEffect {
     private StatusEffect<StreetwiseEffect> statusEffect;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         var perkConfig = ApiHolder.getApi().getConfigOfCore(Streetwise.class).orElseThrow();
         percentage = ((Number) perkConfig.get("percentage")).doubleValue();
     }

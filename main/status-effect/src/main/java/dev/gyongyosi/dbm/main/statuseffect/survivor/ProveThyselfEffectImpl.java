@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairSpeedEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.survivor.ProveThyself;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
@@ -31,7 +31,7 @@ public class ProveThyselfEffectImpl implements ProveThyselfEffect {
     private double range = 4;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         var perkConfig = ApiHolder.getApi().getConfigOfCore(ProveThyself.class).orElseThrow();
         percentage = ((Number) perkConfig.get("percentage")).doubleValue();
         maxPercentage = ((Number) perkConfig.get("maxPercentage")).doubleValue();
@@ -46,7 +46,7 @@ public class ProveThyselfEffectImpl implements ProveThyselfEffect {
 
     private double getPercentage() {
         Set<Survivor> repairingSurvivors = new HashSet<>();
-        survivor.getGame().getArena().getWorldObjectsOfType(Generator.class).stream()
+        survivor.getTrial().getArena().getWorldObjectsOfType(Generator.class).stream()
                 .map(WorldObject::getInteractingPlayers).filter(Survivor.class::isInstance)
                 .map(Survivor.class::cast)
                 .filter(s -> s.getLocation().distance(survivor.getLocation()) <= range && !s.equals(survivor))

@@ -4,8 +4,8 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.event.player.killer.KillerAboutToHitEvent;
 import dev.gyongyosi.dbm.api.event.world.ExitGatesPoweredEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
 import dev.gyongyosi.dbm.api.event.world.TotemPerkRemovedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
@@ -43,7 +43,7 @@ public class HexNOEDImpl implements HexNOED {
     private final Map<Survivor, UUID> auras = new HashMap<>();
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         rangeMin = ((Number) perk.getConfig().get("range.min")).doubleValue();
         rangeMax = ((Number) perk.getConfig().get("range.max")).doubleValue();
@@ -53,7 +53,7 @@ public class HexNOEDImpl implements HexNOED {
 
     @EventHandler
     public void onExitGate(ExitGatesPoweredEvent e) {
-        var dullTotems = new ArrayList<>(e.getGame().getArena().getWorldObjectsOfType(Totem.class).stream()
+        var dullTotems = new ArrayList<>(e.getTrial().getArena().getWorldObjectsOfType(Totem.class).stream()
                 .filter(t -> !t.getCore().isHex() && !t.getCore().isCleansed() && !t.getCore().isBoon())
                 .toList());
         if (!dullTotems.isEmpty()) {
@@ -73,11 +73,11 @@ public class HexNOEDImpl implements HexNOED {
     @EventHandler(ignoreCancelled = true, priority = Integer.MAX_VALUE)
     public void onAboutToHit(KillerAboutToHitEvent e) {
         if (!e.isCancelled() && perk.getPerkItem().getStatus() == PerkStatus.ENABLED && !revealed) {
-            e.getGame().getSurvivors().forEach(
+            e.getTrial().getSurvivors().forEach(
                     s -> s.getStatusEffectOfType(Exposed.class).ifPresent(ex -> ex.on(Long.MAX_VALUE))
             );
 
-            var auraToggleable = e.getGame().createToggleableTimer(0, 20);
+            var auraToggleable = e.getTrial().createToggleableTimer(0, 20);
             auraToggleable.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);
             auraToggleable.on();
             revealed = true;
@@ -115,7 +115,7 @@ public class HexNOEDImpl implements HexNOED {
             var optH = perk.getDbmPlayer().getStatusEffectOfType(Haste.class);
             optH.ifPresent(h -> h.getCore().removeBoost(boostId));
 
-            e.getGame().getSurvivors().forEach(
+            e.getTrial().getSurvivors().forEach(
                     s -> s.getStatusEffectOfType(Exposed.class).ifPresent(StatusEffect::off)
             );
 

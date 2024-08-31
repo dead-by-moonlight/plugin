@@ -78,19 +78,19 @@ public class WorldObjectImpl<T extends WorldObjectCore> extends ComponentImpl im
             return;
         }
         CanInteractWithWorldObjectEventImpl e = new CanInteractWithWorldObjectEventImpl(dbmPlayer, this, type);
-        dbmPlayer.getGame().runEvent(e);
+        dbmPlayer.getTrial().runEvent(e);
         if (e.isCancelled())
             return;
         interactingPlayers.add(dbmPlayer);
         worldObjectCore.startInteraction(dbmPlayer, type);
-        dbmPlayer.getGame().runEvent(new WorldObjectInteractionStartedImpl(dbmPlayer, this, type));
+        dbmPlayer.getTrial().runEvent(new WorldObjectInteractionStartedImpl(dbmPlayer, this, type));
     }
 
     @Override
     public void stopInteraction(DbmPlayer dbmPlayer) {
         interactingPlayers.remove(dbmPlayer);
         worldObjectCore.stopInteraction(dbmPlayer);
-        dbmPlayer.getGame().runEvent(new WorldObjectInteractionStoppedImpl(dbmPlayer, this));
+        dbmPlayer.getTrial().runEvent(new WorldObjectInteractionStoppedImpl(dbmPlayer, this));
     }
 
     @Override

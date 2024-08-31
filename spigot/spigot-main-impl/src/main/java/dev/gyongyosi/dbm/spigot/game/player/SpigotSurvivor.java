@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.spigot.game.player;
 
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Killer;
 import dev.gyongyosi.dbm.api.game.skillcheck.SkillCheck;
@@ -20,7 +20,6 @@ import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import org.bukkit.Bukkit;
 import org.bukkit.Effect;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -37,8 +36,8 @@ public class SpigotSurvivor extends SurvivorImpl {
     private final PlayerInventory inventory;
     private Effect playerEffect = null;
 
-    public SpigotSurvivor(DbmPlugin dbmPlugin, UUID uuid, Game game) {
-        super(dbmPlugin.getLogger(), uuid, game);
+    public SpigotSurvivor(DbmPlugin dbmPlugin, UUID uuid, Trial trial) {
+        super(dbmPlugin.getLogger(), uuid, trial);
         this.plugin = dbmPlugin;
         setMenuManager(new SpigotMenuManager(this));
         var player = Objects.requireNonNull(Bukkit.getPlayer(uuid));
@@ -70,7 +69,7 @@ public class SpigotSurvivor extends SurvivorImpl {
             updateHealthBar(p, getHealth().getHealProgress(), getHealth().getMaxHealProgress());
         else if (EnumSet.of(HealthStateEnum.HEALTHY, HealthStateEnum.ESCAPED).contains(getHealth().getState()))
             updateHealthBar(p, 1, 1);
-        if (getGame().getKiller().isPresent())
+        if (getTrial().getKiller().isPresent())
             updateXpBar(p);
     }
 
@@ -83,12 +82,12 @@ public class SpigotSurvivor extends SurvivorImpl {
     }
 
     private void updateXpBar(Player player) {
-        Optional<Killer> optionalKiller = getGame().getKiller();
+        Optional<Killer> optionalKiller = getTrial().getKiller();
         if (optionalKiller.isPresent()) {
             Killer killer = optionalKiller.get();
             float distance = (float) getLocation().distance(killer.getLocation());
             GetKillerTerrorRadiusEventImpl event = new GetKillerTerrorRadiusEventImpl(killer);
-            getGame().runEvent(event);
+            getTrial().runEvent(event);
             double terrorRadius = event.calculateResult();
             if (distance <= terrorRadius) {
                 player.setExp((float) ((terrorRadius - distance) / terrorRadius));

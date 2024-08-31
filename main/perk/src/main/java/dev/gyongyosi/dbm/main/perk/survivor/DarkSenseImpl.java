@@ -2,8 +2,8 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
 import dev.gyongyosi.dbm.api.event.world.GeneratorCompletedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.DarkSense;
@@ -28,16 +28,16 @@ public class DarkSenseImpl implements DarkSense {
     private final List<UUID> auraIds = new ArrayList<>();
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         range = ((Number) perk.getConfig().get("range")).doubleValue();
-        toggleable = e.getGame().createToggleable(seconds * 20);
+        toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
         perk.getPerkItem().setStatus(PerkStatus.DISABLED);
     }
 
     private void onOff() {
-        auraIds.forEach(id -> perk.getDbmPlayer().getGame().getKiller().ifPresent(k -> k.getAura().removeVisibility(id)));
+        auraIds.forEach(id -> perk.getDbmPlayer().getTrial().getKiller().ifPresent(k -> k.getAura().removeVisibility(id)));
         auraIds.clear();
     }
 
@@ -49,7 +49,7 @@ public class DarkSenseImpl implements DarkSense {
     @EventHandler
     public void onMove(PlayerMoveEvent e) {
         if (perk.getPerkItem().getStatus() == PerkStatus.ENABLED) {
-            var optK = e.getGame().getKiller();
+            var optK = e.getTrial().getKiller();
             if (optK.isPresent()) {
                 var killer = optK.get();
                 if (e.getDbmPlayer().equals(killer) && e.getTo().distance(perk.getDbmPlayer().getLocation()) <= range) {

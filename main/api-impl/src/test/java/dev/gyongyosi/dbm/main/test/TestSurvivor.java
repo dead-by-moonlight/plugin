@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.main.test;
 
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.skillcheck.SkillCheck;
 import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.api.message.Message;
@@ -16,8 +16,8 @@ public class TestSurvivor extends SurvivorImpl {
     private final long id = globalId++;
     private boolean isItemInHands = false;
 
-    public TestSurvivor(UUID uuid, Game game) {
-        super(LOGGER, uuid, game);
+    public TestSurvivor(UUID uuid, Trial trial) {
+        super(LOGGER, uuid, trial);
         setMenuManager(new TestMenuManager(this));
         setHealth(new TestHealth(this));
     }

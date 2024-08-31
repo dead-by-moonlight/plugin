@@ -3,7 +3,7 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetItemUsageEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Streetwise;
@@ -23,18 +23,18 @@ public class StreetwiseImpl implements Streetwise {
     private Perk<StreetwiseImpl> perk;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         range = ((Number) perk.getConfig().get("range")).doubleValue();
         percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         linger = ((Number) perk.getConfig().get("linger")).longValue();
         perk.getPerkItem().setStatus(PerkStatus.ENABLED);
-        Toggleable toggleable = e.getGame().createToggleableTimer(0, 5);
+        Toggleable toggleable = e.getTrial().createToggleableTimer(0, 5);
         toggleable.addRunnable(ToggleableEventTypeEnum.TICK, this::giveStreetwise);
         toggleable.on();
     }
 
     private void giveStreetwise() {
-        perk.getDbmPlayer().getGame().getSurvivors().stream()
+        perk.getDbmPlayer().getTrial().getSurvivors().stream()
                 .filter(s -> s.getLocation().distance(perk.getDbmPlayer().getLocation()) <= range)
                 .forEach(s -> s.getStatusEffectOfType(StreetwiseEffect.class).orElseThrow().on(linger));
     }

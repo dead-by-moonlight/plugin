@@ -36,7 +36,7 @@ public class SpigotHealth extends HealthImpl {
         SpigotHealManager healManager = new SpigotHealManager(survivor.getLogger(), survivor);
         setHookManager(new SpigotHookManager());
         setHealManager(healManager);
-        var effectTimer = survivor.getGame().createToggleableTimer(0, 20);
+        var effectTimer = survivor.getTrial().createToggleableTimer(0, 20);
         effectTimer.addRunnable(ToggleableEventTypeEnum.TICK, () -> {
             if (effect != null) {
                 effect.tick(survivor.getLocation());

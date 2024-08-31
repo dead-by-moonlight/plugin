@@ -14,11 +14,11 @@ import java.util.List;
 import java.util.Map;
 
 public class SpigotPlayArena extends PlayArena {
-    private final dev.gyongyosi.dbm.spigot.game.SpigotGame game;
+    private final SpigotTrial trial;
 
-    public SpigotPlayArena(DbmPlugin dbmPlugin, Map<String, Object> map, int survivorCount, SpigotGame game) throws InvalidArenaException {
+    public SpigotPlayArena(DbmPlugin dbmPlugin, Map<String, Object> map, int survivorCount, SpigotTrial trial) throws InvalidArenaException {
         super(dbmPlugin.getLogger(), map, survivorCount, placeExitLevers(dbmPlugin, map));
-        this.game = game;
+        this.trial = trial;
     }
 
     @Override
@@ -53,7 +53,7 @@ public class SpigotPlayArena extends PlayArena {
         var m = Material.getMaterial(material);
         if (m == null)
             throw new IllegalArgumentException("Material '" + material + "' does not exist.");
-        game.addRecoverBlock(SpigotConverter.getInstance().getBlock(blockCoordinate));
+        trial.addRecoverBlock(SpigotConverter.getInstance().getBlock(blockCoordinate));
         SpigotConverter.getInstance().placeBlock(blockCoordinate, m);
     }
 }

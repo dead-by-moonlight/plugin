@@ -19,7 +19,7 @@ import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 import dev.gyongyosi.dbm.main.game.player.hitbox.*;
 import dev.gyongyosi.dbm.main.util.Cache;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
-import dev.gyongyosi.dbm.spigot.game.SpigotGame;
+import dev.gyongyosi.dbm.spigot.game.SpigotTrial;
 import dev.gyongyosi.dbm.spigot.game.player.SpigotSurvivor;
 import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import org.bukkit.Bukkit;
@@ -68,12 +68,12 @@ public final class SurvivorEventHandlers implements Listener {
         if (!(player instanceof SpigotSurvivor survivor))
             return;
 
-        SpigotGame game = (SpigotGame) player.getGame();
+        SpigotTrial trial = (SpigotTrial) player.getTrial();
 
-        if (!game.getInProgress() || !survivor.getHealth().getState().isInGame())
+        if (!trial.getInProgress() || !survivor.getHealth().getState().isInGame())
             return;
 
-        addMetWith(game, survivor);
+        addMetWith(trial, survivor);
 
         Location l = p.getLocation();
         survivor.setSprinting(p.isSprinting());
@@ -82,16 +82,16 @@ public final class SurvivorEventHandlers implements Listener {
             e.setCancelled(true);
         // TODO: test without isOnGround
 
-        if (p.isSprinting() && p.isOnGround() && game.getInProgress()
+        if (p.isSprinting() && p.isOnGround() && trial.getInProgress()
                 && (survivor.getHealth().getState() == HealthStateEnum.HEALTHY ||
                 survivor.getHealth().getState() == HealthStateEnum.INJURED ||
                 survivor.getHealth().getState() == HealthStateEnum.DEEP_WOUND)) {
-            new ScratchMark(game, l, survivor.getScratchMarkDuration()).on();
+            new ScratchMark(trial, l, survivor.getScratchMarkDuration()).on();
         }
 
-        addMetWith(game, survivor);
-        if (game.getExitGatesPowered()) {
-            for (ExitGate gate : game.getArena().getExitGateList()) {
+        addMetWith(trial, survivor);
+        if (trial.getExitGatesPowered()) {
+            for (ExitGate gate : trial.getArena().getExitGateList()) {
                 if (gate.getIsOpen()) {
                     var bottomLeft = gate.getBottomLeft();
                     var topRight = gate.getTopRight();
@@ -104,15 +104,15 @@ public final class SurvivorEventHandlers implements Listener {
             }
         }
 
-        var hatchList = game.getArena().getWorldObjectsOfType(Hatch.class);
+        var hatchList = trial.getArena().getWorldObjectsOfType(Hatch.class);
         // HATCH
-        WorldObject<Hatch> hatch = !hatchList.isEmpty() ? game.getArena().getWorldObjectsOfType(Hatch.class).get(0) : null;
+        WorldObject<Hatch> hatch = !hatchList.isEmpty() ? trial.getArena().getWorldObjectsOfType(Hatch.class).get(0) : null;
         if (hatch != null && hatch.getCore().isOpen()) {
             Location below = SpigotConverter.getInstance().toLocation(hatch.getBlockCoordinate()).clone();
             below.add(0, -2, 0);
             if (Objects.requireNonNull(e.getTo()).getBlock().getLocation().distance(below) <= 0.05 &&
                 survivor.getHealth().getState() != HealthStateEnum.ESCAPED && survivor.getHealth().getState() != HealthStateEnum.DEAD) {
-                game.runEvent(new SurvivorEscapedEventImpl(survivor, EscapeReasonEnum.HATCH));
+                trial.runEvent(new SurvivorEscapedEventImpl(survivor, EscapeReasonEnum.HATCH));
                 survivor.addPoints(PointCategoryEnum.OBJECTIVES, 2500, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_HATCHESCAPE), true);
                 survivor.escape(EscapeReasonEnum.HATCH);
             }
@@ -124,8 +124,8 @@ public final class SurvivorEventHandlers implements Listener {
         }
     }
 
-    private void addMetWith(SpigotGame game, SpigotSurvivor survivor) {
-        var notMetWithEveryone = game.getHasNotMetWithEveryone();
+    private void addMetWith(SpigotTrial trial, SpigotSurvivor survivor) {
+        var notMetWithEveryone = trial.getHasNotMetWithEveryone();
         for (SurvivorImpl s1 : notMetWithEveryone) {
             if (!s1.equals(survivor) && survivor.getLocation().distance(s1.getLocation()) < 7) {
                 survivor.addMetWith(s1);
@@ -139,15 +139,15 @@ public final class SurvivorEventHandlers implements Listener {
         Player p = e.getPlayer();
         if (e.getHand() == EquipmentSlot.OFF_HAND)
             return;
-        Optional<SpigotGame> optionalGame = plugin.getGame(p.getUniqueId());
+        Optional<SpigotTrial> optionalGame = plugin.getGame(p.getUniqueId());
         if (optionalGame.isEmpty())
             return;
-        SpigotGame g = optionalGame.get();
+        SpigotTrial g = optionalGame.get();
         if (e.getRightClicked() instanceof Player p2 && g.getInProgress()) {
             optionalGame = plugin.getGame(p2.getUniqueId());
             if (optionalGame.isEmpty())
                 return;
-            SpigotGame g2 = optionalGame.get();
+            SpigotTrial g2 = optionalGame.get();
             if (g.equals(g2) && g.getInProgress()) {
                 Optional<SpigotSurvivor> optionalSurvivor1 = g.getSpigotSurvivors().stream().filter(s -> s.getId().equals(p.getUniqueId())).findFirst();
                 Optional<SpigotSurvivor> optionalSurvivor2 = g.getSpigotSurvivors().stream().filter(s -> s.getId().equals(p2.getUniqueId())).findFirst();
@@ -172,11 +172,11 @@ public final class SurvivorEventHandlers implements Listener {
         var survivor = optS.get();
         var killer = optK.get();
         if (!(survivor instanceof SurvivorImpl survivorImpl) || !(killer instanceof KillerImpl killerImpl) ||
-                !survivorImpl.getGame().equals(killerImpl.getGame()) || !survivorImpl.getHealth().getState().isInGame()) {
+                !survivorImpl.getTrial().equals(killerImpl.getTrial()) || !survivorImpl.getHealth().getState().isInGame()) {
             e.setCancelled(true);
             return;
         }
-        if (!survivorImpl.getGame().getInProgress()) {
+        if (!survivorImpl.getTrial().getInProgress()) {
             e.setCancelled(true);
             return;
         }
@@ -213,7 +213,7 @@ public final class SurvivorEventHandlers implements Listener {
             return;
         if (e.getCause() == EntityDamageEvent.DamageCause.FALL) {
             FallSlowEventImpl event = new FallSlowEventImpl(survivorImpl);
-            survivorImpl.getGame().runEvent(event);
+            survivorImpl.getTrial().runEvent(event);
             if (event.getAmplifier() > -1 && event.getDuration() > 0 && !event.isCancelled()) {
                 Bukkit.getPlayer(survivorImpl.getId()).addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, event.getDuration(), event.getAmplifier()));
             }
@@ -369,17 +369,17 @@ public final class SurvivorEventHandlers implements Listener {
     }
 
     private class ScratchMark {
-        private final SpigotGame game;
+        private final SpigotTrial trial;
         private final Location location;
         private final int duration;
         private final Toggleable toggleable;
         private int current = 0;
 
-        ScratchMark(SpigotGame game, Location location, int duration) {
-            this.game = game;
+        ScratchMark(SpigotTrial trial, Location location, int duration) {
+            this.trial = trial;
             this.location = location;
             this.duration = duration;
-            this.toggleable = game.createToggleableTimer(5, 20);
+            this.toggleable = this.trial.createToggleableTimer(5, 20);
             toggleable.addRunnable(ToggleableEventTypeEnum.TICK, this::tick);
         }
 
@@ -390,14 +390,14 @@ public final class SurvivorEventHandlers implements Listener {
         void tick() {
             if (current < duration) {
                 Particle.DustOptions o = new Particle.DustOptions(Color.fromRGB(255 - current * 255 / duration, 0, 0), 2);
-                Optional<Killer> killer = game.getKiller();
+                Optional<Killer> killer = trial.getKiller();
                 if (killer.isPresent()) {
                     var killerPlayer = Bukkit.getPlayer(killer.get().getId());
                     if (killerPlayer != null) {
                         killerPlayer.spawnParticle(Particle.DUST, location, 1, o);
                     }
                 }
-                for (var s : game.getSurvivorsWithState(HealthStateEnum.ESCAPED, HealthStateEnum.DEAD)) {
+                for (var s : trial.getSurvivorsWithState(HealthStateEnum.ESCAPED, HealthStateEnum.DEAD)) {
                     var spectator = Bukkit.getPlayer(s.getId());
                     if (spectator != null) {
                         spectator.spawnParticle(Particle.DUST, location, 1, o);
@@ -405,7 +405,7 @@ public final class SurvivorEventHandlers implements Listener {
                 }
                 current += 10;
             } else {
-                game.removeToggleable(toggleable);
+                trial.removeToggleable(toggleable);
                 toggleable.off();
             }
         }

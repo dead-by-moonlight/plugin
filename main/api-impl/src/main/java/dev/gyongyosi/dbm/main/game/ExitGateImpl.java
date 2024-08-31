@@ -1,7 +1,7 @@
 package dev.gyongyosi.dbm.main.game;
 
 import dev.gyongyosi.dbm.api.game.ExitGate;
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.menu.Menu;
 import dev.gyongyosi.dbm.api.game.menu.MenuItemType;
 import dev.gyongyosi.dbm.api.game.menu.MenuProcess;
@@ -24,7 +24,7 @@ import java.util.Set;
 public abstract class ExitGateImpl implements ExitGate, Interactable {
     private static final int MAX_EXIT_PROGRESS = 80;
 
-    private Game game;
+    private Trial trial;
     protected final BlockCoordinate lever;
     private final BlockCoordinate bottomLeft;
     private final BlockCoordinate topRight;
@@ -66,7 +66,7 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
             return;
         if (!this.isOpen && isOpen) {
             openGate();
-            game.startEndgame();
+            trial.startEndgame();
         } else if (this.isOpen && !isOpen)
             closeGate();
         this.isOpen = isOpen;
@@ -110,18 +110,18 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
     public void startInteraction(DbmPlayer dbmPlayer, InteractionType type) {
         if (isPowered && !isOpen && dbmPlayer instanceof Survivor s && interactingSurvivor == null) {
             interactingSurvivor = s;
-            if (game == null) {
-                game = s.getGame();
+            if (trial == null) {
+                trial = s.getTrial();
             }
             if (timer == null) {
-                timer = s.getGame().createToggleableTimer(0, 5);
+                timer = s.getTrial().createToggleableTimer(0, 5);
                 timer.addRunnable(ToggleableEventTypeEnum.TICK, this::pull);
             }
             s.getMenuManager().addProcess(menuProcess);
             timer.on();
-        } else if (isPowered && !isOpen && dbmPlayer instanceof Killer k && !k.getGame().isEndgame()) {
-            if (game == null) {
-                game = k.getGame();
+        } else if (isPowered && !isOpen && dbmPlayer instanceof Killer k && !k.getTrial().isEndgame()) {
+            if (trial == null) {
+                trial = k.getTrial();
             }
             setOpen(true);
         }
@@ -129,7 +129,7 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
 
     private void pull() {
         GetGateOpenSpeedEventImpl event = new GetGateOpenSpeedEventImpl(interactingSurvivor, this);
-        game.runEvent(event);
+        trial.runEvent(event);
         double result = event.calculateResult();
         progress += result;
         interactingSurvivor.addPoints(PointCategoryEnum.OBJECTIVES, result * 62.5, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_UNLOCKING), false);

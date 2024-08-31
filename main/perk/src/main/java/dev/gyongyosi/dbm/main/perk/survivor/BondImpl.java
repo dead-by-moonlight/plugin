@@ -2,7 +2,7 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Bond;
@@ -27,7 +27,7 @@ public class BondImpl implements Bond {
     private double range = 36;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         range = ((Number) perk.getConfig().get("range")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatus.ENABLED);
     }
@@ -36,7 +36,7 @@ public class BondImpl implements Bond {
     public void onMove(PlayerMoveEvent e) {
         if (e.getDbmPlayer() instanceof Survivor s) {
             if (e.getDbmPlayer().equals(perk.getDbmPlayer())) {
-                checkSurvivors(e.getGame().getSurvivors().stream()
+                checkSurvivors(e.getTrial().getSurvivors().stream()
                         .filter(s1 -> s1.getHealth().getState().isInGame() && !s1.equals(perk.getDbmPlayer()))
                         .toList()
                 );

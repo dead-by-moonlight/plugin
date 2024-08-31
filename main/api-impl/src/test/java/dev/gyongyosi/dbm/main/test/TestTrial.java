@@ -9,24 +9,24 @@ import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.api.message.Message;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
-import dev.gyongyosi.dbm.main.game.GameImpl;
 import dev.gyongyosi.dbm.main.game.PlayArena;
+import dev.gyongyosi.dbm.main.game.TrialImpl;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Logger;
 
-public class TestGame extends GameImpl {
-    private static final Logger LOGGER = Logger.getLogger(TestGame.class.getName());
+public class TestTrial extends TrialImpl {
+    private static final Logger LOGGER = Logger.getLogger(TestTrial.class.getName());
 
-    public TestGame() {
+    public TestTrial() {
         super(LOGGER, Map.of("spawnpoints.lobby", new BlockCoordinate("test", 0, 0, 0, 0, 0, 0, null), "players.maximumSurvivors", 4));
         setLobbyManager(new TestLobbyManager());
         setVaultManager(new TestVaultManager());
     }
 
-    public TestGame(Map<String, Object> arenaConfiguration) {
+    public TestTrial(Map<String, Object> arenaConfiguration) {
         super(LOGGER, arenaConfiguration);
     }
 

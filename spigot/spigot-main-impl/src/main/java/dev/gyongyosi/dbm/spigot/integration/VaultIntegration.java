@@ -3,7 +3,7 @@ package dev.gyongyosi.dbm.spigot.integration;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
 import dev.gyongyosi.dbm.spigot.SettingsLoader;
-import dev.gyongyosi.dbm.spigot.game.SpigotGame;
+import dev.gyongyosi.dbm.spigot.game.SpigotTrial;
 import org.bukkit.Bukkit;
 
 public class VaultIntegration {
@@ -12,10 +12,10 @@ public class VaultIntegration {
 
     }
 
-    public static void addBalance(DbmPlugin plugin, SpigotGame game) {
+    public static void addBalance(DbmPlugin plugin, SpigotTrial trial) {
         if (SettingsLoader.isVaultIntegration()) {
-            game.getSpigotSurvivors().forEach(p -> VaultIntegration.addBalance(plugin, p));
-            game.getSpigotKiller().ifPresent(p -> VaultIntegration.addBalance(plugin, p));
+            trial.getSpigotSurvivors().forEach(p -> VaultIntegration.addBalance(plugin, p));
+            trial.getSpigotKiller().ifPresent(p -> VaultIntegration.addBalance(plugin, p));
         }
     }
 

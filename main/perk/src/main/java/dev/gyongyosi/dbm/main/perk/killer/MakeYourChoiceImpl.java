@@ -2,7 +2,7 @@ package dev.gyongyosi.dbm.main.perk.killer;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealFinishedEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.MakeYourChoice;
@@ -29,11 +29,11 @@ public class MakeYourChoiceImpl implements MakeYourChoice {
     private double range;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         exposedTime = ((Number) perk.getConfig().get("exposedTime")).longValue();
         range = ((Number) perk.getConfig().get("range")).doubleValue();
         long cooldown = ((Number) perk.getConfig().get("cooldown")).longValue();
-        toggleable = e.getGame().createToggleable(cooldown * 20);
+        toggleable = e.getTrial().createToggleable(cooldown * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::cooldownOff);
         perk.getPerkItem().setStatus(PerkStatus.ENABLED);
     }

@@ -1,12 +1,12 @@
 package dev.gyongyosi.dbm.spigot.command.factory;
 
 import dev.gyongyosi.dbm.spigot.ArenaLoader;
-import dev.gyongyosi.dbm.spigot.command.Executable;
 import dev.gyongyosi.dbm.spigot.CreationSession;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
-import dev.gyongyosi.dbm.spigot.command.player.CommandDbm;
-import dev.gyongyosi.dbm.spigot.game.SpigotGame;
+import dev.gyongyosi.dbm.spigot.command.Executable;
 import dev.gyongyosi.dbm.spigot.command.PermissionManager;
+import dev.gyongyosi.dbm.spigot.command.player.CommandDbm;
+import dev.gyongyosi.dbm.spigot.game.SpigotTrial;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -52,7 +52,7 @@ public class PlayerCommandFactory implements CommandFactory {
     public List<String> suggestCommands(DbmPlugin plugin, Player player, String[] args) {
         List<String> list = new ArrayList<>();
         if (args.length == 1) {
-            Optional<SpigotGame> g = plugin.getGame(player.getUniqueId());
+            Optional<SpigotTrial> g = plugin.getGame(player.getUniqueId());
             Optional<CreationSession> c = plugin.getCreationSession(player.getUniqueId());
 
             list.add("help");

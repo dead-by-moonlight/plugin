@@ -1,11 +1,11 @@
 package dev.gyongyosi.dbm.main.game;
 
-import dev.gyongyosi.dbm.api.game.GameStartTypeEnum;
+import dev.gyongyosi.dbm.api.game.TrialStartTypeEnum;
 import dev.gyongyosi.dbm.api.game.item.RarityEnum;
 import dev.gyongyosi.dbm.main.event.player.survivor.ItemInteractionEventImpl;
 import dev.gyongyosi.dbm.main.test.TestAPI;
-import dev.gyongyosi.dbm.main.test.TestGame;
 import dev.gyongyosi.dbm.main.test.TestSurvivor;
+import dev.gyongyosi.dbm.main.test.TestTrial;
 import dev.gyongyosi.dbm.main.test.gamecomponent.TestGameComponentCore;
 import dev.gyongyosi.dbm.main.test.item.TestItemCoreOne;
 import org.junit.jupiter.api.Assertions;
@@ -29,10 +29,10 @@ class GameComponentEventHandlingTest {
 
     @Test
     void test() {
-        var game = new TestGame();
+        var game = new TestTrial();
         var survivor = new TestSurvivor(UUID.randomUUID(), game);
         game.joinGame(survivor);
-        game.start(GameStartTypeEnum.ADMIN);
+        game.start(TrialStartTypeEnum.ADMIN);
         var testItemOne = game.createItemOfType(TestItemCoreOne.class, RarityEnum.COMMON);
         var startItemEvent = new ItemInteractionEventImpl(survivor, testItemOne);
         game.runEvent(startItemEvent);

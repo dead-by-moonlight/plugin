@@ -21,8 +21,8 @@ public class BamboozleImpl implements Bamboozle {
     public void onVault(VaultEvent event) {
         if (event.getDbmPlayer().equals(perk.getDbmPlayer())) {
             if (blockedVault != null)
-                event.getGame().unblockVault(blockedVault);
-            event.getGame().blockVault(event.getBlockCoodinate(), 320);
+                event.getTrial().unblockVault(blockedVault);
+            event.getTrial().blockVault(event.getBlockCoodinate(), 320);
             blockedVault = event.getBlockCoodinate();
         }
     }

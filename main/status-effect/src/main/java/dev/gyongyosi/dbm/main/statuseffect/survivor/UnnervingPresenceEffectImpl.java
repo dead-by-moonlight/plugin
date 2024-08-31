@@ -5,7 +5,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.SkillCheckInitEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetSkillCheckChanceEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.killer.UnnervingPresence;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
 import dev.gyongyosi.dbm.api.game.statuseffect.survivor.UnnervingPresenceEffect;
@@ -20,7 +20,7 @@ public class UnnervingPresenceEffectImpl implements UnnervingPresenceEffect {
     private double zonePercentage = 0.6;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         var perkConfig = ApiHolder.getApi().getConfigOfCore(UnnervingPresence.class).orElseThrow();
         oddPercentage = ((Number) perkConfig.get("oddPercentage")).doubleValue();
         zonePercentage = ((Number) perkConfig.get("zonePercentage")).doubleValue();

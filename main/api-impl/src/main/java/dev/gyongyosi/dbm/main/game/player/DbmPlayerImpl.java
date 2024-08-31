@@ -1,7 +1,7 @@
 package dev.gyongyosi.dbm.main.game.player;
 
 import dev.gyongyosi.dbm.api.game.Aura;
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.menu.MenuManager;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
@@ -14,7 +14,7 @@ import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.message.Message;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
-import dev.gyongyosi.dbm.main.game.GameImpl;
+import dev.gyongyosi.dbm.main.game.TrialImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuManagerImpl;
 import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
 import dev.gyongyosi.dbm.main.game.perk.PerkItemImpl;
@@ -33,20 +33,20 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
     private final Set<StatusEffect<StatusEffectCore>> statusEffects = new HashSet<>();
     protected final Set<Perk<PerkCore>> perks = new HashSet<>();
     private final UUID uuid;
-    private final Game game;
+    private final Trial trial;
     private Aura aura;
     private final PointManager pointManager;
     private boolean ready = false;
     private Toggleable jumpTimer;
     private MenuManagerImpl menuManagerImpl;
 
-    protected DbmPlayerImpl(Logger logger, UUID uuid, Game game) {
+    protected DbmPlayerImpl(Logger logger, UUID uuid, Trial trial) {
         this.logger = Objects.requireNonNull(logger);
         this.uuid = Objects.requireNonNull(uuid);
-        this.game = Objects.requireNonNull(game);
+        this.trial = Objects.requireNonNull(trial);
         this.pointManager = new PointManager(this);
         pointManager.init();
-        this.jumpTimer = game.createToggleable(DbmPlayerImpl.JUMP_COOLDOWN);
+        this.jumpTimer = trial.createToggleable(DbmPlayerImpl.JUMP_COOLDOWN);
         loadSavedPerks();
     }
 
@@ -99,7 +99,7 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
 
     public void cleanUp() {
         pointManager.init();
-        this.jumpTimer = game.createToggleable(DbmPlayerImpl.JUMP_COOLDOWN);
+        this.jumpTimer = trial.createToggleable(DbmPlayerImpl.JUMP_COOLDOWN);
         statusEffects.clear();
     }
 
@@ -113,7 +113,7 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
 
     public void setReady(boolean ready) {
         this.ready = ready;
-        ((GameImpl) getGame()).readyChanged();
+        ((TrialImpl) getTrial()).readyChanged();
     }
 
     public Toggleable getJumpTimer() {
@@ -133,8 +133,8 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
     }
 
     @Override
-    public final Game getGame() {
-        return game;
+    public final Trial getTrial() {
+        return trial;
     }
 
     @Override

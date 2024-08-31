@@ -1,14 +1,14 @@
 package dev.gyongyosi.dbm.spigot.command.player;
 
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.spigot.ArenaLoader;
-import dev.gyongyosi.dbm.spigot.command.Executable;
 import dev.gyongyosi.dbm.spigot.CreationSession;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
-import dev.gyongyosi.dbm.spigot.game.SpigotGame;
-import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
+import dev.gyongyosi.dbm.spigot.command.Executable;
 import dev.gyongyosi.dbm.spigot.command.PermissionManager;
+import dev.gyongyosi.dbm.spigot.game.SpigotTrial;
+import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -17,13 +17,13 @@ import java.util.Optional;
 
 public class CommandJoin implements Executable {
 
-    private final dev.gyongyosi.dbm.spigot.DbmPlugin dbmPlugin;
-    private final Game game;
+    private final DbmPlugin dbmPlugin;
+    private final Trial trial;
     private final String arenaName;
 
-    public CommandJoin(DbmPlugin dbmPlugin, Game game, String arenaName) {
+    public CommandJoin(DbmPlugin dbmPlugin, Trial trial, String arenaName) {
         this.dbmPlugin = dbmPlugin;
-        this.game = game;
+        this.trial = trial;
         this.arenaName = arenaName;
     }
 
@@ -34,7 +34,7 @@ public class CommandJoin implements Executable {
             p.sendMessage(LanguageManager.getInstance().getString(dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum.COMMANDS_PERMISSION));
             return;
         }
-        if (game != null) {
+        if (trial != null) {
             sender.sendMessage(LanguageManager.getInstance().getString(dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum.COMMANDS_NOTINGAME));
             return;
         }
@@ -51,7 +51,7 @@ public class CommandJoin implements Executable {
             }
             sender.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_ARENA_NOTFOUND));
         } else {
-            Optional<SpigotGame> optionalGame = dbmPlugin.getGame(arenaName);
+            Optional<SpigotTrial> optionalGame = dbmPlugin.getGame(arenaName);
             optionalGame.ifPresent(spigotGame -> spigotGame.joinGame(p));
         }
     }

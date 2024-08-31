@@ -20,14 +20,14 @@ public class CommandOpen implements Executable {
     public void execute(CommandSender sender) {
         // TODO: Fix Endgame Collapse NPE or remove command altogether
         if (object.equalsIgnoreCase("gates")) {
-            player.getGame().getArena().getExitGateList().stream()
+            player.getTrial().getArena().getExitGateList().stream()
                     .map(e -> (ExitGateImpl) e)
                     .filter(e -> !e.isPowered())
                     .forEach(e -> e.setPowered(true));
-            player.getGame().getArena().getExitGateList()
+            player.getTrial().getArena().getExitGateList()
                     .forEach(e -> e.setOpen(true));
         } else if (object.equalsIgnoreCase("hatch")) {
-            player.getGame().getArena().getWorldObjectsOfType(Hatch.class).forEach(h -> h.getCore().setOpen(true));
+            player.getTrial().getArena().getWorldObjectsOfType(Hatch.class).forEach(h -> h.getCore().setOpen(true));
         }
     }
 }

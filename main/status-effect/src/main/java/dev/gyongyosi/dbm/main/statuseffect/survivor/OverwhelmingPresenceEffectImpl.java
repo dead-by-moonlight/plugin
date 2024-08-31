@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetItemUsageEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.killer.OverwhelmingPresence;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
 import dev.gyongyosi.dbm.api.game.statuseffect.survivor.OverwhelmingPresenceEffect;
@@ -19,7 +19,7 @@ public class OverwhelmingPresenceEffectImpl implements OverwhelmingPresenceEffec
     private double percentage = 1;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         var perkConfig = ApiHolder.getApi().getConfigOfCore(OverwhelmingPresence.class).orElseThrow();
         percentage = ((Number) perkConfig.get("percentage")).doubleValue();
     }

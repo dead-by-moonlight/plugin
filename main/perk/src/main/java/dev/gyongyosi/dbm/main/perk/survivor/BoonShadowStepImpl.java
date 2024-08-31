@@ -4,9 +4,9 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.aura.AddAuraReasonEvent;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetScratchMarkDurationEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
 import dev.gyongyosi.dbm.api.event.world.TotemPerkAddedEvent;
 import dev.gyongyosi.dbm.api.event.world.TotemPerkRemovedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.BoonShadowStep;
@@ -33,10 +33,10 @@ public class BoonShadowStepImpl implements BoonShadowStep {
     private final Map<DbmPlayer, Long> playersLinger = new HashMap<>();
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         perk.getPerkItem().setStatus(PerkStatus.DISABLED);
-        var timer = e.getGame().createToggleableTimer(0, 20);
+        var timer = e.getTrial().createToggleableTimer(0, 20);
         timer.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);
         timer.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
         timer.on();

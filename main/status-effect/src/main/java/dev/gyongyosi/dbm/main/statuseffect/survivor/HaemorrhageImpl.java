@@ -3,7 +3,7 @@ package dev.gyongyosi.dbm.main.statuseffect.survivor;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetScratchMarkDurationEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
@@ -24,8 +24,8 @@ public class HaemorrhageImpl implements Haemorrhage {
     private Toggleable timer;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
-        timer = e.getGame().createToggleableTimer(0, 20);
+    public void onStart(TrialStartedEvent e) {
+        timer = e.getTrial().createToggleableTimer(0, 20);
         timer.addRunnable(ToggleableEventTypeEnum.TICK, this::tick);
     }
 
@@ -42,7 +42,7 @@ public class HaemorrhageImpl implements Haemorrhage {
     private void tick() {
         if (effect.isActive() && (survivor.getHealth().getState() == HealthStateEnum.INJURED || survivor.getHealth().getState() == HealthStateEnum.DEEP_WOUND)) {
             var e = new GetHaemorrhagePercentageEventImpl(survivor);
-            survivor.getGame().runEvent(e);
+            survivor.getTrial().runEvent(e);
             double percentage = e.calculateResult();
             var amount = percentage * survivor.getHealth().getMaxHealProgress();
             var currProgress = survivor.getHealth().getHealProgress();

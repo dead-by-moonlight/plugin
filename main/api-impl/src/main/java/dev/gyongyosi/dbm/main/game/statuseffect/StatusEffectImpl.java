@@ -51,13 +51,13 @@ public class StatusEffectImpl<T extends StatusEffectCore> extends ComponentImpl 
             throw new IllegalArgumentException("Delay must be positive");
 
         GetStatusEffectLengthImpl e = new GetStatusEffectLengthImpl(dbmPlayer, (double) delay, this);
-        dbmPlayer.getGame().runEvent(e);
+        dbmPlayer.getTrial().runEvent(e);
         delay = Math.round(e.calculateResult());
 
         if (this.delay > delay)
             return;
         if (canDecreaseChecker == null) {
-            canDecreaseChecker = dbmPlayer.getGame().createToggleableTimer(0, 1);
+            canDecreaseChecker = dbmPlayer.getTrial().createToggleableTimer(0, 1);
             canDecreaseChecker.addRunnable(ToggleableEventTypeEnum.TICK, this::canDecreaseTick);
             canDecreaseChecker.on();
         }
@@ -71,11 +71,11 @@ public class StatusEffectImpl<T extends StatusEffectCore> extends ComponentImpl 
             toggleable.off();
             offBecauseTurnedOn = false;
         }
-        toggleable = dbmPlayer.getGame().createToggleable(delay);
+        toggleable = dbmPlayer.getTrial().createToggleable(delay);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
         toggleable.on();
         this.delay = delay;
-        dbmPlayer.getGame().runEvent(new StatusEffectEventImpl(dbmPlayer, this, true));
+        dbmPlayer.getTrial().runEvent(new StatusEffectEventImpl(dbmPlayer, this, true));
     }
 
     private void canDecreaseTick() {
@@ -92,7 +92,7 @@ public class StatusEffectImpl<T extends StatusEffectCore> extends ComponentImpl 
         if (toggleable != null && toggleable.isOn()) {
             delay = 0;
             toggleable.off();
-            dbmPlayer.getGame().runEvent(new StatusEffectEventImpl(dbmPlayer, this, false));
+            dbmPlayer.getTrial().runEvent(new StatusEffectEventImpl(dbmPlayer, this, false));
         }
     }
 

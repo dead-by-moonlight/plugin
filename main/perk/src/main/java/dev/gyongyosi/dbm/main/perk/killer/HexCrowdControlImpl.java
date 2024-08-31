@@ -2,8 +2,8 @@ package dev.gyongyosi.dbm.main.perk.killer;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.both.VaultEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
 import dev.gyongyosi.dbm.api.event.world.TotemPerkRemovedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.HexCrowdControl;
@@ -28,7 +28,7 @@ public class HexCrowdControlImpl implements HexCrowdControl {
     private final List<BlockCoordinate> blockedVaults = new ArrayList<>();
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         if (totem != null) {
             perk.getPerkItem().setStatus(PerkStatus.ENABLED);
@@ -38,9 +38,9 @@ public class HexCrowdControlImpl implements HexCrowdControl {
     @EventHandler
     public void onVault(VaultEvent e) {
         if (totem != null && e.isFast() && e.getDbmPlayer() instanceof Survivor) {
-            e.getGame().blockVault(e.getBlockCoodinate(), (int)seconds * 20);
+            e.getTrial().blockVault(e.getBlockCoodinate(), (int)seconds * 20);
             blockedVaults.add(e.getBlockCoodinate());
-            var t = e.getGame().createToggleable(seconds * 20);
+            var t = e.getTrial().createToggleable(seconds * 20);
             t.addRunnable(ToggleableEventTypeEnum.OFF, () -> onOff(e.getBlockCoodinate()));
         }
     }
@@ -54,7 +54,7 @@ public class HexCrowdControlImpl implements HexCrowdControl {
         if (e.getPerk().equals(perk)) {
             perk.getPerkItem().setStatus(PerkStatus.DISABLED);
             totem = null;
-            blockedVaults.forEach(bc -> e.getGame().unblockVault(bc));
+            blockedVaults.forEach(bc -> e.getTrial().unblockVault(bc));
         }
     }
 }

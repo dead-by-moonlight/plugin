@@ -3,7 +3,7 @@ package dev.gyongyosi.dbm.main.game;
 import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.ItemConfig;
 import dev.gyongyosi.dbm.api.event.Event;
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.item.Item;
 import dev.gyongyosi.dbm.api.game.item.ItemCore;
 import dev.gyongyosi.dbm.api.game.item.RarityEnum;
@@ -32,17 +32,17 @@ public class ItemImpl<T extends ItemCore> extends ComponentImpl implements Item<
     private final RarityEnum rarity;
     private final Map<String, Object> values;
     private final Number maxDurability;
-    private final Game game;
+    private final Trial trial;
 
     private Number durability;
     private boolean usable = true;
 
     private Survivor holder;
 
-    ItemImpl(Class<T> clazz, RarityEnum rarity, Map<String, Object> values, Game game) {
+    ItemImpl(Class<T> clazz, RarityEnum rarity, Map<String, Object> values, Trial trial) {
         super(ApiHolder.getApi().getExtensionOf(clazz).orElseThrow(), ApiHolder.getApi().getConfigOfCore(clazz).orElseThrow());
         this.itemCore = ReflectionHelper.instantiateCore(clazz);
-        this.game = game;
+        this.trial = trial;
         this.config = (ItemConfig) super.getConfig();
         this.rarity = rarity;
         this.values = Collections.unmodifiableMap(values);
@@ -102,7 +102,7 @@ public class ItemImpl<T extends ItemCore> extends ComponentImpl implements Item<
     @Override
     public final void decreaseDurability(Event event) {
         var e = new GetItemUsageEventImpl(holder, this, event);
-        holder.getGame().runEvent(e);
+        holder.getTrial().runEvent(e);
         setDurability(durability.doubleValue() - e.calculateResult());
         try {
             ((SurvivorImpl) holder).setItemInInventory();
@@ -123,8 +123,8 @@ public class ItemImpl<T extends ItemCore> extends ComponentImpl implements Item<
     public final void setDurability(double durability) {
         if (usable) {
             if (durability <= 0) {
-                ItemAboutToBreakEventImpl e = new ItemAboutToBreakEventImpl(game, this);
-                game.runEvent(e);
+                ItemAboutToBreakEventImpl e = new ItemAboutToBreakEventImpl(trial, this);
+                trial.runEvent(e);
                 if (!e.isCancelled()) {
                     this.durability = durability;
                     usable = false;

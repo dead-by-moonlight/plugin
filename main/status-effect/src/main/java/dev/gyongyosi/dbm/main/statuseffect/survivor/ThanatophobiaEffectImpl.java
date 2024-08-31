@@ -6,7 +6,7 @@ import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.Modifiable;
 import dev.gyongyosi.dbm.api.event.player.both.modifiable.GetTotemSpeedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairSpeedEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.killer.Thanatophobia;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
@@ -35,7 +35,7 @@ public class ThanatophobiaEffectImpl implements ThanatophobiaEffect {
     }
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         var optC = ApiHolder.getApi().getConfigOfCore(Thanatophobia.class);
         if (optC.isPresent()) {
             var config = optC.get();

@@ -23,7 +23,7 @@ public class SpigotGenerator extends GeneratorImpl {
     protected void showRegression() {
         setEffectLocation();
         if (regressionTimer == null) {
-            regressionTimer = game.createToggleableTimer(0, 5);
+            regressionTimer = trial.createToggleableTimer(0, 5);
             regressionTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::regressionEffectTick);
         }
         regressionTimer.on();
@@ -46,7 +46,7 @@ public class SpigotGenerator extends GeneratorImpl {
     protected void showCompleted() {
         setEffectLocation();
         if (completedTimer == null) {
-            completedTimer = game.createToggleableTimer(0, 10);
+            completedTimer = trial.createToggleableTimer(0, 10);
             completedTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::completedEffectTick);
         }
         completedTimer.on();
@@ -71,7 +71,7 @@ public class SpigotGenerator extends GeneratorImpl {
     protected void showBlocked() {
         setEffectLocation();
         if (blockedTimer == null) {
-            blockedTimer = game.createToggleableTimer(0, 1);
+            blockedTimer = trial.createToggleableTimer(0, 1);
             blockedTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::blockedEffectTick);
         }
         if (regressionTimer != null)
@@ -95,7 +95,7 @@ public class SpigotGenerator extends GeneratorImpl {
     protected void showProgress() {
         setEffectLocation();
         if (progressTimer == null) {
-            progressTimer = game.createToggleableTimer(0, 1);
+            progressTimer = trial.createToggleableTimer(0, 1);
             progressTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::progressEffectTick);
         }
         if (regressionTimer != null)
@@ -120,7 +120,7 @@ public class SpigotGenerator extends GeneratorImpl {
 
     @Override
     protected void showFailedSkillCheck() {
-        for (var s : game.getSurvivors()) {
+        for (var s : trial.getSurvivors()) {
             var player = Bukkit.getPlayer(s.getId());
             if (player != null) {
                 var location = SpigotConverter.getInstance().toLocation(worldObject.getBlockCoordinate().toPosition());
@@ -138,8 +138,8 @@ public class SpigotGenerator extends GeneratorImpl {
     }
 
     private List<DbmPlayer> getPlayers() {
-        List<DbmPlayer> dbmPlayerList = new ArrayList<>(game.getSurvivors());
-        game.getKiller().ifPresent(dbmPlayerList::add);
+        List<DbmPlayer> dbmPlayerList = new ArrayList<>(trial.getSurvivors());
+        trial.getKiller().ifPresent(dbmPlayerList::add);
         return dbmPlayerList;
     }
 }

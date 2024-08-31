@@ -1,9 +1,9 @@
 package dev.gyongyosi.dbm.main.config;
 
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
-import dev.gyongyosi.dbm.api.config.ComponentOwner;
-import dev.gyongyosi.dbm.api.config.ComponentOwnerBuilder;
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.WorldObjectConfig;
+import dev.gyongyosi.dbm.api.extension.Extension;
+import dev.gyongyosi.dbm.api.extension.ExtensionBuilder;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.api.language.LanguageFile;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
@@ -17,11 +17,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Logger;
 
-class CreateComponentOwnerTest {
+class CreateExtensionTest {
 
     @Test
     void test() throws NoSuchFieldException, IllegalAccessException {
-        Logger logger = Logger.getLogger(CreateComponentOwnerTest.class.getName());
+        Logger logger = Logger.getLogger(CreateExtensionTest.class.getName());
         LanguageFile lf = new LanguageFileImpl();
         Map<String, Object> woMap = Map.of(
                 "generator.classpath", "dev.gyongyosi.dbm.main.test.worldobject.TestGenerator",
@@ -31,13 +31,13 @@ class CreateComponentOwnerTest {
                 "generator.spawn.verticalDistance", 0,
                 "generator.repairAmount", 5
         );
-        ComponentOwner o = new ComponentOwnerBuilder(logger).addLanguageFile(lf).setConfig(WorldObjectConfig.class, woMap).build();
+        Extension e = new ExtensionBuilder(logger).addLanguageFile(lf).setConfig(WorldObjectConfig.class, woMap).build();
         LanguageManagerImpl.setPrimary(Locale.ENGLISH);
         LanguageManagerImpl.setSecondary(Locale.ENGLISH);
-        var field = DeadByMoonlightApi.class.getDeclaredField("apiInstance");
+        var field = ApiHolder.class.getDeclaredField("deadByMoonlightApi");
         field.setAccessible(true);
         field.set(null, new SingleThreadApiInstance(null));
-        ApiHolder.getApi().registerComponentOwner(o);
+        ApiHolder.getApi().registerExtension(e);
         Assertions.assertEquals("testString", LanguageManager.getInstance().getString("test").orElseThrow());
         Assertions.assertEquals(1, ApiHolder.getApi().getComponentsOfType(WorldObjectCore.class).size());
     }

@@ -19,10 +19,10 @@ public class CommandClose implements Executable {
     @Override
     public void execute(CommandSender sender) {
         if (object.equalsIgnoreCase("gates")) {
-            player.getGame().getArena().getExitGateList().stream().map(e -> (ExitGateImpl) e).forEach(e -> e.setPowered(true));
-            player.getGame().getArena().getExitGateList().forEach(e -> e.setOpen(false));
+            player.getTrial().getArena().getExitGateList().stream().map(e -> (ExitGateImpl) e).forEach(e -> e.setPowered(true));
+            player.getTrial().getArena().getExitGateList().forEach(e -> e.setOpen(false));
         } else if (object.equalsIgnoreCase("hatch")) {
-            player.getGame().getArena().getWorldObjectsOfType(Hatch.class).forEach(h -> h.getCore().setOpen(false));
+            player.getTrial().getArena().getWorldObjectsOfType(Hatch.class).forEach(h -> h.getCore().setOpen(false));
         }
     }
 }

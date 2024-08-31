@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.spigot.game.player;
 
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
@@ -13,7 +13,7 @@ import dev.gyongyosi.dbm.main.game.player.KillerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
 import dev.gyongyosi.dbm.spigot.exception.PlayerNotFoundException;
-import dev.gyongyosi.dbm.spigot.game.SpigotGame;
+import dev.gyongyosi.dbm.spigot.game.SpigotTrial;
 import dev.gyongyosi.dbm.spigot.game.player.menu.SpigotMenuManager;
 import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import org.bukkit.*;
@@ -40,8 +40,8 @@ public class SpigotKiller extends KillerImpl {
     private final String displayName;
     private final PlayerInventory inventory;
 
-    public SpigotKiller(DbmPlugin dbmPlugin, UUID uuid, Game game) {
-        super(dbmPlugin.getLogger(), uuid, game);
+    public SpigotKiller(DbmPlugin dbmPlugin, UUID uuid, Trial trial) {
+        super(dbmPlugin.getLogger(), uuid, trial);
         setMenuManager(new SpigotMenuManager(this));
         Player player = Objects.requireNonNull(Bukkit.getPlayer(getId()));
         this.displayName = player.getDisplayName();
@@ -107,9 +107,9 @@ public class SpigotKiller extends KillerImpl {
         if (p == null)
             throw new PlayerNotFoundException(getId());
         if (value) {
-            p.setWalkSpeed(SpigotGame.KILLER_LUNGE_MOVEMENT_SPEED);
+            p.setWalkSpeed(SpigotTrial.KILLER_LUNGE_MOVEMENT_SPEED);
         } else {
-            p.setWalkSpeed(SpigotGame.KILLER_MOVEMENT_SPEED);
+            p.setWalkSpeed(SpigotTrial.KILLER_MOVEMENT_SPEED);
         }
     }
 
@@ -118,7 +118,7 @@ public class SpigotKiller extends KillerImpl {
         Player player = Bukkit.getPlayer(getId());
         if (player == null)
             throw new PlayerNotFoundException(getId());
-        getGame().getSurvivors().stream()
+        getTrial().getSurvivors().stream()
                 .filter(surv -> surv.getId().equals(player.getPassengers().getFirst().getUniqueId()))
                 .findFirst().ifPresent(s -> {
                     ((Player) player.getPassengers().getFirst()).removePotionEffect(PotionEffectType.SLOWNESS);
@@ -166,7 +166,7 @@ public class SpigotKiller extends KillerImpl {
                     break;
                 }
                 player.spawnParticle(Particle.DUST, loc, 1, o);
-                for (Survivor s : getGame().getSurvivorsWithState(HealthStateEnum.ESCAPED, HealthStateEnum.DEAD)) {
+                for (Survivor s : getTrial().getSurvivorsWithState(HealthStateEnum.ESCAPED, HealthStateEnum.DEAD)) {
                     var spectator = Bukkit.getPlayer(s.getId());
                     if (spectator != null) {
                         spectator.spawnParticle(Particle.DUST, loc, 1, o);

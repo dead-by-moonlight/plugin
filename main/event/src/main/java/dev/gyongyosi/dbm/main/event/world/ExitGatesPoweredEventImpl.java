@@ -1,7 +1,7 @@
 package dev.gyongyosi.dbm.main.event.world;
 
 import dev.gyongyosi.dbm.api.event.world.ExitGatesPoweredEvent;
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.main.event.EventImpl;
 
 /**
@@ -9,7 +9,7 @@ import dev.gyongyosi.dbm.main.event.EventImpl;
  */
 public final class ExitGatesPoweredEventImpl extends EventImpl implements ExitGatesPoweredEvent {
 
-    public ExitGatesPoweredEventImpl(Game game) {
-        super(game);
+    public ExitGatesPoweredEventImpl(Trial trial) {
+        super(trial);
     }
 }

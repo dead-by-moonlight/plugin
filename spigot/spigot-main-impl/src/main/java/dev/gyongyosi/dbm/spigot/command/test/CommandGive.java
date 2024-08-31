@@ -25,7 +25,7 @@ public class CommandGive implements Executable {
     @Override
     public void execute(CommandSender sender) {
         if (dbmPlayer instanceof Survivor survivor) {
-            survivor.setItem((Item<ItemCore>) dbmPlayer.getGame().createItemOfType(itemCore, rarityEnum));
+            survivor.setItem((Item<ItemCore>) dbmPlayer.getTrial().createItemOfType(itemCore, rarityEnum));
         }
     }
 }

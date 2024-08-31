@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetItemRarityEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.PlunderersInstinct;
@@ -30,7 +30,7 @@ public class PlunderersInstinctImpl implements PlunderersInstinct {
     private double range = 32;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         range = ((Number)perk.getConfig().get("selfRange")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatus.ENABLED);
     }
@@ -38,7 +38,7 @@ public class PlunderersInstinctImpl implements PlunderersInstinct {
     @EventHandler
     public void onMove(PlayerMoveEvent e) {
         if (e.getDbmPlayer().equals(perk.getDbmPlayer())) {
-            var chests = perk.getDbmPlayer().getGame().getArena().getWorldObjectsOfType(Chest.class);
+            var chests = perk.getDbmPlayer().getTrial().getArena().getWorldObjectsOfType(Chest.class);
             for (var chest : chests) {
                 var optAura = auras.stream().filter(p -> p.first().equals(chest)).findFirst();
                 if (optAura.isPresent() && (chest.getCore().isOpen() || chest.getBlockCoordinate().distance(perk.getDbmPlayer().getLocation()).doubleValue() >= range)) {

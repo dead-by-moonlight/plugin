@@ -1,7 +1,6 @@
 package dev.gyongyosi.dbm.spigot;
 
 import dev.gyongyosi.dbm.api.ApiHolder;
-import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
 import dev.gyongyosi.dbm.api.Version;
 import dev.gyongyosi.dbm.api.extension.Extension;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
@@ -25,7 +24,7 @@ import dev.gyongyosi.dbm.spigot.event.CreatorEventHandlers;
 import dev.gyongyosi.dbm.spigot.event.KillerEventHandlers;
 import dev.gyongyosi.dbm.spigot.event.PlayerEventHandlers;
 import dev.gyongyosi.dbm.spigot.event.SurvivorEventHandlers;
-import dev.gyongyosi.dbm.spigot.game.SpigotGame;
+import dev.gyongyosi.dbm.spigot.game.SpigotTrial;
 import dev.gyongyosi.dbm.spigot.game.aura.AuraFactory;
 import dev.gyongyosi.dbm.spigot.integration.BStatsIntegration;
 import dev.gyongyosi.dbm.spigot.language.LanguageHelper;
@@ -65,7 +64,7 @@ import static org.bukkit.block.BlockFace.*;
 
 public class DbmPlugin extends JavaPlugin {
 
-    private final List<dev.gyongyosi.dbm.spigot.game.SpigotGame> gameList = new ArrayList<>();
+    private final List<SpigotTrial> gameList = new ArrayList<>();
     private final List<CreationSession> creationSessionList = new ArrayList<>();
 
     private static final String KILLER_AXE_ID = "killer-axe";
@@ -125,7 +124,7 @@ public class DbmPlugin extends JavaPlugin {
         getLogger().info("Registering core components");
         Extension extension = SpigotHelper.getInstance().getExtension(this);
         try {
-            var f = DeadByMoonlightApi.class.getDeclaredField("apiInstance");
+            var f = ApiHolder.class.getDeclaredField("deadByMoonlightApi");
             f.setAccessible(true);
             f.set(null, SettingsLoader.isParallelLoad() ?
                     new ParallelApiInstance(getVersionFromManifest()) : new SingleThreadApiInstance(getVersionFromManifest()));
@@ -220,7 +219,7 @@ public class DbmPlugin extends JavaPlugin {
     }
 
     private void addGame(String arenaName) {
-        dev.gyongyosi.dbm.spigot.game.SpigotGame g = new SpigotGame(this, ArenaLoader.getArenaConfiguration(arenaName));
+        SpigotTrial g = new SpigotTrial(this, ArenaLoader.getArenaConfiguration(arenaName));
         gameList.add(g);
     }
 
@@ -235,20 +234,20 @@ public class DbmPlugin extends JavaPlugin {
         gameList.removeIf(g -> g.getArenaName().equals(arenaName));
     }
 
-    public Optional<SpigotGame> getGame(String arenaName) {
-        for (dev.gyongyosi.dbm.spigot.game.SpigotGame g : gameList) {
+    public Optional<SpigotTrial> getGame(String arenaName) {
+        for (SpigotTrial g : gameList) {
             if (g.getArenaName().equals(arenaName))
                 return Optional.of(g);
         }
         return Optional.empty();
     }
 
-    public Optional<SpigotGame> getGame(UUID uuid) {
+    public Optional<SpigotTrial> getGame(UUID uuid) {
         var p = Cache.getPlayer(uuid);
-        return p.map(dbmPlayer -> (SpigotGame) dbmPlayer.getGame());
+        return p.map(dbmPlayer -> (SpigotTrial) dbmPlayer.getTrial());
     }
 
-    public List<SpigotGame> getGameList() {
+    public List<SpigotTrial> getGameList() {
         return new ArrayList<>(gameList);
     }
 

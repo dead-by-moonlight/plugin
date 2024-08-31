@@ -3,8 +3,8 @@ package dev.gyongyosi.dbm.main.game;
 import dev.gyongyosi.dbm.api.game.reason.AuraReasonBuilder;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 import dev.gyongyosi.dbm.main.test.TestAuraImpl;
-import dev.gyongyosi.dbm.main.test.TestGame;
 import dev.gyongyosi.dbm.main.test.TestSurvivor;
+import dev.gyongyosi.dbm.main.test.TestTrial;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -13,13 +13,13 @@ import java.util.UUID;
 class AuraImplTest {
     @Test
     void testAdd() {
-        GameImpl gameImpl = new TestGame();
+        TrialImpl trialImpl = new TestTrial();
 
         UUID uuid1 = UUID.randomUUID();
         UUID uuid2 = UUID.randomUUID();
 
-        SurvivorImpl survivorImpl1 = new TestSurvivor(uuid1, gameImpl);
-        SurvivorImpl survivorImpl2 = new TestSurvivor(uuid2, gameImpl);
+        SurvivorImpl survivorImpl1 = new TestSurvivor(uuid1, trialImpl);
+        SurvivorImpl survivorImpl2 = new TestSurvivor(uuid2, trialImpl);
 
         AuraImpl auraImpl1 = new TestAuraImpl(survivorImpl1);
         AuraImpl auraImpl2 = new TestAuraImpl(survivorImpl2);
@@ -40,13 +40,13 @@ class AuraImplTest {
 
     @Test
     void testRemove() {
-        GameImpl gameImpl = new TestGame();
+        TrialImpl trialImpl = new TestTrial();
 
         UUID uuid1 = UUID.randomUUID();
         UUID uuid2 = UUID.randomUUID();
 
-        SurvivorImpl survivorImpl1 = new TestSurvivor(uuid1, gameImpl);
-        SurvivorImpl survivorImpl2 = new TestSurvivor(uuid2, gameImpl);
+        SurvivorImpl survivorImpl1 = new TestSurvivor(uuid1, trialImpl);
+        SurvivorImpl survivorImpl2 = new TestSurvivor(uuid2, trialImpl);
 
         AuraImpl auraImpl1 = new TestAuraImpl(survivorImpl1);
         AuraImpl auraImpl2 = new TestAuraImpl(survivorImpl2);

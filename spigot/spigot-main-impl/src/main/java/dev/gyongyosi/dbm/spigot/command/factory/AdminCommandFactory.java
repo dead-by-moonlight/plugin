@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.spigot.DbmPlugin;
 import dev.gyongyosi.dbm.spigot.command.Executable;
 import dev.gyongyosi.dbm.spigot.command.admin.CommandStart;
 import dev.gyongyosi.dbm.spigot.command.player.CommandHelp;
-import dev.gyongyosi.dbm.spigot.game.SpigotGame;
+import dev.gyongyosi.dbm.spigot.game.SpigotTrial;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -50,7 +50,7 @@ public class AdminCommandFactory implements CommandFactory {
     public List<String> suggestCommands(DbmPlugin plugin, Player player, String[] args) {
         List<String> list = new ArrayList<>();
         if (args.length == 2) {
-            Optional<SpigotGame> g = plugin.getGame(player.getUniqueId());
+            Optional<SpigotTrial> g = plugin.getGame(player.getUniqueId());
             if (g.isPresent()) {
                 list.add("start");
             }

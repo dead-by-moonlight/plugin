@@ -2,13 +2,13 @@ package dev.gyongyosi.dbm.spigot.sign;
 
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
-import dev.gyongyosi.dbm.spigot.util.SpigotBlockCoordinate;
 import dev.gyongyosi.dbm.helper.spigot.util.SpigotConverter;
 import dev.gyongyosi.dbm.spigot.ArenaLoader;
 import dev.gyongyosi.dbm.spigot.CreationSession;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
-import dev.gyongyosi.dbm.spigot.game.SpigotGame;
+import dev.gyongyosi.dbm.spigot.game.SpigotTrial;
 import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
+import dev.gyongyosi.dbm.spigot.util.SpigotBlockCoordinate;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.configuration.serialization.ConfigurationSerializable;
@@ -45,17 +45,17 @@ public final class Sign implements ConfigurationSerializable {
     void updateSign(org.bukkit.block.Sign s) {
         String arenaName = s.getLine(1);
         s.setLine(0, ChatColor.GOLD + "[DbM]");
-        Optional<SpigotGame> optGame = plugin.getGame(arenaName);
+        Optional<SpigotTrial> optGame = plugin.getGame(arenaName);
         Optional<CreationSession> optCreation = plugin.getCreationSession(arenaName);
         String errorMessage = ArenaLoader.getErrorMessage(arenaName);
 
         if (optGame.isPresent()) {
-            SpigotGame game = optGame.get();
-            if (!game.isFull())
-                s.setLine(2, game.getInProgress() ? (LanguageManager.getInstance().getString(SpigotLanguageTextEnum.SIGNS_PROGRESS)) : (LanguageManager.getInstance().getString(SpigotLanguageTextEnum.SIGNS_JOIN)));
-            else if (game.isFull())
+            SpigotTrial trial = optGame.get();
+            if (!trial.isFull())
+                s.setLine(2, trial.getInProgress() ? (LanguageManager.getInstance().getString(SpigotLanguageTextEnum.SIGNS_PROGRESS)) : (LanguageManager.getInstance().getString(SpigotLanguageTextEnum.SIGNS_JOIN)));
+            else if (trial.isFull())
                 s.setLine(2, LanguageManager.getInstance().getString(SpigotLanguageTextEnum.SIGNS_FULL));
-            s.setLine(3, ChatColor.YELLOW + "( " + game.getPlayerCount() + " / " + game.getMaxPlayerAmount() + " )");
+            s.setLine(3, ChatColor.YELLOW + "( " + trial.getPlayerCount() + " / " + trial.getMaxPlayerAmount() + " )");
         } else if (optCreation.isPresent()) {
             s.setLine(2, LanguageManager.getInstance().getString(SpigotLanguageTextEnum.SIGNS_EDITED));
         } else if (errorMessage != null) {
@@ -68,7 +68,7 @@ public final class Sign implements ConfigurationSerializable {
     }
 
     public void join(Player player) {
-        Optional<SpigotGame> optGame = plugin.getGame(arenaname);
+        Optional<SpigotTrial> optGame = plugin.getGame(arenaname);
         Optional<CreationSession> optCreation = plugin.getCreationSession(arenaname);
         String errorMessage = ArenaLoader.getErrorMessage(arenaname);
         if (optGame.isPresent())

@@ -43,7 +43,7 @@ public class NewMetadataHandler implements MetadataHandler {
                     if (opt.isEmpty())
                         continue;
                     var target = opt.get();
-                    if (!target.getGame().equals(receiver.getGame()))
+                    if (!target.getTrial().equals(receiver.getTrial()))
                         break;
                     if (((AuraImpl) target.getAura()).getPlayers().contains(receiver))
                         b |= 0b01000000;

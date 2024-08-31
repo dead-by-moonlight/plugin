@@ -1,11 +1,11 @@
 package dev.gyongyosi.dbm.spigot.command.player;
 
 import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.spigot.command.Executable;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
-import dev.gyongyosi.dbm.spigot.game.SpigotGame;
-import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
+import dev.gyongyosi.dbm.spigot.command.Executable;
 import dev.gyongyosi.dbm.spigot.command.PermissionManager;
+import dev.gyongyosi.dbm.spigot.game.SpigotTrial;
+import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -31,9 +31,9 @@ public class CommandPlay implements Executable {
             player.sendMessage(LanguageManager.getInstance().getString(dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum.COMMANDS_INGAME));
             return;
         }
-        List<dev.gyongyosi.dbm.spigot.game.SpigotGame> games = dbmPlugin.getGameList();
-        List<dev.gyongyosi.dbm.spigot.game.SpigotGame> suitable = new ArrayList<>();
-        for (dev.gyongyosi.dbm.spigot.game.SpigotGame g : games) {
+        List<SpigotTrial> games = dbmPlugin.getGameList();
+        List<SpigotTrial> suitable = new ArrayList<>();
+        for (SpigotTrial g : games) {
             if (!g.getInProgress() && !g.isFull()) {
                 suitable.add(g);
             }
@@ -42,11 +42,11 @@ public class CommandPlay implements Executable {
             player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_ARENA_NOAVAILABLE));
             return;
         }
-        SpigotGame game = suitable.get(0);
+        SpigotTrial trial = suitable.get(0);
         for (int i = 1; i < suitable.size(); i++) {
-            if (suitable.get(i).getPlayerCount() > game.getPlayerCount())
-                game = suitable.get(i);
+            if (suitable.get(i).getPlayerCount() > trial.getPlayerCount())
+                trial = suitable.get(i);
         }
-        game.joinGame(player);
+        trial.joinGame(player);
     }
 }

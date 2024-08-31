@@ -2,8 +2,8 @@ package dev.gyongyosi.dbm.main.worldobject;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.item.Item;
 import dev.gyongyosi.dbm.api.game.item.ItemCore;
 import dev.gyongyosi.dbm.api.game.menu.*;
@@ -50,7 +50,7 @@ public class ChestImpl implements Chest {
     private SoundSource searchSound = null;
 
     @Inject
-    private Game game;
+    private Trial trial;
 
     @Inject
     private WorldObject<Chest> worldObject;
@@ -78,18 +78,18 @@ public class ChestImpl implements Chest {
     }
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         menu = worldObject.createMenu(MENU_SIZE, LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.CHEST_DISPLAY_NAME));
         menu.setMenuClickHandler(this::onClick);
         menuProcess = worldObject.createMenuProcess(menu);
-        timer = game.createToggleableTimer(0, 5);
+        timer = trial.createToggleableTimer(0, 5);
         timer.addRunnable(ToggleableEventTypeEnum.TICK, this::search);
         fullSlots.remove(ITEM_INDEX);
-        var players = new ArrayList<DbmPlayer>(e.getGame().getSurvivors());
-        e.getGame().getKiller().ifPresent(players::add);
-        openSound = e.getGame().createSoundSource(SoundEffectTypeEnum.CHEST_OPEN, players, worldObject.getBlockCoordinate().toPosition(), 14, 0.85, 0);
-        closeSound = e.getGame().createSoundSource(SoundEffectTypeEnum.CHEST_CLOSE, players, worldObject.getBlockCoordinate().toPosition(), 20, 1, 0);
-        searchSound = e.getGame().createSoundSource(SoundEffectTypeEnum.CHEST_SEARCH, players, worldObject.getBlockCoordinate().toPosition(), 16, 0.85, 15);
+        var players = new ArrayList<DbmPlayer>(e.getTrial().getSurvivors());
+        e.getTrial().getKiller().ifPresent(players::add);
+        openSound = e.getTrial().createSoundSource(SoundEffectTypeEnum.CHEST_OPEN, players, worldObject.getBlockCoordinate().toPosition(), 14, 0.85, 0);
+        closeSound = e.getTrial().createSoundSource(SoundEffectTypeEnum.CHEST_CLOSE, players, worldObject.getBlockCoordinate().toPosition(), 20, 1, 0);
+        searchSound = e.getTrial().createSoundSource(SoundEffectTypeEnum.CHEST_SEARCH, players, worldObject.getBlockCoordinate().toPosition(), 16, 0.85, 15);
     }
 
     @EventHandler
@@ -120,7 +120,7 @@ public class ChestImpl implements Chest {
         var survivor = (Survivor) worldObject.getInteractingPlayers().stream().findFirst().orElseThrow();
         if (searchProgress < ChestImpl.MAX_SEARCH_PROGRESS) {
             GetChestSearchSpeedEventImpl e = new GetChestSearchSpeedEventImpl(survivor, worldObject);
-            game.runEvent(e);
+            trial.runEvent(e);
             double result = e.calculateResult();
             searchProgress += result;
             updateInventory();
@@ -128,10 +128,10 @@ public class ChestImpl implements Chest {
         } else {
             timer.off();
             menu.clear();
-            game.createRandomItem(survivor).ifPresent(this::addItem);
+            trial.createRandomItem(survivor).ifPresent(this::addItem);
             isOpen = true;
             ChestOpenedEventImpl event = new ChestOpenedEventImpl(survivor, worldObject);
-            game.runEvent(event);
+            trial.runEvent(event);
         }
     }
 

@@ -8,7 +8,7 @@ import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.helper.spigot.util.SpigotConverter;
 import dev.gyongyosi.dbm.main.event.player.killer.modifiableevent.GetVaultSlownessEventImpl;
-import dev.gyongyosi.dbm.main.game.GameImpl;
+import dev.gyongyosi.dbm.main.game.TrialImpl;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 import dev.gyongyosi.dbm.main.game.player.KillerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
@@ -52,7 +52,7 @@ public final class KillerEventHandlers implements Listener {
         KillerImpl killerImpl = killerOptional.get();
 
         if (e.getRightClicked() instanceof Player p2) {
-            Optional<SurvivorImpl> optionalSurvivor = killerImpl.getGame().getSurvivors().stream()
+            Optional<SurvivorImpl> optionalSurvivor = killerImpl.getTrial().getSurvivors().stream()
                     .map(s -> (SurvivorImpl) s)
                     .filter(s -> s.getId().equals(p2.getUniqueId())).findFirst();
             if (optionalSurvivor.isEmpty())
@@ -75,21 +75,21 @@ public final class KillerEventHandlers implements Listener {
             return;
 
         KillerImpl killerImpl = optionalKiller.get();
-        GameImpl gameImpl = (GameImpl) killerImpl.getGame();
+        TrialImpl trialImpl = (TrialImpl) killerImpl.getTrial();
         Player p = e.getPlayer();
         if (p.getFoodLevel() != 6)
             p.setFoodLevel(6);
         if (p.getHealth() != 20f)
             p.setHealth(20f);
 
-        for (Survivor s : killerImpl.getGame().getSurvivors()) {
+        for (Survivor s : killerImpl.getTrial().getSurvivors()) {
             SpigotSurvivor s1 = (SpigotSurvivor) s;
             s1.updateBars();
         }
         Block vaultB = plugin.getBlockInFront(p, false);
         if (killerImpl.getCarrying().isEmpty() && plugin.isVault(vaultB) && !CoreGameRule.getPalletMaterials().containsValue(vaultB.getType()) && !p.hasPotionEffect(PotionEffectType.SLOWNESS) && !p.isOnGround() && e.getFrom().getY() < e.getTo().getY()) {
             GetVaultSlownessEventImpl event = new GetVaultSlownessEventImpl(killerImpl);
-            killerImpl.getGame().runEvent(event);
+            killerImpl.getTrial().runEvent(event);
             double result = event.calculateResult();
             if (result >= 0)
                 p.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 30, (int) Math.round(result)));
@@ -99,7 +99,7 @@ public final class KillerEventHandlers implements Listener {
         var optC = killerImpl.getCarrying();
         if (optC.isPresent()) {
             p.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, Integer.MAX_VALUE, 2));
-            List<Hook> hooks = gameImpl.getArena().getAvailableHooks(SpigotConverter.getInstance().toPosition(p.getLocation()));
+            List<Hook> hooks = trialImpl.getArena().getAvailableHooks(SpigotConverter.getInstance().toPosition(p.getLocation()));
             if (!optC.get().getMenuManager().hasMenuOpen())
                 hooks.stream()
                         .filter(Hook::isFree)
@@ -111,8 +111,8 @@ public final class KillerEventHandlers implements Listener {
         }
 
         //EXIT GATE
-        if (killerImpl.getGame().getExitGatesPowered()) {
-            for (var lever : gameImpl.getArena().getExitGateList()) {
+        if (killerImpl.getTrial().getExitGatesPowered()) {
+            for (var lever : trialImpl.getArena().getExitGateList()) {
                 if (lever.getIsOpen()) {
                     var bottomLeft = lever.getBottomLeft();
                     var topRight = lever.getTopRight();
@@ -124,7 +124,7 @@ public final class KillerEventHandlers implements Listener {
             }
         }
         //HATCH
-        List<WorldObject<Hatch>> hatches = gameImpl.getArena().getWorldObjectsOfType(Hatch.class);
+        List<WorldObject<Hatch>> hatches = trialImpl.getArena().getWorldObjectsOfType(Hatch.class);
         hatches.stream()
                 .filter(h -> h.getCore().isOpen())
                 .forEach(h -> {
@@ -145,11 +145,11 @@ public final class KillerEventHandlers implements Listener {
             return Optional.empty();
 
         DbmPlayerImpl player = optionalPlayer.get();
-        GameImpl gameImpl = (GameImpl) player.getGame();
-        var optK = gameImpl.getKiller();
+        TrialImpl trialImpl = (TrialImpl) player.getTrial();
+        var optK = trialImpl.getKiller();
         KillerImpl killerImpl = (KillerImpl) optK.orElse(null);
 
-        if (killerImpl == null || !killerImpl.equals(player) || !gameImpl.getInProgress())
+        if (killerImpl == null || !killerImpl.equals(player) || !trialImpl.getInProgress())
             return Optional.empty();
         return Optional.of(killerImpl);
     }

@@ -9,7 +9,7 @@ public class CancellablePlayerEventImpl extends CancellableEventImpl implements 
     private final DbmPlayer dbmPlayer;
 
     public CancellablePlayerEventImpl(DbmPlayer dbmPlayer) {
-        super(dbmPlayer.getGame());
+        super(dbmPlayer.getTrial());
         this.dbmPlayer = Objects.requireNonNull(dbmPlayer);
     }
 

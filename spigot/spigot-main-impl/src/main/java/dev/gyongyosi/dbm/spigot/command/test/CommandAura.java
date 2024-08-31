@@ -24,14 +24,14 @@ public class CommandAura implements Executable {
     @Override
     public void execute(CommandSender sender) {
         if (see.equalsIgnoreCase("worldobjects")) {
-            player.getGame().getArena().getWorldObjectList().stream()
+            player.getTrial().getArena().getWorldObjectList().stream()
                     .map(WorldObject::getAura)
                     .forEach(a -> a.setVisibility(new AuraReasonBuilder().setDbmPlayer(player).setVisibility(visibility).build()));
             return;
         }
 
         if (see.equalsIgnoreCase("hooks")) {
-            player.getGame().getArena().getHookList().stream()
+            player.getTrial().getArena().getHookList().stream()
                     .map(Hook::getAura)
                     .forEach(a -> a.setVisibility(new AuraReasonBuilder().setDbmPlayer(player).setVisibility(visibility).build()));
             return;

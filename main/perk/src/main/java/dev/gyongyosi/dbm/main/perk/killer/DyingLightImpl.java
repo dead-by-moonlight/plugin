@@ -6,7 +6,7 @@ import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.ObsessionChangedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealSpeedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairSpeedEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.DyingLight;
@@ -25,7 +25,7 @@ public class DyingLightImpl implements DyingLight {
     private long tokens = 0;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         maxTokens = ((Number) perk.getConfig().get("maxTokens")).longValue();
         perk.getPerkItem().setStatus(PerkStatus.DISABLED);
@@ -33,7 +33,7 @@ public class DyingLightImpl implements DyingLight {
 
     @EventHandler
     public void onChange(HealthStateChangedEvent e) {
-        var obs = e.getGame().getObsession();
+        var obs = e.getTrial().getObsession();
         if (e.getTo() == HealthStateEnum.ON_HOOK && !e.getDbmPlayer().equals(obs) && obs.getHealth().getState() != HealthStateEnum.DEAD) {
             tokens = Math.min(tokens+1, maxTokens);
             changePerkItem();
@@ -49,22 +49,22 @@ public class DyingLightImpl implements DyingLight {
 
     @EventHandler
     public void onRepair(GetRepairSpeedEvent e) {
-        if (!e.getDbmPlayer().equals(e.getGame().getObsession()) && perk.getPerkItem().getStatus() == PerkStatus.ENABLED) {
+        if (!e.getDbmPlayer().equals(e.getTrial().getObsession()) && perk.getPerkItem().getStatus() == PerkStatus.ENABLED) {
             e.addOperation(MathOperationEnum.DIVIDE, 1 + (tokens * percentage));
         }
     }
 
     @EventHandler
     public void onHeal(GetHealSpeedEvent e) {
-        if (!e.getDbmPlayer().equals(e.getGame().getObsession()) && perk.getPerkItem().getStatus() == PerkStatus.ENABLED) {
+        if (!e.getDbmPlayer().equals(e.getTrial().getObsession()) && perk.getPerkItem().getStatus() == PerkStatus.ENABLED) {
             e.addOperation(MathOperationEnum.DIVIDE, 1 + (tokens * percentage));
-        } else if (e.getDbmPlayer().equals(e.getGame().getObsession())) {
+        } else if (e.getDbmPlayer().equals(e.getTrial().getObsession())) {
             e.addOperation(MathOperationEnum.MULTIPLY, 1 + (maxTokens * percentage));
         }
     }
 
     private void changePerkItem() {
-        if (tokens == 0 || perk.getDbmPlayer().getGame().getObsession().getHealth().getState() == HealthStateEnum.DEAD) {
+        if (tokens == 0 || perk.getDbmPlayer().getTrial().getObsession().getHealth().getState() == HealthStateEnum.DEAD) {
             perk.getPerkItem().setStatus(PerkStatus.DISABLED);
             perk.getPerkItem().setAmount(1);
         } else {

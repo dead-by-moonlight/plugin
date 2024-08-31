@@ -2,7 +2,7 @@ package dev.gyongyosi.dbm.main.perk.killer;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.BBQnChili;
@@ -30,10 +30,10 @@ public class BBQnChiliImpl implements BBQnChili {
     private Toggleable toggleable = null;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         range = ((Number) perk.getConfig().get("range")).doubleValue();
         long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        toggleable = e.getGame().createToggleable(seconds * 20);
+        toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
         perk.getPerkItem().setStatus(PerkStatus.DISABLED);
     }
@@ -51,11 +51,11 @@ public class BBQnChiliImpl implements BBQnChili {
     }
 
     private void activate(DbmPlayer dbmPlayer) {
-        var hook = dbmPlayer.getGame().getArena().getHookList().stream()
+        var hook = dbmPlayer.getTrial().getArena().getHookList().stream()
                 .filter(h -> h.getSurvivor().isPresent() && h.getSurvivor().get().equals(dbmPlayer))
                 .findFirst().orElseThrow();
 
-        dbmPlayer.getGame().getSurvivors().stream()
+        dbmPlayer.getTrial().getSurvivors().stream()
                 .filter(s -> s.getHealth().getState().isInGame() && s.getLocation().distance(hook.getPlayerPosition()) < range)
                 .forEach(s -> {
                     var id = s.getAura().setVisibility(getReason());

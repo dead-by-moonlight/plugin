@@ -1,10 +1,9 @@
 package dev.gyongyosi.dbm.main.test;
 
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.api.message.Message;
-import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.game.player.KillerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 
@@ -16,8 +15,8 @@ public class TestKiller extends KillerImpl {
     private static long globalId = 0;
     private final long id = globalId++;
 
-    public TestKiller(UUID uuid, Game game) {
-        super(LOGGER, uuid, game);
+    public TestKiller(UUID uuid, Trial trial) {
+        super(LOGGER, uuid, trial);
         setMenuManager(new TestMenuManager(this));
     }
 

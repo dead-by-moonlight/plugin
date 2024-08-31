@@ -8,7 +8,7 @@ import dev.gyongyosi.dbm.main.util.SpawnPointTypeEnum;
 import dev.gyongyosi.dbm.main.util.VariableHelper;
 import dev.gyongyosi.dbm.spigot.arena.ArenaFileConfiguration;
 import dev.gyongyosi.dbm.spigot.game.SpigotCreateArena;
-import dev.gyongyosi.dbm.spigot.game.SpigotGame;
+import dev.gyongyosi.dbm.spigot.game.SpigotTrial;
 import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.spigot.util.PlayerBackup;
 import dev.gyongyosi.dbm.spigot.util.SpigotWorldObjectRecord;
@@ -77,7 +77,7 @@ public class CreationSession {
     }
 
     public void joinSession(Player player) {
-        Optional<SpigotGame> g = plugin.getGame(player.getUniqueId());
+        Optional<SpigotTrial> g = plugin.getGame(player.getUniqueId());
         if (g.isPresent()) {
             player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_INGAME));
             return;

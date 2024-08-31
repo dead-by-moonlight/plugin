@@ -2,7 +2,7 @@ package dev.gyongyosi.dbm.main.perk.killer;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
-import dev.gyongyosi.dbm.api.event.world.GameStartedEvent;
+import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.Insidious;
@@ -21,10 +21,10 @@ public class InsidiousImpl implements Insidious {
     private long ticks = 0;
 
     @EventHandler
-    public void onStart(GameStartedEvent e) {
+    public void onStart(TrialStartedEvent e) {
         long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         requiredTicks = seconds * 20;
-        Toggleable timer = e.getGame().createToggleableTimer(0, 1);
+        Toggleable timer = e.getTrial().createToggleableTimer(0, 1);
         timer.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);
         perk.getPerkItem().setStatus(PerkStatus.DISABLED);
         timer.on();

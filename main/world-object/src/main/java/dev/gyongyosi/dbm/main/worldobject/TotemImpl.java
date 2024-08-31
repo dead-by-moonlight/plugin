@@ -5,7 +5,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
 import dev.gyongyosi.dbm.api.event.player.both.modifiable.GetTotemSpeedEvent;
 import dev.gyongyosi.dbm.api.event.world.WorldInitEvent;
-import dev.gyongyosi.dbm.api.game.Game;
+import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.menu.Menu;
 import dev.gyongyosi.dbm.api.game.menu.MenuItemType;
 import dev.gyongyosi.dbm.api.game.menu.MenuProcess;
@@ -55,7 +55,7 @@ public class TotemImpl implements Totem {
     private final List<UUID> auraIds = new ArrayList<>();
 
     @Inject
-    private Game game;
+    private Trial trial;
 
     @Inject
     private WorldObject<Totem> worldObject;
@@ -90,24 +90,24 @@ public class TotemImpl implements Totem {
             removeOtherBoonTotems(perks);
             this.perks = perks;
             this.perks.forEach(p -> {
-                TotemPerkAddedEventImpl e = new TotemPerkAddedEventImpl(game, p, worldObject);
-                game.runEvent(e);
+                TotemPerkAddedEventImpl e = new TotemPerkAddedEventImpl(trial, p, worldObject);
+                trial.runEvent(e);
             });
             if (perks.getFirst().getDbmPlayer() instanceof Survivor) {
-                game.getArena().setMaterial(worldObject.getBlockCoordinate(), boonMaterial);
-                var players = new ArrayList<DbmPlayer>(game.getSurvivors());
-                game.getKiller().ifPresent(players::add);
-                game.createSoundSource(SoundEffectTypeEnum.TOTEM_BLESS, players, worldObject.getBlockCoordinate().toPosition(), 0, 1, 0);
-                game.getSurvivors().stream().map(s -> worldObject.getAura().setVisibility(createReason(s))).forEach(o -> o.ifPresent(auraIds::add));
+                trial.getArena().setMaterial(worldObject.getBlockCoordinate(), boonMaterial);
+                var players = new ArrayList<DbmPlayer>(trial.getSurvivors());
+                trial.getKiller().ifPresent(players::add);
+                trial.createSoundSource(SoundEffectTypeEnum.TOTEM_BLESS, players, worldObject.getBlockCoordinate().toPosition(), 0, 1, 0);
+                trial.getSurvivors().stream().map(s -> worldObject.getAura().setVisibility(createReason(s))).forEach(o -> o.ifPresent(auraIds::add));
             } else if (perks.getFirst().getDbmPlayer() instanceof Killer) {
-                game.getArena().setMaterial(worldObject.getBlockCoordinate(), hexMaterial);
+                trial.getArena().setMaterial(worldObject.getBlockCoordinate(), hexMaterial);
             } else throw new IllegalArgumentException("Owner of Perk is neither Survivor nor Killer.");
         } else throw new IllegalStateException("Perk cannot be set.");
     }
 
     private void removeOtherBoonTotems(List<Perk<PerkCore>> perks) {
         Map<Totem, List<Perk<PerkCore>>> perkMap = new HashMap<>();
-        game.getArena().getWorldObjectsOfType(Totem.class).stream()
+        trial.getArena().getWorldObjectsOfType(Totem.class).stream()
                 .map(WorldObject::getCore)
                 .filter(t -> t.getPerks().stream().anyMatch(perks::contains))
                 .forEach(Totem::setDull);
@@ -120,12 +120,12 @@ public class TotemImpl implements Totem {
     @Override
     public void setDull() {
         perks.forEach(p -> {
-            TotemPerkRemovedEventImpl e = new TotemPerkRemovedEventImpl(game, p, worldObject);
-            game.runEvent(e);
+            TotemPerkRemovedEventImpl e = new TotemPerkRemovedEventImpl(trial, p, worldObject);
+            trial.runEvent(e);
             // TODO: Better notification of Perk removal
         });
         this.perks = List.of();
-        game.getArena().setMaterial(worldObject.getBlockCoordinate(), worldObject.getConfig().getMaterial());
+        trial.getArena().setMaterial(worldObject.getBlockCoordinate(), worldObject.getConfig().getMaterial());
         auraIds.forEach(worldObject.getAura()::removeVisibility);
         auraIds.clear();
     }
@@ -139,7 +139,7 @@ public class TotemImpl implements Totem {
     public void gameStarted(WorldInitEvent event) {
         hexMaterial = (String) worldObject.getConfig().get("hexMaterial");
         boonMaterial = (String) worldObject.getConfig().get("boonMaterial");
-        timer = game.createToggleableTimer(0, 5);
+        timer = trial.createToggleableTimer(0, 5);
         timer.addRunnable(ToggleableEventTypeEnum.TICK, this::onInteraction);
         cleanseMenu = worldObject.createMenu(MenuSizeEnum.ROW.getSize(), LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.TOTEM_CLEANSE_TITLE));
         cleanseProcess = worldObject.createMenuProcess(cleanseMenu);
@@ -207,7 +207,7 @@ public class TotemImpl implements Totem {
         }
 
         GetTotemSpeedEventImpl e = getGetTotemSpeedEvent(player);
-        player.getGame().runEvent(e);
+        player.getTrial().runEvent(e);
 
         progress += e.calculateResult();
 
@@ -282,7 +282,7 @@ public class TotemImpl implements Totem {
                     .orElseThrow()
                     .addPoints(PointCategoryEnum.BOLDNESS, (isHex() ? 1500 : 1000), LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_CLEANSED), true);
             setDull();
-            game.getArena().setMaterial(worldObject.getBlockCoordinate(), "REDSTONE_WIRE");
+            trial.getArena().setMaterial(worldObject.getBlockCoordinate(), "REDSTONE_WIRE");
         } else if (activeProcess == blessProcess) {
             if (isHex()) {
                 worldObject.getInteractingPlayers().stream()
