@@ -2,8 +2,8 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.aura.AddAuraReasonEvent;
+import dev.gyongyosi.dbm.api.event.global.WorldInitEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetScratchMarkDurationEvent;
-import dev.gyongyosi.dbm.api.event.world.WorldInitEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Distortion;

@@ -2,8 +2,8 @@ package dev.gyongyosi.dbm.main.statuseffect.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetScratchMarkDurationEvent;
-import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;

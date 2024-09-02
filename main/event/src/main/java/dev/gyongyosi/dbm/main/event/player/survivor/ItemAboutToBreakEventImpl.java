@@ -1,6 +1,6 @@
-package dev.gyongyosi.dbm.main.event.world;
+package dev.gyongyosi.dbm.main.event.player.survivor;
 
-import dev.gyongyosi.dbm.api.event.world.ItemAboutToBreakEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.ItemAboutToBreakEvent;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.item.Item;
 import dev.gyongyosi.dbm.api.game.item.ItemCore;

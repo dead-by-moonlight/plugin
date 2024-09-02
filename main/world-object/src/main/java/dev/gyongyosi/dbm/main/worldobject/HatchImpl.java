@@ -1,9 +1,9 @@
 package dev.gyongyosi.dbm.main.worldobject;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
-import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
@@ -12,7 +12,7 @@ import dev.gyongyosi.dbm.api.game.player.Killer;
 import dev.gyongyosi.dbm.api.game.worldobject.Hatch;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.reflect.Inject;
-import dev.gyongyosi.dbm.main.event.world.HatchEventImpl;
+import dev.gyongyosi.dbm.main.event.global.HatchEventImpl;
 
 import java.util.ArrayList;
 import java.util.List;

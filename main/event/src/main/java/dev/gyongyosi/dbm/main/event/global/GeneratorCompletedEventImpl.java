@@ -1,6 +1,6 @@
-package dev.gyongyosi.dbm.main.event.world;
+package dev.gyongyosi.dbm.main.event.global;
 
-import dev.gyongyosi.dbm.api.event.world.GeneratorCompletedEvent;
+import dev.gyongyosi.dbm.api.event.global.GeneratorCompletedEvent;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.worldobject.Generator;

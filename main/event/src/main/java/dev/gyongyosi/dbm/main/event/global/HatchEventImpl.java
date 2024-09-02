@@ -1,6 +1,6 @@
-package dev.gyongyosi.dbm.main.event.world;
+package dev.gyongyosi.dbm.main.event.global;
 
-import dev.gyongyosi.dbm.api.event.world.HatchEvent;
+import dev.gyongyosi.dbm.api.event.global.HatchEvent;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.worldobject.Hatch;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;

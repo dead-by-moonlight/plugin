@@ -1,6 +1,6 @@
-package dev.gyongyosi.dbm.main.event.world;
+package dev.gyongyosi.dbm.main.event.global;
 
-import dev.gyongyosi.dbm.api.event.world.EndgameCollapseEvent;
+import dev.gyongyosi.dbm.api.event.global.EndgameCollapseEvent;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.main.event.EventImpl;
 

@@ -1,8 +1,8 @@
 package dev.gyongyosi.dbm.main.worldobject;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
-import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.GeneratingArena;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.menu.Menu;
@@ -26,13 +26,13 @@ import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.api.reflect.Inject;
+import dev.gyongyosi.dbm.main.event.global.ExitGatesPoweredEventImpl;
+import dev.gyongyosi.dbm.main.event.global.GeneratorCompletedEventImpl;
+import dev.gyongyosi.dbm.main.event.global.GeneratorKickedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.killer.modifiableevent.GetKickDamageEventImpl;
 import dev.gyongyosi.dbm.main.event.player.killer.modifiableevent.GetKickSpeedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetRepairSpeedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetSkillCheckChanceEventImpl;
-import dev.gyongyosi.dbm.main.event.world.ExitGatesPoweredEventImpl;
-import dev.gyongyosi.dbm.main.event.world.GeneratorCompletedEventImpl;
-import dev.gyongyosi.dbm.main.event.world.GeneratorKickedEventImpl;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
 import dev.gyongyosi.dbm.main.game.ExitGateImpl;

@@ -1,6 +1,6 @@
-package dev.gyongyosi.dbm.main.event.world;
+package dev.gyongyosi.dbm.main.event.global;
 
-import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
+import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.TrialStartTypeEnum;
 import dev.gyongyosi.dbm.main.event.EventImpl;

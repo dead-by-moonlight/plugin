@@ -1,8 +1,8 @@
 package dev.gyongyosi.dbm.main.perk.killer;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
-import dev.gyongyosi.dbm.api.event.world.TotemPerkRemovedEvent;
-import dev.gyongyosi.dbm.api.event.world.WorldInitEvent;
+import dev.gyongyosi.dbm.api.event.global.TotemPerkRemovedEvent;
+import dev.gyongyosi.dbm.api.event.global.WorldInitEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.HexHauntedGround;

@@ -2,9 +2,9 @@ package dev.gyongyosi.dbm.main.worldobject;
 
 import dev.gyongyosi.dbm.api.config.PerkConfig;
 import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.global.WorldInitEvent;
 import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
 import dev.gyongyosi.dbm.api.event.player.both.modifiable.GetTotemProgressEvent;
-import dev.gyongyosi.dbm.api.event.world.WorldInitEvent;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.menu.Menu;
 import dev.gyongyosi.dbm.api.game.menu.MenuItemType;
@@ -24,9 +24,9 @@ import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.api.reflect.Inject;
+import dev.gyongyosi.dbm.main.event.global.TotemPerkAddedEventImpl;
+import dev.gyongyosi.dbm.main.event.global.TotemPerkRemovedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.both.modifiableevent.GetTotemProgressEventImpl;
-import dev.gyongyosi.dbm.main.event.world.TotemPerkAddedEventImpl;
-import dev.gyongyosi.dbm.main.event.world.TotemPerkRemovedEventImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
 import dev.gyongyosi.dbm.main.language.WorldObjectLanguageTextEnum;
 

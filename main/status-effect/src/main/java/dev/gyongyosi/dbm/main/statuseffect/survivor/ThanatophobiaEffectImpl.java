@@ -4,9 +4,9 @@ import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.Modifiable;
-import dev.gyongyosi.dbm.api.event.player.both.modifiable.GetTotemSpeedEvent;
+import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
+import dev.gyongyosi.dbm.api.event.player.both.modifiable.GetTotemProgressEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairSpeedEvent;
-import dev.gyongyosi.dbm.api.event.world.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.killer.Thanatophobia;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
@@ -50,8 +50,8 @@ public class ThanatophobiaEffectImpl implements ThanatophobiaEffect {
     }
 
     @EventHandler
-    public void onCleanse(GetTotemSpeedEvent e) {
-        if (e.getActionType() == GetTotemSpeedEvent.TotemActionTypeEnum.CLEANSE) {
+    public void onCleanse(GetTotemProgressEvent e) {
+        if (e.getActionType() == GetTotemProgressEvent.TotemActionTypeEnum.CLEANSE) {
             handleEvent(e);
         }
     }
