@@ -56,13 +56,16 @@ public class PointManager {
             reset();
         GetPointsEventImpl event = new GetPointsEventImpl(dbmPlayer, category, amount);
         dbmPlayer.getTrial().runEvent(event);
-        this.pointCategory = category;
-        accumulatedPoints += event.calculateResult();
-        lastReason = reason;
-        timer.on();
-        timer.reset();
-        if (instantlySay)
-            reset();
+        double result = event.calculateResult();
+        if (!event.isCancelled() && result > 0) {
+            this.pointCategory = category;
+            accumulatedPoints += result;
+            lastReason = reason;
+            timer.on();
+            timer.reset();
+            if (instantlySay)
+                reset();
+        }
     }
 
     List<Double> getPoints() {

@@ -3,7 +3,7 @@ package dev.gyongyosi.dbm.main.worldobject;
 import dev.gyongyosi.dbm.api.config.PerkConfig;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
-import dev.gyongyosi.dbm.api.event.player.both.modifiable.GetTotemSpeedEvent;
+import dev.gyongyosi.dbm.api.event.player.both.modifiable.GetTotemProgressEvent;
 import dev.gyongyosi.dbm.api.event.world.WorldInitEvent;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.menu.Menu;
@@ -24,7 +24,7 @@ import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.api.reflect.Inject;
-import dev.gyongyosi.dbm.main.event.player.both.modifiableevent.GetTotemSpeedEventImpl;
+import dev.gyongyosi.dbm.main.event.player.both.modifiableevent.GetTotemProgressEventImpl;
 import dev.gyongyosi.dbm.main.event.world.TotemPerkAddedEventImpl;
 import dev.gyongyosi.dbm.main.event.world.TotemPerkRemovedEventImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
@@ -206,7 +206,7 @@ public class TotemImpl implements Totem {
             maxProgress = MAX_SNUFF_PROGRESS;
         }
 
-        GetTotemSpeedEventImpl e = getGetTotemSpeedEvent(player);
+        GetTotemProgressEventImpl e = getGetTotemSpeedEvent(player);
         player.getTrial().runEvent(e);
 
         progress += e.calculateResult();
@@ -219,18 +219,18 @@ public class TotemImpl implements Totem {
         }
     }
 
-    private GetTotemSpeedEventImpl getGetTotemSpeedEvent(DbmPlayer player) {
-        GetTotemSpeedEvent.TotemActionTypeEnum actionType;
+    private GetTotemProgressEventImpl getGetTotemSpeedEvent(DbmPlayer player) {
+        GetTotemProgressEvent.TotemActionTypeEnum actionType;
         if (activeProcess == cleanseProcess)
-            actionType = GetTotemSpeedEvent.TotemActionTypeEnum.CLEANSE;
+            actionType = GetTotemProgressEvent.TotemActionTypeEnum.CLEANSE;
         else if (activeProcess == blessProcess)
-            actionType = GetTotemSpeedEvent.TotemActionTypeEnum.BLESS;
+            actionType = GetTotemProgressEvent.TotemActionTypeEnum.BLESS;
         else if (activeProcess == snuffProcess)
-            actionType = GetTotemSpeedEvent.TotemActionTypeEnum.SNUFF;
+            actionType = GetTotemProgressEvent.TotemActionTypeEnum.SNUFF;
         else
             throw new IllegalStateException("Unknown action type.");
 
-        return new GetTotemSpeedEventImpl(player, worldObject, actionType);
+        return new GetTotemProgressEventImpl(player, worldObject, actionType);
     }
 
     private void updateMenu(int maxProgress) {

@@ -4,20 +4,21 @@ import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.InteractionType;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
+import dev.gyongyosi.dbm.api.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.main.event.CancellablePlayerEventImpl;
 
 public class CanInteractWithWorldObjectEventImpl extends CancellablePlayerEventImpl implements CanInteractWithWorldObjectEvent {
-    private final WorldObject<?> worldObject;
+    private final WorldObject<WorldObjectCore> worldObject;
     private final InteractionType type;
 
-    public CanInteractWithWorldObjectEventImpl(DbmPlayer dbmPlayer, WorldObject<?> worldObject, InteractionType type) {
+    public CanInteractWithWorldObjectEventImpl(DbmPlayer dbmPlayer, WorldObject<WorldObjectCore> worldObject, InteractionType type) {
         super(dbmPlayer);
         this.worldObject = worldObject;
         this.type = type;
     }
 
     @Override
-    public WorldObject<?> getWorldObject() {
+    public WorldObject<WorldObjectCore> getWorldObject() {
         return worldObject;
     }
 

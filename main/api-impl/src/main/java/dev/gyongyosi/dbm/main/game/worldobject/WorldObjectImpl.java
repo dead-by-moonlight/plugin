@@ -70,6 +70,7 @@ public class WorldObjectImpl<T extends WorldObjectCore> extends ComponentImpl im
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public void startInteraction(DbmPlayer dbmPlayer, InteractionType type) {
         if (dbmPlayer instanceof Survivor s && !s.canInteract()) {
             return;
@@ -77,7 +78,8 @@ public class WorldObjectImpl<T extends WorldObjectCore> extends ComponentImpl im
         if (dbmPlayer instanceof Killer k && k.getCarrying().isPresent()) {
             return;
         }
-        CanInteractWithWorldObjectEventImpl e = new CanInteractWithWorldObjectEventImpl(dbmPlayer, this, type);
+        WorldObject<WorldObjectCore> thisWo = (WorldObject<WorldObjectCore>) this;
+        CanInteractWithWorldObjectEventImpl e = new CanInteractWithWorldObjectEventImpl(dbmPlayer, thisWo, type);
         dbmPlayer.getTrial().runEvent(e);
         if (e.isCancelled())
             return;
