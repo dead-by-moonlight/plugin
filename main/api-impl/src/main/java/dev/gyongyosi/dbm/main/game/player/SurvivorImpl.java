@@ -8,7 +8,6 @@ import dev.gyongyosi.dbm.api.game.reason.EscapeReasonEnum;
 import dev.gyongyosi.dbm.api.game.reason.Reason;
 import dev.gyongyosi.dbm.api.game.skillcheck.SkillCheck;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.main.event.player.survivor.CanBeHealedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.SprintChangeEventImpl;
@@ -20,6 +19,7 @@ import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
 import dev.gyongyosi.dbm.main.game.ItemImpl;
 import dev.gyongyosi.dbm.main.game.SkillCheckImpl;
+import dev.gyongyosi.dbm.main.language.LanguageTextEnum;
 
 import java.util.*;
 import java.util.logging.Level;

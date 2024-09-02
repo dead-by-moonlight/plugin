@@ -18,7 +18,6 @@ import dev.gyongyosi.dbm.api.game.skillcheck.SkillCheckSpeedEnum;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.reflect.Inject;
 
 @SuppressWarnings("unused")
@@ -94,7 +93,7 @@ public class DecisiveStrikeImpl implements DecisiveStrike {
         if (e.getConspicuousPlayer().equals(perk.getDbmPlayer()) && toggleable.isOn()) {
             disabled = true;
             toggleable.off();
-            e.getConspicuousPlayer().addPoints(PointCategoryEnum.SURVIVAL, 50, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_CONSPICUOUSACTION), true);
+            e.getConspicuousPlayer().addPoints(PointCategoryEnum.SURVIVAL, 50, LanguageManager.getInstance().getString("core.points.conspicuousAction", "Conspicuous Action"), true);
         }
     }
 }

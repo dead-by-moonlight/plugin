@@ -9,7 +9,6 @@ import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
 import dev.gyongyosi.dbm.api.game.statuseffect.survivor.Endurance;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.reflect.Inject;
 import dev.gyongyosi.dbm.main.language.StatusEffectLanguageTextEnum;
 
@@ -36,7 +35,7 @@ public class EnduranceImpl implements Endurance {
     public void onConspicuousAction(ConspicuousEvent e) {
         if (effect.isActive() && e.getConspicuousPlayer().equals(survivor)) {
             effect.off();
-            e.getConspicuousPlayer().addPoints(PointCategoryEnum.SURVIVAL, 50, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_CONSPICUOUSACTION), true);
+            e.getConspicuousPlayer().addPoints(PointCategoryEnum.SURVIVAL, 50, LanguageManager.getInstance().getString("core.points.conspicuousAction", "Conspicuous Action"), true);
         }
     }
 }

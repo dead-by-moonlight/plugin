@@ -11,12 +11,12 @@ import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.game.worldobject.Interactable;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetGateOpenSpeedEventImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuProcessImpl;
+import dev.gyongyosi.dbm.main.language.LanguageTextEnum;
 
 import java.util.HashSet;
 import java.util.Set;

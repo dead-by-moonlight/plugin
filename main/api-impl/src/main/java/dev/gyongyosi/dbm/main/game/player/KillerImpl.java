@@ -9,7 +9,6 @@ import dev.gyongyosi.dbm.api.game.sound.SoundEffectTypeEnum;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.main.event.player.killer.KillerAboutToHitEventImpl;
@@ -22,6 +21,7 @@ import dev.gyongyosi.dbm.main.event.player.killer.modifiableevent.GetSuccessfulA
 import dev.gyongyosi.dbm.main.event.player.survivor.ProtectionHitEventImpl;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
+import dev.gyongyosi.dbm.main.language.LanguageTextEnum;
 
 import java.util.*;
 import java.util.logging.Level;

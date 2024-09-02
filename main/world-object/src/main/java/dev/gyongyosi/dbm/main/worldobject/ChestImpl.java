@@ -18,11 +18,11 @@ import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.game.worldobject.Chest;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.reflect.Inject;
 import dev.gyongyosi.dbm.main.event.player.survivor.ChestOpenedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetChestSearchSpeedEventImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
+import dev.gyongyosi.dbm.main.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.main.language.WorldObjectLanguageTextEnum;
 
 import java.util.ArrayList;

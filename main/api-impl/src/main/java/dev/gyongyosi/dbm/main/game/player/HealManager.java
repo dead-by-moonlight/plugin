@@ -17,7 +17,6 @@ import dev.gyongyosi.dbm.api.game.statuseffect.survivor.Endurance;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.main.event.player.survivor.HealFinishedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.HookRescueEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetAttemptChanceEventImpl;
@@ -30,6 +29,7 @@ import dev.gyongyosi.dbm.main.game.HookImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuProcessImpl;
+import dev.gyongyosi.dbm.main.language.LanguageTextEnum;
 
 import java.util.*;
 import java.util.function.Consumer;

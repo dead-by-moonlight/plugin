@@ -15,7 +15,6 @@ import dev.gyongyosi.dbm.api.game.statuseffect.both.Haste;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.api.message.MessageBuilder;
 import dev.gyongyosi.dbm.api.message.MessageColorEnum;
 import dev.gyongyosi.dbm.api.util.Pair;
@@ -24,6 +23,7 @@ import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
 import dev.gyongyosi.dbm.main.game.HookImpl;
 import dev.gyongyosi.dbm.main.game.TrialImpl;
+import dev.gyongyosi.dbm.main.language.LanguageTextEnum;
 
 import java.util.*;
 import java.util.logging.Level;

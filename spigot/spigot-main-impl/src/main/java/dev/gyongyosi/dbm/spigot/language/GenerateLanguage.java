@@ -1,11 +1,7 @@
 package dev.gyongyosi.dbm.spigot.language;
 
 import dev.gyongyosi.dbm.api.language.LanguageRecord;
-import dev.gyongyosi.dbm.api.language.LanguageTextEnum;
-import dev.gyongyosi.dbm.main.language.ItemLanguageTextEnum;
-import dev.gyongyosi.dbm.main.language.PerkLanguageTextEnum;
-import dev.gyongyosi.dbm.main.language.StatusEffectLanguageTextEnum;
-import dev.gyongyosi.dbm.main.language.WorldObjectLanguageTextEnum;
+import dev.gyongyosi.dbm.main.language.*;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.yaml.snakeyaml.nodes.Node;
 import org.yaml.snakeyaml.serializer.AnchorGenerator;
