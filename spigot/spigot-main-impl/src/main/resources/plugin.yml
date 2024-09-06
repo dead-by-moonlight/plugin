@@ -1,6 +1,6 @@
 name: DeadByMoonlight
 main: dev.gyongyosi.dbm.spigot.DbmPlugin
-version: 2.0.0-SNAPSHOT
+version: 2.0.0-beta3
 author: Kikikan
 api-version: 1.20
 load: POSTWORLD

@@ -9,7 +9,7 @@
     <name>Dead by Moonlight</name>
     <description>The Dead by Daylight of Minecraft</description>
     <packaging>pom</packaging>
-    <version>2.0.0-SNAPSHOT</version>
+    <version>2.0.0-beta3</version>
     <modules>
         <module>main</module>
         <module>spigot</module>
@@ -20,8 +20,8 @@
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.deploy.skip>true</maven.deploy.skip>
-        <api.version>2.0.0-SNAPSHOT</api.version>
-        <impl.version>2.0.0-SNAPSHOT</impl.version>
+        <api.version>2.0.0-beta3</api.version>
+        <impl.version>2.0.0-beta3</impl.version>
     </properties>
 
     <repositories>
