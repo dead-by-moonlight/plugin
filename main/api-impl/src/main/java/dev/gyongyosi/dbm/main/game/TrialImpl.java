@@ -581,7 +581,8 @@ public abstract class TrialImpl implements Trial {
                     setObsession(shuffledSurvivors.getFirst());
                 }
                 runEvent(new TrialStartedEventImpl(this, startType));
-
+                getSurvivors().forEach(s -> s.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_ANNOUNCE_BEGUN_TITLE), LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_ANNOUNCE_BEGUN_SUBTITLE_SURVIVOR), 5, 40, 5));
+                getKiller().ifPresent(k -> k.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_ANNOUNCE_BEGUN_TITLE), LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_ANNOUNCE_BEGUN_SUBTITLE_KILLER), 5, 40, 5));
             } else
                 throw new IllegalStateException("StartType unknown: " + startType);
         } catch (InvalidArenaException e) {
