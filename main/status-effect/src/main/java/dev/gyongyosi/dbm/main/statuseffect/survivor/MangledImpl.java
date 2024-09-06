@@ -3,7 +3,7 @@ package dev.gyongyosi.dbm.main.statuseffect.survivor;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
-import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealSpeedEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealProgressEvent;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
 import dev.gyongyosi.dbm.api.game.statuseffect.survivor.Mangled;
@@ -22,7 +22,7 @@ public class MangledImpl implements Mangled {
     }
 
     @EventHandler
-    public void getHealSpeed(GetHealSpeedEvent event){
+    public void getHealSpeed(GetHealProgressEvent event){
         if (effect.isActive() && event.getHealed().equals(effect.getDbmPlayer()))
             event.addOperation(MathOperationEnum.MULTIPLY, 0.8);
     }

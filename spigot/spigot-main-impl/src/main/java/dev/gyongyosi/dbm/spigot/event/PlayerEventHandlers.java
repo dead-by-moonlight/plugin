@@ -224,7 +224,7 @@ public final class PlayerEventHandlers implements Listener {
         Optional<SpigotTrial> optionalGame = plugin.getGame(e.getPlayer().getUniqueId());
         if (optionalGame.isPresent()) {
             SpigotTrial trial = optionalGame.get();
-            e.setCancelled(!e.hasBlock() || !CoreGameRule.getPalletMaterials().containsValue(e.getClickedBlock().getType()));
+            e.setCancelled((!e.hasBlock() || !CoreGameRule.getPalletMaterials().containsValue(e.getClickedBlock().getType())) && (trial.getInProgress() || (e.getItem() != null && e.getItem().getType() != Material.WRITTEN_BOOK)));
             if (!trial.getInProgress() && e.getItem() != null && (e.getAction() == Action.RIGHT_CLICK_AIR || e.getAction() == Action.RIGHT_CLICK_BLOCK)) {
                 switch (e.getItem().getType()) {
                     case CHEST -> {

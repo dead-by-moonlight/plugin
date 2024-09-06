@@ -137,15 +137,21 @@ public enum LanguageTextEnum implements LanguageRecord {
     //#endregion
 
     //#region Notify
-    SURVIVOR_NOTIFY_HEALTHY("core.survivor.notify.healthy", "§aYou are now healthy!"),
-    SURVIVOR_NOTIFY_INJURED("core.survivor.notify.injured", "§aYou are now injured!"),
-    SURVIVOR_NOTIFY_DEEP_WOUND("core.survivor.notify.deepWound", "§aYou suffered deep wounds! Make sure you mend them before you pass out!"),
-    SURVIVOR_NOTIFY_DOWNED("core.survivor.notify.downed", "§aYou are now on the ground!"),
-    SURVIVOR_NOTIFY_PICKED("core.survivor.notify.picked", "§eThe Killer picked you up!"),
-    SURVIVOR_NOTIFY_HOOKED("core.survivor.notify.hooked", "§4You are now on a Hook!"),
+    SURVIVOR_NOTIFY_HEALTHY_TITLE("core.survivor.notify.healthy.title", "§aYou are healthy!"),
+    SURVIVOR_NOTIFY_HEALTHY_SUBTITLE("core.survivor.notify.healthy.subtitle", "§fYou require no medical assistance."),
+    SURVIVOR_NOTIFY_INJURED_TITLE("core.survivor.notify.injured.title", "§cYou are injured!"),
+    SURVIVOR_NOTIFY_INJURED_SUBTITLE("core.survivor.notify.injured.subtitle", "§fFind someone to heal you!"),
+    SURVIVOR_NOTIFY_DEEP_WOUND_TITLE("core.survivor.notify.deepWound.title", "§6You suffered deep wounds!"),
+    SURVIVOR_NOTIFY_DEEP_WOUND_SUBTITLE("core.survivor.notify.deepWound.subtitle", "§fStand still and press the right mouse button to start mending!"),
+    SURVIVOR_NOTIFY_DOWNED_TITLE("core.survivor.notify.downed.title", "§cYou are on the ground!"),
+    SURVIVOR_NOTIFY_DOWNED_SUBTITLE("core.survivor.notify.downed.subtitle", "§fStay still and press the right mouse button to start recovering!"),
+    SURVIVOR_NOTIFY_PICKED_TITLE("core.survivor.notify.picked.title", "§eThe Killer has picked you up!"),
+    SURVIVOR_NOTIFY_PICKED_SUBTITLE("core.survivor.notify.picked.subtitle", "§fHold the SNEAK key to wiggle!"),
+    SURVIVOR_NOTIFY_HOOKED_TITLE("core.survivor.notify.hooked.title", "§4You are now on a Hook!"),
+    SURVIVOR_NOTIFY_HOOKED_SUBTITLE("core.survivor.notify.hooked.subtitle", "§fHold the SNEAK key to attempt!"),
     SURVIVOR_NOTIFY_WIGGLED("core.survivor.notify.wiggled", "§aYou wiggled free!"),
     SURVIVOR_NOTIFY_UNHOOKED("core.survivor.notify.unhooked", "§aYou successfully rescued yourself from the Hook!"),
-    SURVIVOR_NOTIFY_ATTEMPTFAIL("core.survivor.notify.attemptFail", "§cYour attempt was unsuccessful."),
+    SURVIVOR_NOTIFY_ATTEMPTFAIL("core.survivor.notify.attemptFail", "§fAttempt unsuccessful. You are now closer to death."),
 
     SURVIVOR_NOTIFY_OBSESSION_BECOME("core.survivor.notify.obsession.become", "§eYou have become the Killer's Obsession!"),
     SURVIVOR_NOTIFY_OBSESSION_CHANGED("core.survivor.notify.obsession.changed", "§aYou are no longer the Killer's Obsession!"),

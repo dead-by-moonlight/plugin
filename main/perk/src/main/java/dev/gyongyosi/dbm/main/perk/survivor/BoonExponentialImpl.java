@@ -5,7 +5,7 @@ import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.global.TotemPerkAddedEvent;
 import dev.gyongyosi.dbm.api.event.global.TotemPerkRemovedEvent;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
-import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealSpeedEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealProgressEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRecoverMaxPercentageEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
@@ -45,7 +45,7 @@ public class BoonExponentialImpl implements BoonExponential {
     }
 
     @EventHandler
-    public void onHeal(GetHealSpeedEvent e) {
+    public void onHeal(GetHealProgressEvent e) {
         if (totem != null  && e.getHealed().getHealth().getState() == HealthStateEnum.DYING && e.isSelfHeal() && totem.isInBoonRange(e.getDbmPlayer().getLocation()))
             e.addOperation(MathOperationEnum.MULTIPLY, 1 + percentage);
     }

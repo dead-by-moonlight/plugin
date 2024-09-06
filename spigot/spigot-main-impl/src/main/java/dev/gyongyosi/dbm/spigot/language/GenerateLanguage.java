@@ -19,6 +19,7 @@ public class GenerateLanguage {
         var list = new ArrayList<LanguageRecord>();
 
         list.addAll(Arrays.asList(LanguageTextEnum.values()));
+        list.addAll(Arrays.asList(OnboardingLanguageTextEnum.values()));
         list.addAll(Arrays.asList(WorldObjectLanguageTextEnum.values()));
         list.addAll(Arrays.asList(ItemLanguageTextEnum.values()));
         list.addAll(Arrays.asList(PerkLanguageTextEnum.values()));

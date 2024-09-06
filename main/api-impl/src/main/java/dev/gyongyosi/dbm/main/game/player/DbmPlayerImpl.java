@@ -18,6 +18,8 @@ import dev.gyongyosi.dbm.main.game.TrialImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuManagerImpl;
 import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
 import dev.gyongyosi.dbm.main.game.perk.PerkItemImpl;
+import dev.gyongyosi.dbm.main.onboarding.advisor.DbmPlayerAdvisor;
+import dev.gyongyosi.dbm.main.onboarding.advisor.DbmPlayerAdvisorCreator;
 import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 
 import java.util.*;
@@ -36,11 +38,12 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
     private final Trial trial;
     private Aura aura;
     private final PointManager pointManager;
+    protected final DbmPlayerAdvisor advisor;
     private boolean ready = false;
     private Toggleable jumpTimer;
     private MenuManagerImpl menuManagerImpl;
 
-    protected DbmPlayerImpl(Logger logger, UUID uuid, Trial trial) {
+    protected DbmPlayerImpl(Logger logger, UUID uuid, Trial trial, boolean advisorEnabled) {
         this.logger = Objects.requireNonNull(logger);
         this.uuid = Objects.requireNonNull(uuid);
         this.trial = Objects.requireNonNull(trial);
@@ -48,6 +51,7 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
         pointManager.init();
         this.jumpTimer = trial.createToggleable(DbmPlayerImpl.JUMP_COOLDOWN);
         loadSavedPerks();
+        advisor = DbmPlayerAdvisorCreator.createDbmPlayerAdvisor(this, advisorEnabled);
     }
 
     @Override

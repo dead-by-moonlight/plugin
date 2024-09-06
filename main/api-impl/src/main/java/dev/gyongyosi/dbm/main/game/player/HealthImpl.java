@@ -165,17 +165,17 @@ public abstract class HealthImpl implements Health {
     private void notifyPlayer() {
         switch (state) {
             case HEALTHY ->
-                    survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_HEALTHY));
+                    survivor.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_HEALTHY_TITLE), LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_HEALTHY_SUBTITLE), 5, 30, 5);
             case INJURED ->
-                    survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_INJURED));
+                    survivor.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_INJURED_TITLE), LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_INJURED_SUBTITLE), 5, 40, 5);
             case DEEP_WOUND ->
-                    survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_DEEP_WOUND));
+                    survivor.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_DEEP_WOUND_TITLE), LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_DEEP_WOUND_SUBTITLE), 5, 60, 5);
             case DYING ->
-                    survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_DOWNED));
+                    survivor.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_DOWNED_TITLE), LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_DOWNED_SUBTITLE), 5, 60, 5);
             case ON_KILLER ->
-                    survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_PICKED));
+                    survivor.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_PICKED_TITLE), LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_PICKED_SUBTITLE), 5, 40, 5);
             case ON_HOOK ->
-                    survivor.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_HOOKED));
+                    survivor.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_HOOKED_TITLE), LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_HOOKED_SUBTITLE), 5, 40, 5);
             default -> {
                 // No notification required.
             }

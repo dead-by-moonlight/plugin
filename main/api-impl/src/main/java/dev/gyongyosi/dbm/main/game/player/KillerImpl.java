@@ -35,8 +35,8 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
     protected final Map<Toggleable, Integer> alertMap = new HashMap<>();
     private boolean lungeSuccessful = false;
 
-    protected KillerImpl(Logger logger, UUID uuid, Trial trial) {
-        super(logger, uuid, trial);
+    protected KillerImpl(Logger logger, UUID uuid, Trial trial, boolean advisorEnabled) {
+        super(logger, uuid, trial, advisorEnabled);
     }
 
     @Override
@@ -94,6 +94,8 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
     @Override
     public void attack(Survivor survivor) {
         AttackTypeEnum attackType = isLunging() ? AttackTypeEnum.LUNGE : AttackTypeEnum.QUICK;
+        if (attackType == AttackTypeEnum.LUNGE)
+            advisor.usedLungeAttack();
         KillerAboutToHitEventImpl event = new KillerAboutToHitEventImpl(this, survivor, attackType);
         getTrial().runEvent(event);
         if (event.isCancelled()) {
@@ -137,6 +139,8 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
         getTrial().runEvent(event3);
         if (lungeAttackTimer != null)
             lungeAttackTimer.off();
+        if (attackType == AttackTypeEnum.QUICK)
+            advisor.successfulQuickAttack();
     }
 
     @Override
@@ -153,6 +157,8 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
     }
 
     public void missedAttack(AttackTypeEnum attackType) {
+        if (attackType == AttackTypeEnum.QUICK)
+            advisor.missedQuickAttack();
         GetMissedAttackCooldownEventImpl event = new GetMissedAttackCooldownEventImpl(this, attackType);
         getTrial().runEvent(event);
         if (!event.isCancelled()) {

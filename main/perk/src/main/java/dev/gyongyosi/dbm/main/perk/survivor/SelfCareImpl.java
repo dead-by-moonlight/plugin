@@ -5,7 +5,7 @@ import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.CanSelfHealEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
-import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealSpeedEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealProgressEvent;
 import dev.gyongyosi.dbm.api.game.item.Medkit;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
@@ -44,7 +44,7 @@ public class SelfCareImpl implements SelfCare {
     }
 
     @EventHandler
-    public void onHeal(GetHealSpeedEvent e) {
+    public void onHeal(GetHealProgressEvent e) {
         if (e.getDbmPlayer().equals(perk.getDbmPlayer()) && e.isSelfHeal()) {
             if (e.getDbmPlayer() instanceof Survivor s) {
                 var optItem = s.getItem();

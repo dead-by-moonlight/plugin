@@ -5,8 +5,8 @@ import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.ObsessionChangedEvent;
-import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealSpeedEvent;
-import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairSpeedEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealProgressEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairProgressEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.DyingLight;
@@ -48,14 +48,14 @@ public class DyingLightImpl implements DyingLight {
     }
 
     @EventHandler
-    public void onRepair(GetRepairSpeedEvent e) {
+    public void onRepair(GetRepairProgressEvent e) {
         if (!e.getDbmPlayer().equals(e.getTrial().getObsession()) && perk.getPerkItem().getStatus() == PerkStatus.ENABLED) {
             e.addOperation(MathOperationEnum.DIVIDE, 1 + (tokens * percentage));
         }
     }
 
     @EventHandler
-    public void onHeal(GetHealSpeedEvent e) {
+    public void onHeal(GetHealProgressEvent e) {
         if (!e.getDbmPlayer().equals(e.getTrial().getObsession()) && perk.getPerkItem().getStatus() == PerkStatus.ENABLED) {
             e.addOperation(MathOperationEnum.DIVIDE, 1 + (tokens * percentage));
         } else if (e.getDbmPlayer().equals(e.getTrial().getObsession())) {

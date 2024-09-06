@@ -21,13 +21,13 @@ public class TestTrial extends TrialImpl {
     private static final Logger LOGGER = Logger.getLogger(TestTrial.class.getName());
 
     public TestTrial() {
-        super(LOGGER, Map.of("spawnpoints.lobby", new BlockCoordinate("test", 0, 0, 0, 0, 0, 0, null), "players.maximumSurvivors", 4));
+        super(LOGGER, Map.of("spawnpoints.lobby", new BlockCoordinate("test", 0, 0, 0, 0, 0, 0, null), "players.maximumSurvivors", 4), false);
         setLobbyManager(new TestLobbyManager());
         setVaultManager(new TestVaultManager());
     }
 
     public TestTrial(Map<String, Object> arenaConfiguration) {
-        super(LOGGER, arenaConfiguration);
+        super(LOGGER, arenaConfiguration, false);
     }
 
     @Override

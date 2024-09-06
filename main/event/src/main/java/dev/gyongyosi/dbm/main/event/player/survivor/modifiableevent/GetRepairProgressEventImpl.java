@@ -1,24 +1,25 @@
 package dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent;
 
-import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairSpeedEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairProgressEvent;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.worldobject.Generator;
+import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.main.event.ModifiablePlayerEventImpl;
 
-public class GetRepairSpeedEventImpl extends ModifiablePlayerEventImpl implements GetRepairSpeedEvent {
+public class GetRepairProgressEventImpl extends ModifiablePlayerEventImpl implements GetRepairProgressEvent {
     private static final double NORMAL_REPAIR_AMOUNT = 0.05;
 
-    private final Generator generator;
+    private final WorldObject<Generator> generator;
     private boolean playersDebuff = true;
 
-    public GetRepairSpeedEventImpl(Survivor survivor, Generator generator) {
+    public GetRepairProgressEventImpl(Survivor survivor, WorldObject<Generator> generator) {
         super(survivor, NORMAL_REPAIR_AMOUNT);
         this.generator = generator;
     }
 
     @Override
-    public Generator getGenerator() {
+    public WorldObject<Generator> getGenerator() {
         return generator;
     }
 

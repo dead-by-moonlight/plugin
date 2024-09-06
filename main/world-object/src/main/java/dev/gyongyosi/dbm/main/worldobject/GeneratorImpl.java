@@ -28,9 +28,10 @@ import dev.gyongyosi.dbm.api.reflect.Inject;
 import dev.gyongyosi.dbm.main.event.global.ExitGatesPoweredEventImpl;
 import dev.gyongyosi.dbm.main.event.global.GeneratorCompletedEventImpl;
 import dev.gyongyosi.dbm.main.event.global.GeneratorKickedEventImpl;
+import dev.gyongyosi.dbm.main.event.player.killer.KillerKickGeneratorEventImpl;
 import dev.gyongyosi.dbm.main.event.player.killer.modifiableevent.GetKickDamageEventImpl;
-import dev.gyongyosi.dbm.main.event.player.killer.modifiableevent.GetKickSpeedEventImpl;
-import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetRepairSpeedEventImpl;
+import dev.gyongyosi.dbm.main.event.player.killer.modifiableevent.GetKickProgressEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetRepairProgressEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetSkillCheckChanceEventImpl;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
@@ -94,7 +95,7 @@ public abstract class GeneratorImpl implements Generator {
             var id = worldObject.getAura().setVisibility(aura);
             id.ifPresent(uuid -> killerAuraVisibility = uuid);
         }
-        addSound(e.getTrial());
+        addSound();
     }
 
     @EventHandler
@@ -111,32 +112,34 @@ public abstract class GeneratorImpl implements Generator {
     public void startInteraction(DbmPlayer player, InteractionType type) {
         Toggleable timer = timerMap.get(player);
         Menu menu;
-        if (player instanceof Survivor s) {
-            // Start repairing
-            if (timer == null) {
-                timer = player.getTrial().createToggleableTimer(0, 1);
-                timer.addRunnable(ToggleableEventTypeEnum.TICK, () -> fix(s));
+        switch (player) {
+            case Survivor s -> {
+                // Start repairing
+                if (timer == null) {
+                    timer = player.getTrial().createToggleableTimer(0, 1);
+                    timer.addRunnable(ToggleableEventTypeEnum.TICK, () -> fix(s));
+                }
+                menu = repairMenu;
+                updateRepairMenu();
+                var repairSound = repairSoundMap.get(player);
+                if (repairSound == null) {
+                    var players = new ArrayList<DbmPlayer>(player.getTrial().getSurvivors());
+                    player.getTrial().getKiller().ifPresent(players::add);
+                    repairSound = player.getTrial().createSoundSource(SoundEffectTypeEnum.GENERATOR_REPAIR, players, worldObject.getBlockCoordinate().toPosition(), 12, 0.25, 40);
+                    repairSoundMap.put(player, repairSound);
+                }
+                repairSound.on();
             }
-            menu = repairMenu;
-            updateRepairMenu();
-            var repairSound = repairSoundMap.get(player);
-            if (repairSound == null) {
-                var players = new ArrayList<DbmPlayer>(player.getTrial().getSurvivors());
-                player.getTrial().getKiller().ifPresent(players::add);
-                repairSound = player.getTrial().createSoundSource(SoundEffectTypeEnum.GENERATOR_REPAIR, players, worldObject.getBlockCoordinate().toPosition(), 12, 0.25, 40);
-                repairSoundMap.put(player, repairSound);
+            case Killer k -> {
+                // Start kicking
+                if (timer == null) {
+                    timer = trial.createToggleableTimer(2, 5);
+                    timer.addRunnable(ToggleableEventTypeEnum.TICK, () -> kick(k));
+                }
+                menu = kickMenu;
+                updateKickMenu();
             }
-            repairSound.on();
-        } else if (player instanceof Killer k) {
-            // Start kicking
-            if (timer == null) {
-                timer = trial.createToggleableTimer(2, 5);
-                timer.addRunnable(ToggleableEventTypeEnum.TICK, () -> kick(k));
-            }
-            menu = kickMenu;
-            updateKickMenu();
-        } else {
-            throw new IllegalArgumentException("Unsupported player type: " + player);
+            default -> throw new IllegalArgumentException("Unsupported player type: " + player);
         }
         timerMap.put(player, timer);
         var menuProcess = worldObject.createMenuProcess(menu);
@@ -320,17 +323,24 @@ public abstract class GeneratorImpl implements Generator {
     }
 
     private void kick(Killer killer) {
-        GetKickSpeedEventImpl event = new GetKickSpeedEventImpl(killer);
+        GetKickProgressEventImpl event = new GetKickProgressEventImpl(killer);
         trial.runEvent(event);
         kickProgress += event.calculateResult();
         updateKickMenu();
         if (MAX_KICK_PROGRESS - kickProgress < 0.00001) {
-            killer.addPoints(PointCategoryEnum.BRUTALITY, 100, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_DAMAGEGENERATOR), true);
-            GetKickDamageEventImpl event2 = new GetKickDamageEventImpl(killer, this);
-            trial.runEvent(event2);
-            regressStart(event2.calculateResult(), 1);
-            GeneratorKickedEventImpl kickEvent = new GeneratorKickedEventImpl(trial, this);
-            trial.runEvent(kickEvent);
+            KillerKickGeneratorEventImpl e = new KillerKickGeneratorEventImpl(killer, worldObject);
+            trial.runEvent(e);
+            if (!e.isCancelled()) {
+                killer.addPoints(PointCategoryEnum.BRUTALITY, 100, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_DAMAGEGENERATOR), true);
+                GetKickDamageEventImpl event2 = new GetKickDamageEventImpl(killer, worldObject);
+                trial.runEvent(event2);
+                regressStart(event2.calculateResult(), 1);
+                GeneratorKickedEventImpl kickEvent = new GeneratorKickedEventImpl(trial, this);
+                trial.runEvent(kickEvent);
+            } else {
+                kickProgress = 0;
+                updateKickMenu();
+            }
             worldObject.stopInteraction(killer);
         }
     }
@@ -345,7 +355,7 @@ public abstract class GeneratorImpl implements Generator {
             survivor.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
         }
         if (progress < getMaxProgress()) {
-            GetRepairSpeedEventImpl event = new GetRepairSpeedEventImpl(survivor, this);
+            GetRepairProgressEventImpl event = new GetRepairProgressEventImpl(survivor, worldObject);
             survivor.getTrial().runEvent(event);
             double amount = event.calculateResult();
             if (worldObject.getInteractingPlayers().size() > 1 && event.getPlayersDebuff())
@@ -477,7 +487,7 @@ public abstract class GeneratorImpl implements Generator {
         return Math.abs(l1.getY().intValue() - l2.getY().intValue());
     }
 
-    private void addSound(Trial trial) {
+    private void addSound() {
         var players = new ArrayList<DbmPlayer>(this.trial.getSurvivors());
         this.trial.getKiller().ifPresent(players::add);
         runningSound = this.trial.createSoundSource(SoundEffectTypeEnum.GENERATOR_RUNNING, players, worldObject.getBlockCoordinate().toPosition(), 16, 0.75, 20);

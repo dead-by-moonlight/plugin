@@ -45,7 +45,7 @@ import dev.gyongyosi.dbm.main.event.global.WorldInitEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.HealthStateChangedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.ObsessionChangedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.PalletDropEventImpl;
-import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetInitialObsessionEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetInitialObsessionChanceEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetItemRarityEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetStunDistanceEventImpl;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
@@ -58,6 +58,7 @@ import dev.gyongyosi.dbm.main.game.player.KillerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 import dev.gyongyosi.dbm.main.game.statuseffect.StatusEffectImpl;
 import dev.gyongyosi.dbm.main.language.LanguageTextEnum;
+import dev.gyongyosi.dbm.main.onboarding.tip.TipCreator;
 import dev.gyongyosi.dbm.main.reflect.ComponentInjector;
 import dev.gyongyosi.dbm.main.reflect.InjectableTypeEnum;
 import dev.gyongyosi.dbm.main.util.Cache;
@@ -85,6 +86,7 @@ public abstract class TrialImpl implements Trial {
     protected final List<Toggleable> toggleableList = new ArrayList<>();
     protected final List<SoundSourceImpl> soundSourceList = new ArrayList<>();
     private final InjectHelper injectHelper = new InjectHelper();
+    private final boolean tipsEnabled;
 
     private KillerImpl killerImpl;
     private LobbyManager lobbyManager = null;
@@ -97,9 +99,10 @@ public abstract class TrialImpl implements Trial {
     protected boolean endGame = false;
     private Survivor obsession = null;
 
-    protected TrialImpl(Logger logger, Map<String, Object> arenaConfiguration) {
+    protected TrialImpl(Logger logger, Map<String, Object> arenaConfiguration, boolean tipsEnabled) {
         this.logger = logger;
         this.arenaConfiguration = arenaConfiguration;
+        this.tipsEnabled = tipsEnabled;
         this.lobbyCoordinate = (BlockCoordinate) arenaConfiguration.get("spawnpoints.lobby");
         this.maxPlayerAmount = (int) arenaConfiguration.get("players.maximumSurvivors") + 1;
     }
@@ -562,10 +565,11 @@ public abstract class TrialImpl implements Trial {
                 createHexTotems();
                 injectHelper.injectTotems();
                 finishStartArena();
+                sendTips();
                 var shuffledSurvivors = new ArrayList<>(survivorImplSet);
                 Collections.shuffle(shuffledSurvivors);
                 for (var s : shuffledSurvivors) {
-                    var e = new GetInitialObsessionEventImpl(s);
+                    var e = new GetInitialObsessionChanceEventImpl(s);
                     runEvent(e);
                     var percent = ThreadLocalRandom.current().nextDouble();
                     if (percent <= e.calculateResult()) {
@@ -574,14 +578,23 @@ public abstract class TrialImpl implements Trial {
                     }
                 }
                 if (obsession == null && !shuffledSurvivors.isEmpty()) {
-                    setObsession(shuffledSurvivors.get(0));
+                    setObsession(shuffledSurvivors.getFirst());
                 }
                 runEvent(new TrialStartedEventImpl(this, startType));
+
             } else
                 throw new IllegalStateException("StartType unknown: " + startType);
         } catch (InvalidArenaException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private void sendTips() {
+        for (var s : getSurvivors()) {
+            var tip = TipCreator.createTip(tipsEnabled);
+            tip.sendTip(s);
+        }
+        getKiller().ifPresent(k -> TipCreator.createTip(tipsEnabled).sendTip(k));
     }
 
     @Override

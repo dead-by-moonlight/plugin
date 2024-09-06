@@ -188,15 +188,32 @@ public abstract class SkillCheckImpl implements SkillCheck {
             skillCheckTimer.off();
             closeInventory();
             if (!clicked) {
+                Cache.getPlayer(uuid)
+                        .filter(SurvivorImpl.class::isInstance)
+                        .map(p -> (SurvivorImpl) p)
+                        .ifPresent(SurvivorImpl::missedSkillCheck);
                 executeRunnables(failRunnableList);
                 return;
             }
             if (cursorPos == greatPos) {
+                Cache.getPlayer(uuid)
+                        .filter(SurvivorImpl.class::isInstance)
+                        .map(p -> (SurvivorImpl) p)
+                        .ifPresent(SurvivorImpl::successfulSkillCheck);
                 executeRunnables(greatRunnableList);
-            } else if (cursorPos <= greatPos + goodSize + 1 && cursorPos > greatPos)
+            } else if (cursorPos <= greatPos + goodSize + 1 && cursorPos > greatPos) {
+                Cache.getPlayer(uuid)
+                        .filter(SurvivorImpl.class::isInstance)
+                        .map(p -> (SurvivorImpl) p)
+                        .ifPresent(SurvivorImpl::successfulSkillCheck);
                 executeRunnables(goodRunnableList);
-            else
+            } else {
+                Cache.getPlayer(uuid)
+                        .filter(SurvivorImpl.class::isInstance)
+                        .map(p -> (SurvivorImpl) p)
+                        .ifPresent(SurvivorImpl::missedSkillCheck);
                 executeRunnables(failRunnableList);
+            }
             var opt = Cache.getPlayer(getUuid());
             if (opt.isPresent() && opt.get() instanceof SurvivorImpl s) {
                 s.resetSkillCheck();

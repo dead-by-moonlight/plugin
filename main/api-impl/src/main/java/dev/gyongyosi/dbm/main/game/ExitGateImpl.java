@@ -12,7 +12,7 @@ import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.game.worldobject.Interactable;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
-import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetGateOpenSpeedEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetGateOpenProgressEventImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuProcessImpl;
@@ -128,7 +128,7 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
     }
 
     private void pull() {
-        GetGateOpenSpeedEventImpl event = new GetGateOpenSpeedEventImpl(interactingSurvivor, this);
+        GetGateOpenProgressEventImpl event = new GetGateOpenProgressEventImpl(interactingSurvivor, this);
         trial.runEvent(event);
         double result = event.calculateResult();
         progress += result;

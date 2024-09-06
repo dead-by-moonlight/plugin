@@ -20,6 +20,7 @@
         <module>perk</module>
         <module>status-effect</module>
         <module>event</module>
+        <module>onboarding</module>
     </modules>
 
     <dependencies>

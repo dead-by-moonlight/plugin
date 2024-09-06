@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
-import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairSpeedEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairProgressEvent;
 import dev.gyongyosi.dbm.api.game.perk.survivor.ProveThyself;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
@@ -39,7 +39,7 @@ public class ProveThyselfEffectImpl implements ProveThyselfEffect {
     }
 
     @EventHandler
-    public void onRepair(GetRepairSpeedEvent event) {
+    public void onRepair(GetRepairProgressEvent event) {
         if (statusEffect.isActive() && survivor.equals(event.getDbmPlayer()))
             event.addOperation(MathOperationEnum.MULTIPLY, 1 + getPercentage());
     }

@@ -7,7 +7,7 @@ import dev.gyongyosi.dbm.api.event.global.TotemPerkRemovedEvent;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
-import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealSpeedEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealProgressEvent;
 import dev.gyongyosi.dbm.api.game.item.Medkit;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
@@ -83,7 +83,7 @@ public class BoonCircleOfHealingImpl implements BoonCircleOfHealing {
     }
 
     @EventHandler
-    public void onHeal(GetHealSpeedEvent e) {
+    public void onHeal(GetHealProgressEvent e) {
         if (!e.isSelfHeal() && ID_MAP.containsKey(e.getDbmPlayer().getId()) && e.getDbmPlayer() instanceof Survivor s) {
             var optI = s.getItem();
             if (optI.isEmpty() || !(optI.get().getCore() instanceof Medkit) || !s.isItemInHands() || !optI.get().isUsable()) {

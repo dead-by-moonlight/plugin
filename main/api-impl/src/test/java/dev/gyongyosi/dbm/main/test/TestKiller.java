@@ -16,7 +16,7 @@ public class TestKiller extends KillerImpl {
     private final long id = globalId++;
 
     public TestKiller(UUID uuid, Trial trial) {
-        super(LOGGER, uuid, trial);
+        super(LOGGER, uuid, trial, false);
         setMenuManager(new TestMenuManager(this));
     }
 

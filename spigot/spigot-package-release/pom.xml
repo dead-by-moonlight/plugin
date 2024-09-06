@@ -89,6 +89,7 @@
                                 <artifactSet>
                                     <includes>
                                         <include>dev.gyongyosi.dbm:api</include>
+                                        <include>dev.gyongyosi.dbm:onboarding</include>
                                         <include>dev.gyongyosi.dbm:event</include>
                                         <include>dev.gyongyosi.dbm:api-impl</include>
                                         <include>dev.gyongyosi.dbm:item</include>

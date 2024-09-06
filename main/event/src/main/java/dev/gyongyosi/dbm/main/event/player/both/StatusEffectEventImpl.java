@@ -1,6 +1,6 @@
 package dev.gyongyosi.dbm.main.event.player.both;
 
-import dev.gyongyosi.dbm.api.event.player.both.StatusEffectEvent;
+import dev.gyongyosi.dbm.api.event.statuseffect.StatusEffectEvent;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffectCore;

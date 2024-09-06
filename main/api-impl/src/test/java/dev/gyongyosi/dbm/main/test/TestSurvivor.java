@@ -17,7 +17,7 @@ public class TestSurvivor extends SurvivorImpl {
     private boolean isItemInHands = false;
 
     public TestSurvivor(UUID uuid, Trial trial) {
-        super(LOGGER, uuid, trial);
+        super(LOGGER, uuid, trial, false);
         setMenuManager(new TestMenuManager(this));
         setHealth(new TestHealth(this));
     }

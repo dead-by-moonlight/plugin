@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.killer.modifiableevent.GetAxeEfficiencyEvent;
-import dev.gyongyosi.dbm.api.event.player.killer.modifiableevent.GetKickSpeedEvent;
+import dev.gyongyosi.dbm.api.event.player.killer.modifiableevent.GetKickProgressEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.killer.BrutalStrength;
@@ -27,7 +27,7 @@ public class BrutalStrengthImpl implements BrutalStrength {
     }
 
     @EventHandler
-    public void onKick(GetKickSpeedEvent e) {
+    public void onKick(GetKickProgressEvent e) {
         if (e.getDbmPlayer().equals(perk.getDbmPlayer())) {
             e.addOperation(MathOperationEnum.MULTIPLY, 0.75);
         }

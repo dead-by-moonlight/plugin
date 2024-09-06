@@ -35,6 +35,7 @@ import dev.gyongyosi.dbm.main.game.worldobject.WorldObjectImpl;
 import dev.gyongyosi.dbm.main.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.spigot.ArenaLoader;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
+import dev.gyongyosi.dbm.spigot.SettingsLoader;
 import dev.gyongyosi.dbm.spigot.exception.PlayerNotFoundException;
 import dev.gyongyosi.dbm.spigot.exception.WorldNotFoundException;
 import dev.gyongyosi.dbm.spigot.game.aura.AuraFactory;
@@ -61,6 +62,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.BookMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
@@ -94,7 +96,7 @@ public class SpigotTrial extends TrialImpl {
     private Objective objective;
 
     public SpigotTrial(DbmPlugin dbmPlugin, Map<String, Object> arenaConfiguration) {
-        super(dbmPlugin.getLogger(), arenaConfiguration);
+        super(dbmPlugin.getLogger(), arenaConfiguration, SettingsLoader.getOnboardingStatus().areTipsEnabled());
         this.dbmPlugin = Objects.requireNonNull(dbmPlugin);
         setLobbyManager(new SpigotLobbyManager());
         setVaultManager(new SpigotVaultManager());
@@ -150,6 +152,10 @@ public class SpigotTrial extends TrialImpl {
             playerMap.put(player.getUniqueId(), s);
             addTeam(player);
             updateLobbyScoreboard();
+            player.sendMessage("§d=====================================================");
+            player.sendMessage("                        §lDead by Moonlight§r");
+            player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_JOIN_TIP));
+            player.sendMessage("\n§d=====================================================");
         } else if (getInProgress())
             player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_INPROGRESS));
         else if (contains(player.getUniqueId()))
@@ -160,7 +166,7 @@ public class SpigotTrial extends TrialImpl {
             player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_ARENAFULL));
     }
 
-    private ItemStack[] makePlayerInventory() {
+    private ItemStack[] makePlayerInventory(boolean isKiller) {
         ItemStack team = new ItemStack(Material.TRAPPED_CHEST);
         var im = Objects.requireNonNull(team.getItemMeta());
         im.setDisplayName(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_CHANGETEAM));
@@ -174,7 +180,33 @@ public class SpigotTrial extends TrialImpl {
         im = Objects.requireNonNull(emptySlot.getItemMeta());
         im.setDisplayName(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_EMPTYSLOT));
         emptySlot.setItemMeta(im);
-        return new ItemStack[]{team, new ItemStack(Material.AIR), perkList, null, null, null, null, new ItemStack(Material.AIR), new ItemStack(Material.AIR)};
+        return new ItemStack[]{team, getBook(isKiller), perkList, null, null, null, null, new ItemStack(Material.AIR), new ItemStack(Material.AIR)};
+    }
+
+    private ItemStack getBook(boolean isKiller) {
+        var book = new ItemStack(Material.WRITTEN_BOOK);
+        var bookMeta = (BookMeta) book.getItemMeta();
+        bookMeta.setAuthor("Kikikan");
+        var title = isKiller ?
+                LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_BOOK_KILLER_TITLE)
+                : LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_BOOK_SURVIVOR_TITLE);
+        bookMeta.setDisplayName(title);
+        bookMeta.setTitle(title);
+        var contents = isKiller ?
+                LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_BOOK_KILLER_CONTENT)
+                : LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_BOOK_SURVIVOR_CONTENT);
+        var lines = contents.split("\n");
+        int page = 1;
+        for (int i = 0; i < lines.length; i+=14) {
+            StringBuilder pageContent = new StringBuilder();
+            for (int j = i; j < i + 14 && j < lines.length; j++) {
+                pageContent.append(lines[j]).append("\n");
+            }
+            bookMeta.addPage("");
+            bookMeta.setPage(page++, pageContent.toString());
+        }
+        book.setItemMeta(bookMeta);
+        return book;
     }
 
     public boolean switchTeam(Player player) {
@@ -521,6 +553,7 @@ public class SpigotTrial extends TrialImpl {
         pi.remove(Material.ENDER_CHEST);
         pi.remove(Material.DIAMOND_SWORD);
         pi.remove(Material.CHEST);
+        pi.remove(Material.WRITTEN_BOOK);
         pi.setItem(8, null);
         pi.setItem(0, null);
 
@@ -545,7 +578,7 @@ public class SpigotTrial extends TrialImpl {
         var player = Bukkit.getPlayer(dbmPlayer.getId());
         if (player == null)
             throw new PlayerNotFoundException(dbmPlayer.getId());
-        player.getInventory().setContents(makePlayerInventory());
+        player.getInventory().setContents(makePlayerInventory(dbmPlayer instanceof Killer));
         PlayerUtil.updatePerkItems(dbmPlayer);
         dbmPlayer.setReady(false);
     }

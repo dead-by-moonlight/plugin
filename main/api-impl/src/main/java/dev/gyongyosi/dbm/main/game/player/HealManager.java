@@ -20,7 +20,7 @@ import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.main.event.player.survivor.HealFinishedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.HookRescueEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetAttemptChanceEventImpl;
-import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetHealSpeedEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetHealProgressEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetRecoverMaxPercentageEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetSkillCheckChanceEventImpl;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
@@ -150,7 +150,7 @@ public abstract class HealManager {
             double healAmount = 0;
             int maxProgress = getMaxProgress();
             for (SurvivorImpl s : healers) {
-                GetHealSpeedEventImpl event = new GetHealSpeedEventImpl(s, survivorImpl);
+                GetHealProgressEventImpl event = new GetHealProgressEventImpl(s, survivorImpl);
                 if (s.equals(survivorImpl) && state == HealthStateEnum.DYING)
                     event.addOperation(MathOperationEnum.DIVIDE, 2);
                 s.getTrial().runEvent(event);

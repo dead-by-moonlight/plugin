@@ -20,7 +20,7 @@ import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.reflect.Inject;
 import dev.gyongyosi.dbm.main.event.player.survivor.ChestOpenedEventImpl;
-import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetChestSearchSpeedEventImpl;
+import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetChestSearchProgressEventImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
 import dev.gyongyosi.dbm.main.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.main.language.WorldObjectLanguageTextEnum;
@@ -119,7 +119,7 @@ public class ChestImpl implements Chest {
     private void search() {
         var survivor = (Survivor) worldObject.getInteractingPlayers().stream().findFirst().orElseThrow();
         if (searchProgress < ChestImpl.MAX_SEARCH_PROGRESS) {
-            GetChestSearchSpeedEventImpl e = new GetChestSearchSpeedEventImpl(survivor, worldObject);
+            GetChestSearchProgressEventImpl e = new GetChestSearchProgressEventImpl(survivor, worldObject);
             trial.runEvent(e);
             double result = e.calculateResult();
             searchProgress += result;

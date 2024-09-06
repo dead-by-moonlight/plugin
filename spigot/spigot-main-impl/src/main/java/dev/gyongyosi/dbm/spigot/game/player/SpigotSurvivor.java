@@ -13,6 +13,7 @@ import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.game.player.HealthImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
+import dev.gyongyosi.dbm.spigot.SettingsLoader;
 import dev.gyongyosi.dbm.spigot.exception.PlayerNotFoundException;
 import dev.gyongyosi.dbm.spigot.game.SpigotSkillCheck;
 import dev.gyongyosi.dbm.spigot.game.player.menu.SpigotMenuManager;
@@ -37,7 +38,7 @@ public class SpigotSurvivor extends SurvivorImpl {
     private Effect playerEffect = null;
 
     public SpigotSurvivor(DbmPlugin dbmPlugin, UUID uuid, Trial trial) {
-        super(dbmPlugin.getLogger(), uuid, trial);
+        super(dbmPlugin.getLogger(), uuid, trial, SettingsLoader.getOnboardingStatus().isAdvisorEnabled());
         this.plugin = dbmPlugin;
         setMenuManager(new SpigotMenuManager(this));
         var player = Objects.requireNonNull(Bukkit.getPlayer(uuid));

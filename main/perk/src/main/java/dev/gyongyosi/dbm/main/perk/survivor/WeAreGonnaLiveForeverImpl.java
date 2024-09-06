@@ -8,7 +8,7 @@ import dev.gyongyosi.dbm.api.event.player.survivor.HealFinishedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.ProtectionHitEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.SafeHookRescueEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.StunnedKillerEvent;
-import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealSpeedEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealProgressEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.WeAreGonnaLiveForever;
@@ -45,7 +45,7 @@ public class WeAreGonnaLiveForeverImpl implements WeAreGonnaLiveForever {
     }
 
     @EventHandler
-    public void onHeal(GetHealSpeedEvent e) {
+    public void onHeal(GetHealProgressEvent e) {
         if (e.getDbmPlayer().equals(perk.getDbmPlayer()) && e.getHealed().getHealth().getState() == HealthStateEnum.DYING) {
             e.addOperation(MathOperationEnum.MULTIPLY, 1 + percentage);
         }

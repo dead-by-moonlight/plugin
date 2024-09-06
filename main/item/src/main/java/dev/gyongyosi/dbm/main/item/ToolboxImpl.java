@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.SkillCheckInitEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetItemUsageEvent;
-import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairSpeedEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairProgressEvent;
 import dev.gyongyosi.dbm.api.game.item.Item;
 import dev.gyongyosi.dbm.api.game.item.RarityEnum;
 import dev.gyongyosi.dbm.api.game.item.Toolbox;
@@ -17,7 +17,7 @@ public class ToolboxImpl implements Toolbox {
     private Item<Toolbox> item;
 
     @EventHandler
-    public void onRepair(GetRepairSpeedEvent event) {
+    public void onRepair(GetRepairProgressEvent event) {
         var holder = item.getHolder();
         if (holder.isEmpty())
             return;

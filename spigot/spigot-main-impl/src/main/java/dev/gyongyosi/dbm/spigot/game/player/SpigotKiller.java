@@ -12,6 +12,7 @@ import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.game.player.KillerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
+import dev.gyongyosi.dbm.spigot.SettingsLoader;
 import dev.gyongyosi.dbm.spigot.exception.PlayerNotFoundException;
 import dev.gyongyosi.dbm.spigot.game.SpigotTrial;
 import dev.gyongyosi.dbm.spigot.game.player.menu.SpigotMenuManager;
@@ -41,7 +42,7 @@ public class SpigotKiller extends KillerImpl {
     private final PlayerInventory inventory;
 
     public SpigotKiller(DbmPlugin dbmPlugin, UUID uuid, Trial trial) {
-        super(dbmPlugin.getLogger(), uuid, trial);
+        super(dbmPlugin.getLogger(), uuid, trial, SettingsLoader.getOnboardingStatus().isAdvisorEnabled());
         setMenuManager(new SpigotMenuManager(this));
         Player player = Objects.requireNonNull(Bukkit.getPlayer(getId()));
         this.displayName = player.getDisplayName();

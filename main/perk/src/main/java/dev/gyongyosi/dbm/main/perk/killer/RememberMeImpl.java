@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
-import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetGateOpenSpeedEvent;
+import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetGateOpenProgressEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.killer.RememberMe;
 import dev.gyongyosi.dbm.api.reflect.Inject;
@@ -33,7 +33,7 @@ public class RememberMeImpl implements RememberMe {
     }
 
     @EventHandler
-    public void onExitOpen(GetGateOpenSpeedEvent e) {
+    public void onExitOpen(GetGateOpenProgressEvent e) {
         if (!e.getDbmPlayer().equals(perk.getDbmPlayer().getTrial().getObsession())) {
             e.addOperation(MathOperationEnum.MULTIPLY, 1 - (perk.getPerkItem().getAmount() * ((secondsPerToken * 4d) / e.getExitGate().getMaxProgress())));
         }

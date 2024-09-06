@@ -9,10 +9,7 @@ import dev.gyongyosi.dbm.main.event.ModifiablePlayerEventImpl;
  * Default value: 32
  */
 public class GetKillerTerrorRadiusEventImpl extends ModifiablePlayerEventImpl implements GetKillerTerrorRadiusEvent {
-
-    private static final float TERROR_RADIUS = 32f;
-
     public GetKillerTerrorRadiusEventImpl(Killer killer) {
-        super(killer, TERROR_RADIUS);
+        super(killer, 32);
     }
 }

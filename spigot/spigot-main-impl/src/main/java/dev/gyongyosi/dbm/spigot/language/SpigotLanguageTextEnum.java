@@ -135,10 +135,391 @@ public enum SpigotLanguageTextEnum implements LanguageRecord {
     //#endregion
     PLAYERS_ARENAFULL("core.players.arenaFull", "§eThis Arena is full!"),
     PLAYERS_AREYOUREADY("core.players.areYouReady", "§f§lAre you ready?"),
+    //#region Rulebook
+    //#region Survivor
+    PLAYERS_BOOK_SURVIVOR_TITLE("core.players.book.survivor.title", "§lSurvivor Handbook: How to Escape Alive"),
+    PLAYERS_BOOK_SURVIVOR_CONTENT("core.players.book.survivor.content", """
+            §5§lSurvivor Handbook
+            §r§2§o How to Escape Alive
+            
+            §rYou have been
+            captured by the
+            Entity, and are
+            now facing a
+            §4Killer§r, who is
+            hell-bent on
+            sacrificing your
+            soul to the Entity.
+            
+            But do not worry,
+            §2you are not alone§r.
+            §r§5§lStop Jumping!
+            §r§o(and start vaulting)
+            §rYou §4cannot§r jump.
+            You can, however,
+            §6vault§r (jump) through
+            windows, and holes
+            in walls and §6dropped
+            Pallets§r.
+            Whenever you are
+            looking somewhere
+            you can vault over,
+            you will receive
+            the Dolphin's Grace
+            effect.
+            You can vault §2faster
+            §rthan the Killer, so
+            make sure you vault
+            over obstacles to
+            get distance.
+            
+            §5§lStun the Killer!
+            §rIf you close a
+            fence gate, you
+            are dropping a
+            §6Pallet§r. If the
+            Killer is very
+            close when you
+            drop the Pallet,
+            you can §2stun
+            §rthem for a few
+            seconds. If you stun
+            the Killer while they
+            are carrying a
+            Survivor, the Survivor
+            §2jumps off§r the Killer!
+            
+            §5§lRepair Generators!
+            §rIn the beginning,
+            the §6Exit Gates§r are
+            not powered, and
+            cannot be opened.
+            However, if you
+            repair enough
+            §6Generators§r, the
+            gates will §2start
+            functioning.§r
+            Once the Exit Gates
+            are powered, you
+            must open them and
+            walk through.
+            
+            §5§lThe Hatch
+            §rAlternatively,
+            if there is only
+            §4one§r Survivor left,
+            the §6Hatch§r will
+            appear and open.
+            You can §2escape§r by
+            falling through
+            the Hatch, so
+            make sure you
+            find it before
+            the Killer does,
+            because the Killer
+            can §4close§r the Hatch.
+            If the Hatch is
+            closed, the Exit
+            Gates become
+            powered, and you
+            can open them.
+            
+            §5§lTerror Radius
+            §rThe Killer has a
+            terrifying §6Aura§r,
+            and you can §2sense§r
+            their closeness
+            to you. The
+            experience bar
+            will show you
+            how close the Killer
+            is to you.
+            
+            §5§lHealth and Death
+            §rThere are many
+            §6Health States§r.
+            Survivors can heal
+            each other, but
+            you cannot heal
+            yourself.
+            
+            §6Healthy§r: You
+            are healthy and
+            require no medical
+            assistance. If
+            the Killer hits
+            you, you will
+            become Injured.
+            
+            §6Injured§r: You
+            have injuries,
+            which should be
+            healed. If the
+            Killer hits you,
+            you will go to
+            the Dying State.
+            
+            §6Dying§r: You
+            are on the ground,
+            and cannot get up
+            on your own. You
+            can, however,
+            recover up to 95%.
+            The last percentages
+            must be healed by
+            another Survivor.
+            If you remain in
+            this state, you
+            can bleed out and die,
+            which is why the
+            Killer has to pick
+            you up.
+            
+            §6On Killer§r: You
+            are in the
+            Killer's grasp.
+            The Killer is
+            currently bringing
+            you to a §6Hook§r, where
+            you will go to the
+            On Hook State. You
+            can hold down the
+            SNEAK button, which
+            will cause you to
+            §6wiggle§r. If the Killer
+            cannot find a Hook
+            in time, you can
+            §2wiggle off §rand
+            go back to the
+            Injured State!
+            
+            §6On Hook§r: You
+            are hanging from
+            a Hook. There are
+            §6three§r stages, and
+            you can either go
+            to the next stage
+            by spending time
+            on a Hook, or by
+            being hooked again.
+            If someone else has
+            been hooked, you
+            should unhook them,
+            because escaping
+            alone is hard.
+            
+            §6First Hook State
+            §rYou can attempt
+            to unhook yourself
+            by holding down
+            the SNEAK button,
+            but you only have
+            4% change of
+            succeeding. If
+            you fail an
+            attempt, you lose
+            a lot of time on
+            Hook, meaning
+            you will go to
+            the next stage
+            sooner.
+            
+            §6Second Hook State
+            §rYou must hit
+            §6Skill Checks§r in
+            order to stay alive.
+            If you fail them, you
+            lose a lot of time
+            on Hook, meaning
+            you will go to
+            the next stage
+            sooner.
+            
+            §6Third Hook State
+            §rThe sacrifice has
+            been successfully
+            completed, and
+            you §4died§r.
+            
+            §5§lThere's More!
+            §rBut this is all
+            this book contains.
+            I believe in you
+            figuring out the rest.
+            
+            Oh, and do not forget
+            to equip 4 §6Perks
+            §rwhich will help you
+            accomplish your goals.
+            """),
+    //#endregion
+    //#region Killer
+    PLAYERS_BOOK_KILLER_TITLE("core.players.book.killer.title", "§lKiller Handbook: How to Kill Them All"),
+    PLAYERS_BOOK_KILLER_CONTENT("core.players.book.killer.content", """
+            §5§lKiller Handbook
+            §r§2§o How to Kill Them All
+            
+            §rYou have been
+            captured by the
+            Entity, and are
+            now forced to
+            brutally sacrifice
+            §4Survivors§r, for
+            all eternity.
+            
+            But do not worry,
+            §2you were made
+            for this§r.
+            §5§lStop Jumping!
+            §r§o(and start vaulting)
+            §rYou §4cannot§r jump.
+            You can, however,
+            §6vault§r (jump) through
+            windows, and holes
+            in walls.
+            Whenever you are
+            looking somewhere
+            you can vault over,
+            you will receive
+            the Dolphin's Grace
+            effect.
+            You can vault §4slower
+            §rthan the Survivors, so
+            vaulting over may not
+            be the best choice.
+            If the Survivor vaults
+            through the same
+            location three times
+            in a row, the Entity
+            §2blocks§r the vault
+            location.
+            
+            §5§lLocate Survivors!
+            §rWhen Survivors
+            are sprinting,
+            they leave behind
+            §6Scratch Marks§r,
+            which will help you
+            find them. Just
+            §2follow§r the Scratch
+            Marks.
+            
+            You can also receive
+            a §6Killer Alert§r
+            from a Survivor
+            who was being loud.
+            You will hear an
+            explosion sound
+            and see particles
+            which will §2lead you
+            §rwhere the Alert
+            happened.
+            
+            §5§lAttack Survivors!
+            §rYou have two types
+            of attack: §6Quick
+            Attack§r and §6Lunge
+            Attack§r. Quick Attack
+            is a very §4short-
+            ranged §2short-
+            cooldown §rattack,
+            while Lunge Attack
+            is a §2very long-
+            ranged §4long-cooldown
+            §rtype attack.
+            
+            You can Quick Attack
+            by clicking with the
+            §6left mouse button§r.
+            
+            You can initiate
+            Lunge Attack with
+            the §6right mouse
+            §6button§r. Lunge Attack
+            lasts for one second.
+            During this one
+            second, you have
+            §2increased movement
+            §2speed§r, and §2increased
+            §2range§r. You can hit a
+            Survivor with the
+            §6left mouse button§r to
+            finish a Lunge Attack.
+            
+            §5§lSacrifice
+            Survivors!
+            §rOnce you knocked
+            down a Survivor,
+            you can §2pick them
+            §2up §rwith the right
+            mouse button.
+            After you have a
+            Survivor in your
+            grasp, you must
+            bring them to
+            a §6Hook§r. While you
+            are carrying a
+            Survivor, you §4cannot
+            attack other
+            Survivors, so bring
+            the Survivor to a
+            Hook fast!
+            
+            §5§lDestroy Pallets!
+            §rWhen Survivors
+            drop down §6Pallets§r,
+            you can §2break§r them
+            using your axe.
+            Only Survivors can
+            vault through
+            Pallets, so destroying
+            them gets rid of
+            their advantage.
+            
+            §5§lDamage
+            Generators!
+            §rSurvivors must
+            §4repair§r §6Generators
+            §rin order to escape,
+            but you can §2kick§r
+            the Generators by
+            interacting with them,
+            which will cause them
+            to §2regress§r.
+            
+            §5§lClose the Hatch!
+            §rIf you close the
+            §6Hatch§r, you force
+            the remaining
+            Survivor to §4open
+            §rone of the Exit
+            Gates, so they
+            must §2stop hiding§r.
+            
+            §5§lThere's More!
+            §rBut this is all
+            this book contains.
+            I believe in you
+            figuring out the rest.
+            
+            Oh, and do not forget
+            to equip 4 §6Perks
+            §rwhich will help you
+            accomplish your goals.
+            """),
+    //#endregion
+    //#endregion
     PLAYERS_CHANGETEAM("core.players.changeTeam", "§e§lChange Team"),
     PLAYERS_EMPTYSLOT("core.players.emptySlot", "Empty Slot"),
     PLAYERS_ENDGAME("core.players.endgame", "Endgame Collapse"),
     PLAYERS_FARAWAY("core.players.farAway", "§eYou are too far away."),
+    PLAYERS_JOIN_TIP("core.players.join", """
+    
+    §fAs a §eSurvivor§f: Repair §eGenerators§f and §aescape§f!
+    §fAs the §eKiller§f: Sacrifice every §eSurvivor §fusing Sacrificial Hooks!
+    §aRemember to set Particles to All for the full experience.
+    §fRead the provided handbook for further information (and especially if you are unfamiliar with Dead by Daylight).
+    """),
     PLAYERS_INANOTHERGAME("core.players.inAnotherGame", "§eYou are already in another game!"),
     PLAYERS_INGAME("core.players.inGame", "§eYou are already in the game!"),
     PLAYERS_INPROGRESS("core.players.inProgress", "§eThe game is already in progress!"),
