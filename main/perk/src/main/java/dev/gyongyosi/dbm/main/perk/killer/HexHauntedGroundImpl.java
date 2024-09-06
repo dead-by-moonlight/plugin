@@ -38,7 +38,8 @@ public class HexHauntedGroundImpl implements HexHauntedGround {
     public void onRemove(TotemPerkRemovedEvent e) {
         if (e.getPerk().equals(perk) && !cleansed) {
             cleansed = true;
-            perk.getDbmPlayer().getTrial().getSurvivors()
+            perk.getDbmPlayer().getTrial().getSurvivors().stream()
+                    .filter(s -> s.getHealth().getState().isInGame())
                     .forEach(s -> {
                         var optE = s.getStatusEffectOfType(Exposed.class);
                         optE.ifPresent(ex -> ex.on(seconds*20));

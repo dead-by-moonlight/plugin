@@ -35,6 +35,7 @@ public class StreetwiseImpl implements Streetwise {
 
     private void giveStreetwise() {
         perk.getDbmPlayer().getTrial().getSurvivors().stream()
+                .filter(s -> s.getHealth().getState().isInGame())
                 .filter(s -> s.getLocation().distance(perk.getDbmPlayer().getLocation()) <= range)
                 .forEach(s -> s.getStatusEffectOfType(StreetwiseEffect.class).orElseThrow().on(linger));
     }

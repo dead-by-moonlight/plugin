@@ -54,7 +54,7 @@ public class ThanatophobiaImpl implements Thanatophobia {
         if (!survivorSet.isEmpty()) {
             for (var s : killer.getTrial().getSurvivors()) {
                 var se = s.getStatusEffectOfType(ThanatophobiaEffect.class);
-                if (se.isPresent()) {
+                if (se.isPresent() && s.getHealth().getState().isInGame()) {
                     var thanSE = se.get();
                     thanSE.getCore().setAmount(Math.min(4, survivorSet.size()));
                     thanSE.on();
@@ -63,7 +63,7 @@ public class ThanatophobiaImpl implements Thanatophobia {
         } else {
             for (var s : killer.getTrial().getSurvivors()) {
                 var se = s.getStatusEffectOfType(ThanatophobiaEffect.class);
-                if (se.isPresent()) {
+                if (se.isPresent() && s.getHealth().getState().isInGame()) {
                     var thanSE = se.get();
                     thanSE.off();
                 }

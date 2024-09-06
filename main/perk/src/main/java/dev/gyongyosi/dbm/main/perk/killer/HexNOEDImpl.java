@@ -73,9 +73,9 @@ public class HexNOEDImpl implements HexNOED {
     @EventHandler(ignoreCancelled = true, priority = Integer.MAX_VALUE)
     public void onAboutToHit(KillerAboutToHitEvent e) {
         if (!e.isCancelled() && perk.getPerkItem().getStatus() == PerkStatus.ENABLED && !revealed) {
-            e.getTrial().getSurvivors().forEach(
-                    s -> s.getStatusEffectOfType(Exposed.class).ifPresent(ex -> ex.on(Long.MAX_VALUE))
-            );
+            e.getTrial().getSurvivors().stream()
+                    .filter(s -> s.getHealth().getState().isInGame())
+                    .forEach(s -> s.getStatusEffectOfType(Exposed.class).ifPresent(StatusEffect::on));
 
             var auraToggleable = e.getTrial().createToggleableTimer(0, 20);
             auraToggleable.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);

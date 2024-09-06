@@ -30,10 +30,12 @@ public class ProveThyselfImpl implements ProveThyself {
 
     private void giveProveThyself() {
         for (Survivor s : perk.getDbmPlayer().getTrial().getSurvivors()) {
-            if (s.getLocation().distance(perk.getDbmPlayer().getLocation()) <= range) {
-                s.getStatusEffectOfType(ProveThyselfEffect.class).ifPresent(StatusEffect::on);
-            } else {
-                s.getStatusEffectOfType(ProveThyselfEffect.class).ifPresent(StatusEffect::off);
+            if (s.getHealth().getState().isInGame()) {
+                if (s.getLocation().distance(perk.getDbmPlayer().getLocation()) <= range) {
+                    s.getStatusEffectOfType(ProveThyselfEffect.class).ifPresent(StatusEffect::on);
+                } else {
+                    s.getStatusEffectOfType(ProveThyselfEffect.class).ifPresent(StatusEffect::off);
+                }
             }
         }
     }

@@ -10,6 +10,7 @@ import dev.gyongyosi.dbm.api.game.perk.killer.Starstruck;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Killer;
+import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.statuseffect.survivor.Exposed;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
@@ -56,7 +57,7 @@ public class StarstruckImpl implements Starstruck {
     }
 
     private void processPlayer(DbmPlayer player, Position position) {
-        if (killer.isInTerrorRadius(position)) {
+        if (killer.isInTerrorRadius(position) && player instanceof Survivor s && s.getHealth().getState().isInGame()) {
             player.getStatusEffectOfType(Exposed.class).ifPresent(ex -> ex.on(seconds * 20));
         }
     }
