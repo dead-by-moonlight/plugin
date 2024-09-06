@@ -299,11 +299,11 @@ public abstract class HealthImpl implements Health {
     @Override
     public void setDead(String announcement, DeathReasonEnum reason) {
         var game = (TrialImpl) survivor.getTrial();
+        game.runEvent(new SurvivorDiedEventImpl(survivor, reason));
         changeHealthState(HealthStateEnum.DEAD);
         if (announcement != null)
             game.announce(new MessageBuilder().setMessage(announcement).setColor(MessageColorEnum.YELLOW).toMessage());
         game.survivorDied(survivor);
-        game.runEvent(new SurvivorDiedEventImpl(survivor, reason));
         survivor.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_DIED_TITLE),
                 LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_DIED_SUBTITLE), 10, 60, 10);
         ((TrialImpl) survivor.getTrial()).tryEnd(false);
