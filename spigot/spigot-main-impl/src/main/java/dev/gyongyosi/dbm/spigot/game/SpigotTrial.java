@@ -42,6 +42,7 @@ import dev.gyongyosi.dbm.spigot.game.aura.AuraFactory;
 import dev.gyongyosi.dbm.spigot.game.aura.ObjectSpigotAura;
 import dev.gyongyosi.dbm.spigot.game.aura.PlayerSpigotAura;
 import dev.gyongyosi.dbm.spigot.game.player.PlayerUtil;
+import dev.gyongyosi.dbm.spigot.game.player.SpigotHealth;
 import dev.gyongyosi.dbm.spigot.game.player.SpigotKiller;
 import dev.gyongyosi.dbm.spigot.game.player.SpigotSurvivor;
 import dev.gyongyosi.dbm.spigot.integration.VaultIntegration;
@@ -617,7 +618,7 @@ public class SpigotTrial extends TrialImpl {
                 repairAmount -= (int) arena.getWorldObjectsOfType(Generator.class).stream().filter(g -> g.getCore().isDone()).count();
                 objective.getScore(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_SCOREBOARD_GENERATOR)).setScore(repairAmount);
             }
-            getSurvivors().forEach(s -> {
+            getSpigotSurvivors().forEach(s -> {
                 String color = "";
                 switch (s.getHealth().getState()) {
                     case HEALTHY:
@@ -646,7 +647,14 @@ public class SpigotTrial extends TrialImpl {
                         break;
                 }
                 Player p = Bukkit.getPlayer(s.getId());
-                objective.getScore(color + s.getDisplayName()).setScore(2 - p.getLevel() + (s.getHealth().getState() == HealthStateEnum.DEAD ? 1 : 0));
+                int score;
+                switch (s.getHealth().getState()) {
+                    case DYING -> score = s.getHealth().getBleedOutTimeLeft();
+                    case DEEP_WOUND -> score = s.getHealth().getDeepWoundTimeLeft();
+                    case ON_HOOK -> score = SpigotHealth.SpigotHookManager.MAX_PROGRESS - ((SpigotHealth)s.getHealth()).getSacrificeProgress();
+                    default -> score = 2 - p.getLevel() + (s.getHealth().getState() == HealthStateEnum.DEAD ? 1 : 0);
+                }
+                objective.getScore(color + s.getDisplayName()).setScore(score);
             });
             Optional<Killer> k = getKiller();
             if (k.isPresent()) {

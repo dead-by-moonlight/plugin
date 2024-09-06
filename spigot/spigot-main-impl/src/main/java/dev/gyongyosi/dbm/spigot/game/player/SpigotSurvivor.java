@@ -50,7 +50,7 @@ public class SpigotSurvivor extends SurvivorImpl {
     @Override
     public void updateBars() {
         Player p = Objects.requireNonNull(Bukkit.getPlayer(getId()));
-        int bleedOutProgressFoodLevel = Math.round((getHealth().getBleedOutProgress() + 0.0f) / HealthImpl.START_BLEED_OUT_VALUE * 17);
+        int bleedOutProgressFoodLevel = Math.round((getHealth().getBleedOutTimeLeft() + 0.0f) / HealthImpl.START_BLEED_OUT_VALUE * 17);
         switch (getHealth().getState()) {
             case DYING, ON_KILLER -> {
                 p.setSaturation(0f);

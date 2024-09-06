@@ -26,15 +26,17 @@ import java.util.Objects;
 
 public class SpigotHealth extends HealthImpl {
     private final SpigotSurvivor survivor;
-    private final dev.gyongyosi.dbm.spigot.DbmPlugin plugin;
+    private final DbmPlugin plugin;
+    private final SpigotHookManager hookManager;
     private Effect effect = null;
 
     public SpigotHealth(SpigotSurvivor survivor, DbmPlugin plugin) {
         super(survivor);
         this.survivor = survivor;
         this.plugin = plugin;
+        this.hookManager = new SpigotHookManager();
         SpigotHealManager healManager = new SpigotHealManager(survivor.getLogger(), survivor);
-        setHookManager(new SpigotHookManager());
+        setHookManager(hookManager);
         setHealManager(healManager);
         var effectTimer = survivor.getTrial().createToggleableTimer(0, 20);
         effectTimer.addRunnable(ToggleableEventTypeEnum.TICK, () -> {
@@ -91,7 +93,11 @@ public class SpigotHealth extends HealthImpl {
         assert player != null;
         player.setHealth(20f);
         player.setSaturation(1.5f);
-        player.setFoodLevel(Math.round((survivor.getHealth().getBleedOutProgress() + 0.0f) / HealthImpl.START_BLEED_OUT_VALUE * 17));
+        player.setFoodLevel(Math.round((survivor.getHealth().getBleedOutTimeLeft() + 0.0f) / HealthImpl.START_BLEED_OUT_VALUE * 17));
+    }
+
+    public int getSacrificeProgress() {
+        return hookManager.getSacrificeProgress();
     }
 
     public final class SpigotHookManager extends HookManager {

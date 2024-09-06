@@ -74,7 +74,7 @@ public abstract class HealthImpl implements Health {
     }
 
     @Override
-    public int getBleedOutProgress() {
+    public int getBleedOutTimeLeft() {
         return bleedOutProgress;
     }
 
@@ -257,6 +257,7 @@ public abstract class HealthImpl implements Health {
     private void bleed() {
         bleedOutProgress--;
         survivor.updateBars();
+        survivor.getTrial().updateObjectives();
         if (bleedOutProgress <= 0) {
             setDead(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_BLED_OUT, survivor.getDisplayName()), DeathReasonEnum.BLED_OUT);
         }
@@ -266,6 +267,7 @@ public abstract class HealthImpl implements Health {
         if (state == HealthStateEnum.DEEP_WOUND && !survivor.isSprinting() && survivor.getHealth().getHealers().isEmpty()) {
             deepWoundTimeLeft--;
             survivor.updateBars();
+            survivor.getTrial().updateObjectives();
             if (deepWoundTimeLeft <= 0) {
                 setDying();
             }
@@ -451,6 +453,7 @@ public abstract class HealthImpl implements Health {
                 } else if (state != HealthStateEnum.DEAD) {
                     sacrifice();
                 }
+                survivor.getTrial().updateObjectives();
             }
         }
 
@@ -519,7 +522,7 @@ public abstract class HealthImpl implements Health {
             simulateDamageHandled();
         }
 
-        protected int getSacrificeProgress() {
+        public int getSacrificeProgress() {
             return sacrificeProgress;
         }
 
