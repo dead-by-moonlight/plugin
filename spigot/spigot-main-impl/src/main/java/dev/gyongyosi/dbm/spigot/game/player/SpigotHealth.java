@@ -100,6 +100,10 @@ public class SpigotHealth extends HealthImpl {
         return hookManager.getSacrificeProgress();
     }
 
+    public int getHookCount() {
+        return hookManager.getHookCount();
+    }
+
     public final class SpigotHookManager extends HookManager {
 
         private SpigotHookManager() {

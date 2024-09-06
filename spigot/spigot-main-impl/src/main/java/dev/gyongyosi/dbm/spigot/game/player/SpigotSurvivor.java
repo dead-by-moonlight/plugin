@@ -72,6 +72,7 @@ public class SpigotSurvivor extends SurvivorImpl {
             updateHealthBar(p, 1, 1);
         if (getTrial().getKiller().isPresent())
             updateXpBar(p);
+        p.setLevel(((SpigotHealth)getHealth()).getHookCount());
     }
 
     private void updateHealthBar(Player player, double healthProgress, int maxProgress) {

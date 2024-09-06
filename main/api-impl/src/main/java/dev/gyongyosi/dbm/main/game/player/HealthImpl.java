@@ -526,6 +526,10 @@ public abstract class HealthImpl implements Health {
             return sacrificeProgress;
         }
 
+        public int getHookCount() {
+            return hookCount;
+        }
+
         private void simulateDamageHandled() {
             try {
                 simulateDamage();

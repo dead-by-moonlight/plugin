@@ -11,8 +11,10 @@ import dev.gyongyosi.dbm.api.game.player.InteractionType;
 import dev.gyongyosi.dbm.api.game.player.Killer;
 import dev.gyongyosi.dbm.api.game.worldobject.Hatch;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
+import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.reflect.Inject;
 import dev.gyongyosi.dbm.main.event.global.HatchEventImpl;
+import dev.gyongyosi.dbm.main.language.WorldObjectLanguageTextEnum;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,10 +41,13 @@ public abstract class HatchImpl implements Hatch {
             this.open = open;
             if (!shown)
                 show();
-            if (open)
+            if (open) {
                 open();
-            else
+                trial.announce(LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.HATCH_OPEN));
+            } else {
+                trial.announce(LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.HATCH_CLOSED));
                 close();
+            }
             trial.runEvent(new HatchEventImpl(trial, worldObject));
         }
     }

@@ -33,6 +33,8 @@ public enum WorldObjectLanguageTextEnum implements LanguageRecord {
     //#region Hatch
     HATCH_DISPLAY_NAME("worldobjects.hatch.displayName", "Hatch"),
     HATCH_DESCRIPTION("worldobjects.hatch.description", "Another way of escaping from the Trial."),
+    HATCH_OPEN("worldobjects.hatch.open", "The Hatch is open!"),
+    HATCH_CLOSED("worldobjects.hatch.closed", "The Hatch is closed!"),
     //#endregion
     ;
 
