@@ -246,6 +246,7 @@ public abstract class HealManager {
             if (attemptProgress == HealManager.MAX_UNHOOK_PROGRESS) {
                 attemptProgress = 0;
                 attempt();
+                healers.remove(survivorImpl);
             } else
                 survivorImpl.sendMessage("[" + attemptProgress + "/3]");
         }
