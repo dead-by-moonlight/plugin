@@ -272,7 +272,7 @@ public final class SurvivorEventHandlers implements Listener {
             range = 1.3;
         else
             range = 10;
-        if (sLoc.distance(kLoc) < 1)
+        if (sLoc.distance(kLoc) <= 1.3)
             return true;
         else if (sLoc.distance(kLoc) > range) {
             killer.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_FARAWAY));
