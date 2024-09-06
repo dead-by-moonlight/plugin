@@ -269,7 +269,7 @@ public final class SurvivorEventHandlers implements Listener {
         Location kLoc = killer.getLocation();
         double range;
         if (attackType == AttackTypeEnum.QUICK)
-            range = 1;
+            range = 1.3;
         else
             range = 10;
         if (sLoc.distance(kLoc) < 1)
