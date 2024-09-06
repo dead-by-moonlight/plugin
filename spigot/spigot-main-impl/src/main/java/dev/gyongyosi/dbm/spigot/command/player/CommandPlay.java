@@ -31,7 +31,7 @@ public class CommandPlay implements Executable {
             player.sendMessage(LanguageManager.getInstance().getString(dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum.COMMANDS_INGAME));
             return;
         }
-        List<SpigotTrial> games = dbmPlugin.getGameList();
+        List<SpigotTrial> games = dbmPlugin.getTrialList();
         List<SpigotTrial> suitable = new ArrayList<>();
         for (SpigotTrial g : games) {
             if (!g.getInProgress() && !g.isFull()) {

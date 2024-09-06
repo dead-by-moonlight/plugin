@@ -44,7 +44,7 @@ public class CommandList implements Executable {
 
         if (object.equalsIgnoreCase("arenas")) {
             player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.COMMANDS_LIST_ARENAS));
-            for (SpigotTrial g : plugin.getGameList()) {
+            for (SpigotTrial g : plugin.getTrialList()) {
                 TextComponent component = new TextComponent(g.getArenaName());
                 component.setUnderlined(true);
                 Optional<SpigotTrial> gameOptional = plugin.getGame(g.getArenaName());

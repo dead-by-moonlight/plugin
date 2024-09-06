@@ -4,6 +4,7 @@ import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.Version;
 import dev.gyongyosi.dbm.api.extension.Extension;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
+import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayerTypeEnum;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
@@ -30,7 +31,6 @@ import dev.gyongyosi.dbm.spigot.integration.BStatsIntegration;
 import dev.gyongyosi.dbm.spigot.language.LanguageHelper;
 import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.spigot.sign.Sign;
-import dev.gyongyosi.dbm.spigot.sign.SignManager;
 import dev.gyongyosi.dbm.spigot.util.SpigotBlockCoordinate;
 import dev.gyongyosi.dbm.spigot.util.SpigotWorldObjectRecord;
 import net.milkbowl.vault.economy.Economy;
@@ -52,10 +52,7 @@ import org.bukkit.plugin.java.JavaPluginLoader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.jar.Attributes;
 import java.util.jar.Manifest;
 import java.util.logging.Level;
@@ -64,7 +61,7 @@ import static org.bukkit.block.BlockFace.*;
 
 public class DbmPlugin extends JavaPlugin {
 
-    private final List<SpigotTrial> gameList = new ArrayList<>();
+    private final List<SpigotTrial> trialList = new ArrayList<>();
     private final List<CreationSession> creationSessionList = new ArrayList<>();
 
     private static final String KILLER_AXE_ID = "killer-axe";
@@ -205,11 +202,11 @@ public class DbmPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        gameList.forEach(g -> g.tryEnd(true));
+        trialList.forEach(this::removeTrial);
     }
 
     private void auraInit() {
-        dev.gyongyosi.dbm.spigot.game.aura.AuraFactory.setInstance(Bukkit.getBukkitVersion().substring(0, Bukkit.getBukkitVersion().indexOf("-")));
+        AuraFactory.setInstance(Bukkit.getBukkitVersion().substring(0, Bukkit.getBukkitVersion().indexOf("-")));
         AuraFactory.getInstance().createPacketListener(this);
     }
 
@@ -220,22 +217,25 @@ public class DbmPlugin extends JavaPlugin {
 
     private void addGame(String arenaName) {
         SpigotTrial g = new SpigotTrial(this, ArenaLoader.getArenaConfiguration(arenaName));
-        gameList.add(g);
+        trialList.add(g);
     }
 
-    // TODO
-    public void reload() {
-        // TODO
-        SignManager.reset();
+    private void removeTrial(SpigotTrial t) {
+        t.tryEnd(true);
+        List<Player> players = new ArrayList<>();
+        players.addAll(t.getSpigotSurvivors().stream().map(DbmPlayer::getId).map(Bukkit::getPlayer).filter(Objects::nonNull).toList());
+        t.getSpigotKiller().map(DbmPlayer::getId).map(Bukkit::getPlayer).ifPresent(players::add);
+        players.forEach(t::leaveGame);
     }
 
     public void removeGame(String arenaName) {
-        gameList.stream().filter(g -> g.getArenaName().equals(arenaName)).forEach(g -> g.tryEnd(true));
-        gameList.removeIf(g -> g.getArenaName().equals(arenaName));
+        trialList.stream().filter(g -> g.getArenaName().equals(arenaName))
+                .forEach(this::removeTrial);
+        trialList.removeIf(g -> g.getArenaName().equals(arenaName));
     }
 
     public Optional<SpigotTrial> getGame(String arenaName) {
-        for (SpigotTrial g : gameList) {
+        for (SpigotTrial g : trialList) {
             if (g.getArenaName().equals(arenaName))
                 return Optional.of(g);
         }
@@ -247,8 +247,8 @@ public class DbmPlugin extends JavaPlugin {
         return p.map(dbmPlayer -> (SpigotTrial) dbmPlayer.getTrial());
     }
 
-    public List<SpigotTrial> getGameList() {
-        return new ArrayList<>(gameList);
+    public List<SpigotTrial> getTrialList() {
+        return new ArrayList<>(trialList);
     }
 
     public void joinCreationSession(Player player, String arenaName) {
