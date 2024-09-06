@@ -375,8 +375,7 @@ public final class PlayerEventHandlers implements Listener {
                             if (e.getCurrentItem().getType() == Material.ENCHANTED_BOOK && e.getCurrentItem().getItemMeta() != null) {
                                 try {
                                     var perkClass = (Class<PerkCore>) Class.forName(e.getCurrentItem().getItemMeta().getPersistentDataContainer().get(Objects.requireNonNull(NamespacedKey.fromString("classpath")), PersistentDataType.STRING));
-                                    var perk = ReflectionHelper.createPerk(perkClass);
-                                    perk.setDbmPlayer(player);
+                                    var perk = ReflectionHelper.createPerk(perkClass, player);
                                     player.addPerk(perk);
                                 } catch (ClassNotFoundException ex) {
                                     throw new IllegalStateException(ex);

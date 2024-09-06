@@ -16,8 +16,6 @@ import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
 import dev.gyongyosi.dbm.main.game.TrialImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuManagerImpl;
-import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
-import dev.gyongyosi.dbm.main.game.perk.PerkItemImpl;
 import dev.gyongyosi.dbm.main.onboarding.advisor.DbmPlayerAdvisor;
 import dev.gyongyosi.dbm.main.onboarding.advisor.DbmPlayerAdvisorCreator;
 import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
@@ -63,16 +61,10 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
         selectedPerks.remove(uuid);
     }
 
-    public <T extends PerkCore> PerkImpl<T> createPerk(Class<T> perkClass) {
-        var perk = new PerkImpl<>(perkClass);
-        perk.setPerkItem(new PerkItemImpl(perk.getDisplayName()));
-        return perk;
-    }
-
     protected void loadSavedPerks() {
         if (selectedPerks.containsKey(uuid)) {
             for (var clazz : selectedPerks.get(uuid)) {
-                var perk = ReflectionHelper.createPerk(clazz);
+                var perk = ReflectionHelper.createPerk(clazz, this);
                 var playerType = DbmPlayerTypeEnum.getByObject(this).orElseThrow();
                 if (perk.getConfig().getPlayerTypes().contains(playerType)) {
                     addPerk((Perk<PerkCore>) perk);

@@ -294,7 +294,7 @@ public class DbmPlugin extends JavaPlugin {
 
     public Inventory makePerkList(boolean killer, int page) {
         List<PerkImpl<PerkCore>> perkList = ApiHolder.getApi().getComponentsOfType(PerkCore.class).stream()
-                .map(ReflectionHelper::createPerk)
+                .map(c -> ReflectionHelper.createPerk(c, null))
                 .filter(p -> (killer && p.getConfig().getPlayerTypes().contains(DbmPlayerTypeEnum.KILLER)) || (!killer && p.getConfig().getPlayerTypes().contains(DbmPlayerTypeEnum.SURVIVOR)))
                 .sorted()
                 .toList();

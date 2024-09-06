@@ -15,6 +15,7 @@ import dev.gyongyosi.dbm.api.game.worldobject.Totem;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
 import dev.gyongyosi.dbm.main.game.perk.PerkItemImpl;
+import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -65,9 +66,10 @@ public class ReflectionHelper {
         } else throw new IllegalArgumentException("Could not determine ComponentTypeEnum from class " + clazz.getName());
     }
 
-    public static <T extends PerkCore> PerkImpl<T> createPerk(Class<T> perkClass) {
+    public static <T extends PerkCore> PerkImpl<T> createPerk(Class<T> perkClass, DbmPlayerImpl user) {
         var perk = new PerkImpl<>(perkClass);
         perk.setPerkItem(new PerkItemImpl(perk.getDisplayName()));
+        perk.setDbmPlayer(user);
         return perk;
     }
 
