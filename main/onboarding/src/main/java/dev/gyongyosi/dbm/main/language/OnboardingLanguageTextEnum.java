@@ -45,7 +45,7 @@ public enum OnboardingLanguageTextEnum implements LanguageRecord {
     The Killer can initiate Lunge Attack with the right mouse button. During Lunge Attack, the Killer has increased movement speed.
     Survivors can stun the Killer by closing fence gates (dropping Pallets). If the Killer was carrying a Survivor while they were stunned, the Survivor escapes from the Killer's grasp!
     """),
-    ONBOARDING_TIP_PREFIX("core.players.tip.prefix", "§e[§aTip§e]§f"),
+    ONBOARDING_TIP_PREFIX("core.onboarding.tip.prefix", "§e[§aTip§e]§f"),
     ;
 
     private final String path;
