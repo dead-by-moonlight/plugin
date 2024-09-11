@@ -11,6 +11,7 @@ import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
 import dev.gyongyosi.dbm.api.game.perk.survivor.BoonShadowStep;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
+import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.game.worldobject.Totem;
 import dev.gyongyosi.dbm.api.reflect.Inject;
@@ -71,7 +72,6 @@ public class BoonShadowStepImpl implements BoonShadowStep {
 
     @EventHandler
     public void onScratchMark(GetScratchMarkDurationEvent e) {
-        // TODO: ScratchMarkDurationEvent automatic refresh on every second for example
         if (totem != null && (inRangePlayers.contains(e.getDbmPlayer()) || playersLinger.containsKey(e.getDbmPlayer()))) {
             e.setCancelled(true);
         }
@@ -86,12 +86,14 @@ public class BoonShadowStepImpl implements BoonShadowStep {
 
     @EventHandler
     public void onMove(PlayerMoveEvent e) {
-        if (totem != null) {
+        if (totem != null && e.getDbmPlayer() instanceof Survivor s) {
             if (totem.isInBoonRange(e.getFrom()) && !totem.isInBoonRange(e.getTo())) {
                 inRangePlayers.remove(e.getDbmPlayer());
+                s.calculateScratchMarkDuration();
             } else if (totem.isInBoonRange(e.getTo())) {
                 inRangePlayers.add(e.getDbmPlayer());
                 playersLinger.put(e.getDbmPlayer(), seconds);
+                s.calculateScratchMarkDuration();
             }
         }
     }

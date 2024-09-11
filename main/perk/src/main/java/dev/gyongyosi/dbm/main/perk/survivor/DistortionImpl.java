@@ -70,6 +70,8 @@ public class DistortionImpl implements Distortion {
                 e.setCancelled(true);
                 setTokens(tokens - 1);
                 tokenToggleable.on();
+                if (perk.getDbmPlayer() instanceof Survivor s)
+                    s.calculateScratchMarkDuration();
             }
             else if (tokenToggleable.isOn()) {
                 e.setCancelled(true);
