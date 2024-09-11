@@ -94,7 +94,6 @@ public abstract class TrialImpl implements Trial {
     private boolean inProgress = false;
     private VaultManager vaultManager;
     private Toggleable inventoryTimer;
-    // TODO Killer BP compensation
     private int survivorsQuit = 0;
     protected boolean endGame = false;
     private Survivor obsession = null;
@@ -763,6 +762,13 @@ public abstract class TrialImpl implements Trial {
         if (inProgress) {
             arena.getWorldObjectsOfType(Totem.class).forEach(t -> t.getCore().setDull());
             cleanUp();
+            var optK = getKiller();
+            if (optK.isPresent()) {
+                Killer killer = optK.get();
+                killer.addPoints(PointCategoryEnum.BRUTALITY, 625D * survivorsQuit, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_QUITTER), true);
+                if (getSurvivorsWithState(HealthStateEnum.ESCAPED).isEmpty())
+                    killer.addPoints(PointCategoryEnum.DEVIOUSNESS, 2500, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_NO_ONE_ESCAPED), true);
+            }
             announcePoints();
             inProgress = false;
             toggleableList.stream().filter(Toggleable::isOn).forEach(Toggleable::off);
