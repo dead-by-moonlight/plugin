@@ -162,15 +162,6 @@ public class SpigotSurvivor extends SurvivorImpl {
     }
 
     @Override
-    protected boolean isHoldingItem() throws ImplementationException {
-        if (getItem().isEmpty()) return false;
-        Player p = Bukkit.getPlayer(getId());
-        if (p == null)
-            throw new PlayerNotFoundException(getId());
-        return p.getInventory().getItemInMainHand().equals(p.getInventory().getItem(0));
-    }
-
-    @Override
     public void setReady(boolean ready) {
         super.setReady(ready);
         ItemStack item;

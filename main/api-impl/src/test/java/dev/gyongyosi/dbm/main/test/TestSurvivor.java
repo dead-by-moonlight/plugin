@@ -76,11 +76,6 @@ public class TestSurvivor extends SurvivorImpl {
     }
 
     @Override
-    protected boolean isHoldingItem() {
-        return false;
-    }
-
-    @Override
     protected void updatePerkItems() {
 
     }

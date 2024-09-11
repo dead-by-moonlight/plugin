@@ -125,8 +125,6 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
         this.skillCheckImpl = (SkillCheckImpl) skillCheck;
     }
 
-    protected abstract boolean isHoldingItem() throws ImplementationException;
-
     @Override
     public void startHeal(Survivor other) {
         var otherImpl = (SurvivorImpl) other;
@@ -169,12 +167,6 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
         return false;
     }
 
-    /**
-     * Stuns the Killer
-     *
-     * @param duration   The duration in ticks. <code>GetStunDurationEvent</code> and <code>StunnedKillerEvent</code> gets called here.
-     * @param stunReason The reason for the stun.
-     */
     public void stun(int duration, Reason stunReason) {
         GetStunDurationEventImpl event = new GetStunDurationEventImpl(this, duration);
         getTrial().runEvent(event);
@@ -221,11 +213,16 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
         }
     }
 
+    @Override
+    public void calculateScratchMarkDuration() {
+        GetScratchMarkDurationEventImpl event = new GetScratchMarkDurationEventImpl(this);
+        getTrial().runEvent(event);
+        scratchMarkDuration = event.isCancelled() ? 0 : (int) Math.max(Math.round(event.calculateResult()), 0);
+    }
+
     public int getScratchMarkDuration() {
         if (scratchMarkDuration == -1) {
-            GetScratchMarkDurationEventImpl event = new GetScratchMarkDurationEventImpl(this);
-            getTrial().runEvent(event);
-            scratchMarkDuration = event.isCancelled() ? 0 : (int) Math.max(Math.round(event.calculateResult()), 0);
+            calculateScratchMarkDuration();
         }
         return scratchMarkDuration;
     }
