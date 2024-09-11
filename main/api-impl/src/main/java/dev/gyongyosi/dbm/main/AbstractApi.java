@@ -23,7 +23,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public abstract class AbstractApiInstance implements DeadByMoonlightApi {
+public abstract class AbstractApi implements DeadByMoonlightApi {
     protected static final LanguageManagerImpl LANGUAGE_MANAGER = new LanguageManagerImpl();
     protected static final Set<Class<? extends ComponentConfig>> AVAILABLE_CONFIG_CLASSES = Set.of(PerkConfig.class, ItemConfig.class, GameComponentConfig.class, WorldObjectConfig.class, StatusEffectConfig.class);
     protected static final Set<Extension> REGISTERED_EXTENSION = new HashSet<>();
@@ -45,7 +45,7 @@ public abstract class AbstractApiInstance implements DeadByMoonlightApi {
         NAME_MAP.put(StatusEffectConfig.class, "Status Effects");
     }
 
-    protected AbstractApiInstance(Version apiVersion) {
+    protected AbstractApi(Version apiVersion) {
         this.apiVersion = apiVersion;
     }
 

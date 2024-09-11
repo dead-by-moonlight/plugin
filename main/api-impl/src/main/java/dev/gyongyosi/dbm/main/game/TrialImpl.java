@@ -35,7 +35,7 @@ import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.api.util.Pair;
-import dev.gyongyosi.dbm.main.AbstractApiInstance;
+import dev.gyongyosi.dbm.main.AbstractApi;
 import dev.gyongyosi.dbm.main.EventListenerManager;
 import dev.gyongyosi.dbm.main.event.EventListener;
 import dev.gyongyosi.dbm.main.event.global.EndgameCollapseEventImpl;
@@ -993,7 +993,7 @@ public abstract class TrialImpl implements Trial {
 
         private void injectTotems(Perk<? extends PerkCore> p) {
             // TODO
-            var fields = ((AbstractApiInstance)ApiHolder.getApi()).getTotemFields(p.getCore().getClass());
+            var fields = ((AbstractApi)ApiHolder.getApi()).getTotemFields(p.getCore().getClass());
             if (fields.isEmpty())
                 return;
 

@@ -6,11 +6,11 @@ import dev.gyongyosi.dbm.api.extension.Extension;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ParallelApiInstance extends AbstractApiInstance {
+public class ParallelApi extends AbstractApi {
 
     private static final List<Thread> THREADS = new ArrayList<>();
 
-    public ParallelApiInstance(Version apiVersion) {
+    public ParallelApi(Version apiVersion) {
         super(apiVersion);
     }
 

@@ -9,7 +9,7 @@ import dev.gyongyosi.dbm.api.game.item.ItemCore;
 import dev.gyongyosi.dbm.api.game.item.RarityEnum;
 import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
 import dev.gyongyosi.dbm.main.EventListenerManager;
-import dev.gyongyosi.dbm.main.SingleThreadApiInstance;
+import dev.gyongyosi.dbm.main.SingleThreadApi;
 import dev.gyongyosi.dbm.main.language.LanguageManagerImpl;
 import dev.gyongyosi.dbm.main.test.gamecomponent.TestGameComponentCore;
 import dev.gyongyosi.dbm.main.test.item.TestItemCoreOne;
@@ -51,12 +51,12 @@ public class TestAPI {
         try {
             var f = ApiHolder.class.getDeclaredField("deadByMoonlightApi");
             f.setAccessible(true);
-            f.set(null, new SingleThreadApiInstance(null));
+            f.set(null, new SingleThreadApi(null));
         } catch (NoSuchFieldException | IllegalAccessException e) {
             throw new RuntimeException(e);
         }
         var extension = new ExtensionBuilder(LOGGER).setConfig(ItemConfig.class, items).setConfig(GameComponentConfig.class, gameComponents).build();
         ApiHolder.getApi().registerExtension(extension);
-        EventListenerManager.initializeEventListeners(LOGGER, (SingleThreadApiInstance)ApiHolder.getApi());
+        EventListenerManager.initializeEventListeners(LOGGER, (SingleThreadApi)ApiHolder.getApi());
     }
 }

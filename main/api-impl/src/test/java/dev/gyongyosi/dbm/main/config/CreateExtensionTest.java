@@ -7,7 +7,7 @@ import dev.gyongyosi.dbm.api.extension.ExtensionBuilder;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.api.language.LanguageFile;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
-import dev.gyongyosi.dbm.main.SingleThreadApiInstance;
+import dev.gyongyosi.dbm.main.SingleThreadApi;
 import dev.gyongyosi.dbm.main.language.LanguageManagerImpl;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -26,17 +26,17 @@ class CreateExtensionTest {
         Map<String, Object> woMap = Map.of(
                 "generator.classpath", "dev.gyongyosi.dbm.main.test.worldobject.TestGenerator",
                 "generator.material", "ENDER_CHEST",
-                "generator.spawn.amount", 7,
-                "generator.spawn.horizontalDistance", 40,
-                "generator.spawn.verticalDistance", 0,
-                "generator.repairAmount", 5
+                "generator.defaultArenaGlobalConfigs.spawn.amount", 7,
+                "generator.defaultArenaGlobalConfigs.spawn.horizontalDistance", 40,
+                "generator.defaultArenaGlobalConfigs.spawn.verticalDistance", 0,
+                "generator.defaultArenaGlobalConfigs.repairAmount", 5
         );
         Extension e = new ExtensionBuilder(logger).addLanguageFile(lf).setConfig(WorldObjectConfig.class, woMap).build();
         LanguageManagerImpl.setPrimary(Locale.ENGLISH);
         LanguageManagerImpl.setSecondary(Locale.ENGLISH);
         var field = ApiHolder.class.getDeclaredField("deadByMoonlightApi");
         field.setAccessible(true);
-        field.set(null, new SingleThreadApiInstance(null));
+        field.set(null, new SingleThreadApi(null));
         ApiHolder.getApi().registerExtension(e);
         Assertions.assertEquals("testString", LanguageManager.getInstance().getString("test").orElseThrow());
         Assertions.assertEquals(1, ApiHolder.getApi().getComponentsOfType(WorldObjectCore.class).size());

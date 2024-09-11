@@ -39,10 +39,10 @@ public class CreationSession {
     public static final Material SELECTION_WAND_MATERIAL = Material.BLAZE_ROD;
 
     private final File file;
-    private final dev.gyongyosi.dbm.spigot.DbmPlugin plugin;
+    private final DbmPlugin plugin;
     private final Set<UUID> uuids = new HashSet<>();
-    private final dev.gyongyosi.dbm.spigot.game.SpigotCreateArena arena;
-    private final List<dev.gyongyosi.dbm.spigot.util.PlayerBackup> playerBackups = new ArrayList<>();
+    private final SpigotCreateArena arena;
+    private final List<PlayerBackup> playerBackups = new ArrayList<>();
     private final String arenaName;
 
     private final Map<UUID, SpigotWorldObjectRecord> selectedWorldObjects = new HashMap<>();
@@ -159,7 +159,7 @@ public class CreationSession {
     }
 
     public void leavePlayer(UUID uuid) {
-        dev.gyongyosi.dbm.spigot.util.PlayerBackup playerBackup = null;
+        PlayerBackup playerBackup = null;
         for (PlayerBackup playerBackup1 : playerBackups) {
             if (playerBackup1.uuid.equals(uuid)) {
                 playerBackup = playerBackup1;

@@ -3,8 +3,8 @@ package dev.gyongyosi.dbm.main;
 import dev.gyongyosi.dbm.api.Version;
 import dev.gyongyosi.dbm.api.extension.Extension;
 
-public class SingleThreadApiInstance extends AbstractApiInstance {
-    public SingleThreadApiInstance(Version apiVersion) {
+public class SingleThreadApi extends AbstractApi {
+    public SingleThreadApi(Version apiVersion) {
         super(apiVersion);
     }
 

@@ -12,10 +12,10 @@ import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.helper.spigot.SpigotHelper;
 import dev.gyongyosi.dbm.helper.spigot.SpigotHelperInstanceImpl;
 import dev.gyongyosi.dbm.helper.spigot.util.SpigotConverter;
-import dev.gyongyosi.dbm.main.AbstractApiInstance;
+import dev.gyongyosi.dbm.main.AbstractApi;
 import dev.gyongyosi.dbm.main.EventListenerManager;
-import dev.gyongyosi.dbm.main.ParallelApiInstance;
-import dev.gyongyosi.dbm.main.SingleThreadApiInstance;
+import dev.gyongyosi.dbm.main.ParallelApi;
+import dev.gyongyosi.dbm.main.SingleThreadApi;
 import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
 import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 import dev.gyongyosi.dbm.main.util.Cache;
@@ -124,7 +124,7 @@ public class DbmPlugin extends JavaPlugin {
             var f = ApiHolder.class.getDeclaredField("deadByMoonlightApi");
             f.setAccessible(true);
             f.set(null, SettingsLoader.isParallelLoad() ?
-                    new ParallelApiInstance(getVersionFromManifest()) : new SingleThreadApiInstance(getVersionFromManifest()));
+                    new ParallelApi(getVersionFromManifest()) : new SingleThreadApi(getVersionFromManifest()));
             ApiHolder.getApi().registerExtension(extension);
         } catch (Exception e) {
             getLogger().log(Level.SEVERE, "Failed to register core components.", e);
@@ -177,7 +177,7 @@ public class DbmPlugin extends JavaPlugin {
         getLogger().info("Initializing signs");
         dev.gyongyosi.dbm.spigot.sign.SignManager.getInstance(this);
         getLogger().info("Initializing DbM event listeners");
-        EventListenerManager.initializeEventListeners(getLogger(), (AbstractApiInstance) ApiHolder.getApi());
+        EventListenerManager.initializeEventListeners(getLogger(), (AbstractApi) ApiHolder.getApi());
         getLogger().info("Initialization was completed successfully, the API is now finalized");
         getLogger().info("Initializing Arenas");
         dev.gyongyosi.dbm.spigot.ArenaLoader.initialize(this);
@@ -203,6 +203,7 @@ public class DbmPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         trialList.forEach(this::removeTrial);
+        creationSessionList.forEach(this::removeCreationSession);
     }
 
     private void auraInit() {
@@ -232,6 +233,10 @@ public class DbmPlugin extends JavaPlugin {
         trialList.stream().filter(g -> g.getArenaName().equals(arenaName))
                 .forEach(this::removeTrial);
         trialList.removeIf(g -> g.getArenaName().equals(arenaName));
+    }
+
+    private void removeCreationSession(CreationSession c) {
+        c.getUuids().forEach(c::leavePlayer);
     }
 
     public Optional<SpigotTrial> getGame(String arenaName) {

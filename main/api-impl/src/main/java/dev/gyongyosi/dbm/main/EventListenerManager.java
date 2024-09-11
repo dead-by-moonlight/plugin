@@ -19,7 +19,7 @@ public class EventListenerManager {
 
     private EventListenerManager() {}
 
-    public static void initializeEventListeners(Logger logger, AbstractApiInstance api) {
+    public static void initializeEventListeners(Logger logger, AbstractApi api) {
         api.setFinalized();
         ApiHolder.getApi().getComponents().stream()
                 .map(c -> Thread.startVirtualThread(() -> listeners.put(c, getEventListeners(logger, c))))
