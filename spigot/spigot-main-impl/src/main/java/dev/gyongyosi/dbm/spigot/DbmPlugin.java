@@ -118,16 +118,22 @@ public class DbmPlugin extends JavaPlugin {
         dev.gyongyosi.dbm.spigot.SettingsLoader.loadSettings(this);
         getLogger().info("Initializing languages");
         langInit();
-        getLogger().info("Registering core components");
-        Extension extension = SpigotHelper.getInstance().getExtension(this);
+        getLogger().info("Injecting API");
         try {
             var f = ApiHolder.class.getDeclaredField("deadByMoonlightApi");
             f.setAccessible(true);
             f.set(null, SettingsLoader.isParallelLoad() ?
                     new ParallelApi(getVersionFromManifest()) : new SingleThreadApi(getVersionFromManifest()));
+        } catch (Exception e) {
+            getLogger().log(Level.SEVERE, "Failed to inject API.", e);
+            error = true;
+        }
+        getLogger().info("Registering Components");
+        Extension extension = SpigotHelper.getInstance().getExtension(this);
+        try {
             ApiHolder.getApi().registerExtension(extension);
         } catch (Exception e) {
-            getLogger().log(Level.SEVERE, "Failed to register core components.", e);
+            getLogger().log(Level.SEVERE, "Failed to register Components.", e);
             error = true;
         }
         getLogger().info("Initializing Auras");
@@ -214,6 +220,7 @@ public class DbmPlugin extends JavaPlugin {
     private void langInit() {
         LanguageHelper.createAndLoadConfig(this);
         LanguageHelper.updateTextsYaml(this, "en.yml");
+        LanguageHelper.importMissingTextsToOtherLanguages(this, YamlConfiguration.loadConfiguration(new File(getDataFolder() + "/language/en.yml")));
     }
 
     private void addGame(String arenaName) {

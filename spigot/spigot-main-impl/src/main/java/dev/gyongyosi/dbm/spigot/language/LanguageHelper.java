@@ -2,13 +2,17 @@ package dev.gyongyosi.dbm.spigot.language;
 
 import dev.gyongyosi.dbm.main.language.LanguageManagerImpl;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
+import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Locale;
+import java.util.logging.Level;
 
 public class LanguageHelper {
     private static final String PRIMARY = "primary";
@@ -88,5 +92,44 @@ public class LanguageHelper {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    public static void importMissingTextsToOtherLanguages(DbmPlugin plugin, MemoryConfiguration root) {
+        try (var stream = Files.list(Path.of(plugin.getDataFolder() + "/language/"))) {
+            for (var file : stream
+                    .filter(Files::isRegularFile)
+                    .filter(p -> Arrays.asList(Locale.getISOLanguages()).contains(
+                            p.getFileName().toString().substring(0, p.getFileName().toString().lastIndexOf('.'))))
+                    .map(Path::toString)
+                    .map(File::new)
+                    .toList()) {
+                if (updateFile(file, root)) {
+                    plugin.getLogger().info("Language file '" + file.getName() + "' was updated.");
+                }
+            }
+        } catch (IOException e) {
+            plugin.getLogger().log(Level.SEVERE, "Failed to import new paths to existing language files.", e);
+        }
+    }
+
+    private static boolean updateFile(File file, MemoryConfiguration root) throws IOException {
+        boolean result = false;
+        var yaml = YamlConfiguration.loadConfiguration(file);
+        // Import missing entries
+        for (var entry : root.getValues(true).entrySet()) {
+            if (yaml.get(entry.getKey()) == null) {
+                yaml.set(entry.getKey(), entry.getValue());
+                result = true;
+            }
+        }
+        // Delete non-existent (removed) entries
+        for (var key : yaml.getValues(true).keySet()) {
+            if (root.get(key) == null) {
+                yaml.set(key, null);
+                result = true;
+            }
+        }
+        yaml.save(file);
+        return result;
     }
 }

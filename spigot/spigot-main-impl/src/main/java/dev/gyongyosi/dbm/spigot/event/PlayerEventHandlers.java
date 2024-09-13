@@ -210,7 +210,6 @@ public final class PlayerEventHandlers implements Listener {
                     pallets.forEach(b -> b.setType(Material.AIR));
                     var pList = pallets.stream()
                             .map(SpigotConverter.getInstance()::toBlockCoordinate)
-                            .map(b -> (BlockCoordinate)b)
                             .toList();
                     KillerBrokePalletEventImpl e = new KillerBrokePalletEventImpl(k, pList);
                     k.getTrial().runEvent(e);
