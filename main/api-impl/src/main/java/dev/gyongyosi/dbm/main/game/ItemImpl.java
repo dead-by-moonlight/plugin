@@ -126,7 +126,7 @@ public class ItemImpl<T extends ItemCore> extends ComponentImpl implements Item<
                 ItemAboutToBreakEventImpl e = new ItemAboutToBreakEventImpl(trial, this);
                 trial.runEvent(e);
                 if (!e.isCancelled()) {
-                    this.durability = durability;
+                    this.durability = 0;
                     usable = false;
                 }
             } else {

@@ -199,8 +199,9 @@ public class Converter implements SpigotConverter {
         }
         var meta = stack.getItemMeta();
         meta.setDisplayName(menuItem.getTitle());
-        if (menuItem.getDescription() != null)
-            meta.setLore(Arrays.asList(menuItem.getDescription().split("\n")));
+        var lore = getLore(menuItem);
+        if (!lore.isEmpty())
+            meta.setLore(lore);
         if (menuItem.isGlowing()) {
             meta.addEnchant(Enchantment.UNBREAKING, 1, true);
             meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
@@ -211,6 +212,34 @@ public class Converter implements SpigotConverter {
         }
         stack.setItemMeta(meta);
         return stack;
+    }
+
+    private List<String> getLore(MenuItem menuItem) {
+        if (menuItem.getDescription() == null)
+            return List.of();
+        List<String> lore = new ArrayList<>(Arrays.asList(menuItem.getDescription().split("\n")));
+        lore.add(getProgressLine(menuItem.getProgress()));
+        return lore;
+    }
+
+    private String getProgressLine(double progress) {
+        int length = 20;
+        int index = (int)Math.ceil(progress * length);
+        String color;
+        if (progress > 0.666)
+            color =  ChatColor.GREEN.toString();
+        else if (progress > 0.333)
+            color = ChatColor.YELLOW.toString();
+        else if (progress > 0)
+            color = ChatColor.RED.toString();
+        else
+            color = ChatColor.GRAY.toString();
+        var builder = new StringBuilder(color);
+        builder.append("[");
+        for (int i = 0; i < length; i++) {
+            builder.append(i < index ? "=" : " ");
+        }
+        return builder.append("]").toString();
     }
 
     @Override

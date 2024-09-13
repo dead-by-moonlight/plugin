@@ -89,6 +89,8 @@ public class MenuItemImpl implements MenuItem {
 
     @Override
     public void setProgress(double progress) {
+        if (progress > 1 || progress < 0)
+            throw new IllegalArgumentException("Progress must be between 0 and 1");
         this.progress = progress;
     }
 
