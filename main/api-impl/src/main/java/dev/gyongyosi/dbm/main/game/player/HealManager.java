@@ -1,7 +1,7 @@
 package dev.gyongyosi.dbm.main.game.player;
 
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
-import dev.gyongyosi.dbm.api.game.menu.MenuItemType;
+import dev.gyongyosi.dbm.api.game.menu.MenuItemTypeEnum;
 import dev.gyongyosi.dbm.api.game.menu.MenuSizeEnum;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
@@ -101,7 +101,7 @@ public abstract class HealManager {
 
     private void resetInventory() {
         for (int i = 0; i < 9; i++) {
-            menuImpl.setMenuItem(i, new MenuItemImpl(MenuItemType.RED_STAINED_GLASS_PANE));
+            menuImpl.setMenuItem(i, new MenuItemImpl(MenuItemTypeEnum.RED_STAINED_GLASS_PANE));
         }
     }
 
@@ -111,7 +111,7 @@ public abstract class HealManager {
         double percent = progress / maxProgress * 100;
         for (int i = 0; i < 9; i++) {
             if ((i + 1) * 10 < percent) {
-                menuImpl.setMenuItem(i, new MenuItemImpl(MenuItemType.GREEN_STAINED_GLASS_PANE));
+                menuImpl.setMenuItem(i, new MenuItemImpl(MenuItemTypeEnum.GREEN_STAINED_GLASS_PANE));
             } else
                 break;
         }

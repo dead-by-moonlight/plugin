@@ -6,7 +6,7 @@ import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HookRescueEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Kindred;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
@@ -34,7 +34,7 @@ public class KindredImpl implements Kindred {
     public void onStart(TrialStartedEvent e) {
         selfRange = ((Number)perk.getConfig().get("selfRange")).doubleValue();
         otherRange = ((Number)perk.getConfig().get("otherRange")).doubleValue();
-        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
     }
 
     @EventHandler
@@ -56,7 +56,7 @@ public class KindredImpl implements Kindred {
 
     @EventHandler
     public void onMove(PlayerMoveEvent e) {
-        if (perk.getPerkItem().getStatus() == PerkStatus.ENABLED && e.getDbmPlayer() instanceof Killer k) {
+        if (perk.getPerkItem().getStatus() == PerkStatusEnum.ENABLED && e.getDbmPlayer() instanceof Killer k) {
             var rangeSet = hookedSurvivors.stream()
                     .filter(p -> inRange(p, k))
                     .collect(Collectors.toSet());
@@ -109,7 +109,7 @@ public class KindredImpl implements Kindred {
     }
 
     private void activate() {
-        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         if (hookedSurvivors.contains(perk.getDbmPlayer())) {
             for (var s : perk.getDbmPlayer().getTrial().getSurvivors().stream()
                     .filter(s -> s.getHealth().getState().isInGame())
@@ -142,7 +142,7 @@ public class KindredImpl implements Kindred {
     }
 
     private void deactivate() {
-        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
         removeOtherAuras();
         var list = auraSeeMap.getOrDefault(perk.getDbmPlayer(), new ArrayList<>());
         for (var p : list) {

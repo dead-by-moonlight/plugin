@@ -4,10 +4,10 @@ import dev.gyongyosi.dbm.api.Component;
 import dev.gyongyosi.dbm.api.config.ComponentConfig;
 import dev.gyongyosi.dbm.api.game.menu.Menu;
 import dev.gyongyosi.dbm.api.game.menu.MenuItem;
-import dev.gyongyosi.dbm.api.game.menu.MenuItemType;
+import dev.gyongyosi.dbm.api.game.menu.MenuItemTypeEnum;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkItem;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.player.InteractionType;
 import dev.gyongyosi.dbm.api.game.sound.SoundEffectTypeEnum;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
@@ -51,7 +51,7 @@ public class Converter implements SpigotConverter {
             Material.GHAST_TEAR, Material.ZOMBIE_HEAD, Material.SKELETON_SKULL, Material.WITHER_SKELETON_SKULL, Material.CREEPER_HEAD
     );
 
-    private static final Map<MenuItemType, Supplier<Material>> MENU_ITEM_TO_MATERIAL = new EnumMap<>(MenuItemType.class);
+    private static final Map<MenuItemTypeEnum, Supplier<Material>> MENU_ITEM_TO_MATERIAL = new EnumMap<>(MenuItemTypeEnum.class);
 
     private static final Map<SoundEffectTypeEnum, Supplier<Sound>> SOUND_TYPE_TO_SOUND = new EnumMap<>(SoundEffectTypeEnum.class);
     private static final Map<SoundEffectTypeEnum, Sound> SOUND_MAP = new EnumMap<>(SoundEffectTypeEnum.class);
@@ -60,7 +60,7 @@ public class Converter implements SpigotConverter {
     private static final Set<Sound> GENERATOR_SOUNDS = EnumSet.of(Sound.BLOCK_PISTON_CONTRACT, Sound.BLOCK_PISTON_EXTEND);
 
     static {
-        MENU_ITEM_TO_MATERIAL.put(MenuItemType.TRASH, () -> TRASH_MATERIALS.stream().skip(ThreadLocalRandom.current().nextInt(TRASH_MATERIALS.size())).findFirst().orElseThrow());
+        MENU_ITEM_TO_MATERIAL.put(MenuItemTypeEnum.TRASH, () -> TRASH_MATERIALS.stream().skip(ThreadLocalRandom.current().nextInt(TRASH_MATERIALS.size())).findFirst().orElseThrow());
         SOUND_TYPE_TO_SOUND.put(SoundEffectTypeEnum.CHEST_SEARCH, () -> CHEST_SEARCH_SOUNDS.stream().skip(ThreadLocalRandom.current().nextInt(CHEST_SEARCH_SOUNDS.size())).findFirst().orElseThrow());
         SOUND_TYPE_TO_SOUND.put(SoundEffectTypeEnum.GENERATOR_RUNNING, () -> GENERATOR_SOUNDS.stream().skip(ThreadLocalRandom.current().nextInt(GENERATOR_SOUNDS.size())).findFirst().orElseThrow());
         SOUND_MAP.put(SoundEffectTypeEnum.CHEST_OPEN, Sound.BLOCK_CHEST_OPEN);
@@ -244,7 +244,7 @@ public class Converter implements SpigotConverter {
 
     @Override
     public ItemStack toItemStack(PerkItem perkItem) {
-        var itemStack = new ItemStack(perkItem.getStatus() == PerkStatus.ENABLED ? Material.ENCHANTED_BOOK : Material.BOOK);
+        var itemStack = new ItemStack(perkItem.getStatus() == PerkStatusEnum.ENABLED ? Material.ENCHANTED_BOOK : Material.BOOK);
         itemStack.setAmount(perkItem.getAmount());
         var meta = itemStack.getItemMeta();
         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);

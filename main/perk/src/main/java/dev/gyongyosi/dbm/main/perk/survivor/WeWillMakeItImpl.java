@@ -6,7 +6,7 @@ import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealFinishedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealProgressEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.WeWillMakeIt;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
@@ -28,14 +28,14 @@ public class WeWillMakeItImpl implements WeWillMakeIt {
         var seconds = ((Number)perk.getConfig().get("seconds")).longValue();
         toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
-        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
     }
 
     @EventHandler
     public void onHealthChange(HealFinishedEvent e) {
         if (e.getBeforeState() == HealthStateEnum.ON_HOOK && e.getHealers().contains((Survivor) perk.getDbmPlayer())) {
             toggleable.on();
-            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         }
     }
 
@@ -47,6 +47,6 @@ public class WeWillMakeItImpl implements WeWillMakeIt {
     }
 
     private void onOff() {
-        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
     }
 }

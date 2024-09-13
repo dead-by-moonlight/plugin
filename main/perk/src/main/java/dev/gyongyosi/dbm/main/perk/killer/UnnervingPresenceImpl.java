@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.killer.UnnervingPresence;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.Killer;
@@ -23,7 +23,7 @@ public class UnnervingPresenceImpl implements UnnervingPresence {
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 
     @EventHandler

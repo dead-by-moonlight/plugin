@@ -1,12 +1,12 @@
 package dev.gyongyosi.dbm.main.game.perk;
 
 import dev.gyongyosi.dbm.api.game.perk.PerkItem;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 
 public class PerkItemImpl implements PerkItem {
     private final String name;
     private int amount = 1;
-    private PerkStatus status = PerkStatus.DISABLED;
+    private PerkStatusEnum status = PerkStatusEnum.DISABLED;
     private boolean changed = false;
 
     public PerkItemImpl(String name) {
@@ -34,12 +34,12 @@ public class PerkItemImpl implements PerkItem {
     }
 
     @Override
-    public PerkStatus getStatus() {
+    public PerkStatusEnum getStatus() {
         return status;
     }
 
     @Override
-    public void setStatus(PerkStatus status) {
+    public void setStatus(PerkStatusEnum status) {
         var oldStatus = this.status;
         this.status = status;
         changed = (changed || oldStatus != status);

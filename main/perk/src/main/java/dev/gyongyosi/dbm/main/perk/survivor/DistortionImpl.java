@@ -5,7 +5,7 @@ import dev.gyongyosi.dbm.api.event.aura.AddAuraReasonEvent;
 import dev.gyongyosi.dbm.api.event.global.WorldInitEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetScratchMarkDurationEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Distortion;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Killer;
@@ -37,7 +37,7 @@ public class DistortionImpl implements Distortion {
         tokenToggleable = e.getTrial().createToggleable(seconds * 20);
         Toggleable rechargeTimer = e.getTrial().createToggleableTimer(0, 1);
         rechargeTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);
-        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         perk.getPerkItem().setAmount(tokens);
         var optK = e.getTrial().getKiller();
         optK.ifPresent(value -> killer = value);
@@ -58,9 +58,9 @@ public class DistortionImpl implements Distortion {
         if (tokens > 1)
             perk.getPerkItem().setAmount(tokens);
         if (tokens == 0)
-            perk.getPerkItem().setStatus(PerkStatus.READY);
+            perk.getPerkItem().setStatus(PerkStatusEnum.READY);
         else
-            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 
     @EventHandler

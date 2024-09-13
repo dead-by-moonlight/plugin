@@ -5,7 +5,7 @@ import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.SprintChangeEvent;
 import dev.gyongyosi.dbm.api.event.statuseffect.StatusEffectEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.SprintBurst;
 import dev.gyongyosi.dbm.api.reflect.Inject;
 import dev.gyongyosi.dbm.main.perk.util.ExhaustedUtil;
@@ -25,7 +25,7 @@ public class SprintBurstImpl implements SprintBurst {
         boost = ((Number) perk.getConfig().get("boost")).doubleValue();
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         exhausted = ((Number) perk.getConfig().get("exhausted")).longValue();
-        perk.getPerkItem().setStatus(PerkStatus.READY);
+        perk.getPerkItem().setStatus(PerkStatusEnum.READY);
     }
 
     @EventHandler
@@ -38,7 +38,7 @@ public class SprintBurstImpl implements SprintBurst {
     @EventHandler
     public void onExhaustion(StatusEffectEvent e) {
         if (e.getDbmPlayer().equals(perk.getDbmPlayer())) {
-            perk.getPerkItem().setStatus(e.isTurnedOn() ? PerkStatus.DISABLED : PerkStatus.READY);
+            perk.getPerkItem().setStatus(e.isTurnedOn() ? PerkStatusEnum.DISABLED : PerkStatusEnum.READY);
         }
     }
 }

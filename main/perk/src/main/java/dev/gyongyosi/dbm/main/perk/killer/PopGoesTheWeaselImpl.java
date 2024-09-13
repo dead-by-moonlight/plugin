@@ -5,7 +5,7 @@ import dev.gyongyosi.dbm.api.event.global.GeneratorKickedEvent;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.killer.PopGoesTheWeasel;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
@@ -26,8 +26,8 @@ public class PopGoesTheWeaselImpl implements PopGoesTheWeasel {
         long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         toggleable = e.getTrial().createToggleable(seconds * 20);
-        toggleable.addRunnable(ToggleableEventTypeEnum.ON, () -> perk.getPerkItem().setStatus(PerkStatus.ENABLED));
-        toggleable.addRunnable(ToggleableEventTypeEnum.OFF, () -> perk.getPerkItem().setStatus(PerkStatus.DISABLED));
+        toggleable.addRunnable(ToggleableEventTypeEnum.ON, () -> perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED));
+        toggleable.addRunnable(ToggleableEventTypeEnum.OFF, () -> perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED));
     }
 
     @EventHandler
@@ -38,7 +38,7 @@ public class PopGoesTheWeaselImpl implements PopGoesTheWeasel {
 
     @EventHandler
     public void onDamage(GeneratorKickedEvent e) {
-        if (perk.getPerkItem().getStatus() == PerkStatus.ENABLED) {
+        if (perk.getPerkItem().getStatus() == PerkStatusEnum.ENABLED) {
             e.getGenerator().setProgress(e.getGenerator().getProgress() - (e.getGenerator().getProgress() * percentage));
             toggleable.off();
         }

@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.global.ExitGatesPoweredEvent;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Adrenaline;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
@@ -29,7 +29,7 @@ public class AdrenalineImpl implements Adrenaline {
         boost = ((Number) perk.getConfig().get("boost")).doubleValue();
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         exhausted = ((Number) perk.getConfig().get("exhausted")).longValue();
-        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
         toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
     }
@@ -37,7 +37,7 @@ public class AdrenalineImpl implements Adrenaline {
     @EventHandler
     public void onExitGates(ExitGatesPoweredEvent e) {
         ExhaustedUtil.usedExhaustionPerk(perk.getDbmPlayer(), boost, seconds, exhausted, false);
-        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         toggleable.on();
         if (perk.getDbmPlayer() instanceof Survivor s) {
             switch (s.getHealth().getState()) {
@@ -51,6 +51,6 @@ public class AdrenalineImpl implements Adrenaline {
     }
 
     private void onOff() {
-        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
     }
 }

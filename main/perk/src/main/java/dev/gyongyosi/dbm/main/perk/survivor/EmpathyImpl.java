@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Empathy;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
@@ -28,7 +28,7 @@ public class EmpathyImpl implements Empathy {
     @EventHandler
     public void onStart(TrialStartedEvent e) {
         range = ((Number) perk.getConfig().get("range")).doubleValue();
-        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 
     @EventHandler

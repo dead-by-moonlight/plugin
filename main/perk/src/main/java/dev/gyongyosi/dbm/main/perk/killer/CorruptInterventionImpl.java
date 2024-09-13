@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.killer.CorruptIntervention;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
 import dev.gyongyosi.dbm.api.game.worldobject.Generator;
@@ -42,11 +42,11 @@ public class CorruptInterventionImpl implements CorruptIntervention {
         var t = trial.createToggleable(seconds * 20);
         t.addRunnable(ToggleableEventTypeEnum.OFF, this::enable);
         t.on();
-        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 
     private void enable() {
         generatorList.forEach(g -> g.getCore().setBlocked(false));
-        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
     }
 }

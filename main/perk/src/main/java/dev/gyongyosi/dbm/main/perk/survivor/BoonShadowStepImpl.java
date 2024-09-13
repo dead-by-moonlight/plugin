@@ -8,7 +8,7 @@ import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetScratchMarkDurationEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.BoonShadowStep;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
@@ -36,7 +36,7 @@ public class BoonShadowStepImpl implements BoonShadowStep {
     @EventHandler
     public void onStart(TrialStartedEvent e) {
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
         var timer = e.getTrial().createToggleableTimer(0, 20);
         timer.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);
         timer.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
@@ -57,7 +57,7 @@ public class BoonShadowStepImpl implements BoonShadowStep {
     public void onAddTotem(TotemPerkAddedEvent e) {
         if (e.getPerk().equals(perk)) {
             totem = e.getTotem().getCore();
-            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         }
     }
 
@@ -66,7 +66,7 @@ public class BoonShadowStepImpl implements BoonShadowStep {
         if (e.getPerk().equals(perk)) {
             totem = null;
             inRangePlayers.clear();
-            perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
         }
     }
 

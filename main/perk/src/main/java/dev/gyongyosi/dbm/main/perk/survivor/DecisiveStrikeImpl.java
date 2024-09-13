@@ -7,7 +7,7 @@ import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HookRescueEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.DecisiveStrike;
 import dev.gyongyosi.dbm.api.game.player.PointCategoryEnum;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
@@ -35,10 +35,10 @@ public class DecisiveStrikeImpl implements DecisiveStrike {
     public void onStart(TrialStartedEvent e) {
         long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         stunSeconds = ((Number) perk.getConfig().get("stunSeconds")).intValue();
-        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
         toggleable = e.getTrial().createToggleable(seconds * 20);
-        toggleable.addRunnable(ToggleableEventTypeEnum.ON, () -> perk.getPerkItem().setStatus(PerkStatus.ENABLED));
-        toggleable.addRunnable(ToggleableEventTypeEnum.OFF, () -> perk.getPerkItem().setStatus(PerkStatus.DISABLED));
+        toggleable.addRunnable(ToggleableEventTypeEnum.ON, () -> perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED));
+        toggleable.addRunnable(ToggleableEventTypeEnum.OFF, () -> perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED));
     }
 
     @EventHandler

@@ -7,7 +7,7 @@ import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
 import dev.gyongyosi.dbm.api.event.player.both.modifiable.GetTotemProgressEvent;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.menu.Menu;
-import dev.gyongyosi.dbm.api.game.menu.MenuItemType;
+import dev.gyongyosi.dbm.api.game.menu.MenuItemTypeEnum;
 import dev.gyongyosi.dbm.api.game.menu.MenuProcess;
 import dev.gyongyosi.dbm.api.game.menu.MenuSizeEnum;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
@@ -245,33 +245,33 @@ public class TotemImpl implements Totem {
 
     private void updateCleanseMenu() {
         int skullSlot = Math.min(7, (int) Math.round(progress / 5.75));
-        cleanseMenu.setMenuItem(7, new MenuItemImpl(MenuItemType.OAK_PRESSURE_PLATE));
+        cleanseMenu.setMenuItem(7, new MenuItemImpl(MenuItemTypeEnum.OAK_PRESSURE_PLATE));
         for (int i = 0; i < skullSlot; i++) {
-            cleanseMenu.setMenuItem(i, new MenuItemImpl(MenuItemType.BONE));
+            cleanseMenu.setMenuItem(i, new MenuItemImpl(MenuItemTypeEnum.BONE));
         }
-        cleanseMenu.setMenuItem(skullSlot, new MenuItemImpl(isHex() ? MenuItemType.WITHER_SKELETON_SKULL : MenuItemType.SKELETON_SKULL));
-        if (skullSlot < 7 || cleanseMenu.getMenuItem(8).getMenuItemType() == MenuItemType.WHITE_CONCRETE)
-            cleanseMenu.setMenuItem(8, new MenuItemImpl(MenuItemType.TNT));
+        cleanseMenu.setMenuItem(skullSlot, new MenuItemImpl(isHex() ? MenuItemTypeEnum.WITHER_SKELETON_SKULL : MenuItemTypeEnum.SKELETON_SKULL));
+        if (skullSlot < 7 || cleanseMenu.getMenuItem(8).getMenuItemType() == MenuItemTypeEnum.WHITE_CONCRETE)
+            cleanseMenu.setMenuItem(8, new MenuItemImpl(MenuItemTypeEnum.TNT));
         else
-            cleanseMenu.setMenuItem(8, new MenuItemImpl(MenuItemType.WHITE_CONCRETE));
+            cleanseMenu.setMenuItem(8, new MenuItemImpl(MenuItemTypeEnum.WHITE_CONCRETE));
     }
 
     private void updateBlessMenu(int maxProgress) {
         int skullSlot = (int) Math.round(Math.min((progress / maxProgress) * blessMenu.getSize(), 8d));
         for (int i = 0; i < skullSlot; i++) {
-            blessMenu.setMenuItem(i, new MenuItemImpl(MenuItemType.BONE));
+            blessMenu.setMenuItem(i, new MenuItemImpl(MenuItemTypeEnum.BONE));
         }
-        blessMenu.setMenuItem(blessMenu.getSize() - 1, new MenuItemImpl(MenuItemType.NETHER_STAR));
-        blessMenu.setMenuItem(skullSlot, new MenuItemImpl(isHex() ? MenuItemType.WITHER_SKELETON_SKULL : MenuItemType.SKELETON_SKULL));
+        blessMenu.setMenuItem(blessMenu.getSize() - 1, new MenuItemImpl(MenuItemTypeEnum.NETHER_STAR));
+        blessMenu.setMenuItem(skullSlot, new MenuItemImpl(isHex() ? MenuItemTypeEnum.WITHER_SKELETON_SKULL : MenuItemTypeEnum.SKELETON_SKULL));
     }
 
     private void updateSnuffMenu(int maxProgress) {
         int skullSlot = (int) Math.round(Math.min((progress / maxProgress) * snuffMenu.getSize(), 8d));
         for (int i = 0; i < skullSlot; i++) {
-            snuffMenu.setMenuItem(i, new MenuItemImpl(MenuItemType.BONE));
+            snuffMenu.setMenuItem(i, new MenuItemImpl(MenuItemTypeEnum.BONE));
         }
-        snuffMenu.setMenuItem(blessMenu.getSize() - 1, new MenuItemImpl(MenuItemType.PLAYER_HEAD));
-        snuffMenu.setMenuItem(skullSlot, new MenuItemImpl(MenuItemType.SKELETON_SKULL));
+        snuffMenu.setMenuItem(blessMenu.getSize() - 1, new MenuItemImpl(MenuItemTypeEnum.PLAYER_HEAD));
+        snuffMenu.setMenuItem(skullSlot, new MenuItemImpl(MenuItemTypeEnum.SKELETON_SKULL));
     }
 
     private void onDone() {

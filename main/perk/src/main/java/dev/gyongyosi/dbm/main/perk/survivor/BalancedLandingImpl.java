@@ -5,7 +5,7 @@ import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.FallSlowEvent;
 import dev.gyongyosi.dbm.api.event.statuseffect.StatusEffectEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.BalancedLanding;
 import dev.gyongyosi.dbm.api.game.statuseffect.survivor.Exhausted;
 import dev.gyongyosi.dbm.api.reflect.Inject;
@@ -28,7 +28,7 @@ public class BalancedLandingImpl implements BalancedLanding {
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         exhausted = ((Number) perk.getConfig().get("exhausted")).longValue();
         staggerPercentage = ((Number) perk.getConfig().get("staggerPercentage")).floatValue();
-        perk.getPerkItem().setStatus(PerkStatus.READY);
+        perk.getPerkItem().setStatus(PerkStatusEnum.READY);
     }
 
     @EventHandler
@@ -45,7 +45,7 @@ public class BalancedLandingImpl implements BalancedLanding {
     @EventHandler
     public void onExhaustion(StatusEffectEvent e) {
         if (e.getDbmPlayer().equals(perk.getDbmPlayer())) {
-            perk.getPerkItem().setStatus(e.isTurnedOn() ? PerkStatus.DISABLED : PerkStatus.READY);
+            perk.getPerkItem().setStatus(e.isTurnedOn() ? PerkStatusEnum.DISABLED : PerkStatusEnum.READY);
         }
     }
 }

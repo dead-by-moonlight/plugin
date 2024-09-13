@@ -6,7 +6,7 @@ import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.killer.KillerHitEvent;
 import dev.gyongyosi.dbm.api.event.player.killer.modifiableevent.GetSuccessfulAttackCooldownEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.killer.SaveTheBestForLast;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
@@ -37,20 +37,20 @@ public class SaveTheBestForLastImpl implements SaveTheBestForLast {
             amount = Math.max(0, amount - lostTokens);
             if (amount == 0) {
                 perk.getPerkItem().setAmount(1);
-                perk.getPerkItem().setStatus(PerkStatus.READY);
+                perk.getPerkItem().setStatus(PerkStatusEnum.READY);
             } else {
                 perk.getPerkItem().setAmount(amount);
-                perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+                perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
             }
         } else if (obsession.getHealth().getState() != HealthStateEnum.DEAD && perk.getPerkItem().getAmount() < maxTokens) {
             perk.getPerkItem().setAmount(perk.getPerkItem().getAmount() + 1);
-            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         }
     }
 
     @EventHandler
     public void getAttackCooldown(GetSuccessfulAttackCooldownEvent event) {
-        if (perk.getPerkItem().getStatus() == PerkStatus.ENABLED)
+        if (perk.getPerkItem().getStatus() == PerkStatusEnum.ENABLED)
             event.addOperation(MathOperationEnum.MULTIPLY, 1 - perk.getPerkItem().getAmount() * (percentage / 100d));
     }
 }

@@ -5,7 +5,7 @@ import dev.gyongyosi.dbm.api.event.global.TotemPerkRemovedEvent;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.WorldObjectInteractionStopped;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.killer.HexRuin;
 import dev.gyongyosi.dbm.api.game.worldobject.Generator;
 import dev.gyongyosi.dbm.api.game.worldobject.Totem;
@@ -26,7 +26,7 @@ public class HexRuinImpl implements HexRuin {
     public void onStart(TrialStartedEvent e) {
         percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         if (totem != null) {
-            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         }
     }
 
@@ -44,7 +44,7 @@ public class HexRuinImpl implements HexRuin {
     @EventHandler
     public void onTotemRemove(TotemPerkRemovedEvent e) {
         if (e.getPerk().equals(perk)) {
-            perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
             totem = null;
         }
     }

@@ -1,11 +1,11 @@
 package dev.gyongyosi.dbm.main.game.menu;
 
 import dev.gyongyosi.dbm.api.game.menu.MenuItem;
-import dev.gyongyosi.dbm.api.game.menu.MenuItemType;
+import dev.gyongyosi.dbm.api.game.menu.MenuItemTypeEnum;
 
 public class MenuItemImpl implements MenuItem {
     private MenuImpl menuImpl;
-    private MenuItemType menuItemType;
+    private MenuItemTypeEnum menuItemType;
     private String title;
     private String description;
     private int number = 1;
@@ -13,7 +13,7 @@ public class MenuItemImpl implements MenuItem {
     private boolean glowing = false;
     private boolean changed = true;
 
-    public MenuItemImpl(MenuItemType menuItemType) {
+    public MenuItemImpl(MenuItemTypeEnum menuItemType) {
         this.menuItemType = menuItemType;
     }
 
@@ -40,12 +40,12 @@ public class MenuItemImpl implements MenuItem {
     }
 
     @Override
-    public MenuItemType getMenuItemType() {
+    public MenuItemTypeEnum getMenuItemType() {
         return menuItemType;
     }
 
     @Override
-    public void setMenuItemType(MenuItemType menuItemType) {
+    public void setMenuItemType(MenuItemTypeEnum menuItemType) {
         this.menuItemType = menuItemType;
         changed();
     }

@@ -6,7 +6,7 @@ import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.SafeHookRescueEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetAttemptChanceEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Deliverance;
 import dev.gyongyosi.dbm.api.game.statuseffect.survivor.Broken;
 import dev.gyongyosi.dbm.api.reflect.Inject;
@@ -25,14 +25,14 @@ public class DeliveranceImpl implements Deliverance {
     @EventHandler
     public void onStart(TrialStartedEvent e) {
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
     }
 
     @EventHandler
     public void onSafe(SafeHookRescueEvent e) {
         if (e.getRescuer().equals(perk.getDbmPlayer()) && !used) {
             active = true;
-            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         }
     }
 
@@ -42,7 +42,7 @@ public class DeliveranceImpl implements Deliverance {
             e.addOperation(MathOperationEnum.ADD, 100);
             active = false;
             used = true;
-            perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
             var optBroken = e.getDbmPlayer().getStatusEffectOfType(Broken.class);
             optBroken.ifPresent(b -> b.on(seconds * 20));
         }

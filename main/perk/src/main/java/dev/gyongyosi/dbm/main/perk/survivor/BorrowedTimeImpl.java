@@ -6,7 +6,7 @@ import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HookRescueEvent;
 import dev.gyongyosi.dbm.api.event.statuseffect.modifiableevent.GetStatusEffectLengthEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.BorrowedTime;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.statuseffect.both.Haste;
@@ -30,7 +30,7 @@ public class BorrowedTimeImpl implements BorrowedTime {
     public void onStart(TrialStartedEvent e) {
         enduranceSeconds = ((Number) perk.getConfig().get("enduranceSeconds")).longValue();
         hasteSeconds = ((Number) perk.getConfig().get("hasteSeconds")).longValue();
-        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         toggleable = e.getTrial().createToggleable(5);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
     }

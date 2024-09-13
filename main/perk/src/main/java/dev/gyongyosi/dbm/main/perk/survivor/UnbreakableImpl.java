@@ -7,7 +7,7 @@ import dev.gyongyosi.dbm.api.event.player.survivor.HealFinishedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealProgressEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRecoverMaxPercentageEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Unbreakable;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
@@ -28,7 +28,7 @@ public class UnbreakableImpl implements Unbreakable {
     @EventHandler
     public void onStart(TrialStartedEvent e) {
         percentage = ((Number)perk.getConfig().get("percentage")).doubleValue();
-        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 
     @EventHandler
@@ -47,7 +47,7 @@ public class UnbreakableImpl implements Unbreakable {
     public void onHealFinished(HealFinishedEvent e) {
         if (e.getDbmPlayer().equals(survivor) && e.getBeforeState() == HealthStateEnum.DYING && e.getHealers().contains(survivor)) {
             used++;
-            perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
         }
     }
 

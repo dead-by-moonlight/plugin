@@ -6,7 +6,7 @@ import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
 import dev.gyongyosi.dbm.api.game.GeneratingArena;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.menu.Menu;
-import dev.gyongyosi.dbm.api.game.menu.MenuItemType;
+import dev.gyongyosi.dbm.api.game.menu.MenuItemTypeEnum;
 import dev.gyongyosi.dbm.api.game.menu.MenuProcess;
 import dev.gyongyosi.dbm.api.game.menu.MenuSizeEnum;
 import dev.gyongyosi.dbm.api.game.player.*;
@@ -459,15 +459,15 @@ public abstract class GeneratorImpl implements Generator {
         int invIndex = 0;
         for (int i = 0; i < (int) Math.floor(progress); i++) {
             if (i % progressToGoNextSlot == 0 && i != 0) {
-                repairMenu.setMenuItem(invIndex, new MenuItemImpl(MenuItemType.LIME_STAINED_GLASS_PANE));
+                repairMenu.setMenuItem(invIndex, new MenuItemImpl(MenuItemTypeEnum.LIME_STAINED_GLASS_PANE));
                 if (invIndex < 8)
                     invIndex++;
             } else if (i % progressToGoNextSlot < progressToGoNextSlot * 0.35)
-                repairMenu.setMenuItem(invIndex, new MenuItemImpl(MenuItemType.RED_STAINED_GLASS_PANE));
+                repairMenu.setMenuItem(invIndex, new MenuItemImpl(MenuItemTypeEnum.RED_STAINED_GLASS_PANE));
             else if (i % progressToGoNextSlot < progressToGoNextSlot * 0.65)
-                repairMenu.setMenuItem(invIndex, new MenuItemImpl(MenuItemType.ORANGE_STAINED_GLASS_PANE));
+                repairMenu.setMenuItem(invIndex, new MenuItemImpl(MenuItemTypeEnum.ORANGE_STAINED_GLASS_PANE));
             else
-                repairMenu.setMenuItem(invIndex, new MenuItemImpl(MenuItemType.YELLOW_STAINED_GLASS_PANE));
+                repairMenu.setMenuItem(invIndex, new MenuItemImpl(MenuItemTypeEnum.YELLOW_STAINED_GLASS_PANE));
         }
     }
 
@@ -475,7 +475,7 @@ public abstract class GeneratorImpl implements Generator {
         kickMenu.clear();
         int filledSlots = (int) Math.round(kickProgress / MAX_KICK_PROGRESS * (SIZE.getSize() - 1));
         for (int i = 0; i < filledSlots; i++) {
-            kickMenu.setMenuItem(i, new MenuItemImpl(MenuItemType.GREEN_STAINED_GLASS_PANE));
+            kickMenu.setMenuItem(i, new MenuItemImpl(MenuItemTypeEnum.GREEN_STAINED_GLASS_PANE));
         }
     }
 

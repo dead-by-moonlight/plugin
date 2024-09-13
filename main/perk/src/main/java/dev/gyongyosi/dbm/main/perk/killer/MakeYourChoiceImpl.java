@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealFinishedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.killer.MakeYourChoice;
 import dev.gyongyosi.dbm.api.game.perk.killer.RememberMe;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
@@ -35,11 +35,11 @@ public class MakeYourChoiceImpl implements MakeYourChoice {
         long cooldown = ((Number) perk.getConfig().get("cooldown")).longValue();
         toggleable = e.getTrial().createToggleable(cooldown * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::cooldownOff);
-        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 
     private void cooldownOff() {
-        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 
     @EventHandler
@@ -53,7 +53,7 @@ public class MakeYourChoiceImpl implements MakeYourChoice {
                 AlertReason reason = new AlertReasonBuilder().setDbmPlayer(unhookedBy).setPerk(perk).build();
                 ((Killer) perk.getDbmPlayer()).alert(reason, unhookedBy.getLocation());
                 toggleable.on();
-                perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+                perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
             }
         }
     }

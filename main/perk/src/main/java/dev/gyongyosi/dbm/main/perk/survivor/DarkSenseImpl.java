@@ -5,7 +5,7 @@ import dev.gyongyosi.dbm.api.event.global.GeneratorCompletedEvent;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.DarkSense;
 import dev.gyongyosi.dbm.api.game.reason.AuraReasonBuilder;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
@@ -33,7 +33,7 @@ public class DarkSenseImpl implements DarkSense {
         range = ((Number) perk.getConfig().get("range")).doubleValue();
         toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
-        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
     }
 
     private void onOff() {
@@ -43,12 +43,12 @@ public class DarkSenseImpl implements DarkSense {
 
     @EventHandler
     public void onGenerator(GeneratorCompletedEvent e) {
-        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 
     @EventHandler
     public void onMove(PlayerMoveEvent e) {
-        if (perk.getPerkItem().getStatus() == PerkStatus.ENABLED) {
+        if (perk.getPerkItem().getStatus() == PerkStatusEnum.ENABLED) {
             var optK = e.getTrial().getKiller();
             if (optK.isPresent()) {
                 var killer = optK.get();
@@ -56,7 +56,7 @@ public class DarkSenseImpl implements DarkSense {
                     var optId = killer.getAura().setVisibility(new AuraReasonBuilder().setPerk(perk).setDbmPlayer(perk.getDbmPlayer()).setVisibility(true).build());
                     optId.ifPresent(auraIds::add);
                     toggleable.on();
-                    perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+                    perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
                 }
             }
         }

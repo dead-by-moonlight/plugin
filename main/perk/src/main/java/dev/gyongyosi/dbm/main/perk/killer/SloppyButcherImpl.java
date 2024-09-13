@@ -6,7 +6,7 @@ import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.killer.KillerHitEvent;
 import dev.gyongyosi.dbm.api.event.statuseffect.modifiableevent.GetHaemorrhagePercentageEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.killer.SloppyButcher;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.statuseffect.survivor.Haemorrhage;
@@ -35,7 +35,7 @@ public class SloppyButcherImpl implements SloppyButcher {
     public void onStart(TrialStartedEvent e) {
         seconds = ((Number)perk.getConfig().get("seconds")).longValue();
         haemorrhagePercentage = ((Number)perk.getConfig().get("haemorrhagePercentage")).doubleValue();
-        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 
     @EventHandler

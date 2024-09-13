@@ -10,7 +10,7 @@ import dev.gyongyosi.dbm.api.event.player.survivor.SafeHookRescueEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.StunnedKillerEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealProgressEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.WeAreGonnaLiveForever;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
@@ -41,7 +41,7 @@ public class WeAreGonnaLiveForeverImpl implements WeAreGonnaLiveForever {
     public void onStart(TrialStartedEvent e) {
         percentage = ((Number)perk.getConfig().get("percentage")).doubleValue();
         seconds = ((Number)perk.getConfig().get("seconds")).longValue();
-        perk.getPerkItem().setStatus(PerkStatus.READY);
+        perk.getPerkItem().setStatus(PerkStatusEnum.READY);
     }
 
     @EventHandler
@@ -99,7 +99,7 @@ public class WeAreGonnaLiveForeverImpl implements WeAreGonnaLiveForever {
 
     private void setTokens(int tokens) {
         this.tokens = tokens;
-        perk.getPerkItem().setStatus(tokens == 0 ? PerkStatus.READY : PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(tokens == 0 ? PerkStatusEnum.READY : PerkStatusEnum.ENABLED);
         if (tokens > 0)
             perk.getPerkItem().setAmount(tokens);
     }

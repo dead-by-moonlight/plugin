@@ -5,7 +5,7 @@ import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.killer.Starstruck;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
@@ -33,22 +33,22 @@ public class StarstruckImpl implements Starstruck {
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         long cooldown = ((Number) perk.getConfig().get("cooldown")).longValue();
         toggleable = e.getTrial().createToggleable(cooldown * 20);
-        toggleable.addRunnable(ToggleableEventTypeEnum.ON, () -> perk.getPerkItem().setStatus(PerkStatus.DISABLED));
-        toggleable.addRunnable(ToggleableEventTypeEnum.OFF, () -> perk.getPerkItem().setStatus(PerkStatus.READY));
+        toggleable.addRunnable(ToggleableEventTypeEnum.ON, () -> perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED));
+        toggleable.addRunnable(ToggleableEventTypeEnum.OFF, () -> perk.getPerkItem().setStatus(PerkStatusEnum.READY));
     }
 
     @EventHandler
     public void onPickup(HealthStateChangedEvent e) {
-        if (e.getTo() == HealthStateEnum.ON_KILLER && perk.getPerkItem().getStatus() == PerkStatus.READY) {
-            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
-        } else if (e.getFrom() == HealthStateEnum.ON_KILLER && perk.getPerkItem().getStatus() == PerkStatus.ENABLED) {
+        if (e.getTo() == HealthStateEnum.ON_KILLER && perk.getPerkItem().getStatus() == PerkStatusEnum.READY) {
+            perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
+        } else if (e.getFrom() == HealthStateEnum.ON_KILLER && perk.getPerkItem().getStatus() == PerkStatusEnum.ENABLED) {
             toggleable.on();
         }
     }
 
     @EventHandler
     public void onMove(PlayerMoveEvent e) {
-        if (perk.getPerkItem().getStatus() == PerkStatus.ENABLED) {
+        if (perk.getPerkItem().getStatus() == PerkStatusEnum.ENABLED) {
             if (!e.getDbmPlayer().equals(killer))
                 processPlayer(e.getDbmPlayer(), e.getTo());
             else

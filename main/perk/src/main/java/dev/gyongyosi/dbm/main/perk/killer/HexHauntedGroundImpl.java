@@ -4,7 +4,7 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.global.TotemPerkRemovedEvent;
 import dev.gyongyosi.dbm.api.event.global.WorldInitEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.killer.HexHauntedGround;
 import dev.gyongyosi.dbm.api.game.statuseffect.survivor.Exposed;
 import dev.gyongyosi.dbm.api.game.worldobject.Totem;
@@ -30,7 +30,7 @@ public class HexHauntedGroundImpl implements HexHauntedGround {
     public void onInit(WorldInitEvent e) {
         seconds = ((Number)perk.getConfig().get("seconds")).longValue();
         if (totem1 != null || totem2 != null) {
-            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         }
     }
 
@@ -48,7 +48,7 @@ public class HexHauntedGroundImpl implements HexHauntedGround {
                 totem1.setDull();
             if (totem2 != null && totem2.isHex())
                 totem2.setDull();
-            perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
         }
     }
 }

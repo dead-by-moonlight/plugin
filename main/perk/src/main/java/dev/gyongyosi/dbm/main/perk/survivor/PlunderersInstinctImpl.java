@@ -6,7 +6,7 @@ import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetItemRarityEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.PlunderersInstinct;
 import dev.gyongyosi.dbm.api.game.reason.AuraReason;
 import dev.gyongyosi.dbm.api.game.reason.AuraReasonBuilder;
@@ -32,7 +32,7 @@ public class PlunderersInstinctImpl implements PlunderersInstinct {
     @EventHandler
     public void onStart(TrialStartedEvent e) {
         range = ((Number)perk.getConfig().get("selfRange")).doubleValue();
-        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 
     @EventHandler

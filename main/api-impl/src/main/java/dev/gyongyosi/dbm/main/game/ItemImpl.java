@@ -8,7 +8,7 @@ import dev.gyongyosi.dbm.api.game.item.Item;
 import dev.gyongyosi.dbm.api.game.item.ItemCore;
 import dev.gyongyosi.dbm.api.game.item.RarityEnum;
 import dev.gyongyosi.dbm.api.game.menu.MenuItem;
-import dev.gyongyosi.dbm.api.game.menu.MenuItemType;
+import dev.gyongyosi.dbm.api.game.menu.MenuItemTypeEnum;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.main.ComponentImpl;
@@ -137,7 +137,7 @@ public class ItemImpl<T extends ItemCore> extends ComponentImpl implements Item<
 
     @Override
     public MenuItem toMenuItem() {
-        var menuItem = new MenuItemImpl(MenuItemType.valueOf(getItemMaterial()));
+        var menuItem = new MenuItemImpl(MenuItemTypeEnum.valueOf(getItemMaterial()));
         menuItem.setTitle(getItemName());
         menuItem.setDescription(getItemDescription());
         if (getRarity() == RarityEnum.ULTRA_RARE)

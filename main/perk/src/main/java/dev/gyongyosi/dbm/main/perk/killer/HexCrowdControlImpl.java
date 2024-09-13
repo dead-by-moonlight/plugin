@@ -5,7 +5,7 @@ import dev.gyongyosi.dbm.api.event.global.TotemPerkRemovedEvent;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.VaultEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.killer.HexCrowdControl;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
@@ -31,7 +31,7 @@ public class HexCrowdControlImpl implements HexCrowdControl {
     public void onStart(TrialStartedEvent e) {
         seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         if (totem != null) {
-            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         }
     }
 
@@ -52,7 +52,7 @@ public class HexCrowdControlImpl implements HexCrowdControl {
     @EventHandler
     public void onTotemRemove(TotemPerkRemovedEvent e) {
         if (e.getPerk().equals(perk)) {
-            perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
             totem = null;
             blockedVaults.forEach(bc -> e.getTrial().unblockVault(bc));
         }

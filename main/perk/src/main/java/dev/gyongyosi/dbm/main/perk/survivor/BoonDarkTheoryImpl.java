@@ -6,7 +6,7 @@ import dev.gyongyosi.dbm.api.event.global.TotemPerkRemovedEvent;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.BoonDarkTheory;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
@@ -69,7 +69,7 @@ public class BoonDarkTheoryImpl implements BoonDarkTheory {
     public void onAddTotem(TotemPerkAddedEvent e) {
         if (e.getPerk().equals(perk)) {
             totem = e.getTotem().getCore();
-            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         }
     }
 
@@ -77,7 +77,7 @@ public class BoonDarkTheoryImpl implements BoonDarkTheory {
     public void onRemoveTotem(TotemPerkRemovedEvent e) {
         if (e.getPerk().equals(perk)) {
             totem = null;
-            perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
         }
     }
 

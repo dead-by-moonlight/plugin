@@ -1,7 +1,7 @@
 package dev.gyongyosi.dbm.main.game;
 
 import dev.gyongyosi.dbm.api.game.menu.MenuClickArgs;
-import dev.gyongyosi.dbm.api.game.menu.MenuItemType;
+import dev.gyongyosi.dbm.api.game.menu.MenuItemTypeEnum;
 import dev.gyongyosi.dbm.api.game.menu.MenuSizeEnum;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.reason.AlertReasonBuilder;
@@ -36,7 +36,7 @@ public abstract class SkillCheckImpl implements SkillCheck {
     protected final List<Integer> indexes = new ArrayList<>();
     protected final MenuImpl menuImpl;
     protected final MenuProcessImpl menuProcessImpl;
-    protected final Map<Integer, MenuItemType> menuItemTypeMap = new HashMap<>();
+    protected final Map<Integer, MenuItemTypeEnum> menuItemTypeMap = new HashMap<>();
     private int elapsedTicks = 0;
     private final SoundSource notificationSound;
 
@@ -80,17 +80,17 @@ public abstract class SkillCheckImpl implements SkillCheck {
 
     private void init() {
         for (int i = 0; i < indexes.size(); i++) {
-            menuItemTypeMap.put(i, MenuItemType.WHITE_WOOL);
+            menuItemTypeMap.put(i, MenuItemTypeEnum.WHITE_WOOL);
         }
-        menuItemTypeMap.put(getGreatPos(), MenuItemType.LIME_WOOL);
+        menuItemTypeMap.put(getGreatPos(), MenuItemTypeEnum.LIME_WOOL);
         for (int i = getGreatPos() + 1; i <= getGreatPos() + getGoodSize(); i++) {
-            menuItemTypeMap.put(i, MenuItemType.GREEN_WOOL);
+            menuItemTypeMap.put(i, MenuItemTypeEnum.GREEN_WOOL);
         }
 
-        menuImpl.setMenuItem(13, createItem(MenuItemType.GRAY_WOOL));
+        menuImpl.setMenuItem(13, createItem(MenuItemTypeEnum.GRAY_WOOL));
     }
 
-    protected MenuItemImpl createItem(MenuItemType type) {
+    protected MenuItemImpl createItem(MenuItemTypeEnum type) {
         var menuItem = new MenuItemImpl(type);
         String name = switch (type) {
             case GREEN_WOOL -> LanguageManager.getInstance().getString(LanguageTextEnum.SKILLCHECK_GOOD);
@@ -162,7 +162,7 @@ public abstract class SkillCheckImpl implements SkillCheck {
         for (int i = 0; i < indexes.size(); i++) {
             menuImpl.setMenuItem(indexes.get(i), createItem(menuItemTypeMap.get(i)));
         }
-        menuImpl.setMenuItem(13, createItem(MenuItemType.RED_WOOL));
+        menuImpl.setMenuItem(13, createItem(MenuItemTypeEnum.RED_WOOL));
         notificationSound.on();
     }
 
@@ -177,7 +177,7 @@ public abstract class SkillCheckImpl implements SkillCheck {
             if (cursorPos == indexes.size() || cursorPos == getGoodEnd() + 1) {
                 end(false);
             } else
-                menuImpl.setMenuItem(indexes.get(cursorPos), createItem(MenuItemType.BLACK_WOOL));
+                menuImpl.setMenuItem(indexes.get(cursorPos), createItem(MenuItemTypeEnum.BLACK_WOOL));
         }
         elapsedTicks++;
     }

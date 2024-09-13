@@ -8,7 +8,7 @@ import dev.gyongyosi.dbm.api.event.player.survivor.ObsessionChangedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealProgressEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairProgressEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.killer.DyingLight;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.reflect.Inject;
@@ -28,7 +28,7 @@ public class DyingLightImpl implements DyingLight {
     public void onStart(TrialStartedEvent e) {
         percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         maxTokens = ((Number) perk.getConfig().get("maxTokens")).longValue();
-        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
     }
 
     @EventHandler
@@ -49,14 +49,14 @@ public class DyingLightImpl implements DyingLight {
 
     @EventHandler
     public void onRepair(GetRepairProgressEvent e) {
-        if (!e.getDbmPlayer().equals(e.getTrial().getObsession()) && perk.getPerkItem().getStatus() == PerkStatus.ENABLED) {
+        if (!e.getDbmPlayer().equals(e.getTrial().getObsession()) && perk.getPerkItem().getStatus() == PerkStatusEnum.ENABLED) {
             e.addOperation(MathOperationEnum.DIVIDE, 1 + (tokens * percentage));
         }
     }
 
     @EventHandler
     public void onHeal(GetHealProgressEvent e) {
-        if (!e.getDbmPlayer().equals(e.getTrial().getObsession()) && perk.getPerkItem().getStatus() == PerkStatus.ENABLED) {
+        if (!e.getDbmPlayer().equals(e.getTrial().getObsession()) && perk.getPerkItem().getStatus() == PerkStatusEnum.ENABLED) {
             e.addOperation(MathOperationEnum.DIVIDE, 1 + (tokens * percentage));
         } else if (e.getDbmPlayer().equals(e.getTrial().getObsession())) {
             e.addOperation(MathOperationEnum.MULTIPLY, 1 + (maxTokens * percentage));
@@ -65,10 +65,10 @@ public class DyingLightImpl implements DyingLight {
 
     private void changePerkItem() {
         if (tokens == 0 || perk.getDbmPlayer().getTrial().getObsession().getHealth().getState() == HealthStateEnum.DEAD) {
-            perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
             perk.getPerkItem().setAmount(1);
         } else {
-            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
             perk.getPerkItem().setAmount((int)tokens);
         }
     }

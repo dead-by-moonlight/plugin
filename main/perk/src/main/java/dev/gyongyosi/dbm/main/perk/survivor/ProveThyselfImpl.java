@@ -3,7 +3,7 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.ProveThyself;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
@@ -22,7 +22,7 @@ public class ProveThyselfImpl implements ProveThyself {
     @EventHandler
     public void onStart(TrialStartedEvent e) {
         range = ((Number) perk.getConfig().get("range")).doubleValue();
-        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         perk.getDbmPlayer().getStatusEffectOfType(ProveThyselfEffect.class).ifPresent(StatusEffect::on);
         var toggleable = e.getTrial().createToggleableTimer(0, 5);
         toggleable.addRunnable(ToggleableEventTypeEnum.TICK, this::giveProveThyself);

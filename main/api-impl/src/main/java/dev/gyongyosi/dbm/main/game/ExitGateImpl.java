@@ -3,7 +3,7 @@ package dev.gyongyosi.dbm.main.game;
 import dev.gyongyosi.dbm.api.game.ExitGate;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.menu.Menu;
-import dev.gyongyosi.dbm.api.game.menu.MenuItemType;
+import dev.gyongyosi.dbm.api.game.menu.MenuItemTypeEnum;
 import dev.gyongyosi.dbm.api.game.menu.MenuProcess;
 import dev.gyongyosi.dbm.api.game.menu.MenuSizeEnum;
 import dev.gyongyosi.dbm.api.game.player.*;
@@ -152,7 +152,7 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
     private void updateMenu() {
         menu.clear();
         for (int i = 0; i < (progress / MAX_EXIT_PROGRESS) * menu.getSize(); i++) {
-            menu.setMenuItem(i, new MenuItemImpl(MenuItemType.GREEN_STAINED_GLASS_PANE));
+            menu.setMenuItem(i, new MenuItemImpl(MenuItemTypeEnum.GREEN_STAINED_GLASS_PANE));
         }
     }
 

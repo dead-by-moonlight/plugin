@@ -8,7 +8,7 @@ import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.event.player.killer.KillerAboutToHitEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.killer.HexNOED;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
@@ -48,7 +48,7 @@ public class HexNOEDImpl implements HexNOED {
         rangeMin = ((Number) perk.getConfig().get("range.min")).doubleValue();
         rangeMax = ((Number) perk.getConfig().get("range.max")).doubleValue();
         rangeSeconds = ((Number) perk.getConfig().get("range.seconds")).longValue();
-        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
     }
 
     @EventHandler
@@ -66,13 +66,13 @@ public class HexNOEDImpl implements HexNOED {
                 boostId = haste.getCore().addBoost(percentage, Long.MAX_VALUE);
             }
 
-            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         }
     }
 
     @EventHandler(ignoreCancelled = true, priority = Integer.MAX_VALUE)
     public void onAboutToHit(KillerAboutToHitEvent e) {
-        if (!e.isCancelled() && perk.getPerkItem().getStatus() == PerkStatus.ENABLED && !revealed) {
+        if (!e.isCancelled() && perk.getPerkItem().getStatus() == PerkStatusEnum.ENABLED && !revealed) {
             e.getTrial().getSurvivors().stream()
                     .filter(s -> s.getHealth().getState().isInGame())
                     .forEach(s -> s.getStatusEffectOfType(Exposed.class).ifPresent(StatusEffect::on));
@@ -119,7 +119,7 @@ public class HexNOEDImpl implements HexNOED {
                     s -> s.getStatusEffectOfType(Exposed.class).ifPresent(StatusEffect::off)
             );
 
-            perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
         }
     }
 }

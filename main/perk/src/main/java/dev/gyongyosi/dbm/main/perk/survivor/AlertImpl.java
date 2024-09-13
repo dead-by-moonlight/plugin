@@ -6,7 +6,7 @@ import dev.gyongyosi.dbm.api.event.player.killer.KillerBrokePalletEvent;
 import dev.gyongyosi.dbm.api.event.player.killer.KillerHitEvent;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.Alert;
 import dev.gyongyosi.dbm.api.game.reason.AuraReason;
 import dev.gyongyosi.dbm.api.game.reason.AuraReasonBuilder;
@@ -29,7 +29,7 @@ public class AlertImpl implements Alert {
     @EventHandler
     public void onStart(TrialStartedEvent e) {
         long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        perk.getPerkItem().setStatus(PerkStatus.READY);
+        perk.getPerkItem().setStatus(PerkStatusEnum.READY);
         toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
     }
@@ -39,7 +39,7 @@ public class AlertImpl implements Alert {
             perk.getDbmPlayer().getTrial().getKiller().ifPresent(k -> k.getAura().removeVisibility(uuid));
             uuid = null;
         }
-        perk.getPerkItem().setStatus(PerkStatus.READY);
+        perk.getPerkItem().setStatus(PerkStatusEnum.READY);
     }
 
     @EventHandler
@@ -61,7 +61,7 @@ public class AlertImpl implements Alert {
             var optUUID = optK.get().getAura().setVisibility(getReason());
             if (optUUID.isPresent()) {
                 uuid = optUUID.get();
-                perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+                perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
                 toggleable.on();
             }
         }

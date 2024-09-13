@@ -10,7 +10,7 @@ import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealProgressEvent;
 import dev.gyongyosi.dbm.api.game.item.Medkit;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.survivor.BoonCircleOfHealing;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
@@ -44,7 +44,7 @@ public class BoonCircleOfHealingImpl implements BoonCircleOfHealing {
     public void onAddTotem(TotemPerkAddedEvent e) {
         if (e.getPerk().equals(perk)) {
             totem = e.getTotem().getCore();
-            perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         }
     }
 
@@ -54,7 +54,7 @@ public class BoonCircleOfHealingImpl implements BoonCircleOfHealing {
             totem = null;
             auraMap.forEach((player, uuids) -> uuids.forEach(id -> player.getAura().removeVisibility(id)));
             auraMap.clear();
-            perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+            perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
             for (var id : e.getTrial().getSurvivors().stream().map(Survivor::getId).toList()) {
                 var instance = ID_MAP.get(id);
                 if (instance == this)

@@ -5,7 +5,7 @@ import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.modifiable.GetPlayerAuraVisibilityRemovalDelayEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkStatus;
+import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.killer.CorruptIntervention;
 import dev.gyongyosi.dbm.api.game.perk.killer.LethalPursuer;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
@@ -51,14 +51,14 @@ public class LethalPursuerImpl implements LethalPursuer {
         var t = perk.getDbmPlayer().getTrial().createToggleable(seconds * 20);
         t.addRunnable(ToggleableEventTypeEnum.OFF, this::end);
         t.on();
-        perk.getPerkItem().setStatus(PerkStatus.ENABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 
     private void end() {
         for (var e : auras.entrySet()) {
             e.getValue().getAura().removeVisibility(e.getKey());
         }
-        perk.getPerkItem().setStatus(PerkStatus.DISABLED);
+        perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
     }
 
     private AuraReason createReason() {

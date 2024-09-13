@@ -140,7 +140,7 @@ public class ChestImpl implements Chest {
         updateInventorySlots();
         for (int i = 0; i < MENU_SIZE; i++) {
             if (fullSlots.contains(i) || i == ITEM_INDEX) {
-                menu.setMenuItem(i, new MenuItemImpl(MenuItemType.TRASH));
+                menu.setMenuItem(i, new MenuItemImpl(MenuItemTypeEnum.TRASH));
             }
         }
     }
