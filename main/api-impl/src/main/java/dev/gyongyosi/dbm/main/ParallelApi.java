@@ -22,11 +22,19 @@ public class ParallelApi extends AbstractApi {
         if (REGISTERED_EXTENSION.contains(owner))
             throw new IllegalArgumentException("This ComponentOwner has already been registered.");
 
+        var languageThreads = new ArrayList<Thread>();
         if (owner.getLanguageFileList() != null)
             owner.getLanguageFileList().stream()
                     .map(lf -> Thread.startVirtualThread(() -> LANGUAGE_MANAGER.addLanguageFile(lf)))
-                    .forEach(THREADS::add);
+                    .forEach(languageThreads::add);
 
+        for (var t : languageThreads) {
+            try {
+                t.join();
+            } catch (InterruptedException e) {
+                t.interrupt();
+            }
+        }
         AVAILABLE_CONFIG_CLASSES.stream()
                 .map(c -> Thread.startVirtualThread(() -> loadComponentsOfType(owner, c)))
                 .forEach(THREADS::add);
