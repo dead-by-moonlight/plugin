@@ -10,12 +10,13 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 
 public class GenerateLanguage {
     public static void main(String[] args) throws IOException {
-        if (args.length != 1)
+        if (args.length == 0)
             throw new IllegalArgumentException();
-        System.out.println("Generating language file to: " + args[0]);
+
         var list = new ArrayList<LanguageRecord>();
 
         list.addAll(Arrays.asList(LanguageTextEnum.values()));
@@ -30,7 +31,12 @@ public class GenerateLanguage {
 
         list.forEach(r -> mc.set(r.getPath(), r.getDefaultText()));
 
-        mc.save(args[0]);
+        mc.setComments("core", List.of("This is an auto-generated file, every modification will be lost!"));
+
+        for (String path : Arrays.asList(args)) {
+            mc.save(path);
+        }
+
     }
 
     class AnchorGen implements AnchorGenerator {

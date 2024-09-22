@@ -8,43 +8,76 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.Locale;
+import java.nio.file.Paths;
+import java.security.CodeSource;
+import java.util.*;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
 import java.util.logging.Level;
+import java.util.regex.Pattern;
 
 public class LanguageHelper {
     private static final String PRIMARY = "primary";
     private static final String SECONDARY = "secondary";
     private static final String ENGLISH = "en";
 
+    private static final Pattern LANG_FILE = Pattern.compile("^[a-z]{2}(-[A-Z]{2})?.yml$");
+
     private LanguageHelper() {
 
     }
 
-    /***
-     * Updates the texts.yml file in the config folder. It essentially copies all key-value pairs read from the file provided by resourcePath.
-     * @param plugin Your JavaPlugin instance.
-     * @param resourcePath The text file's path within the .jar file.
-     */
-    public static void updateTextsYaml(JavaPlugin plugin, String resourcePath) {
-        plugin.saveResource(resourcePath, true);
-        new File(plugin.getDataFolder(), "config").mkdirs();
-        LanguageHelper.updateTexts(plugin, YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder() + "/" + resourcePath)));
-        File f = new File(plugin.getDataFolder() + "/" + resourcePath);
-        f.delete();
+    private static List<String> getLanguageFiles() {
+        List<String> files = new ArrayList<>();
+        try {
+            CodeSource codeSource = LanguageHelper.class.getProtectionDomain().getCodeSource();
+            if (codeSource != null) {
+                URL jarUrl = codeSource.getLocation();
+                Path jarPath = Paths.get(jarUrl.toURI());
+
+                try (JarFile jarFile = new JarFile(jarPath.toFile())) {
+                    Enumeration<JarEntry> entries = jarFile.entries();
+                    while (entries.hasMoreElements()) {
+                        JarEntry entry = entries.nextElement();
+                        if (!entry.isDirectory() && LANG_FILE.matcher(entry.getName()).matches()) {
+                            files.add(entry.getName());
+                        }
+                    }
+                }
+            } else {
+                throw new IllegalStateException();
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+        return files;
     }
 
-    private static void updateTexts(JavaPlugin plugin, YamlConfiguration newConfig) {
-        YamlConfiguration currentConfig = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder() + "/language/en.yml"));
+    /***
+     * Updates the language files.
+     * @param plugin Your JavaPlugin instance.
+     */
+    public static void updateTextsYaml(JavaPlugin plugin) {
+        for (String resourcePath : getLanguageFiles()) {
+            plugin.saveResource(resourcePath, true);
+            LanguageHelper.updateTexts(plugin, YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder() + "/" + resourcePath)), resourcePath);
+            File f = new File(plugin.getDataFolder() + "/" + resourcePath);
+            f.delete();
+        }
+    }
+
+    private static void updateTexts(JavaPlugin plugin, YamlConfiguration newConfig, String fileName) {
+        YamlConfiguration currentConfig = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder() + "/language/" + fileName));
         for (String key : newConfig.getKeys(false))
             currentConfig.set(key, null);
         for (String key : newConfig.getKeys(true)) {
             currentConfig.set(key, newConfig.get(key));
         }
         try {
-            currentConfig.save(new File(plugin.getDataFolder() + "/language/en.yml"));
+            currentConfig.save(new File(plugin.getDataFolder() + "/language/" + fileName));
         } catch (IOException e) {
             e.printStackTrace();
         }

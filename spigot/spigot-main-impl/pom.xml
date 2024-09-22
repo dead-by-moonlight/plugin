@@ -32,6 +32,7 @@
                     <mainClass>dev.gyongyosi.dbm.spigot.language.GenerateLanguage</mainClass>
                     <arguments>
                         <argument>${basedir}/target/classes/en.yml</argument>
+                        <argument>${basedir}/src/main/resources/en.yml</argument>
                     </arguments>
                 </configuration>
             </plugin>

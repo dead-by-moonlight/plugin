@@ -1,0 +1,1922 @@
+# This is an auto-generated file, every modification will be lost!
+core:
+  arenaError:
+    fairWorldObject: §eFair World Object placement was not successful with this configuration.
+      More information can be found in the server log.
+    maximumBiggerThanMinimum: The minimum amount of Survivors cannot be greater than
+      the maximum amount of Survivors.
+    noHooks: There are no hooks set.
+    noKiller: There are no killer spawnpoints set.
+    noLever: There are not enough (2) exit lever spawnpoints set.
+    noLobby: There is no lobby spawnpoint set.
+    noPlayerSettings: Minimum and/or maximum amount of Survivors are not set.
+    noSurvivors: There are not enough survivor spawnpoints set.
+    notEnoughWorldObjects: There are less spawnpoints set than the required amount
+      for %s
+  commands:
+    arena:
+      delete:
+        failure: §cAn unexpected error occurred while deleting the Arena. Please contact
+          the server administrators.
+        success: §aThe Arena was successfully deleted.
+      editing: §eThis arena is under construction right now.
+      error: '§eThis arena has not been properly set up:'
+      noAvailable: §cCould not find an available Arena. Please try again later.
+      notFound: §cThis Arena does not exist.
+    dbm: |-
+      §aThank you for using Dead by Moonlight!
+      §aUse /dbm help for the list of commands.
+    editing: §eYou are already editing an arena. Please type in /dbm finish if you're
+      done.
+    forbidden: §eYou must leave the Trial before typing a non-dbm command. /dbm leave
+    help: |
+      §aHere are the available commands:
+      /dbm -- The base command
+      /dbm help -- This menu
+      /dbm list <arenas/perks/items/gamecomponents/worldobjects/statuseffects> -- Gives you a list of the specified objects
+      /dbm play -- Joins the Arena with the most Players that is not full
+      /dbm join <arenaname> -- Joins the specified Arena
+      /dbm leave -- Leave from the Arena/Game
+      /dbm creator [create/edit] <arenaname> -- Creates (if necessary) the Arena, and opens it
+      /dbm creator delete <arenaname> -- Deletes the specified Arena (it does not actually delete the file, just renames it)
+      /dbm creator set <key> <value> -- Sets a value in the config file
+      /dbm creator finish -- Leave from the Creation Session
+      /dbm admin start -- Forcefully starts the currently joined Trial
+    inGame: §eYou are currently in a game.
+    leftCreating: §aYou have successfully left the creation session.
+    list:
+      arenas: '§eHere are the Arenas:'
+      full: Unfortunately, this Arena is full. You can't join at this time.
+      gameComponents: '§eInstalled Game Components:'
+      items: '§eInstalled Items:'
+      join: Click here to join into this Arena!
+      parameter: '%s is not an actual parameter for this command.'
+      perks:
+        killer: '§eInstalled Killer Perks:'
+        survivor: '§eInstalled Survivor Perks:'
+      players: 'Players:'
+      progress: Game is in progress! Please wait until it's finished.
+      statusEffects: '§eInstalled Status Effects:'
+      worldObjects: '§eInstalled World Objects:'
+    notCreating: §eYou are not in a creation session.
+    notInGame: §eYou are not in a game.
+    permission: §cYou don't have permission to do that.
+  creator:
+    arenaCreated: §aThe Arena has been created!
+    arenaReady: §aThe Arena is ready to be edited!
+    invalidLever: §eThis is not a valid Exit Lever placement.
+    ioError: §cAn unexpected IO error occurred when trying to save the file. Please
+      contact the server administrator.
+    items:
+      hook: Hook
+      killer: Killer Spawnpoint
+      lever: Exit Lever
+      lobby: Lobby Spawnpoint
+      survivor: Survivor Spawnpoint
+      wand: Selection Wand
+    remove:
+      hook: §aHook was removed.
+      killer: §aKiller spawnpoint was removed.
+      lever: §aExit Lever was removed.
+      lobby: §aLobby spawnpoint was removed.
+      survivor: §aSurvivor spawnpoint was removed.
+      worldObject: §a§l%s§r§a was removed.
+    select:
+      noConfig: §eThis WorldObject has no per-object configurations.
+      notObject: §eThis block is not a WorldObject.
+      success: §aWorldObject successfully selected and ready to be configured.
+    set:
+      hook: §aHook was set.
+      killer: §aKiller spawnpoint was set.
+      lever: §aExit Lever was set.
+      lobby: §aLobby spawnpoint was set.
+      survivor: §aSurvivor spawnpoint was set.
+      variable:
+        global:
+          failure: §eThe global variable has not been set due to an error.
+          success: §aThe global variable has been successfully set.
+        object:
+          keyError: §eThe key you provided is unknown to the selected WorldObject.
+          notSelected: §eYou have not selected a WorldObject yet.
+          success: §aThe selected WorldObject's variable has been successfully set.
+      worldObject: §a§l%s§r§a was set.
+    unselect:
+      failure: §eYou do not have a WorldObject selected.
+      success: §aYou have successfully removed the WorldObject from your selection.
+    wrongWorld: §eYou are not in the world where this Arena was created!
+  exitLever: Exit Lever
+  killer:
+    alreadyCarrying: §cYou are already carrying a Survivor.
+    attackCooldown: §cYou cannot interact while your attack is on cooldown.
+    axe:
+      lore: |
+        §fUse this axe to break dropped pallets.
+
+        "This should cut through any wooden barrier."
+      name: Rusty Axe
+    blocked: §eSomething is in the way!
+    hitCooldown: §cYou must wait before hitting again!
+    stunned: §eYou have been stunned for {duration/20} seconds!
+    tip:
+      downed: §eThe survivor is on the ground. You should pick them up and bring them
+        to a Hook.
+      hooked: §eThe survivor is on the Hook. There is nothing more you can do with
+        them. Look for the others!
+      picked: §eYou picked up a survivor. Bring them to a Hook before they can escape
+        your grasp!
+  onboarding:
+    advisor:
+      missedQuickAttack: The Lunge Attack has bigger range. Before hitting a Survivor,
+        press the right mouse button to start a Lunge Attack.
+      missedSkillCheck: For a successful Skill Check, you must wait for the cursor
+        (black wool) to be in either the Great Skill Check area (light green wool)
+        or the Good Skill Check area (green wool), and then click the middle (red)
+        wool.
+      prefix: §e[§aAdvice§e]§f
+    tip:
+      prefix: §e[§aTip§e]§f
+      tips: |
+        If you can develop a Bukkit plugin, you can also add your own Perks (and other stuff) into DbM using its API.
+        The Entity is an almighty malevolent being, travelling through the cosmos and slowly consuming worlds.
+        Survivors can see how close they are to the Killer using the experience bar.
+        Survivors can open Chests, which contain useful Items.
+        There are many rarity levels for each Item, the rarer the Item, the more powerful it is.
+        If a Survivor misses a Skill Check, the Killer usually receives a notification, showing them where the Survivor was.
+        In the First Hook Stage, Survivors can attempt to unhook themselves, however this has a 4% chance of succeeding, and upon fail, the Survivor gets closer to death.
+        Survivors cannot heal themselves. However, they can recover in the Dying State up to 95%, the last few percentages must be healed by another Survivor.
+        A Medkit (in addition to faster healing) allows a Survivor to heal themselves.
+        A Toolbox grants the Survivor faster Generator repair speed.
+        Survivors can only be hooked maximum 3 times, the third hook always ends in the Survivor being sacrificed.
+        When Survivors sprint, they leave behind Scratch Marks which the Killer can use to locate them.
+        The Killer can kick Generators which will cause them to regress. A Generator will keep on regressing to 0 as long as it is not being repaired by a Survivor.
+        Hex Perks are generally more powerful, but they are disabled for the rest of the Trial once their corresponding Hex Totem is cleansed.
+        Boon Perks work with Boon Totems, which Survivors can create by right clicking a Totem. A Boon Perk user can cleanse Totems by left-clicking the Totem.
+        Survivors can cleanse Totems by interacting with them.
+        The Killer can snuff Boon Totems, which forces the Survivor to create a new Boon Totem.
+        Boon Perks can be reactivated, unlike Hex Perks.
+        If there is only one alive Survivor left, the Hatch will spawn, which the last Survivor can use to escape.
+        The Killer can close the Hatch, which will power the Exit Gates.
+        Once an Exit Gate is open or the Hatch is closed, the Endgame Collapse begins. Once the Endgame Collapse is over, every living Survivor is immediately sacrificed.
+        The Endgame Collapse progresses slower if there are Dying or Hooked Survivors.
+        The Haste Status Effect gives the player movement speed boost.
+        The Undetectable Status Effect hides the Killer's Terror Radius, meaning the Survivor's experience bar stays at 0.
+        A Survivor with the Broken Status Effect can only be healed up to the Injured State.
+        If the Killer hits a Survivor who has the Endurance Status Effect, the Survivor goes into the Deep Wounds State instead of the Dying State.
+        In the Deep Wound State, Survivors can sprint indefinitely, but if they stand still for too long without mending, they will pass out and go to the Dying State.
+        Mending does not count as healing and as such, does not benefit from healing speed boosts.
+        The Exhausted Status Effect acts like a common cooldown for specific Perks.
+        Scratch Marks left by a Survivor with the Haemorrhage Status Effect are visible for longer. In addition, partial heal progress is lost over time for this Survivor.
+        Survivors with the Mangled Status Effect are healed slower.
+        Players, World Objects and Hooks all have Auras, which players can see under specific conditions.
+        The Killer can see the Auras of uncompleted Generators.
+        The Killer has two attack types in their arsenal: Quick Attack is a very short-range, short-cooldown type attack, while Lunge Attack is a very long-range, long-cooldown type attack.
+        The Killer can initiate Lunge Attack with the right mouse button. During Lunge Attack, the Killer has increased movement speed.
+        Survivors can stun the Killer by closing fence gates (dropping Pallets). If the Killer was carrying a Survivor while they were stunned, the Survivor escapes from the Killer's grasp!
+  players:
+    announce:
+      begun:
+        subtitle:
+          killer: Sacrifice all Survivors!
+          survivor: Stay alive and escape!
+        title: §aThe Trial has begun!
+      exitPowered: §eThe Exit Gates are powered!
+      timeUp: Time is up! The remaining survivors are sacrificed to the Entity.
+    areYouReady: §f§lAre you ready?
+    arenaFull: §eThis Arena is full!
+    book:
+      killer:
+        content: |
+          §5§lKiller Handbook
+          §r§2§o How to Kill Them All
+
+          §rYou have been
+          captured by the
+          Entity, and are
+          now forced to
+          brutally sacrifice
+          §4Survivors§r, for
+          all eternity.
+
+          But do not worry,
+          §2you were made
+          for this§r.
+          §5§lStop Jumping!
+          §r§o(and start vaulting)
+          §rYou §4cannot§r jump.
+          You can, however,
+          §6vault§r (jump) through
+          windows, and holes
+          in walls.
+          Whenever you are
+          looking somewhere
+          you can vault over,
+          you will receive
+          the Dolphin's Grace
+          effect.
+          You can vault §4slower
+          §rthan the Survivors, so
+          vaulting over may not
+          be the best choice.
+          If the Survivor vaults
+          through the same
+          location three times
+          in a row, the Entity
+          §2blocks§r the vault
+          location.
+
+          §5§lLocate Survivors!
+          §rWhen Survivors
+          are sprinting,
+          they leave behind
+          §6Scratch Marks§r,
+          which will help you
+          find them. Just
+          §2follow§r the Scratch
+          Marks.
+
+          You can also receive
+          a §6Killer Alert§r
+          from a Survivor
+          who was being loud.
+          You will hear an
+          explosion sound
+          and see particles
+          which will §2lead you
+          §rwhere the Alert
+          happened.
+
+          §5§lAttack Survivors!
+          §rYou have two types
+          of attack: §6Quick
+          Attack§r and §6Lunge
+          Attack§r. Quick Attack
+          is a very §4short-
+          ranged §2short-
+          cooldown §rattack,
+          while Lunge Attack
+          is a §2very long-
+          ranged §4long-cooldown
+          §rtype attack.
+
+          You can Quick Attack
+          by clicking with the
+          §6left mouse button§r.
+
+          You can initiate
+          Lunge Attack with
+          the §6right mouse
+          §6button§r. Lunge Attack
+          lasts for one second.
+          During this one
+          second, you have
+          §2increased movement
+          §2speed§r, and §2increased
+          §2range§r. You can hit a
+          Survivor with the
+          §6left mouse button§r to
+          finish a Lunge Attack.
+
+          §5§lSacrifice
+          Survivors!
+          §rOnce you knocked
+          down a Survivor,
+          you can §2pick them
+          §2up §rwith the right
+          mouse button.
+          After you have a
+          Survivor in your
+          grasp, you must
+          bring them to
+          a §6Hook§r. While you
+          are carrying a
+          Survivor, you §4cannot
+          attack other
+          Survivors, so bring
+          the Survivor to a
+          Hook fast!
+
+          §5§lDestroy Pallets!
+          §rWhen Survivors
+          drop down §6Pallets§r,
+          you can §2break§r them
+          using your axe.
+          Only Survivors can
+          vault through
+          Pallets, so destroying
+          them gets rid of
+          their advantage.
+
+          §5§lDamage
+          Generators!
+          §rSurvivors must
+          §4repair§r §6Generators
+          §rin order to escape,
+          but you can §2kick§r
+          the Generators by
+          interacting with them,
+          which will cause them
+          to §2regress§r.
+
+          §5§lClose the Hatch!
+          §rIf you close the
+          §6Hatch§r, you force
+          the remaining
+          Survivor to §4open
+          §rone of the Exit
+          Gates, so they
+          must §2stop hiding§r.
+
+          §5§lThere's More!
+          §rBut this is all
+          this book contains.
+          I believe in you
+          figuring out the rest.
+
+          Oh, and do not forget
+          to equip 4 §6Perks
+          §rwhich will help you
+          accomplish your goals.
+        title: '§lKiller Handbook: How to Kill Them All'
+      survivor:
+        content: |
+          §5§lSurvivor Handbook
+          §r§2§o How to Escape Alive
+
+          §rYou have been
+          captured by the
+          Entity, and are
+          now facing a
+          §4Killer§r, who is
+          hell-bent on
+          sacrificing your
+          soul to the Entity.
+
+          But do not worry,
+          §2you are not alone§r.
+          §r§5§lStop Jumping!
+          §r§o(and start vaulting)
+          §rYou §4cannot§r jump.
+          You can, however,
+          §6vault§r (jump) through
+          windows, and holes
+          in walls and §6dropped
+          Pallets§r.
+          Whenever you are
+          looking somewhere
+          you can vault over,
+          you will receive
+          the Dolphin's Grace
+          effect.
+          You can vault §2faster
+          §rthan the Killer, so
+          make sure you vault
+          over obstacles to
+          get distance.
+
+          §5§lStun the Killer!
+          §rIf you close a
+          fence gate, you
+          are dropping a
+          §6Pallet§r. If the
+          Killer is very
+          close when you
+          drop the Pallet,
+          you can §2stun
+          §rthem for a few
+          seconds. If you stun
+          the Killer while they
+          are carrying a
+          Survivor, the Survivor
+          §2jumps off§r the Killer!
+
+          §5§lRepair Generators!
+          §rIn the beginning,
+          the §6Exit Gates§r are
+          not powered, and
+          cannot be opened.
+          However, if you
+          repair enough
+          §6Generators§r, the
+          gates will §2start
+          functioning.§r
+          Once the Exit Gates
+          are powered, you
+          must open them and
+          walk through.
+
+          §5§lThe Hatch
+          §rAlternatively,
+          if there is only
+          §4one§r Survivor left,
+          the §6Hatch§r will
+          appear and open.
+          You can §2escape§r by
+          falling through
+          the Hatch, so
+          make sure you
+          find it before
+          the Killer does,
+          because the Killer
+          can §4close§r the Hatch.
+          If the Hatch is
+          closed, the Exit
+          Gates become
+          powered, and you
+          can open them.
+
+          §5§lTerror Radius
+          §rThe Killer has a
+          terrifying §6Aura§r,
+          and you can §2sense§r
+          their closeness
+          to you. The
+          experience bar
+          will show you
+          how close the Killer
+          is to you.
+
+          §5§lHealth and Death
+          §rThere are many
+          §6Health States§r.
+          Survivors can heal
+          each other, but
+          you cannot heal
+          yourself.
+
+          §6Healthy§r: You
+          are healthy and
+          require no medical
+          assistance. If
+          the Killer hits
+          you, you will
+          become Injured.
+
+          §6Injured§r: You
+          have injuries,
+          which should be
+          healed. If the
+          Killer hits you,
+          you will go to
+          the Dying State.
+
+          §6Dying§r: You
+          are on the ground,
+          and cannot get up
+          on your own. You
+          can, however,
+          recover up to 95%.
+          The last percentages
+          must be healed by
+          another Survivor.
+          If you remain in
+          this state, you
+          can bleed out and die,
+          which is why the
+          Killer has to pick
+          you up.
+
+          §6On Killer§r: You
+          are in the
+          Killer's grasp.
+          The Killer is
+          currently bringing
+          you to a §6Hook§r, where
+          you will go to the
+          On Hook State. You
+          can hold down the
+          SNEAK button, which
+          will cause you to
+          §6wiggle§r. If the Killer
+          cannot find a Hook
+          in time, you can
+          §2wiggle off §rand
+          go back to the
+          Injured State!
+
+          §6On Hook§r: You
+          are hanging from
+          a Hook. There are
+          §6three§r stages, and
+          you can either go
+          to the next stage
+          by spending time
+          on a Hook, or by
+          being hooked again.
+          If someone else has
+          been hooked, you
+          should unhook them,
+          because escaping
+          alone is hard.
+
+          §6First Hook State
+          §rYou can attempt
+          to unhook yourself
+          by holding down
+          the SNEAK button,
+          but you only have
+          4% change of
+          succeeding. If
+          you fail an
+          attempt, you lose
+          a lot of time on
+          Hook, meaning
+          you will go to
+          the next stage
+          sooner.
+
+          §6Second Hook State
+          §rYou must hit
+          §6Skill Checks§r in
+          order to stay alive.
+          If you fail them, you
+          lose a lot of time
+          on Hook, meaning
+          you will go to
+          the next stage
+          sooner.
+
+          §6Third Hook State
+          §rThe sacrifice has
+          been successfully
+          completed, and
+          you §4died§r.
+
+          §5§lThere's More!
+          §rBut this is all
+          this book contains.
+          I believe in you
+          figuring out the rest.
+
+          Oh, and do not forget
+          to equip 4 §6Perks
+          §rwhich will help you
+          accomplish your goals.
+        title: '§lSurvivor Handbook: How to Escape Alive'
+    changeTeam: §e§lChange Team
+    countdown:
+      left: '%d seconds are left until the Trial starts.'
+      scoreboard: 'Time left:'
+      stopped: Countdown stopped.
+    emptySlot: Empty Slot
+    endgame: Endgame Collapse
+    farAway: §eYou are too far away.
+    inAnotherGame: §eYou are already in another game!
+    inGame: §eYou are already in the game!
+    inProgress: §eThe game is already in progress!
+    join: |2
+
+      §fAs a §eSurvivor§f: Repair §eGenerators§f and §aescape§f!
+      §fAs the §eKiller§f: Sacrifice every §eSurvivor §fusing Sacrificial Hooks!
+      §aRemember to set Particles to All for the full experience.
+      §fRead the provided handbook for further information (and especially if you are unfamiliar with Dead by Daylight).
+    killer: §lKiller
+    left: §aYou are no longer in the game!
+    notReady: §cNot Ready
+    pages:
+      first: First page
+      last: Last page
+      next: Next page
+      previous: Previous page
+    perkList: §lPerk List
+    perks:
+      'no': §eDid not use any Perks.
+      'yes': '§eUsed the following perks:'
+    ready: §aReady
+    results: '§aTrial Results:'
+    scoreboard:
+      generator: §eGenerators left
+    survivor: §lSurvivor
+    team:
+      fail:
+        killerAlreadySelected: §eThere is already a Killer selected.
+        killerAlreadyYou: §eYou are already the Killer.
+        survivor: §eYou are already a Survivor.
+      success:
+        killer: §aYou are the Killer now!
+        survivor: §aYou are a Survivor now!
+  points:
+    abandoned: Abandoned
+    blessing: Blessing
+    category:
+      altruism: Altruism
+      boldness: Boldness
+      brutality: Brutality
+      deviousness: Deviousness
+      hunter: Hunter
+      objectives: Objectives
+      sacrifice: Sacrifice
+      survival: Survival
+    caught: Caught!
+    chestSearched: Chest Searched
+    cleansed: Cleansed
+    conspicuousAction: Conspicuous Action
+    damageGenerator: Damage Generator
+    destruction: Destruction
+    entity: Entity Summoned
+    fullyMended: Fully Mended
+    goodSkill: Good Skill Check
+    graspEscape: Killer Grasp Escape
+    greatSkill: Great Skill Check
+    hatchEscape: Hatch Escape
+    heal: Heal
+    hit: Hit
+    hookEscape: Hook Escape
+    hooked: Hooked
+    killerGrasp: Killer Grasp Rescue
+    killerStun: Killer Stun
+    lateHeal: Late Heal
+    lateHook: Late Hook
+    lateRescue: Late Hook Rescue
+    lateSacrifice: Late Sacrifice
+    noOneEscaped: No One Escaped
+    palletDrop: Pallet Drop
+    protection: Protection
+    quitter: Quitter Bonus
+    recovery: Recovery
+    repairs: Repairs
+    reunited: Reunited
+    sacrifice: Sacrifice
+    safeHook: Safe Hook Rescue
+    snuffed: Totem Snuffed Out
+    struggle: Struggle
+    survived: Survived
+    tenacious: Tenacious
+    timeUp: Time's Up!
+    unhook: Unhook
+    unlocking: Unlocking
+    vault: Vault
+    wiggle: Wiggle
+  signs:
+    edited: §4[BEING EDITED]
+    full: §4[FULL]
+    invalid: §4[INVALID ARENA]
+    join: §2[JOIN]
+    notFound: §4[NOT FOUND]
+    progress: §4[IN PROGRESS]
+    signBlock: §eThere is a Join Sign on that block!
+    signCreated: §aJoin Sign created.
+    signRemoved: §aJoin Sign removed.
+  skillCheck:
+    click: Click Here!
+    cursor: Cursor
+    fail: §cFailed Skill Check
+    good: §eGood Skill Check
+    great: §2Great Skill Check
+    skillCheck: Skill Check
+    warning: §7Skill Check coming up!
+  survivor:
+    announce:
+      bled: '%s has bled out!'
+      deepWound: '%s is now suffering from deep wounds!'
+      downed: '%s is now Dying!'
+      escaped: '%s has successfully escaped!'
+      healthy: '%s is now Healthy!'
+      hooked: '%s has been hooked!'
+      injured: '%s is now Injured!'
+      obsession: '%s has become the Obsession!'
+      sacrificed: '%s has been sacrificed!'
+    died:
+      subtitle: §cYou have died!
+      title: §4Defeat
+    escaped:
+      subtitle: §aYou have escaped!
+      title: §2Victory
+    heal:
+      fail: §e%s failed a Skill Check! The wound has become bigger, prolonging the
+        Healing process.
+      failSelf: §cYou can't heal yourself while your Allies are healing you.
+      full: §cYour Allies are already giving their best, there is no need for you
+        to join them.
+      self: §cYou can't heal your Ally if they are healing themselves.
+    notify:
+      attemptFail: §fAttempt unsuccessful. You are now closer to death.
+      deepWound:
+        subtitle: §fStand still and press the right mouse button to start mending!
+        title: §6You suffered deep wounds!
+      downed:
+        subtitle: §fStay still and press the right mouse button to start recovering!
+        title: §cYou are on the ground!
+      healthy:
+        subtitle: §fYou require no medical assistance.
+        title: §aYou are healthy!
+      hooked:
+        subtitle: §fHold the SNEAK key to attempt!
+        title: §4You are now on a Hook!
+      injured:
+        subtitle: §fFind someone to heal you!
+        title: §cYou are injured!
+      obsession:
+        become: §eYou have become the Killer's Obsession!
+        changed: §aYou are no longer the Killer's Obsession!
+      picked:
+        subtitle: §fHold the SNEAK key to wiggle!
+        title: §eThe Killer has picked you up!
+      unhooked: §aYou successfully rescued yourself from the Hook!
+      wiggled: §aYou wiggled free!
+    recovery:
+      description: |-
+        A delicious melon said to be
+        able to heal fatal wounds.
+
+        "The Entity's only gift to us."
+      name: Recovery Melon
+    tip:
+      attempt: §eHold down the Sneak button to attempt to escape.
+      deepWounds: §cYou have suffered deep wounds, mend yourself before you bleed
+        out!
+      downed: §4Find someone to get yourself back up!
+      hooked: §cHit the Skill Checks to survive!
+      injured: §cFind someone to get yourself healed!
+      picked: §eHold down the SNEAK button to wiggle off!
+      recover: §eThat is all you could do on your own, find help!
+items:
+  medkit:
+    common:
+      description: |-
+        §fA rudimentary First Aid Kit which
+        §fcan save lives in emergencies,
+        §feven if it's lacking some of its supplies.
+
+        §eUnlocks Self-Heal and gives speed bonus
+        §ewhen healing your Allies.
+      name: §r§6Camping Aid Kit
+    description: A portable collection of medical supplies used for emergency treatment
+      of injuries.
+    displayName: Medkit
+    rare:
+      description: |-
+        §fA sturdy and well organised Med-Kit
+        §fequipped with top condition
+        §femergency supplies.
+
+        §eUnlocks Self-Heal and gives speed bonus
+        §ewhen healing your Allies.
+      name: §r§2Emergency Med-Kit
+    ultra_rare:
+      description: |-
+        §fThe med-kit of a well-known botanist
+        §ffilled with useful supplies.
+
+        §eUnlocks Self-Heal and gives speed bonus
+        §ewhen healing your Allies.
+      name: §r§cClaudette's Med-Kit
+    uncommon:
+      description: |-
+        §fA standard First Aid Kit with
+        §fall the necessary equipment for
+        §ftreating common to more serious injuries.
+
+        §eUnlocks Self-Heal and gives speed bonus
+        §ewhen healing your Allies.
+      name: §r§eFirst Aid Kit
+    very_rare:
+      description: |-
+        §fA large metal box containing medical supplies
+        §faimed at emergency frescues in hard to reach,
+        §foften isolated locations.
+
+        §eUnlocks Self-Heal and gives speed bonus
+        §ewhen healing your Allies.
+      name: §r§5Ranger Med-Kit
+  toolbox:
+    common:
+      description: |-
+        §fA metal box containing out of condition
+        §ftools that could break at any moment.
+        §fEven without training, can be used to repair
+        §for break various mechanical components.
+
+        §eIncreases Generator repair speed.
+      name: §r§6Worn-Out Tools
+    description: A portable container equipped with various tools essential for performing
+      repairs.
+    displayName: Toolbox
+    rare:
+      description: |-
+        §fA metal box with specialised mechanics tools.
+        §fEven without training, can be used to repair
+        §for break various mechanical components.
+
+        §eIncreases Generator repair speed.
+      name: §r§2Mechanic's Toolbox
+    ultra_rare:
+      description: |-
+        §fA metal box containing everything
+        §fyou need to do a pretty good job.
+
+        §eIncreases Generator repair speed.
+      name: §r§cMathieu's Toolbox
+    uncommon:
+      description: |-
+        §fA metal box containing a set of basic tools.
+        §fEven without training, can be used to repair
+        §for break various mechanical components.
+
+        §eIncreases Generator repair speed.
+      name: §r§eToolbox
+    very_rare:
+      description: |-
+        §fA metal box with highly specialised
+        §ftools meant for engineering.
+        §fMost of the tools can be used by
+        §fneophytes to make quick repairs or
+        §fbreak various mechanical components.
+
+        §eIncreases Generator repair speed.
+      name: §r§5Engineer's Toolbox
+perks:
+  adrenaline:
+    description: |-
+      §fYou are fuelled by unexpecting
+      §fenergy when on the verge of
+      §fescape. Once the Exit Gates are
+      §fpowered, Adrenaline activates:
+
+      §fInstantly heal the equivalent
+      §fof 1 Health State.
+      §fGrants a §e+{boost*100}% §fHaste Status
+      §fEffect for §e{seconds} seconds.
+
+      §fAdrenaline ignores an existing
+      §fExhausted Status Effect, but
+      §fcauses it for §e{exhausted} seconds.
+    displayName: Adrenaline
+  alert:
+    description: |-
+      §fYour acute senses
+      §fare on high alert.
+
+      §fWhenever the Killer performs
+      §fthe Break or Damage action,
+      §fAlert triggers:
+
+      §fTheir Aura is revealed
+      §fto you for §e{seconds} §fseconds.
+
+      §o"I have true sight,"
+      §o— Feng Min
+    displayName: Alert
+  balancedLanding:
+    description: |-
+      §fYour agility and cat-like
+      §freflexes are incomparable.
+
+      §fWhen falling from height,
+      §fyou benefit from the
+      §ffollowing effects:
+
+      §fReduces the duration of the
+      §fStagger upon landing by §e-{staggerPercentage*100}%§f.
+      §fGrants a §e+{boost*100}% §fHaste Status
+      §fEffect for §e{seconds} §fseconds upon landing.
+
+      §fBalanced Landing causes the
+      §fExhausted Status Effect for
+      §e{exhausted} §fseconds.
+      §fBalanced Landing cannot be
+      §fused when Exhausted.
+
+      §o"I have jumped from higher
+      §oplaces." — Nea Karlsson
+    displayName: Balanced Landing
+  bamboozle:
+    description: |-
+      §fYour Vault speed is §e15% §ffaster.
+
+      §fPerforming a Vault action calls
+      §fupon The Entity to block that
+      §fVault location for §e16 seconds§f.
+
+      §fOnly one Vault location may be
+      §fblocked this way at any given time.
+      §fThe Vault location is blocked
+      §fonly for Survivors.
+    displayName: Bamboozle
+  bbqNChili:
+    description: |-
+      §fA deep bond with The Entity
+      §funlocks potential in one's
+      §fAura-reading ability.
+
+      §fAfter hooking a Survivor,
+      §fall Survivors who are at
+      §fleast §e{range} §fblocks away from
+      §fthat Hook have their Aura
+      §frevealed to you for §e{seconds} §fseconds.
+
+      §o"I just can't take no
+      §opleasure in killing.
+      §oThere's just some things
+      §oyou gotta do. Don't mean
+      §oyou have to like it."
+      §o— Drayton Sawyer
+    displayName: BBQ & Chili
+  bloodEcho:
+    description: |-
+      §fThe agony of one is inflicted
+      §fonto others.
+
+      §fWhen hooking a Survivor, all
+      §fother Survivors who are injured
+      §fsuffer from the Haemorrhage and
+      §fExhausted Status Effects for §e{seconds} §fseconds.
+
+      §fBlood Echo has a cool-down
+      §fof §e{cooldown} §fseconds.
+
+      §o"Attack an enemy with precision
+      §oand their allies will feel it."
+      §o— Renjiro's Doctrine 6:3
+    displayName: Blood Echo
+  bond:
+    description: |-
+      §fUnlocks potential in your
+      §fAura-reading ability:
+
+      §fThe Auras of all other
+      §fSurvivors within §e{range} §fblocks
+      §fof your location are
+      §frevealed to you.
+
+      §o"We have to work as a team,
+      §oI need you to survive so
+      §othat I can survive!"
+      §o— Dwight Fairfield
+    displayName: Bond
+  boonCircleOfHealing:
+    description: |-
+      §fA Boon that offers comfort amidst the terror.
+
+      §fAll Survivors benefit from the following
+      §feffects when inside the Boon Totem's radius:
+
+      §f- Increases Altruistic Healing speeds by §e{percentage*100}%
+      §f  when not using a Med-Kit.
+      §f- If a Survivor is injured, their Aura will be
+      §f  revealed to all other Survivors.
+
+      §fSurvivors can only be affected by one
+      §finstance of Boon: Circle of Healing at a time.
+
+      §o"Try this, it is better than anything
+      §oyou'll find in a pharmacy." — Mikaela Reid
+    displayName: 'Boon: Circle of Healing'
+  boonDarkTheory:
+    description: |-
+      §fYour obsessive study of the paranormal has
+      §fgiven you unprecedented knowledge of other
+      §fRealms and planes of existence.
+
+      §fAll Survivors benefit from the following
+      §feffects when inside the Boon Totem's radius:
+
+      §f- Grants a §e+{percentage*100}% §fHaste Status Effect.
+      §f  - This effect lingers for §e{seconds} §fseconds after
+      §f    leaving the Boon Totem's range.
+    displayName: 'Boon: Dark Theory'
+  boonExponential:
+    description: |-
+      §fWhen it seems like your number is up,
+      §fyou consider ways to recalculate the odds.
+
+      §fAll Survivors benefit from the following
+      §feffects when inside the Boon Totem's radius:
+
+      §f- §e{percentage*100}% §fbonus to the Recovery speed.
+      §f- Unlocks the Self-Recovery ability,
+      §f  allowing you to fully recover from
+      §f  the Dying State.
+
+      §o"It is not our time to die... probably."
+      §o— Jonah Vasquez
+    displayName: 'Boon: Exponential'
+  boonShadowStep:
+    description: |-
+      §fA Boon that conceals the truth.
+
+      §fAll Survivors benefit from the following
+      §feffects when inside the Boon Totem's radius:
+
+      §f- Scratch Marks are suppressed.
+      §f- Auras are hidden from The Killer.
+      §fBoth effects linger for §e{seconds} §fseconds after
+      §fleaving the Boon Totem's range.
+
+      §o"Stick to the shadows and cover
+      §oyour tracks." — Mikaela Reid
+    displayName: 'Boon: Shadow Step'
+  borrowedTime:
+    description: |-
+      §fYou are fuelled with an
+      §funexpected energy when
+      §fsaving an ally from a Hook.
+
+      §fSurvivors you unhook benefit
+      §ffrom the following effects:
+
+      §fExtends the duration of their
+      §fEndurance Status Effect by §e{enduranceSeconds} §fseconds.
+      §fExtends the duration of their
+      §fHaste Status Effect by §e{hasteSeconds} §fseconds.
+
+      §o"Probably stings like hell,
+      §obut it ain't gonna kill ya.
+      §oUp and at 'em soldier.
+      §oTime to move!" — Bill Overbeck
+    displayName: Borrowed Time
+  brutalStrength:
+    description: |-
+      §fYour great strength allows you
+      §fto shred through your prey's defences.
+
+      §fIncreases the Action speed of
+      §fbreaking Pallets and damaging
+      §fGenerators by §e25%§f.
+
+      §o"It is more than muscles.
+      §oA dark power motivates the beast."
+    displayName: Brutal Strength
+  corruptIntervention:
+    description: |-
+      §fYour prayers invoke a dark power
+      §fthat meddles with the Survivors'
+      §fchances of survival.
+
+      §fAt the start of the Trial,
+      §fthe §e{generators} Generators
+      §flocated farthest from you are
+      §fblocked by The Entity for §e{seconds} §fseconds.
+
+      §fCorrupt Intervention deactivates
+      §fprematurely once the first Survivor
+      §fis put into the Dying State.
+
+      §o"It shall be known across the land
+      §othat the Gods curse the unfaithful."
+      §o— (The Tablet of Adiris, 3.7)
+    displayName: Corrupt Intervention
+  darkSense:
+    description: |-
+      §fUnlocks potential in
+      §fyour Aura-reading ability:
+
+      §fEach time a Generator is
+      §fcompleted, Dark Sense activates:
+
+      §fThe Aura of the Killer is
+      §frevealed to you for §e{seconds} §fseconds,
+      §fas soon as they come within
+      §e{range} §fblocks of your location,
+      §fafter which Dark Sense deactivates.
+
+      §o"Take it from an old-timer:
+      §oSlow down, don't rush and
+      §otry not to worry so much!
+      §oThe best way to beat him
+      §ois to know how he thinks."
+      §o— Murf, The Lost Tapes
+    displayName: Dark Sense
+  decisiveStrike:
+    description: |-
+      §fUsing whatever is at hand,
+      §fyou stab your aggressor in
+      §fan ultimate attempt to escape.
+
+      §fAfter being unhooked or
+      §funhooking yourself, Decisive
+      §fStrike activates for the next
+      §e{seconds} §fseconds:
+
+      §fWhen grabbed or picked up by
+      §fthe Killer, succeed a Skill
+      §fCheck to stab the Killer and
+      §fescape from their grasp.
+      §fStuns the Killer for §e{stunSeconds} §fseconds.
+      §fCauses you to become the
+      §fnext Obsession.
+
+      §fDecisive Strike is deactivated
+      §fprematurely when the Exit Gates
+      §fare powered.
+      §fDecisive Strike is disabled for
+      §fthe remainder of the Trial after use.
+
+      §fDecisive Strike is deactivated
+      §fprematurely when performing a
+      §fConspicuous Action and remains
+      §fdisabled for the remainder of the Trial.
+
+      §o"There is nothing to be scared of."
+      §o— Laurie Strode
+    displayName: Decisive Strike
+  deliverance:
+    description: |-
+      §fAfter performing a Safe Hook
+      §fRescue on another Survivor,
+      §fDeliverance activates:
+
+      §fGrants the ability to
+      §fsuccessfully unhook yourself.
+      §fAfter successfully unhooking
+      §fyourself, you suffer from the
+      §fBroken Status Effect for §e{seconds} §fseconds.
+
+      §fDeliverance is not available
+      §fduring the second Hook Stage
+      §for if you are hooked as the
+      §flast living Survivor in the Trial,
+      §fregardless of your Hook Stage then.
+
+      §o"I was raised by a strict man
+      §owho taught me how to make
+      §othe best of a bad situation."
+      §o— Adam Francis
+    displayName: Deliverance
+  desperateMeasures:
+    description: |-
+      §fYou refuse to fail, even
+      §fduring your darkest hour.
+
+      §fIncreases your Action speed
+      §fin Healing and Unhooking
+      §fby §e{percentage*100}% §ffor each injured,
+      §fhooked, or dying Survivor,
+      §fup to a maximum of §e{maxPercentage*100}%§f.
+
+      §o"When they come with a
+      §owrecking ball, build
+      §ostronger walls."
+      §o— Felix Richter
+    displayName: Desperate Measures
+  distortion:
+    description: |-
+      §fStart the Trial with §e{tokens} §fTokens.
+
+      §fWhenever the Killer attempts to read your Aura,
+      §fDistortion activates, consuming 1 Token, and
+      §fthe following effects apply:
+
+      §f- Blocks your Aura from being read for the next §e{seconds} §fseconds.
+      §f- Suppresses the creation of Scratch Marks for the
+      §f  next §e{seconds} §fseconds.
+
+      §fFor every §e{rechargeSeconds} §fseconds you are within the Killer's
+      §fTerror Radius, Distortion recharges 1 Token.
+
+      §fDistortion cannot accumulate more Tokens than
+      §fits initial count.
+
+      §fDistortion does not activate when you are in the Dying State.
+
+      §o"Death Fooled by the Cloak of Falcon Feathers.
+      §oSketch inspired by a few sleepless nights during
+      §owinter. Exploration of Norse mythology: bravery
+      §ocan conceal your flaws, even when you are at your
+      §omost vulnerable." — Jeff, pencil on tone paper, 12x12"
+    displayName: Distortion
+  dyingLight:
+    description: |-
+      §fEach time you hook a Survivor
+      §fother than your Obsession,
+      §fyou gain 1 Token:
+
+      §fFor as long as the Obsession
+      §fis alive, all other Survivors
+      §fsuffer from a stack-able §e{percentage*100}%
+      §fpenalty to Repairing and Healing
+      §fspeeds per Token, up to a
+      §fmaximum of §e{percentage*100*maxTokens}% §for §e{maxTokens} §fTokens.
+      §fThe Obsession is unaffected by
+      §fthis penalty and instead granted
+      §fa permanent §e{percentage*100*maxTokens}% §fAction Speed
+      §fbonus to Unhooking and Healing
+      §fother Survivors.
+
+      §o"This isn't a man..."
+      §o— Dr Sam Loomis
+    displayName: Dying Light
+  empathy:
+    description: |-
+      §fUnlocks potential in your
+      §fAura-reading ability:
+
+      §fThe Auras of Survivors in
+      §fthe Injured State or in
+      §fthe Dying State within §e{range}
+      §fblocks of your location are
+      §frevealed to you.
+
+      §fEmpathy does not reveal the
+      §fAura of a Survivor being
+      §fcarried by the Killer.
+    displayName: Empathy
+  enduring:
+    description: |-
+      §fYou are resilient to pain.
+
+      §fYou reduce the duration of
+      §fPallet Stuns by §e50%§f.
+
+      §fEnduring has no effect while
+      §fcarrying a Survivor.
+
+      §o"He stops at nothing."
+    displayName: Enduring
+  hexCrowdControl:
+    description: |-
+      §fA Hex that ensures those
+      §flesser than you are
+      §fproperly herded.
+
+      §fWhenever a Survivor
+      §fperforms a Rush Vault action,
+      §fHex: Crowd Control triggers
+      §fits effect:
+
+      §fBlocks the vaulted Window
+      §fto every Survivor for the
+      §fnext §e{seconds} §fseconds.
+
+      §fAll effects of the Hex
+      §fPerk persist until its Hex
+      §fTotem is cleansed or blessed.
+
+      §o"You have no control.
+      §oPeople like you never did."
+      §o— Ji-Woon Hak
+    displayName: 'Hex: Crowd Control'
+  hexHauntedGround:
+    description: |-
+      §fTwo trapped Hex Totems
+      §fwill spawn in the
+      §fTrial Grounds.
+
+      §fWhen either Hex Totem
+      §fis cleansed or blessed,
+      §fall Survivors suffer
+      §ffrom the Exposed Status
+      §fEffect for §e{seconds} §fseconds.
+      §fThe second Hex Totem
+      §fwill immediately turn
+      §finto a Dull Totem.
+
+      §o"Her home become profane."
+    displayName: 'Hex: Haunted Ground'
+  hexNOED:
+    description: |-
+      §fOnce the Exit Gates are powered,
+      §fif there is still a Dull Totem
+      §fremaining on the Map, Hex: No
+      §fOne Escapes Death activates
+      §fand lights it:
+
+      §fGrants a §e{percentage*100}% §fHaste Status Effect.
+      §fSurvivors suffer from a permanent
+      §fExposed Status Effect.
+
+      §fOnce the Status Effect is revealed
+      §fto Survivors, Hex: No One Escapes
+      §fDeath reveals the Aura of its Hex
+      §fTotem to all Survivors within §e{range.min}
+      §fblocks and gradually expands that
+      §frange to §e{range.max} §fblocks over the course
+      §fof §e{range.seconds} §fseconds.
+
+      §o"And the beast became faster and
+      §omore powerful as if The Entity's
+      §oshadowy whips were lashing
+      §oat its back."
+    displayName: 'Hex: No One Escapes Death'
+  hexRuin:
+    description: |-
+      §fA Hex that affects the Generator
+      §fRepair progress of all Survivors.
+
+      §fWhenever a Generator is
+      §fnot being repaired by a
+      §fSurvivor, it will immediately
+      §fand automatically regress
+      §fits Repair progress at §e{percentage}%
+      §fof the normal Regression speed.
+
+      §fAll effects of the Hex Perk
+      §fpersist until its Hex Totem
+      §fis cleansed or blessed.
+
+      §o"A curse is upon you.
+      §oIt will cause your ruin."
+    displayName: 'Hex: Ruin'
+  insidious:
+    description: |-
+      §fUnlocks the stealth ability.
+
+      §fGrants the Undetectable Status
+      §fEffect after standing
+      §fstill for §e{seconds} §fseconds.
+
+      §fThis effect lasts until you
+      §fstart moving again.
+    displayName: Insidious
+  kindred:
+    description: |-
+      §fUnlocks potential in your
+      §fAura-reading ability:
+
+      §fWhile you are hooked:
+      §f- The Auras of all Survivors
+      §f  are revealed to one another.
+      §f- Whenever the Killer is
+      §f  within §e{selfRange} §fblocks of your Hook,
+      §f  their Aura is revealed to all Survivors.
+
+      §fWhile any other Survivor is hooked:
+      §f- The Auras of all other
+      §f  Survivors are revealed to you.
+      §f- Whenever the Killer is within
+      §f  §e{otherRange} §fblocks of the hooked Survivor,
+      §f  their Aura is revealed to you.
+
+      §o"Be kind to one another,
+      §oWe're all in this together"
+      §o— Sujan, The Lost Tapes
+    displayName: Kindred
+  lethalPursuer:
+    description: |-
+      §fYou have been designed to track
+      §fdown and eliminate targets.
+
+      §fAt the start of the Trial,
+      §fthe Auras of all Survivors are
+      §frevealed to you for §e{seconds} §fseconds.
+      §fExtends the duration of a
+      §fSurvivor's Aura being revealed
+      §fto you by §e+{delay} §fseconds.
+
+      §fLethal Pursuer benefits
+      §ffrom its own effect.
+
+      §o"...it knows what it wants and
+      §owon't stop till it gets it."
+      §o— Carlos Oliveira
+    displayName: Lethal Pursuer
+  lightweight:
+    description: |-
+      §fYour running is light and soft,
+      §fmaking your tracks harder to follow.
+
+      §fReduces the duration of your
+      §fScratch Marks by §e{seconds} §fseconds.
+
+      §o"Take it slow, he knows where
+      §oyou have been... just like I have
+      §oalways said: 'live slow and die old'."
+      §o— Dylan, The Lost Tapes
+    displayName: Lightweight
+  lithe:
+    description: |-
+      §fPerforming a Rushed
+      §fVault triggers Lithe:
+
+      §fGrants a §e+{boost*100}% §fHaste
+      §fStatus Effect for §e{seconds} §fseconds.
+
+      §fLithe causes the Exhausted
+      §fStatus Effect for §e{exhausted} §fseconds.
+      §fLithe cannot be used
+      §fwhen Exhausted.
+
+      §o"U mad?" — Feng Min
+    displayName: Lithe
+  makeYourChoice:
+    description: |-
+      §fWhenever a Survivor is rescued
+      §ffrom a Hook, while you are
+      §ffarther than §e{range} §fblocks away,
+      §fMake Your Choice activates:
+
+      §fCauses the unhooking Survivor to
+      §freveal their location to you.
+      §fCauses them to suffer from the
+      §fExposed Status Effect for §e{exposedTime} §fseconds.
+
+      §fMake Your Choice has a
+      §fcooldown of §e{cooldown} §fseconds.
+
+      §o"You'd be surprised what tools
+      §ocan save a life." — Amanda Young
+    displayName: Make Your Choice
+  overwhelmingPresence:
+    description: |-
+      §fJust knowing you are near is
+      §fenough to disturb your victims.
+
+      §fSurvivors within your Terror
+      §fRadius suffer from inefficiency:
+
+      §fWhen using an Item, its Depletion
+      §frate is increased by §e{percentage*100}%§f.
+
+      §o"Shit!! I dropped the gauze!"
+    displayName: Overwhelming Presence
+  plunderersInstinct:
+    description: |-
+      §fThe Auras of closed Chests within §e{range} §fblocks
+      §fof your location are revealed to you.
+
+      §fGrants a considerably better chance at
+      §ffinding an Item of a higher Rarity from Chests.
+
+      §o"The pioneers used to loot these babies for hours."
+      §o- Aizeyu, The Lost Tapes
+    displayName: Plunderer's Instinct
+  popGoesTheWeasel:
+    description: |-
+      §fA deep bond with The Entity
+      §funlocks great strength.
+
+      §fAfter hooking a Survivor,
+      §fPop Goes the Weasel activates
+      §ffor the next §e{seconds} §fseconds:
+
+      §fPerforming the Damage Generator
+      §fAction on a Generator instantly
+      §fregresses it by §e-{percentage*100}% §fof its
+      §fcurrent Progression
+      §fNormal Generator Regression
+      §fapplies afterwards.
+
+      §fPop Goes the Weasel deactivates
+      §fafter damaging a Generator or
+      §fwhen its timer elapses.
+    displayName: Pop Goes the Weasel
+  proveThyself:
+    description: |-
+      §fFor every other Survivor repairing
+      §fa Generator within §e{range} §fblocks,
+      §fProve Thyself increases your
+      §fRepair speed by §e{percentage*100}%§f,
+      §fup to a maximum of §e{maxPercentage*100}%§f.
+
+      §fThis effect is also applied to
+      §fall other Survivors in range.
+
+      §fSurvivors can only be affected
+      §fby one instance of Prove Thyself
+      §fat a time.
+
+      §o"Show me what you can do!"
+      §o— Dwight Fairfield
+    displayName: Prove Thyself
+  rememberMe:
+    description: |-
+      §fWhenever the Obsession loses
+      §fa Health State by any means,
+      §fRemember Me gains §e+1 §fToken,
+      §fup to a maximum of §e{maxTokens} §fTokens:
+
+      §fIncreases the Opening time for
+      §fExit Gates by §e+{secondsPerToken} §fseconds per Token,
+      §fup to a maximum of §e{maxTokens*secondsPerToken} §fseconds,
+      §ffor all Survivors other
+      §fthan the Obsession.
+      §fThe Obsession is exempt
+      §ffrom this penalty.
+
+      §o"You don't remember? You must.
+      §oYou're my number one, and you'll
+      §onever wake up again." — Freddy Krueger
+    displayName: Remember Me
+  resurgence:
+    description: |-
+      §fYou have come back from near
+      §fimpossible odds... and you
+      §fwill do it again.
+
+      §fBeing unhooked or unhooking
+      §fyourself grants you
+      §e{percentage*100}% §fHealing progress.
+
+      §o"It's my turn, bitch!"
+      §o— Jill Valentine
+    displayName: Resurgence
+  saveTheBestForLast:
+    description: |-
+      §fWhenever you hit a Survivor other
+      §fthan your Obsession with a Basic
+      §fAttack, Save the Best for Last
+      §fgains §e+1 Token§f, up to a maximum of §e{maxTokens}§f.
+
+      §fGrants a stack-able §e-{percentage}% §fCool-down
+      §freduction on successful Basic Attacks
+      §fper Token, up to a maximum of §e{percentage*maxTokens}%§f.
+
+      §fWhenever you hit your Obsession
+      §fwith a Basic or Special Attack,
+      §fSave the Best for Last loses §c-{lostTokens} §fTokens.
+
+      §fWhen the Obsession is sacrificed
+      §for killed, Save the Best for Last
+      §ffreezes its current Token count.
+
+      §o"Death has come to your little town,
+      §oSheriff." — Dr Sam Loomis
+    displayName: Save the Best for Last
+  selfCare:
+    description: |-
+      §fUnlocks the Self-Care ability,
+      §fallowing you to self-heal without
+      §fneeding a Med-Kit at §e{percentage*100}% §fof the
+      §fnormal Healing speed.
+    displayName: Self-Care
+  sloppyButcher:
+    description: |-
+      §fYou know where to hit
+      §fto make them bleed.
+
+      §fWounds inflicted by Basic Attacks
+      §fcause Survivors to suffer from
+      §fthe Haemorrhage and Mangled Status
+      §fEffects for §e{seconds} §fseconds.
+      §fIncreases the Regression rate at
+      §fwhich partial Healing Progression
+      §fis lost because of Haemorrhage by §e+{haemorrhagePercentage*100}%§f.
+
+      §o"It is in its sadistic nature.
+      §oThere is no swift kill as it
+      §odelights in the obscene spectacle
+      §oof our agonising suffering."
+    displayName: Sloppy Butcher
+  smashHit:
+    description: |-
+      §fWhen your rival makes a mistake,
+      §fyou seize the opportunity.
+
+      §fStunning the Killer with a
+      §fPallet triggers Smash Hit:
+
+      §fGrants a §e+{boost*100}% §fHaste
+      §fStatus Effect for §e{seconds} §fseconds.
+
+      §fSmash Hit causes the
+      §fExhausted Status Effect
+      §ffor §e{exhausted} §fseconds.
+      §fSmash Hit cannot be
+      §fused when Exhausted.
+
+      §o"I have dealt with psychopaths
+      §oin suits. You're just uglier
+      §oand worse dressed." — Yun-Jin Lee
+    displayName: Smash Hit
+  sprintBurst:
+    description: |-
+      §fStarting to run
+      §ftriggers Sprint Burst:
+
+      §fGrants a §e+{boost*100}% §fHaste
+      §fStatus Effect for §e{seconds} §fseconds.
+
+      §fSprint Burst causes the
+      §fExhausted Status Effect
+      §ffor §e{exhausted} §fseconds.
+      §fSprint Burst cannot be
+      §fused when Exhausted.
+
+      §o"See you if you can
+      §ocatch up..." — Meg Thomas
+    displayName: Sprint Burst
+  starstruck:
+    description: |-
+      §fYour unmatched showmanship
+      §fdazzles all.
+
+      §fWhen carrying a Survivor,
+      §fStarstruck activates:
+      §fSurvivors suffer from the
+      §fExposed Status Effect while
+      §fin your Terror Radius.
+      §fThe Status Effect lingers
+      §ffor §e{seconds} §fseconds after leaving
+      §fyour Terror Radius.
+
+      §fAfter hooking or dropping
+      §fthe carried Survivor,
+      §fStarstruck deactivates:
+      §fThe Status Effect persists
+      §ffor §e{seconds} §fseconds for any Survivor
+      §finside your Terror Radius
+      §fat that moment.
+
+      §fStarstruck has a cool-down of
+      §e{cooldown} §fseconds once the Survivor
+      §fis no longer being carried.
+
+      §o"Enjoy this moment, few get
+      §oso close." — Ji-Woon Hak
+    displayName: Starstruck
+  streetwise:
+    description: |-
+      §fLong nights out taught you to
+      §fdo a lot with what you've got.
+
+      §fReduces your Items' Consumption
+      §frate by §e{percentage*100}%§f.
+      §frange of §e{range} blocks§f.
+
+      §fStreetwise extends its effect to
+      §fall other Survivors within §e{range} §fblocks
+      §fof your location and lingers for §e{linger/20} seconds§f.
+
+      §o"You're doing it wrong!
+      §oLet me show you how it's done."
+      §o- Nea Karlsson
+    displayName: Streetwise
+  surge:
+    description: |-
+      §fYour eerie presence charges the air
+      §fand interferes with technology.
+
+      §fWhenever you put a Survivor into
+      §fthe Dying State, all Generators
+      §fwithin §e{range} §fblocks of your location
+      §finstantly explode and start regressing.
+
+      §fInstantly regresses affected
+      §fGenerators by §e{percentage*100}%§f.
+
+      §o"The creature appears to have some
+      §ounknown influence over electricity
+      §oand nearby electronics."
+      §o— Hawkins National Laboratory
+    displayName: Surge
+  thanatophobia:
+    description: |-
+      §fTheir courage fades in the face of
+      §ftheir undeniable mortality.
+
+      §fEach injured, dying, or hooked
+      §fSurvivor afflicts Survivors with a
+      §fstack-able §e{percentage*100}% §fAction Speed penalty
+      §fto Repairing, Sabotaging, and Cleansing,
+      §fup to a maximum of §e{percentage*400}%§f.
+      §fIncreases the Action Speed penalty
+      §fby a further §e{extraPercentage*100}%§f, if there are §e4
+      §fSurvivors, who are either injured,
+      §fdying, or hooked at the same time.
+
+      §o"She plays with us and
+      §orevels in our pain."
+    displayName: Thanatophobia
+  unbreakable:
+    description: |-
+      §fPast battles have taught you
+      §fa thing or two about survival.
+
+      §fOnce per Trial, you can
+      §fcompletely recover from the Dying State.
+
+      §fYour Recovery speed is
+      §fincreased by §e{percentage*100}%§f.
+
+      §o"Goddammit, I am seriously FUBAR!"
+      §o— Bill Overbeck
+    displayName: Unbreakable
+  unnervingPresence:
+    description: |-
+      §fYour presence alone instils great fear.
+
+      §fSurvivors repairing or healing within
+      §fyour Terror Radius suffer from the
+      §ffollowing effects:
+
+      §fIncreases the Trigger odds
+      §fof Skill Check by §e{oddPercentage*100}%§f.
+      §fDecreases the Success zone
+      §fof Skill Checks by §e{zonePercentage*100}%§f.
+
+      §o"Its presence befalls us."
+    displayName: Unnerving Presence
+  unrelenting:
+    description: |-
+      §fYou recuperate faster from missed
+      §fattacks made with your main weapon.
+
+      §fReduces the Cool-down of missed
+      §fBasic Attacks by §e{percentage*100}%§f.
+    displayName: Unrelenting
+  weAreGonnaLiveForever:
+    description: |-
+      §fYour few friends deserve the best protection.
+      §fIncreases your Healing speed by §e{percentage*100}%§f
+      §fwhen healing dying Survivors..
+
+      §fPerforming any of the following
+      §factions grants +1 Token:
+
+      §f- Performing a Safe Hook Rescue
+      §f- Taking a Protection Hit for an injured Survivor
+      §f- Stunning the Killer to rescue a carried Survivor
+
+      §fAny dying Survivor you heal back to injured
+      §fbenefits from the following effect
+      §fwhile consuming -1 Token:
+
+      §fGrants the Endurance Status Effect for §e{seconds} §fseconds.
+      §fEndurance is cancelled prematurely when
+      §fperforming a Conspicuous Action.
+
+      §o"Come on then, let's ave' it! I don't
+      §ogive a shit pal." — David King
+    displayName: We're Gonna Live Forever
+  weWillMakeIt:
+    description: |-
+      §fHelping others
+      §fheightens your morale.
+
+      §fIncreases your Altruistic
+      §fHealing speed by §e{percentage*100}% §ffor
+      §fthe next §e{seconds} §fseconds whenever
+      §fyou rescue another Survivor
+      §ffrom a Hook
+
+      §o"I am confident we can all
+      §oescape in one piece if we
+      §ohelp each other."
+    displayName: We'll Make It
+statuseffects:
+  broken:
+    announcement:
+      'off': '%s is no longer Broken!'
+      'on': '%s has become Broken!'
+    description: |-
+      §fSurvivors suffering from §eBroken §fcan
+      §fno longer be healed past the §eInjured State§f,
+      §fneither by themselves, other Survivors,
+      §fnor any Healing effects.
+    displayName: Broken
+    healerMessage: §cThis Survivor is Broken. You cannot heal them!
+    notification:
+      'off': §aThe heavy wounds can be healed now. You are no longer Broken!
+      'on': §cYou are heavily wounded. You have become Broken!
+  endurance:
+    description: |-
+      §fSurvivors benefitting from §eEndurance §fcan
+      §fresist damage from the Killer. §eEndurance
+      §fis cancelled prematurely if the protected
+      §fSurvivor performs a §eConspicuous Action§f.
+      §fIt also cannot protect a Survivor in the
+      §eDeep Wound State§f.
+    displayName: Endurance
+    killerMessage: §eYou have successfully hit the Survivor, however they had Endurance.
+    notification:
+      'off': §cYou have lost your Endurance!
+      'on': §aYou feel like you could take a hit. You have Endurance!
+  exhausted:
+    description: |-
+      §fSurvivors suffering from §eExhausted §fare
+      §funable to use any of the numerous
+      §fExhaustion Perks, with §eExhausted §facting
+      §fas a universal cool-down.
+
+      §f§eExhaustion §frecovers whenever the affected
+      §fSurvivor is §enot §frunning, and pauses if they run.
+    displayName: Exhausted
+    notification:
+      'off': §aYou have regained enough stamina. You are no longer Exhausted!
+      'on': §cYou are out of breath! You are Exhausted!
+  exposed:
+    description: |-
+      §fSurvivors suffering from §eExposed
+      §fare extremely vulnerable to a
+      §fKiller's Basic Attack, putting them
+      §finto the Dying State with a §esingle hit§f.
+    displayName: Exposed
+    notification:
+      'off': §aYou feel safer now, you are no longer Exposed!
+      'on': §cYou feel a terrible attack incoming, you have become Exposed!
+  haemorrhage:
+    description: |-
+      §eHaemorrhage §fcauses Survivors
+      §fto be easier to track, and to
+      §flose any partial Healing progress
+      §fat a rate of §e-7%/s§f, if not healed fully.
+    displayName: Haemorrhage
+    notification:
+      'off': §aThe bleeding has calmed down. You are no longer haemorrhaging!
+      'on': §cYou are bleeding profusely. You are now haemorrhaging!
+  haste:
+    description: |-
+      §fThe Haste Status Effect is
+      §fa buffing effect that boosts
+      §fa Player's Movement speed.
+    displayName: Haste
+    notification:
+      'off': §cYour speed returns to normal as Haste fades.
+      'on': §aYour steps quicken as Haste takes hold.
+  mangled:
+    description: |-
+      §fThe effect causes an increase to the
+      §faffected Survivor's Healing time by
+      §freducing the Healing speed on them by
+      §e20%§f, both when healing themselves
+      §for when being healed by other Survivors.
+    displayName: Mangled
+    notification:
+      'off': §aThe serious damage seems to have healed. You are no longer Mangled!
+      'on': §cYou've suffered serious damage. You are Mangled!
+  notification:
+    'off': '%s is no longer active!'
+    'on': '%s is active!'
+  overwhelmingPresence:
+    description: |-
+      §fThe Status Effect of §eOverwhelming Presence Perk§f.
+
+      §o"Shit!! I dropped the gauze!"
+    displayName: Overwhelming Presence
+    notification:
+      'off': §aAs you can no longer sense the Killer's presence, you are using your
+        Items more efficiently.
+      'on': §cYou've have become anxious due to the Killer's presence. You are using
+        up your Items faster!
+  proveThyself:
+    description: |-
+      §fThe Status Effect of §eProve Thyself Perk§f.
+
+      §o"Show me what you can do!"
+      §o— Dwight Fairfield
+    displayName: Prove Thyself
+    notification:
+      'off': §cYour repair speed returns to normal. Prove Thyself is no longer active!
+      'on': §aYour repair speed is boosted if your Allies help you. Prove Thyself
+        is active!
+  streetwise:
+    description: |-
+      §fThe Status Effect of §eStreetwise Perk§f.
+
+      §o"You are doing it wrong! Let me show
+      §oyou how it is done." — Nea Karlsson
+    displayName: Streetwise
+    notification:
+      'off': §cYou no longer use Items more efficiently. Streetwise is no longer active!
+      'on': §aYou seem to be able to use Items more efficiently. Streetwise is active!
+  thanatophobia:
+    description: |-
+      §fThe Status Effect of
+      §eThanatophobia Perk§f.
+
+      §o"She plays with us and
+      §orevels in our pain."
+    displayName: Thanatophobia
+    notification:
+      'off': §aYou can concentrate better now. Thanatophobia is no longer active!
+      'on': §cYou can't seem to concentrate well due to your injured Allies. Thanatophobia
+        is active!
+  undetectable:
+    description: |-
+      §fKillers benefitting from §eUndetectable
+      §fare granted several §estealth §fabilities
+      §fand generally shielded from the
+      §eAura-reading abilities §fof Survivors.
+    displayName: Undetectable
+    notification:
+      'off': §cYou are no longer Undetectable!
+      'on': §aYou have become Undetectable!
+  unnervingPresence:
+    description: |-
+      §fThe Status Effect of §eUnnerving Presence Perk§f.
+
+      §o"Its presence befalls us."
+    displayName: Unnerving Presence
+    notification:
+      'off': §cYou are no longer unnervingPresence!
+      'on': §aYou have become unnervingPresence!
+worldobjects:
+  chest:
+    description: Supplies Survivors with more or less useful Items.
+    displayName: Chest
+  generator:
+    blocked: §eThis Generator has been blocked by the Entity.
+    completed: §eThis Generator is already up and running.
+    completedAnnouncement: §cA Generator has been completed!
+    description: Survivors must repair a set amount of this in order to escape.
+    displayName: Generator
+    fail: §e%s failed a Skill Check! This Generator lost some progress and will be
+      blocked for 3 seconds.
+    full: §eYour Allies leave no space for you. You can't help them.
+    kick: Kicking Generator
+    noProgress: §eThis Generator hasn't been touched yet.
+    powered: §eYou don't need to repair Generators anymore. Find the Exit Gates and
+      escape!
+    regress: §eThis Generator is already regressing.
+  hatch:
+    closed: The Hatch is closed!
+    description: Another way of escaping from the Trial.
+    displayName: Hatch
+    open: The Hatch is open!
+  totem:
+    description: Depending on the Players' Perks, may provide strong powers as long
+      as the Totem is active.
+    displayName: Totem
+    title:
+      bless: Blessing Totem
+      cleanse: Cleansing Totem
+      snuff: Snuffing Totem

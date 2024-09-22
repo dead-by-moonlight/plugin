@@ -219,7 +219,7 @@ public class DbmPlugin extends JavaPlugin {
 
     private void langInit() {
         LanguageHelper.createAndLoadConfig(this);
-        LanguageHelper.updateTextsYaml(this, "en.yml");
+        LanguageHelper.updateTextsYaml(this);
         LanguageHelper.importMissingTextsToOtherLanguages(this, YamlConfiguration.loadConfiguration(new File(getDataFolder() + "/language/en.yml")));
     }
 
