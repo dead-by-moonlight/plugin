@@ -72,7 +72,7 @@ public class SpigotHelperInstanceImpl implements SpigotHelperInstance {
             YamlConfiguration c = YamlConfiguration.loadConfiguration(new InputStreamReader(is));
             File customizableConfig = new File(plugin.getDataFolder(), "config/" + getFileName(path));
             if (!customizableConfig.exists()) {
-                plugin.getLogger().log(Level.INFO, "Customizable config file was not found for file '{0}', creating one with the default values.", path);
+                plugin.getLogger().log(Level.INFO, "Customizable config file was not found for file {0}, creating one with the default values.", path);
                 saveNewCustomizableConfig(customizableConfig, c, clazz);
                 return getConfig(plugin, path, clazz);
             } else {
