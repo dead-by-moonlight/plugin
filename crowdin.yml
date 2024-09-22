@@ -1,0 +1,3 @@
+files:
+  - source: spigot/spigot-main-impl/src/main/resources/en.yml
+    translation: '%original_path%/%two_letters_code%.yml'
