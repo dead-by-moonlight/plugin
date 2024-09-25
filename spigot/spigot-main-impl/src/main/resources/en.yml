@@ -554,8 +554,7 @@ core:
         title: '§lSurvivor Handbook: How to Escape Alive'
     changeTeam: §e§lChange Team
     countdown:
-      left: '%d seconds are left until the Trial starts.'
-      scoreboard: 'Time left:'
+      scoreboard: Time left
       stopped: Countdown stopped.
     emptySlot: Empty Slot
     endgame: Endgame Collapse
@@ -584,7 +583,8 @@ core:
     ready: §aReady
     results: '§aTrial Results:'
     scoreboard:
-      generator: §eGenerators left
+      arenaName: Arena
+      generator: Generators left
     survivor: §lSurvivor
     team:
       fail:

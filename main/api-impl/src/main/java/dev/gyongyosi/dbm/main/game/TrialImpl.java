@@ -486,6 +486,7 @@ public abstract class TrialImpl implements Trial {
         ((AuraImpl) survivorImpl.getAura()).clear();
         survivorImpl.cleanUp();
         Cache.removePlayerCache(survivorImpl.getId());
+        refreshLobbySidebar();
         return r;
     }
 
@@ -515,6 +516,7 @@ public abstract class TrialImpl implements Trial {
         }
         Cache.removePlayerCache(killerImpl.getId());
         ((AuraImpl) killerImpl.getAura()).clear();
+        refreshLobbySidebar();
         tryEnd(false);
         return true;
     }
@@ -898,8 +900,6 @@ public abstract class TrialImpl implements Trial {
         }
 
         void on() {
-            if (!lobbyTimer.isOn())
-                announceTime();
             lobbyTimer.on();
         }
 
@@ -908,10 +908,6 @@ public abstract class TrialImpl implements Trial {
                 announce(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_COUNTDOWN_STOPPED));
             lobbyTimer.off();
             reset();
-        }
-
-        private void announceTime() {
-            announce(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_COUNTDOWN_LEFT, remaining));
         }
 
         void reset() {
@@ -927,10 +923,6 @@ public abstract class TrialImpl implements Trial {
                 if (hasReady())
                     start(TrialStartTypeEnum.NORMAL);
                 lobbyTimer.off();
-            } else {
-                if (remaining % 10 == 0) {
-                    announceTime();
-                }
             }
             refreshLobbySidebar();
         }

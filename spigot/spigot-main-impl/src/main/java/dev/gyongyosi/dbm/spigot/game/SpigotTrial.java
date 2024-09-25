@@ -79,6 +79,8 @@ public class SpigotTrial extends TrialImpl {
     public static final float KILLER_MOVEMENT_SPEED = 0.2875f;
     public static final float NORMAL_MOVEMENT_SPEED = 0.2f;
 
+    private static final String SCOREBOARD_TITLE = "§f\uD83C\uDF14 §6§lDead by Moonlight§r§f \uD83C\uDF16";
+
     private final DbmPlugin dbmPlugin;
     private final List<PlayerBackup> playerBackupList = new ArrayList<>();
     private final Map<UUID, DbmPlayerImpl> playerMap = new HashMap<>();
@@ -152,7 +154,7 @@ public class SpigotTrial extends TrialImpl {
             player.setWalkSpeed(NORMAL_MOVEMENT_SPEED);
             playerMap.put(player.getUniqueId(), s);
             addTeam(player);
-            updateLobbyScoreboard();
+            refreshLobbySidebar();
             player.sendMessage("§d=====================================================");
             player.sendMessage("                        §lDead by Moonlight§r");
             player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_JOIN_TIP));
@@ -219,6 +221,7 @@ public class SpigotTrial extends TrialImpl {
             survivor.setAura(spigotPlayerAura);
             joinGame(survivor);
             player.setWalkSpeed(NORMAL_MOVEMENT_SPEED);
+            refreshLobbySidebar();
             return true;
         } else if (isSurvivor(player.getUniqueId()) && getKiller().isEmpty()) {
             leaveGame(getSurvivor(player.getUniqueId()));
@@ -227,6 +230,7 @@ public class SpigotTrial extends TrialImpl {
             spigotPlayerAura = AuraFactory.getInstance().instantiatePlayerSpigotAura(killer);
             killer.setAura(spigotPlayerAura);
             player.setWalkSpeed(KILLER_MOVEMENT_SPEED);
+            refreshLobbySidebar();
             return true;
         }
         return false;
@@ -244,8 +248,6 @@ public class SpigotTrial extends TrialImpl {
                 player.sendMessage("There was an error while leaving the game.");
         }
 
-        // TODO
-        // game.updateObjective();
         player.setWalkSpeed(NORMAL_MOVEMENT_SPEED);
         removeTeam(player);
         PlayerBackup e = null;
@@ -460,7 +462,10 @@ public class SpigotTrial extends TrialImpl {
                 });
 
         VaultIntegration.addBalance(dbmPlugin, this);
+
         setupLobbyScoreboard();
+        getSpigotSurvivors().stream().map(DbmPlayer::getId).map(Bukkit::getPlayer).filter(Objects::nonNull).forEach(this::addTeam);
+        getSpigotKiller().map(DbmPlayer::getId).map(Bukkit::getPlayer).ifPresent(this::addTeam);
     }
 
     @Override
@@ -593,14 +598,31 @@ public class SpigotTrial extends TrialImpl {
         if (!getInProgress()) {
             if (objective != null)
                 objective.unregister();
-            objective = scoreboard.registerNewObjective(getArenaName(), Criteria.DUMMY, getArenaName(), RenderType.INTEGER);
+            objective = scoreboard.registerNewObjective(getArenaName(), Criteria.DUMMY, SCOREBOARD_TITLE, RenderType.INTEGER);
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+            int index = 0;
             for (var s : getSurvivorImpls()) {
-                objective.getScore(s.getDisplayName()).setScore(s.getReady() ? 1 : 0);
+                objective.getScore("| " + s.getDisplayName() + " " + getReadyTag(s.getReady())).setScore(index++);
             }
-            getKillerImpl().ifPresent(k -> objective.getScore(k.getDisplayName()).setScore(k.getReady() ? 1 : 0));
-            objective.getScore(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_COUNTDOWN_SCOREBOARD)).setScore((int) getRemainingCountdown());
+            var optK = getKillerImpl();
+            if (optK.isPresent()) {
+                var k = optK.get();
+                if (!getSurvivors().isEmpty())
+                    objective.getScore(" ").setScore(index++);
+                objective.getScore("| " + k.getDisplayName() + " " + getReadyTag(k.getReady())).setScore(index++);
+            }
+            objective.getScore("  ").setScore(index++);
+            objective.getScore("| " + LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_COUNTDOWN_SCOREBOARD)  + ": §e" + getRemainingCountdown()).setScore(index++);
+            objective.getScore("| " + LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_SCOREBOARD_ARENANAME) + ": §9" + getArenaName()).setScore(index++);
+            objective.getScore("   ").setScore(index);
         }
+    }
+
+    private String getReadyTag(boolean isReady) {
+        if (isReady)
+            return "§a[✔]";
+        else
+            return "§c[❌]";
     }
 
     @Override
@@ -608,15 +630,28 @@ public class SpigotTrial extends TrialImpl {
         if (scoreboard != null) {
             if (objective != null)
                 objective.unregister();
-            objective = scoreboard.registerNewObjective(getArenaName(), Criteria.DUMMY, getArenaName(), RenderType.INTEGER);
+            objective = scoreboard.registerNewObjective(getArenaName(), Criteria.DUMMY, SCOREBOARD_TITLE, RenderType.INTEGER);
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+            int index = 0;
+            for (var s : getSurvivors()) {
+                objective.getScore(getObjectiveForSurvivor(s)).setScore(index++);
+            }
+
+            var optK = getKillerImpl();
+            if (optK.isPresent()) {
+                var k = optK.get();
+                if (!getSurvivors().isEmpty())
+                    objective.getScore(" ").setScore(index++);
+                objective.getScore("| " + k.getDisplayName() + " " + getReadyTag(k.getReady())).setScore(index++);
+            }
+
             for (var e : getObjectivesMap().entrySet()) {
                 objective.getScore(e.getKey()).setScore(e.getValue());
             }
             if (arena != null) {
                 var repairAmount = (int) arena.getWorldObjectsOfType(Generator.class).stream().findFirst().orElseThrow().getGlobalConfigMap().get("repairAmount");
                 repairAmount -= (int) arena.getWorldObjectsOfType(Generator.class).stream().filter(g -> g.getCore().isDone()).count();
-                objective.getScore(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_SCOREBOARD_GENERATOR)).setScore(repairAmount);
+                objective.getScore("| " + LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_SCOREBOARD_GENERATOR)).setScore(repairAmount);
             }
             getSpigotSurvivors().forEach(s -> {
                 String color = "";
@@ -661,6 +696,80 @@ public class SpigotTrial extends TrialImpl {
                 int points = getSurvivors().stream().mapToInt(s -> 2 - Bukkit.getPlayer(s.getId()).getPlayer().getLevel() + (s.getHealth().getState() == HealthStateEnum.DEAD ? 1 : 0)).sum();
                 objective.getScore(ChatColor.DARK_PURPLE + k.get().getDisplayName()).setScore(points);
             }
+        }
+    }
+
+    private String getObjectiveForSurvivor(Survivor s) {
+        String result = (s.getHealth().getState().isInGame() ? "" : ChatColor.STRIKETHROUGH.toString())
+                + "| " + getHealthStateColor(s.getHealth().getState()) + s.getDisplayName() + " "
+                + ChatColor.DARK_GRAY + "[" + getHealthStateColor(s.getHealth().getState()) +
+                getHealthStateTag(s.getHealth().getState()) + ChatColor.DARK_GRAY + "]"
+                + getHealthStateColor(s.getHealth().getState());
+        switch (s.getHealth().getState()) {
+            case DYING -> result += " " + s.getHealth().getBleedOutTimeLeft();
+            case DEEP_WOUND -> result += " " + s.getHealth().getDeepWoundTimeLeft();
+            case ON_HOOK -> result += " " + (SpigotHealth.SpigotHookManager.MAX_PROGRESS - ((SpigotHealth)s.getHealth()).getSacrificeProgress());
+        }
+        return result;
+    }
+
+    private ChatColor getHealthStateColor(HealthStateEnum state) {
+        switch (state) {
+            case HEALTHY -> {
+                return ChatColor.GREEN ;
+            }
+            case INJURED -> {
+                return ChatColor.YELLOW;
+            }
+            case DEEP_WOUND -> {
+                return ChatColor.LIGHT_PURPLE;
+            }
+            case DYING -> {
+                return ChatColor.RED;
+            }
+            case ON_KILLER -> {
+                return ChatColor.GRAY;
+            }
+            case ON_HOOK -> {
+                return ChatColor.DARK_RED;
+            }
+            case ESCAPED -> {
+                return ChatColor.DARK_GREEN;
+            }
+            case DEAD -> {
+                return ChatColor.DARK_GRAY;
+            }
+            default -> throw new IllegalArgumentException("Unknown health state: " + state);
+        }
+    }
+
+    private String getHealthStateTag(HealthStateEnum state) {
+        switch (state) {
+            case HEALTHY -> {
+                return "♥";
+            }
+            case INJURED -> {
+                return "♡";
+            }
+            case DEEP_WOUND -> {
+                return "\uD83D\uDDE1";
+            }
+            case DYING -> {
+                return "\uD83D\uDC94";
+            }
+            case ON_KILLER -> {
+                return "\uD83C\uDF92";
+            }
+            case ON_HOOK -> {
+                return "\uD83E\uDE9D";
+            }
+            case ESCAPED -> {
+                return "\uD83D\uDC5F";
+            }
+            case DEAD -> {
+                return "\uD83D\uDC80";
+            }
+            default -> throw new IllegalArgumentException("Unknown health state: " + state);
         }
     }
 
@@ -752,9 +861,13 @@ public class SpigotTrial extends TrialImpl {
     }
 
     private class SpigotLobbyManager extends LobbyManager {
-        private BukkitTask task = Bukkit.getScheduler().runTaskTimer(dbmPlugin, this::tick, 0, 20);
         private final List<Runnable> runnables = new ArrayList<>();
         private boolean isOn = false;
+
+        public SpigotLobbyManager() {
+            // TODO: Remove this timer on Arena removal
+            Bukkit.getScheduler().runTaskTimer(dbmPlugin, this::tick, 0, 20);
+        }
 
         private void tick() {
             if (isOn)
@@ -782,7 +895,7 @@ public class SpigotTrial extends TrialImpl {
 
                 @Override
                 public void reset() {
-
+                    throw new UnsupportedOperationException("This Toggleable cannot be reset.");
                 }
 
                 @Override

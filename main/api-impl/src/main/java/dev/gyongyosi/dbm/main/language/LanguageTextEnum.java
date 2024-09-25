@@ -35,15 +35,15 @@ public enum LanguageTextEnum implements LanguageRecord {
     //#endregion
 
     //#region Players
-    PLAYERS_COUNTDOWN_LEFT("core.players.countdown.left", "%d seconds are left until the Trial starts."),
-    PLAYERS_COUNTDOWN_SCOREBOARD("core.players.countdown.scoreboard", "Time left:"),
+    PLAYERS_COUNTDOWN_SCOREBOARD("core.players.countdown.scoreboard", "Time left"),
     PLAYERS_COUNTDOWN_STOPPED("core.players.countdown.stopped", "Countdown stopped."),
     PLAYERS_ANNOUNCE_BEGUN_TITLE("core.players.announce.begun.title", "§aThe Trial has begun!"),
     PLAYERS_ANNOUNCE_BEGUN_SUBTITLE_SURVIVOR("core.players.announce.begun.subtitle.survivor", "Stay alive and escape!"),
     PLAYERS_ANNOUNCE_BEGUN_SUBTITLE_KILLER("core.players.announce.begun.subtitle.killer", "Sacrifice all Survivors!"),
     PLAYERS_ANNOUNCE_POWERED("core.players.announce.exitPowered", "§eThe Exit Gates are powered!"),
     PLAYERS_ANNOUNCE_TIMEUP("core.players.announce.timeUp", "Time is up! The remaining survivors are sacrificed to the Entity."),
-    PLAYERS_SCOREBOARD_GENERATOR("core.players.scoreboard.generator", "§eGenerators left"),
+    PLAYERS_SCOREBOARD_GENERATOR("core.players.scoreboard.generator", "Generators left"),
+    PLAYERS_SCOREBOARD_ARENANAME("core.players.scoreboard.arenaName", "Arena"),
     PLAYERS_PERKS_YES("core.players.perks.yes", "§eUsed the following perks:"),
     PLAYERS_PERKS_NO("core.players.perks.no", "§eDid not use any Perks."),
     PLAYERS_RESULTS("core.players.results", "§aTrial Results:"),
