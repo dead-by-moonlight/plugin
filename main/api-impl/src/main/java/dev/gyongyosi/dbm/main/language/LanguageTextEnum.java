@@ -36,7 +36,6 @@ public enum LanguageTextEnum implements LanguageRecord {
 
     //#region Players
     PLAYERS_COUNTDOWN_SCOREBOARD("core.players.countdown.scoreboard", "Time left"),
-    PLAYERS_COUNTDOWN_STOPPED("core.players.countdown.stopped", "Countdown stopped."),
     PLAYERS_ANNOUNCE_BEGUN_TITLE("core.players.announce.begun.title", "§aThe Trial has begun!"),
     PLAYERS_ANNOUNCE_BEGUN_SUBTITLE_SURVIVOR("core.players.announce.begun.subtitle.survivor", "Stay alive and escape!"),
     PLAYERS_ANNOUNCE_BEGUN_SUBTITLE_KILLER("core.players.announce.begun.subtitle.killer", "Sacrifice all Survivors!"),

@@ -10,7 +10,6 @@ import dev.gyongyosi.dbm.api.game.sound.SoundEffectTypeEnum;
 import dev.gyongyosi.dbm.api.game.sound.SoundSource;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
-import dev.gyongyosi.dbm.api.game.worldobject.Generator;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
@@ -109,8 +108,19 @@ public class SpigotTrial extends TrialImpl {
     }
 
     private void setupLobbyScoreboard() {
-        scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
+        if (scoreboard == null)
+            scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
+        if (team != null) {
+            team.unregister();
+            team = null;
+        }
+        if (objective != null) {
+            objective.unregister();
+            objective = null;
+        }
         team = scoreboard.registerNewTeam("lobby");
+        getSpigotSurvivors().stream().map(DbmPlayer::getId).map(Bukkit::getPlayer).filter(Objects::nonNull).forEach(this::addTeam);
+        getSpigotKiller().map(DbmPlayer::getId).map(Bukkit::getPlayer).ifPresent(this::addTeam);
         updateLobbyScoreboard();
     }
 
@@ -156,7 +166,7 @@ public class SpigotTrial extends TrialImpl {
             addTeam(player);
             refreshLobbySidebar();
             player.sendMessage("§d=====================================================");
-            player.sendMessage("                        §lDead by Moonlight§r");
+            player.sendMessage("                        §6§lDead by Moonlight§r");
             player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_JOIN_TIP));
             player.sendMessage("\n§d=====================================================");
         } else if (getInProgress())
@@ -312,7 +322,6 @@ public class SpigotTrial extends TrialImpl {
         team = null;
         objective.unregister();
         objective = null;
-        scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
         team = scoreboard.registerNewTeam(arena.getName());
         team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER);
         getSpigotSurvivors().stream().map(DbmPlayer::getId).map(Bukkit::getPlayer).filter(Objects::nonNull).forEach(this::addTeam);
@@ -333,7 +342,7 @@ public class SpigotTrial extends TrialImpl {
     }
 
     @Override
-    protected void addSpectator(Survivor survivor) throws ImplementationException {
+    protected void handleAddSpectator(Survivor survivor) throws ImplementationException {
         var player = Bukkit.getPlayer(survivor.getId());
         if (player == null)
             throw new PlayerNotFoundException(survivor.getId());
@@ -462,7 +471,6 @@ public class SpigotTrial extends TrialImpl {
                 });
 
         VaultIntegration.addBalance(dbmPlugin, this);
-
         setupLobbyScoreboard();
         getSpigotSurvivors().stream().map(DbmPlayer::getId).map(Bukkit::getPlayer).filter(Objects::nonNull).forEach(this::addTeam);
         getSpigotKiller().map(DbmPlayer::getId).map(Bukkit::getPlayer).ifPresent(this::addTeam);
@@ -601,7 +609,9 @@ public class SpigotTrial extends TrialImpl {
             objective = scoreboard.registerNewObjective(getArenaName(), Criteria.DUMMY, SCOREBOARD_TITLE, RenderType.INTEGER);
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
             int index = 0;
-            for (var s : getSurvivorImpls()) {
+            var list = new ArrayList<>(getSpigotSurvivors());
+            list.sort((s1, s2) -> s2.getDisplayName().compareTo(s1.getDisplayName()));
+            for (var s : list) {
                 objective.getScore("| " + s.getDisplayName() + " " + getReadyTag(s.getReady())).setScore(index++);
             }
             var optK = getKillerImpl();
@@ -633,78 +643,44 @@ public class SpigotTrial extends TrialImpl {
             objective = scoreboard.registerNewObjective(getArenaName(), Criteria.DUMMY, SCOREBOARD_TITLE, RenderType.INTEGER);
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
             int index = 0;
-            for (var s : getSurvivors()) {
+            var list = new ArrayList<>(getSurvivors());
+            list.sort((s1, s2) -> s2.getDisplayName().compareTo(s1.getDisplayName()));
+            for (var s : list) {
                 objective.getScore(getObjectiveForSurvivor(s)).setScore(index++);
             }
-
             var optK = getKillerImpl();
             if (optK.isPresent()) {
                 var k = optK.get();
                 if (!getSurvivors().isEmpty())
                     objective.getScore(" ").setScore(index++);
-                objective.getScore("| " + k.getDisplayName() + " " + getReadyTag(k.getReady())).setScore(index++);
+                objective.getScore("| " + k.getDisplayName()).setScore(index++); // TODO
             }
-
-            for (var e : getObjectivesMap().entrySet()) {
-                objective.getScore(e.getKey()).setScore(e.getValue());
-            }
-            if (arena != null) {
-                var repairAmount = (int) arena.getWorldObjectsOfType(Generator.class).stream().findFirst().orElseThrow().getGlobalConfigMap().get("repairAmount");
-                repairAmount -= (int) arena.getWorldObjectsOfType(Generator.class).stream().filter(g -> g.getCore().isDone()).count();
-                objective.getScore("| " + LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_SCOREBOARD_GENERATOR)).setScore(repairAmount);
-            }
-            getSpigotSurvivors().forEach(s -> {
-                String color = "";
-                switch (s.getHealth().getState()) {
-                    case HEALTHY:
-                        color += ChatColor.GREEN;
-                        break;
-                    case INJURED:
-                        color += ChatColor.YELLOW;
-                        break;
-                    case DEEP_WOUND:
-                        color += ChatColor.LIGHT_PURPLE;
-                        break;
-                    case DYING:
-                        color += ChatColor.RED;
-                        break;
-                    case ON_KILLER:
-                        color += ChatColor.GRAY;
-                        break;
-                    case ON_HOOK:
-                        color += ChatColor.DARK_RED;
-                        break;
-                    case ESCAPED:
-                        color += ChatColor.GOLD;
-                        break;
-                    case DEAD:
-                        color += ChatColor.STRIKETHROUGH;
-                        break;
-                }
-                Player p = Bukkit.getPlayer(s.getId());
-                int score;
-                switch (s.getHealth().getState()) {
-                    case DYING -> score = s.getHealth().getBleedOutTimeLeft();
-                    case DEEP_WOUND -> score = s.getHealth().getDeepWoundTimeLeft();
-                    case ON_HOOK -> score = SpigotHealth.SpigotHookManager.MAX_PROGRESS - ((SpigotHealth)s.getHealth()).getSacrificeProgress();
-                    default -> score = 2 - p.getLevel() + (s.getHealth().getState() == HealthStateEnum.DEAD ? 1 : 0);
-                }
-                objective.getScore(color + s.getDisplayName()).setScore(score);
-            });
-            Optional<Killer> k = getKiller();
-            if (k.isPresent()) {
-                int points = getSurvivors().stream().mapToInt(s -> 2 - Bukkit.getPlayer(s.getId()).getPlayer().getLevel() + (s.getHealth().getState() == HealthStateEnum.DEAD ? 1 : 0)).sum();
-                objective.getScore(ChatColor.DARK_PURPLE + k.get().getDisplayName()).setScore(points);
+            objective.getScore("  ").setScore(index++);
+            var objectivesList = new ArrayList<>(getObjectivesSet());
+            Collections.sort(objectivesList);
+            for (var e : objectivesList) {
+                objective.getScore("| " + e).setScore(index++);
             }
         }
     }
 
     private String getObjectiveForSurvivor(Survivor s) {
-        String result = (s.getHealth().getState().isInGame() ? "" : ChatColor.STRIKETHROUGH.toString())
-                + "| " + getHealthStateColor(s.getHealth().getState()) + s.getDisplayName() + " "
-                + ChatColor.DARK_GRAY + "[" + getHealthStateColor(s.getHealth().getState()) +
-                getHealthStateTag(s.getHealth().getState()) + ChatColor.DARK_GRAY + "]"
-                + getHealthStateColor(s.getHealth().getState());
+        String result = "| " + getHealthStateColor(s.getHealth().getState())
+                + (!s.getHealth().getState().isInGame() ? ChatColor.ITALIC.toString() : "") + s.getDisplayName() + " "
+                + ChatColor.GRAY + "[" + (s.getHealth().getState().isInGame() ? getHealthStateColor(s.getHealth().getState()) : "")
+                + getHealthStateTag(s.getHealth().getState()) + ChatColor.GRAY + "]";
+
+        if (s.getHealth().getHookStage() > 0 && s.getHealth().getHookStage() < 3) {
+            result += " [";
+            int hookStage = s.getHealth().getHookStage();
+            if (hookStage == 1) {
+                result += ChatColor.YELLOW;
+            } else if (hookStage == 2) {
+                result += ChatColor.RED;
+            }
+            result += s.getHealth().getHookStage() + ChatColor.DARK_GRAY.toString() + "]";
+        }
+        result += getHealthStateColor(s.getHealth().getState());
         switch (s.getHealth().getState()) {
             case DYING -> result += " " + s.getHealth().getBleedOutTimeLeft();
             case DEEP_WOUND -> result += " " + s.getHealth().getDeepWoundTimeLeft();

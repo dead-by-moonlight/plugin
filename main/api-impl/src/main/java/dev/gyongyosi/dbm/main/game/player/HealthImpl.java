@@ -303,10 +303,15 @@ public abstract class HealthImpl implements Health {
         changeHealthState(HealthStateEnum.DEAD);
         if (announcement != null)
             game.announce(new MessageBuilder().setMessage(announcement).setColor(MessageColorEnum.YELLOW).toMessage());
-        game.survivorDied(survivor);
+        game.addSpectator(survivor);
         survivor.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_DIED_TITLE),
                 LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_DIED_SUBTITLE), 10, 60, 10);
         ((TrialImpl) survivor.getTrial()).tryEnd(false);
+    }
+
+    @Override
+    public int getHookStage() {
+        return hookCount;
     }
 
     @Override
@@ -323,9 +328,11 @@ public abstract class HealthImpl implements Health {
         survivor.addPoints(PointCategoryEnum.SURVIVAL, 5000, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_SURVIVED), true);
         survivor.getTrial().announce(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_ESCAPED, survivor.getDisplayName()));
         survivor.getTrial().runEvent(new SurvivorEscapedEventImpl(survivor, method));
-        state = HealthStateEnum.ESCAPED;
+        changeHealthState(HealthStateEnum.ESCAPED);
         survivor.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ESCAPED_TITLE),
                 LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ESCAPED_SUBTITLE), 10, 60, 10);
+        var game = (TrialImpl) survivor.getTrial();
+        game.addSpectator(survivor);
         ((TrialImpl) survivor.getTrial()).tryEnd(false);
     }
 

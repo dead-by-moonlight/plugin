@@ -16,10 +16,11 @@ import dev.gyongyosi.dbm.api.reflect.Inject;
 import dev.gyongyosi.dbm.main.event.global.HatchEventImpl;
 import dev.gyongyosi.dbm.main.language.WorldObjectLanguageTextEnum;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public abstract class HatchImpl implements Hatch {
+    private static final Map<Trial, UUID> OBJECTIVE_UUIDS = new HashMap<>();
+
     private boolean open = false;
     private boolean shown = false;
     protected final List<String> materials = new ArrayList<>();
@@ -43,13 +44,19 @@ public abstract class HatchImpl implements Hatch {
                 show();
             if (open) {
                 open();
-                trial.announce(LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.HATCH_OPEN));
             } else {
-                trial.announce(LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.HATCH_CLOSED));
                 close();
+
             }
+            trial.updateObjective(OBJECTIVE_UUIDS.get(trial), getObjective());
             trial.runEvent(new HatchEventImpl(trial, worldObject));
         }
+    }
+
+    private String getObjective() {
+        return LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.HATCH_DISPLAY_NAME) + ": "
+                + LanguageManager.getInstance().getString((open ? WorldObjectLanguageTextEnum.HATCH_OPEN : WorldObjectLanguageTextEnum.HATCH_CLOSED));
+
     }
 
     @Override
@@ -69,6 +76,12 @@ public abstract class HatchImpl implements Hatch {
     @EventHandler
     @SuppressWarnings("unused")
     public void onStart(TrialStartedEvent e) {
+        var objectiveId = OBJECTIVE_UUIDS.get(e.getTrial());
+        if (objectiveId == null) {
+            objectiveId = e.getTrial().createObjective("...");
+            OBJECTIVE_UUIDS.put(e.getTrial(), objectiveId);
+        }
+        trial.updateObjective(objectiveId, getObjective());
         materials.add(trial.getArena().getMaterial(worldObject.getBlockCoordinate().addY(-1)));
         materials.add(trial.getArena().getMaterial(worldObject.getBlockCoordinate().addY(-2)));
         hide();
@@ -93,7 +106,9 @@ public abstract class HatchImpl implements Hatch {
 
     protected abstract void hide();
 
-    protected abstract void show();
+    protected void show() {
+        shown = true;
+    }
 
     protected abstract void open();
 

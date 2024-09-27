@@ -78,9 +78,12 @@ public abstract class AuraImpl implements Aura {
             return;
         DbmPlayer player = reason.getDbmPlayer().orElseThrow();
         if (ownerPlayer != null) {
-            GetPlayerAuraVisibilityRemovalDelayEventImpl e = new GetPlayerAuraVisibilityRemovalDelayEventImpl(ownerPlayer, player);
-            ownerPlayer.getTrial().runEvent(e);
-            long delay = Math.round(e.calculateResult());
+            long delay = 0;
+            if (ownerPlayer.getTrial().getInProgress()) {
+                GetPlayerAuraVisibilityRemovalDelayEventImpl e = new GetPlayerAuraVisibilityRemovalDelayEventImpl(ownerPlayer, player);
+                ownerPlayer.getTrial().runEvent(e);
+                delay = Math.round(e.calculateResult());
+            }
             if (delay == 0) {
                 removeReason(uuid, player);
             } else {

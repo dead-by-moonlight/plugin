@@ -82,7 +82,7 @@ public abstract class TrialImpl implements Trial {
     private final Set<Event> runningEvents = new HashSet<>();
     private final List<EventListener> eventListeners = new ArrayList<>();
     private final List<Item<? extends ItemCore>> items = new ArrayList<>();
-    private final Map<String, Integer> objectivesMap = new HashMap<>();
+    private final Map<UUID, String> objectivesMap = new HashMap<>();
     protected final List<Toggleable> toggleableList = new ArrayList<>();
     protected final List<SoundSourceImpl> soundSourceList = new ArrayList<>();
     private final InjectHelper injectHelper = new InjectHelper();
@@ -220,21 +220,30 @@ public abstract class TrialImpl implements Trial {
     }
 
     @Override
-    public boolean updateObjective(String objectiveName, Integer value) {
-        if (objectiveName == null) {
-            updateObjectivesDisplay();
-            return false;
+    public UUID createObjective(String text) {
+        Objects.requireNonNull(text);
+        var id = UUID.randomUUID();
+        objectivesMap.put(id, text);
+        return id;
+    }
+
+    @Override
+    public void updateObjective(UUID uuid, String text) {
+        if (uuid != null && text != null) {
+            if (objectivesMap.containsKey(uuid)) {
+                objectivesMap.put(uuid, text);
+                updateObjectivesDisplay();
+            } else {
+                throw new IllegalArgumentException("Objective with id '" + uuid + "' was not found.");
+            }
         }
-        if (value != null) {
-            boolean added = !objectivesMap.containsKey(objectiveName);
-            objectivesMap.put(objectiveName, value);
-            updateObjectivesDisplay();
-            return added;
-        } else {
-            var i = objectivesMap.remove(objectiveName);
-            updateObjectivesDisplay();
-            return i != null;
-        }
+        updateObjectivesDisplay();
+    }
+
+    @Override
+    public boolean removeObjective(UUID uuid) {
+        Objects.requireNonNull(uuid);
+        return objectivesMap.remove(uuid) != null;
     }
 
     @Override
@@ -400,8 +409,8 @@ public abstract class TrialImpl implements Trial {
 
     protected abstract void playSound(SoundSource soundSource);
 
-    protected Map<String, Integer> getObjectivesMap() {
-        return new HashMap<>(objectivesMap);
+    protected Set<String> getObjectivesSet() {
+        return new HashSet<>(objectivesMap.values());
     }
 
     private void setupListeners() {
@@ -748,9 +757,9 @@ public abstract class TrialImpl implements Trial {
         }
     }
 
-    public void survivorDied(Survivor survivor) {
+    public void addSpectator(Survivor survivor) {
         try {
-            addSpectator(survivor);
+            handleAddSpectator(survivor);
         } catch (ImplementationException e) {
             logger.log(Level.WARNING, "There was an error while trying to add a Survivor to the spectators.", e);
             survivor.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
@@ -758,7 +767,7 @@ public abstract class TrialImpl implements Trial {
         tryEnd(false);
     }
 
-    protected abstract void addSpectator(Survivor survivor) throws ImplementationException;
+    protected abstract void handleAddSpectator(Survivor survivor) throws ImplementationException;
 
     private void end() {
         if (inProgress) {
@@ -905,8 +914,6 @@ public abstract class TrialImpl implements Trial {
         }
 
         void off() {
-            if (lobbyTimer.isOn() && !getInProgress())
-                announce(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_COUNTDOWN_STOPPED));
             lobbyTimer.off();
             reset();
         }

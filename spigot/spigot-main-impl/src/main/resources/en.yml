@@ -555,7 +555,6 @@ core:
     changeTeam: §e§lChange Team
     countdown:
       scoreboard: Time left
-      stopped: Countdown stopped.
     emptySlot: Empty Slot
     endgame: Endgame Collapse
     farAway: §eYou are too far away.
@@ -1908,10 +1907,10 @@ worldobjects:
       escape!
     regress: §eThis Generator is already regressing.
   hatch:
-    closed: The Hatch is closed!
+    closed: §cClosed
     description: Another way of escaping from the Trial.
     displayName: Hatch
-    open: The Hatch is open!
+    open: §aOpen
   totem:
     description: Depending on the Players' Perks, may provide strong powers as long
       as the Totem is active.

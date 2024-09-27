@@ -19,6 +19,11 @@ public class TestHealth extends HealthImpl {
 
     }
 
+    @Override
+    public int getHookStage() {
+        return 0;
+    }
+
     private final class TestHookManager extends HealthImpl.HookManager {
 
         TestHookManager() {

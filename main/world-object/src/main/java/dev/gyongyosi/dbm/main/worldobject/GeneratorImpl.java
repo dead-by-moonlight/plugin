@@ -53,6 +53,7 @@ public abstract class GeneratorImpl implements Generator {
     private static final double REPAIR_SKILL_CHECK_CHANCE = 0.003;
     private static final int MAX_KICK_PROGRESS = 1;
     private static final double NORMAL_REGRESSION_AMOUNT = 0.028125;
+    private static final Map<Trial, UUID> OBJECTIVE_UUIDS = new HashMap<>();
 
     private final Map<DbmPlayer, Toggleable> timerMap = new HashMap<>();
     private final Map<DbmPlayer, MenuProcess> menuProcessMap = new HashMap<>();
@@ -87,6 +88,13 @@ public abstract class GeneratorImpl implements Generator {
     @EventHandler
     @SuppressWarnings("unused")
     public void gameStarted(TrialStartedEvent e) {
+        var objectiveId = OBJECTIVE_UUIDS.get(e.getTrial());
+        var repairAmount = (int) e.getTrial().getArena().getWorldObjectsOfType(Generator.class).stream().findFirst().orElseThrow().getGlobalConfigMap().get("repairAmount");
+        if (objectiveId == null) {
+            objectiveId = e.getTrial().createObjective("...");
+            OBJECTIVE_UUIDS.put(e.getTrial(), objectiveId);
+        }
+        e.getTrial().updateObjective(objectiveId, LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_SCOREBOARD_GENERATOR) + ": " + repairAmount);
         repairMenu = new MenuImpl(SIZE.getSize(), LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.GENERATOR_DISPLAY_NAME));
         kickMenu = new MenuImpl(SIZE.getSize(), LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.GENERATOR_KICK));
         Killer k = trial.getKiller().orElse(null);
@@ -235,7 +243,9 @@ public abstract class GeneratorImpl implements Generator {
         kickSurvivors();
         if (killerAuraVisibility != null)
             worldObject.getAura().removeVisibility(killerAuraVisibility);
-        trial.updateObjectives();
+        var repairAmount = (int) trial.getArena().getWorldObjectsOfType(Generator.class).stream().findFirst().orElseThrow().getGlobalConfigMap().get("repairAmount");
+        repairAmount -= (int) trial.getArena().getWorldObjectsOfType(Generator.class).stream().filter(g -> g.getCore().isDone()).count();
+        trial.updateObjective(OBJECTIVE_UUIDS.get(trial), LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_SCOREBOARD_GENERATOR) + ": " + repairAmount);
         try {
             showCompleted();
         } catch (ImplementationException e) {

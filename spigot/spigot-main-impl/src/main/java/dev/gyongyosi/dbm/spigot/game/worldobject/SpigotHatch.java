@@ -15,6 +15,7 @@ public class SpigotHatch extends HatchImpl {
 
     @Override
     protected void show() {
+        super.show();
         SpigotConverter.getInstance().placeBlock(worldObject.getBlockCoordinate(), Material.getMaterial(worldObject.getConfig().getMaterial()));
         trial.getArena().setMaterial(worldObject.getBlockCoordinate().addY(-1), Material.AIR.toString());
         trial.getArena().setMaterial(worldObject.getBlockCoordinate().addY(-2), Material.AIR.toString());

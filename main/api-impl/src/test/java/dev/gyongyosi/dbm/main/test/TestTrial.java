@@ -66,7 +66,7 @@ public class TestTrial extends TrialImpl {
     }
 
     @Override
-    protected void addSpectator(Survivor survivor) {
+    protected void handleAddSpectator(Survivor survivor) {
 
     }
 
