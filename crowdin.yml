@@ -1,3 +1,3 @@
 files:
-  - source: spigot/spigot-main-impl/src/main/resources/en.yml
-    translation: spigot/spigot-main-impl/src/main/resources/%locale_with_underscore%.yml
+  - source: /spigot/spigot-main-impl/src/main/resources/en.yml
+    translation: /spigot/spigot-main-impl/src/main/resources/%locale_with_underscore%.yml
