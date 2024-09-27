@@ -777,6 +777,7 @@ public abstract class TrialImpl implements Trial {
             toggleableList.clear();
             soundSourceList.stream().filter(SoundSource::isOn).forEach(SoundSource::off);
             soundSourceList.clear();
+            gameComponents.clear();
             if (arena != null) {
                 arena.getExitGateList().forEach(g -> g.setOpen(false));
                 arena.getWorldObjectList().stream().map(WorldObject::getAura).map(a -> (AuraImpl) a).forEach(AuraImpl::clear);
