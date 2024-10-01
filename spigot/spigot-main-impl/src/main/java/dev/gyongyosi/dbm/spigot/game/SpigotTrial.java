@@ -678,7 +678,7 @@ public class SpigotTrial extends TrialImpl {
             } else if (hookStage == 2) {
                 result += ChatColor.RED;
             }
-            result += s.getHealth().getHookStage() + ChatColor.DARK_GRAY.toString() + "]";
+            result += s.getHealth().getHookStage() + ChatColor.GRAY.toString() + "]";
         }
         result += getHealthStateColor(s.getHealth().getState());
         switch (s.getHealth().getState()) {
