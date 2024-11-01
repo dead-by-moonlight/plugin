@@ -34,11 +34,13 @@ public class SpigotPlayArena extends PlayArena {
 
     private static List<ExitGateImpl> placeExitLevers(DbmPlugin dbmPlugin, Map<String, Object> map) {
         List<ExitGateImpl> exitGateImplList = new ArrayList<>();
-        for (BlockCoordinate coordinate : (List<BlockCoordinate>) map.get("spawnpoints.lever")) {
-            SpigotConverter.getInstance().placeBlock(coordinate, Material.LEVER);
-            var bounds = dbmPlugin.getBlocksInExitGateFromLever(SpigotConverter.getInstance().toLocation(coordinate).getBlock()).orElseThrow();
-            ExitGateImpl gate = new SpigotExitGate(coordinate, SpigotConverter.getInstance().toBlockCoordinate(bounds[0].getBlock()), SpigotConverter.getInstance().toBlockCoordinate(bounds[1].getBlock()));
-            exitGateImplList.add(gate);
+        if (map.get("spawnpoints.lever") != null) {
+            for (BlockCoordinate coordinate : (List<BlockCoordinate>) map.get("spawnpoints.lever")) {
+                SpigotConverter.getInstance().placeBlock(coordinate, Material.LEVER);
+                var bounds = dbmPlugin.getBlocksInExitGateFromLever(SpigotConverter.getInstance().toLocation(coordinate).getBlock()).orElseThrow();
+                ExitGateImpl gate = new SpigotExitGate(coordinate, SpigotConverter.getInstance().toBlockCoordinate(bounds[0].getBlock()), SpigotConverter.getInstance().toBlockCoordinate(bounds[1].getBlock()));
+                exitGateImplList.add(gate);
+            }
         }
         return exitGateImplList;
     }
