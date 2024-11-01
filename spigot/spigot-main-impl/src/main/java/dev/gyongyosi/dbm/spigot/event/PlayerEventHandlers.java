@@ -144,7 +144,6 @@ public final class PlayerEventHandlers implements Listener {
         g.ifPresent(game -> game.leaveGame(e.getPlayer()));
         Optional<CreationSession> c = plugin.getCreationSession(e.getPlayer().getUniqueId());
         c.ifPresent(creationSession -> creationSession.leavePlayer(e.getPlayer().getUniqueId()));
-        DbmPlayerImpl.removeSavedPerks(e.getPlayer().getUniqueId());
     }
 
     @EventHandler

@@ -51,7 +51,7 @@ public class TestAPI {
         try {
             var f = ApiHolder.class.getDeclaredField("deadByMoonlightApi");
             f.setAccessible(true);
-            f.set(null, new SingleThreadApi(null));
+            f.set(null, new SingleThreadApi(null, new TestPerkCache()));
         } catch (NoSuchFieldException | IllegalAccessException e) {
             throw new RuntimeException(e);
         }

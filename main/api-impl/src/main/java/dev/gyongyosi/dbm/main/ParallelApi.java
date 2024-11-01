@@ -2,6 +2,7 @@ package dev.gyongyosi.dbm.main;
 
 import dev.gyongyosi.dbm.api.Version;
 import dev.gyongyosi.dbm.api.extension.Extension;
+import dev.gyongyosi.dbm.main.game.player.PerkCache;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,8 +11,8 @@ public class ParallelApi extends AbstractApi {
 
     private static final List<Thread> THREADS = new ArrayList<>();
 
-    public ParallelApi(Version apiVersion) {
-        super(apiVersion);
+    public ParallelApi(Version apiVersion, PerkCache perkCache) {
+        super(apiVersion, perkCache);
     }
 
     @Override
