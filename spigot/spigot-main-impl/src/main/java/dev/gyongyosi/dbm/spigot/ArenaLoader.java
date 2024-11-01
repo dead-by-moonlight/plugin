@@ -9,6 +9,7 @@ import dev.gyongyosi.dbm.spigot.arena.ArenaFileConfiguration;
 import dev.gyongyosi.dbm.spigot.game.SpigotPlayArena;
 import dev.gyongyosi.dbm.spigot.util.SpigotWorldObjectRecord;
 import org.bukkit.Bukkit;
+import org.bukkit.WorldCreator;
 
 import java.io.File;
 import java.time.Instant;
@@ -67,6 +68,17 @@ public final class ArenaLoader {
     private static void addArena(File f) {
         if (f.getName().endsWith(".yml")) {
             ArenaFileConfiguration arenaFileConfiguration = ArenaFileConfiguration.loadConfiguration(f);
+            final var worldName = arenaFileConfiguration.getString("worldname");
+            if (worldName == null) {
+                plugin.getLogger().severe("Arena '" + f.getName() + "' could not be loaded due to invalid configuration. Error: worldname is null.");
+                return;
+            }
+            if (Bukkit.getServer().getWorld(worldName) == null){
+                // World was not loaded in by Spigot
+                WorldCreator.name(worldName).createWorld();
+                arenaFileConfiguration = ArenaFileConfiguration.loadConfiguration(f);
+
+            }
             if (!Objects.equals(arenaFileConfiguration.getString("name"), f.getName().substring(0, f.getName().length() - 4))) {
                 plugin.getLogger().severe("Arena '" + f.getName() + "' could not be loaded due to invalid configuration. Error: The Arena name and file name do not match!");
                 return;
