@@ -1,19 +1,30 @@
 package dev.gyongyosi.dbm.main.game;
 
+import dev.gyongyosi.dbm.api.ApiHolder;
+import dev.gyongyosi.dbm.main.SingleThreadApi;
 import dev.gyongyosi.dbm.main.game.player.KillerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
-import dev.gyongyosi.dbm.main.test.TestAuraImpl;
-import dev.gyongyosi.dbm.main.test.TestKiller;
-import dev.gyongyosi.dbm.main.test.TestSurvivor;
-import dev.gyongyosi.dbm.main.test.TestTrial;
+import dev.gyongyosi.dbm.main.test.*;
 import dev.gyongyosi.dbm.main.util.Cache;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
 import java.util.UUID;
 
 class TrialImplTest {
+
+    @BeforeEach
+    void setUp() {
+        try {
+            var f = ApiHolder.class.getDeclaredField("deadByMoonlightApi");
+            f.setAccessible(true);
+            f.set(null, new SingleThreadApi(null, new TestPerkCache()));
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
     @Test
     void testJoinLeaveGameCache() {

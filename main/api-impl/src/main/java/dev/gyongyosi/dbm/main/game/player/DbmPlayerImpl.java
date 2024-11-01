@@ -1,5 +1,6 @@
 package dev.gyongyosi.dbm.main.game.player;
 
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.game.Aura;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.menu.MenuManager;
@@ -12,6 +13,7 @@ import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffectCore;
 import dev.gyongyosi.dbm.api.game.toggleable.Toggleable;
 import dev.gyongyosi.dbm.api.message.Message;
+import dev.gyongyosi.dbm.main.AbstractApi;
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
 import dev.gyongyosi.dbm.main.game.TrialImpl;
@@ -28,7 +30,6 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
 
     private static final int MAX_PERKS = 4;
     private static final long JUMP_COOLDOWN = 10;
-    private static final HashMap<UUID, List<Class<? extends PerkCore>>> selectedPerks = new HashMap<>();
     protected final Logger logger;
     private final Set<StatusEffect<StatusEffectCore>> statusEffects = new HashSet<>();
     protected final Set<Perk<PerkCore>> perks = new HashSet<>();
@@ -40,6 +41,7 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
     private boolean ready = false;
     private Toggleable jumpTimer;
     private MenuManagerImpl menuManagerImpl;
+    private final PerkCache perkCache;
 
     protected DbmPlayerImpl(Logger logger, UUID uuid, Trial trial, boolean advisorEnabled) {
         this.logger = Objects.requireNonNull(logger);
@@ -48,6 +50,7 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
         this.pointManager = new PointManager(this);
         pointManager.init();
         this.jumpTimer = trial.createToggleable(DbmPlayerImpl.JUMP_COOLDOWN);
+        perkCache = ((AbstractApi)ApiHolder.getApi()).getPerkCache();
         loadSavedPerks();
         advisor = DbmPlayerAdvisorCreator.createDbmPlayerAdvisor(this, advisorEnabled);
     }
@@ -57,18 +60,13 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
         pointManager.addPoints(pointCategory, amount, reason, instantlySay);
     }
 
-    public static void removeSavedPerks(UUID uuid) {
-        selectedPerks.remove(uuid);
-    }
-
     protected void loadSavedPerks() {
-        if (selectedPerks.containsKey(uuid)) {
-            for (var clazz : selectedPerks.get(uuid)) {
-                var perk = ReflectionHelper.createPerk(clazz, this);
-                var playerType = DbmPlayerTypeEnum.getByObject(this).orElseThrow();
-                if (perk.getConfig().getPlayerTypes().contains(playerType)) {
-                    addPerk((Perk<PerkCore>) perk);
-                }
+        var cache = perkCache.getLastUsedPerks(uuid);
+        for (var clazz : cache) {
+            var perk = ReflectionHelper.createPerk(clazz, this);
+            var playerType = DbmPlayerTypeEnum.getByObject(this).orElseThrow();
+            if (perk.getConfig().getPlayerTypes().contains(playerType)) {
+                addPerk((Perk<PerkCore>) perk);
             }
         }
     }
@@ -88,7 +86,7 @@ public abstract class DbmPlayerImpl implements DbmPlayer {
         }
         List<Class<? extends PerkCore>> list = new ArrayList<>();
         perks.stream().map(Perk::getCore).map(PerkCore::getClass).forEach(list::add);
-        selectedPerks.put(uuid, list);
+        perkCache.setLastUsedPerks(uuid, list);
     }
 
     protected abstract void updatePerkItems() throws ImplementationException;

@@ -14,8 +14,6 @@ import dev.gyongyosi.dbm.helper.spigot.SpigotHelperInstanceImpl;
 import dev.gyongyosi.dbm.helper.spigot.util.SpigotConverter;
 import dev.gyongyosi.dbm.main.AbstractApi;
 import dev.gyongyosi.dbm.main.EventListenerManager;
-import dev.gyongyosi.dbm.main.ParallelApi;
-import dev.gyongyosi.dbm.main.SingleThreadApi;
 import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
 import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 import dev.gyongyosi.dbm.main.util.Cache;
@@ -115,15 +113,14 @@ public class DbmPlugin extends JavaPlugin {
         getLogger().info("Injecting Helper");
         injectHelper();
         getLogger().info("Loading settings");
-        dev.gyongyosi.dbm.spigot.SettingsLoader.loadSettings(this);
+        SettingsLoader.loadSettings(this);
         getLogger().info("Initializing languages");
         langInit();
         getLogger().info("Injecting API");
         try {
             var f = ApiHolder.class.getDeclaredField("deadByMoonlightApi");
             f.setAccessible(true);
-            f.set(null, SettingsLoader.isParallelLoad() ?
-                    new ParallelApi(getVersionFromManifest()) : new SingleThreadApi(getVersionFromManifest()));
+            f.set(null, SettingsLoader.getApi(getVersionFromManifest()));
         } catch (Exception e) {
             getLogger().log(Level.SEVERE, "Failed to inject API.", e);
             error = true;
@@ -210,6 +207,7 @@ public class DbmPlugin extends JavaPlugin {
     public void onDisable() {
         trialList.forEach(this::removeTrial);
         creationSessionList.forEach(this::removeCreationSession);
+        ((AbstractApi)ApiHolder.getApi()).getPerkCache().flush();
     }
 
     private void auraInit() {
@@ -230,8 +228,11 @@ public class DbmPlugin extends JavaPlugin {
 
     private void removeTrial(SpigotTrial t) {
         t.tryEnd(true);
-        List<Player> players = new ArrayList<>();
-        players.addAll(t.getSpigotSurvivors().stream().map(DbmPlayer::getId).map(Bukkit::getPlayer).filter(Objects::nonNull).toList());
+        List<Player> players = new ArrayList<>(t.getSpigotSurvivors().stream()
+                .map(DbmPlayer::getId)
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .toList());
         t.getSpigotKiller().map(DbmPlayer::getId).map(Bukkit::getPlayer).ifPresent(players::add);
         players.forEach(t::leaveGame);
     }

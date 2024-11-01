@@ -1,7 +1,10 @@
 package dev.gyongyosi.dbm.main.game.menu;
 
+import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.game.menu.MenuSizeEnum;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
+import dev.gyongyosi.dbm.main.SingleThreadApi;
+import dev.gyongyosi.dbm.main.test.TestPerkCache;
 import dev.gyongyosi.dbm.main.test.TestSurvivor;
 import dev.gyongyosi.dbm.main.test.TestTrial;
 import org.junit.jupiter.api.Assertions;
@@ -20,6 +23,13 @@ class MenuManagerImplTest {
     @BeforeEach
     void setUp() {
         counter = 0;
+        try {
+            var f = ApiHolder.class.getDeclaredField("deadByMoonlightApi");
+            f.setAccessible(true);
+            f.set(null, new SingleThreadApi(null, new TestPerkCache()));
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Test

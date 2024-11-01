@@ -11,6 +11,7 @@ import dev.gyongyosi.dbm.api.reflect.Inject;
 import dev.gyongyosi.dbm.main.exception.AnnotationException;
 import dev.gyongyosi.dbm.main.exception.ConstructorException;
 import dev.gyongyosi.dbm.main.exception.InterfaceImplementationException;
+import dev.gyongyosi.dbm.main.game.player.PerkCache;
 import dev.gyongyosi.dbm.main.language.LanguageManagerImpl;
 import dev.gyongyosi.dbm.main.reflect.ComponentTypeEnum;
 import dev.gyongyosi.dbm.main.reflect.InjectableTypeEnum;
@@ -36,6 +37,7 @@ public abstract class AbstractApi implements DeadByMoonlightApi {
     private static final String EMPTY_CONSTRUCTOR_WAS_NOT_FOUND = "'s empty constructor was not found.";
     protected boolean finalized = false;
     private final Version apiVersion;
+    private final PerkCache perkCache;
 
     static {
         NAME_MAP.put(PerkConfig.class, "Perks");
@@ -45,8 +47,9 @@ public abstract class AbstractApi implements DeadByMoonlightApi {
         NAME_MAP.put(StatusEffectConfig.class, "Status Effects");
     }
 
-    protected AbstractApi(Version apiVersion) {
+    protected AbstractApi(Version apiVersion, PerkCache perkCache) {
         this.apiVersion = apiVersion;
+        this.perkCache = perkCache;
     }
 
     public abstract void setFinalized();
@@ -253,5 +256,9 @@ public abstract class AbstractApi implements DeadByMoonlightApi {
         }
 
         return (Class<T>) rawClass;
+    }
+
+    public PerkCache getPerkCache() {
+        return perkCache;
     }
 }
