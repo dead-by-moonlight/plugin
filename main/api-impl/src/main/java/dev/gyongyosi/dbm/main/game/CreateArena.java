@@ -1,9 +1,6 @@
 package dev.gyongyosi.dbm.main.game;
 
 import dev.gyongyosi.dbm.api.ApiHolder;
-import dev.gyongyosi.dbm.api.config.GameComponentConfig;
-import dev.gyongyosi.dbm.api.config.ItemConfig;
-import dev.gyongyosi.dbm.api.config.PerkConfig;
 import dev.gyongyosi.dbm.api.config.WorldObjectConfig;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.api.location.Position;
@@ -46,27 +43,6 @@ public class CreateArena {
                             }
                         }
                 )
-        );
-
-        ApiHolder.getApi().getConfigsOfType(GameComponentConfig.class).forEach(
-                c -> {
-                    if (!map.containsKey(c.getConfigName() + ENABLED))
-                        map.put(c.getConfigName() + ENABLED, true);
-                }
-        );
-
-        ApiHolder.getApi().getConfigsOfType(PerkConfig.class).forEach(
-                c -> {
-                    if (!map.containsKey(c.getConfigName() + ENABLED))
-                        map.put(c.getConfigName() + ENABLED, true);
-                }
-        );
-
-        ApiHolder.getApi().getConfigsOfType(ItemConfig.class).forEach(
-                c -> {
-                    if (!map.containsKey(c.getConfigName() + ENABLED))
-                        map.put(c.getConfigName() + ENABLED, true);
-                }
         );
     }
 
