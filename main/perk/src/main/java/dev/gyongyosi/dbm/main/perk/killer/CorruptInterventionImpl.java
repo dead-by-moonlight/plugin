@@ -20,17 +20,20 @@ public class CorruptInterventionImpl implements CorruptIntervention {
     @Inject
     private Perk<CorruptIntervention> perk;
 
+    @Inject
     private long seconds = 120;
+
+    @Inject
     private int generators = 3;
+
     private List<WorldObject<Generator>> generatorList = null;
+
     private final Comparator<WorldObject<?>> distance = (w1, w2) ->
         Double.compare(w2.getBlockCoordinate().toPosition().distance(perk.getDbmPlayer().getLocation()),
                 w1.getBlockCoordinate().toPosition().distance(perk.getDbmPlayer().getLocation()));
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        generators = ((Number) perk.getConfig().get("generators")).intValue();
         block(e.getTrial());
     }
 

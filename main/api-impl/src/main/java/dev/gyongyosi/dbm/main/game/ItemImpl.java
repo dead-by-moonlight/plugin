@@ -1,6 +1,5 @@
 package dev.gyongyosi.dbm.main.game;
 
-import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.ItemConfig;
 import dev.gyongyosi.dbm.api.event.Event;
 import dev.gyongyosi.dbm.api.game.Trial;
@@ -17,7 +16,6 @@ import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetItemUsage
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
-import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 
 import java.util.Collections;
 import java.util.Map;
@@ -25,9 +23,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.logging.Level;
 
-public class ItemImpl<T extends ItemCore> extends ComponentImpl implements Item<T> {
+public class ItemImpl<T extends ItemCore> extends ComponentImpl<T> implements Item<T> {
 
-    private final T itemCore;
     private final ItemConfig config;
     private final RarityEnum rarity;
     private final Map<String, Object> values;
@@ -40,8 +37,7 @@ public class ItemImpl<T extends ItemCore> extends ComponentImpl implements Item<
     private Survivor holder;
 
     ItemImpl(Class<T> clazz, RarityEnum rarity, Map<String, Object> values, Trial trial) {
-        super(ApiHolder.getApi().getExtensionOf(clazz).orElseThrow(), ApiHolder.getApi().getConfigOfCore(clazz).orElseThrow());
-        this.itemCore = ReflectionHelper.instantiateCore(clazz);
+        super(clazz);
         this.trial = trial;
         this.config = (ItemConfig) super.getConfig();
         this.rarity = rarity;
@@ -57,11 +53,6 @@ public class ItemImpl<T extends ItemCore> extends ComponentImpl implements Item<
     @Override
     public final ItemConfig getConfig() {
         return config;
-    }
-
-    @Override
-    public final T getCore() {
-        return itemCore;
     }
 
     @Override
@@ -150,11 +141,11 @@ public class ItemImpl<T extends ItemCore> extends ComponentImpl implements Item<
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof ItemImpl<?> item)) return false;
-        return Double.compare(durability.doubleValue(), item.durability.doubleValue()) == 0 && Objects.equals(itemCore, item.itemCore) && Objects.equals(config, item.config) && rarity == item.rarity && Objects.equals(values, item.values);
+        return Double.compare(durability.doubleValue(), item.durability.doubleValue()) == 0 && Objects.equals(config, item.config) && rarity == item.rarity && Objects.equals(values, item.values);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(itemCore, config, rarity, values, durability);
+        return Objects.hash(config, rarity, values, durability);
     }
 }

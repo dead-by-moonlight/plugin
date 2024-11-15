@@ -19,13 +19,16 @@ public class WeWillMakeItImpl implements WeWillMakeIt {
     @Inject
     private Perk<WeWillMakeIt> perk;
 
+    @Inject
     private double percentage = 1;
+
+    @Inject
+    private long seconds = 90;
+
     private Toggleable toggleable = null;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
-        var seconds = ((Number)perk.getConfig().get("seconds")).longValue();
         toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
         perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);

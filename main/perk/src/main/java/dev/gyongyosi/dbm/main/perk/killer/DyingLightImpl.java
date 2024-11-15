@@ -19,15 +19,16 @@ public class DyingLightImpl implements DyingLight {
     @Inject
     private Perk<DyingLight> perk;
 
+    @Inject
     private double percentage = 0.03;
+
+    @Inject
     private long maxTokens = 11;
 
     private long tokens = 0;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
-        maxTokens = ((Number) perk.getConfig().get("maxTokens")).longValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
     }
 

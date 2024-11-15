@@ -16,13 +16,14 @@ public class SurgeImpl implements Surge {
     @Inject
     private Perk<Surge> perk;
 
+    @Inject
     private double range = 32;
+
+    @Inject
     private double percentage = 0.08;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        range = ((Number) perk.getConfig().get("range")).doubleValue();
-        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 

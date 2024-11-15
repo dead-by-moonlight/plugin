@@ -17,13 +17,14 @@ public class DesperateMeasuresImpl implements DesperateMeasures {
     @Inject
     private Perk<DesperateMeasures> perk;
 
+    @Inject
     private double percentage = 0.14;
+
+    @Inject
     private double maxPercentage = 0.56;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
-        maxPercentage = ((Number) perk.getConfig().get("maxPercentage")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
     }
 

@@ -2,7 +2,6 @@ package dev.gyongyosi.dbm.main.perk.killer;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
-import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.killer.KillerHitEvent;
 import dev.gyongyosi.dbm.api.event.player.killer.modifiableevent.GetSuccessfulAttackCooldownEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
@@ -18,16 +17,14 @@ public class SaveTheBestForLastImpl implements SaveTheBestForLast {
     @Inject
     private Perk<SaveTheBestForLast> perk;
 
+    @Inject
     private double percentage = 4;
-    private int maxTokens = 8;
-    private int lostTokens = 2;
 
-    @EventHandler
-    public void onStart(TrialStartedEvent e) {
-        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
-        maxTokens = ((Number) perk.getConfig().get("maxTokens")).intValue();
-        lostTokens = ((Number) perk.getConfig().get("lostTokens")).intValue();
-    }
+    @Inject
+    private int maxTokens = 8;
+
+    @Inject
+    private int lostTokens = 2;
 
     @EventHandler
     public void onHit(KillerHitEvent event) {

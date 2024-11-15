@@ -22,15 +22,17 @@ public class DarkSenseImpl implements DarkSense {
     @Inject
     private Perk<DarkSense> perk;
 
+    @Inject
     private double range = 24;
+
+    @Inject
+    private long seconds = 10;
     private Toggleable toggleable = null;
 
     private final List<UUID> auraIds = new ArrayList<>();
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        range = ((Number) perk.getConfig().get("range")).doubleValue();
         toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
         perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);

@@ -23,11 +23,11 @@ public class EmpathyImpl implements Empathy {
     @Inject
     private Perk<Empathy> perk;
 
+    @Inject
     private double range = 128;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        range = ((Number) perk.getConfig().get("range")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 

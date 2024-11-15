@@ -15,11 +15,11 @@ public class LightweightImpl implements Lightweight {
     @Inject
     private Perk<Lightweight> perk;
 
+    @Inject
     private long seconds = 5;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 

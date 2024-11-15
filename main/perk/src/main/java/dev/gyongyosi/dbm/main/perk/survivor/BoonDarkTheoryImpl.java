@@ -25,7 +25,10 @@ public class BoonDarkTheoryImpl implements BoonDarkTheory {
     @Inject
     private Perk<BoonDarkTheory> perk;
 
+    @Inject
     private double percentage = 1;
+
+    @Inject
     private long seconds = 4;
 
     private Totem totem = null;
@@ -34,8 +37,6 @@ public class BoonDarkTheoryImpl implements BoonDarkTheory {
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
-        seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         var timer = e.getTrial().createToggleableTimer(0, 20);
         timer.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);
         timer.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);

@@ -25,22 +25,25 @@ import java.util.Set;
 
 @SuppressWarnings("unused")
 public class WeAreGonnaLiveForeverImpl implements WeAreGonnaLiveForever {
+    private final Set<DbmPlayer> endurancedSurvivors = new HashSet<>();
+
     @Inject
     private Perk<WeAreGonnaLiveForever> perk;
 
     @Inject
     private Survivor survivor;
 
-    private final Set<DbmPlayer> endurancedSurvivors = new HashSet<>();
 
+    @Inject
     private double percentage = 1;
+
+    @Inject
     private long seconds = 10;
+
     private int tokens = 0;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        percentage = ((Number)perk.getConfig().get("percentage")).doubleValue();
-        seconds = ((Number)perk.getConfig().get("seconds")).longValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.READY);
     }
 

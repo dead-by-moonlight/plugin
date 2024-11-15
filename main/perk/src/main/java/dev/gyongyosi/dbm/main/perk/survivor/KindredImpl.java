@@ -27,13 +27,14 @@ public class KindredImpl implements Kindred {
     private final Set<DbmPlayer> hookedSurvivors = new HashSet<>();
     private final Map<DbmPlayer, List<Pair<DbmPlayer, UUID>>> auraSeeMap = new HashMap<>();
 
+    @Inject
     private double selfRange = 16;
+
+    @Inject
     private double otherRange = 16;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        selfRange = ((Number)perk.getConfig().get("selfRange")).doubleValue();
-        otherRange = ((Number)perk.getConfig().get("otherRange")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
     }
 

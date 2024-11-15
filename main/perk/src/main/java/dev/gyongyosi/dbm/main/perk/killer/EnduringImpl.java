@@ -21,12 +21,12 @@ public class EnduringImpl implements Enduring {
     @Inject
     private Perk<Enduring> perk;
 
-    private double percentage = 0;
+    @Inject
+    private double percentage = 0.5;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
         perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
-        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
     }
 
     @EventHandler

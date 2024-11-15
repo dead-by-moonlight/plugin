@@ -21,13 +21,13 @@ public class UnbreakableImpl implements Unbreakable {
     @Inject
     private Survivor survivor;
 
+    @Inject
     private double percentage = 0.35;
 
     private int used = 0;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        percentage = ((Number)perk.getConfig().get("percentage")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 

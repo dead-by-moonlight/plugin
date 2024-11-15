@@ -20,11 +20,11 @@ public class HexRuinImpl implements HexRuin {
     @Inject
     private Totem totem;
 
-    private double percentage = 9;
+    @Inject
+    private double percentage = 1;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         if (totem != null) {
             perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         }

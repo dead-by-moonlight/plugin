@@ -28,13 +28,14 @@ public class SloppyButcherImpl implements SloppyButcher {
     private final Set<DbmPlayer> players = new HashSet<>();
     private final Map<DbmPlayer, Toggleable> toggleableMap = new HashMap<>();
 
+    @Inject
     private long seconds = 90;
+
+    @Inject
     private double haemorrhagePercentage = 0.25;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        seconds = ((Number)perk.getConfig().get("seconds")).longValue();
-        haemorrhagePercentage = ((Number)perk.getConfig().get("haemorrhagePercentage")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 

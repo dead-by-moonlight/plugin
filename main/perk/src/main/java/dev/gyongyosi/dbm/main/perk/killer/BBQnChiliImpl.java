@@ -26,13 +26,16 @@ public class BBQnChiliImpl implements BBQnChili {
 
     private final Map<DbmPlayer, UUID> auraIds = new HashMap<>();
 
+    @Inject
     private double range = 40;
+
+    @Inject
+    private long seconds = 5;
+
     private Toggleable toggleable = null;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        range = ((Number) perk.getConfig().get("range")).doubleValue();
-        long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
         perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);

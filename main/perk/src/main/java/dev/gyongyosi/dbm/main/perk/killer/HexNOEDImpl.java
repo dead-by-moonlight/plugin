@@ -30,7 +30,9 @@ public class HexNOEDImpl implements HexNOED {
     @Inject
     private Perk<PerkCore> perk;
 
+    @Inject
     private double percentage = 0.04;
+
     private double rangeMin = 4;
     private double rangeMax = 24;
     private long rangeSeconds = 30;
@@ -44,7 +46,6 @@ public class HexNOEDImpl implements HexNOED {
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         rangeMin = ((Number) perk.getConfig().get("range.min")).doubleValue();
         rangeMax = ((Number) perk.getConfig().get("range.max")).doubleValue();
         rangeSeconds = ((Number) perk.getConfig().get("range.seconds")).longValue();

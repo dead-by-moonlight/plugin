@@ -1,6 +1,5 @@
 package dev.gyongyosi.dbm.main.game.statuseffect;
 
-import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.StatusEffectConfig;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
@@ -11,10 +10,8 @@ import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.main.ComponentImpl;
 import dev.gyongyosi.dbm.main.event.player.both.StatusEffectEventImpl;
 import dev.gyongyosi.dbm.main.event.player.both.modifiableevent.GetStatusEffectLengthImpl;
-import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 
-public class StatusEffectImpl<T extends StatusEffectCore> extends ComponentImpl implements StatusEffect<T> {
-    private final T core;
+public class StatusEffectImpl<T extends StatusEffectCore> extends ComponentImpl<T> implements StatusEffect<T> {
     private DbmPlayer dbmPlayer;
     private Toggleable toggleable;
     private boolean offBecauseTurnedOn = false;
@@ -22,13 +19,7 @@ public class StatusEffectImpl<T extends StatusEffectCore> extends ComponentImpl 
     private long delay = 0;
 
     public StatusEffectImpl(Class<T> clazz) {
-        super(ApiHolder.getApi().getExtensionOf(clazz).orElseThrow(), ApiHolder.getApi().getConfigOfCore(clazz).orElseThrow());
-        this.core = ReflectionHelper.instantiateCore(clazz);
-    }
-
-    @Override
-    public T getCore() {
-        return core;
+        super(clazz);
     }
 
     @Override
@@ -65,7 +56,7 @@ public class StatusEffectImpl<T extends StatusEffectCore> extends ComponentImpl 
             var optOnMsg = LanguageManager.getInstance().getString(getConfig().getConfigName() + ".notification.on");
             String msg = optOnMsg.orElseGet(() -> LanguageManager.getInstance().getString("statuseffects.notification.on", "%s is active!", getDisplayName()));
             dbmPlayer.sendMessage(msg);
-            core.turnedOn(delay);
+            getCore().turnedOn(delay);
         } else {
             offBecauseTurnedOn = true;
             toggleable.off();
@@ -80,7 +71,7 @@ public class StatusEffectImpl<T extends StatusEffectCore> extends ComponentImpl 
 
     private void canDecreaseTick() {
         if (delay > 0) {
-            if (!core.canDecreaseTime())
+            if (!getCore().canDecreaseTime())
                 on(delay);
             else
                 delay--;
@@ -102,7 +93,7 @@ public class StatusEffectImpl<T extends StatusEffectCore> extends ComponentImpl 
             String msg = optOffMsg.orElseGet(() -> LanguageManager.getInstance().getString("statuseffects.notification.off", "%s is no longer active!", getDisplayName()));
             dbmPlayer.sendMessage(msg);
             toggleable = null;
-            core.turnedOff();
+            getCore().turnedOff();
         }
     }
 

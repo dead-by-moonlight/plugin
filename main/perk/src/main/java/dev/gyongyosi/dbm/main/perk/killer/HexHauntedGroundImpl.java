@@ -24,11 +24,11 @@ public class HexHauntedGroundImpl implements HexHauntedGround {
 
     private boolean cleansed = false;
 
+    @Inject
     private long seconds = 60;
 
     @EventHandler
     public void onInit(WorldInitEvent e) {
-        seconds = ((Number)perk.getConfig().get("seconds")).longValue();
         if (totem1 != null || totem2 != null) {
             perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         }

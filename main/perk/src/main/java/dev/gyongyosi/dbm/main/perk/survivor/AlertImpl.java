@@ -22,13 +22,15 @@ public class AlertImpl implements Alert {
     @Inject
     private Perk<Alert> perk;
 
+    @Inject
+    private long seconds = 5;
+
     private Toggleable toggleable = null;
 
     private UUID uuid = null;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.READY);
         toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);

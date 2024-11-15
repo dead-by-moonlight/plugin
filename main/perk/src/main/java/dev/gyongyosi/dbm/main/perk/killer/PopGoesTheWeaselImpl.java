@@ -18,13 +18,16 @@ public class PopGoesTheWeaselImpl implements PopGoesTheWeasel {
     @Inject
     private Perk<PopGoesTheWeasel> perk;
 
+    @Inject
     private double percentage = 0.2;
+
+    @Inject
+    private long seconds = 45;
+
     private Toggleable toggleable = null;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.ON, () -> perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED));
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, () -> perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED));

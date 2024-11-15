@@ -22,13 +22,14 @@ public class BloodEchoImpl implements BloodEcho {
 
     private Toggleable toggleable = null;
 
-
+    @Inject
     private long seconds = 45;
+
+    @Inject
+    private long cooldown = 60;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        long cooldown = ((Number) perk.getConfig().get("cooldown")).longValue();
         toggleable = e.getTrial().createToggleable(cooldown * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);
         perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);

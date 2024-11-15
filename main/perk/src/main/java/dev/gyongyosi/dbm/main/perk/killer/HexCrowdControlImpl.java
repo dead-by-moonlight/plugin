@@ -24,12 +24,13 @@ public class HexCrowdControlImpl implements HexCrowdControl {
     @Inject
     private Totem totem;
 
+    @Inject
     private long seconds = 60;
+
     private final List<BlockCoordinate> blockedVaults = new ArrayList<>();
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         if (totem != null) {
             perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         }

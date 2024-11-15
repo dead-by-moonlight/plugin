@@ -28,6 +28,7 @@ public class BoonShadowStepImpl implements BoonShadowStep {
 
     private Totem totem = null;
 
+    @Inject
     private long seconds = 4;
 
     private final Set<DbmPlayer> inRangePlayers = new HashSet<>();
@@ -35,7 +36,6 @@ public class BoonShadowStepImpl implements BoonShadowStep {
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
         var timer = e.getTrial().createToggleableTimer(0, 20);
         timer.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);

@@ -16,8 +16,13 @@ public class SprintBurstImpl implements SprintBurst {
     @Inject
     private Perk<SprintBurst> perk;
 
+    @Inject
     private double boost = 0.5;
+
+    @Inject
     private long seconds = 3;
+
+    @Inject
     private long exhausted = 40;
 
     @EventHandler

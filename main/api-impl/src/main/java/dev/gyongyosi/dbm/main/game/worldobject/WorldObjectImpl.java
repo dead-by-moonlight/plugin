@@ -1,6 +1,5 @@
 package dev.gyongyosi.dbm.main.game.worldobject;
 
-import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.config.WorldObjectConfig;
 import dev.gyongyosi.dbm.api.game.Aura;
 import dev.gyongyosi.dbm.api.game.menu.Menu;
@@ -19,24 +18,20 @@ import dev.gyongyosi.dbm.main.event.player.both.WorldObjectInteractionStartedImp
 import dev.gyongyosi.dbm.main.event.player.both.WorldObjectInteractionStoppedImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuProcessImpl;
-import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
-public class WorldObjectImpl<T extends WorldObjectCore> extends ComponentImpl implements WorldObject<T> {
+public class WorldObjectImpl<T extends WorldObjectCore> extends ComponentImpl<T> implements WorldObject<T> {
     private final Set<DbmPlayer> interactingPlayers = new LinkedHashSet<>();
-    private final T worldObjectCore;
     private final BlockCoordinate blockCoordinate;
     private final Map<String, Object> globalConfigs = new NestedLinkedHashMap();
     private final Map<String, Object> objectConfigs = new NestedLinkedHashMap();
     private Aura aura;
 
-
     public WorldObjectImpl(Class<T> clazz, BlockCoordinate blockCoordinate, Map<String, Object> globalConfigs, Map<String, Object> objectConfigs) {
-        super(ApiHolder.getApi().getExtensionOf(clazz).orElseThrow(), ApiHolder.getApi().getConfigOfCore(clazz).orElseThrow());
-        this.worldObjectCore = ReflectionHelper.instantiateCore(clazz);
+        super(clazz);
         this.blockCoordinate = blockCoordinate;
         if (globalConfigs != null)
             this.globalConfigs.putAll(globalConfigs);
@@ -47,11 +42,6 @@ public class WorldObjectImpl<T extends WorldObjectCore> extends ComponentImpl im
     @Override
     public Set<DbmPlayer> getInteractingPlayers() {
         return interactingPlayers;
-    }
-
-    @Override
-    public T getCore() {
-        return worldObjectCore;
     }
 
     @Override
@@ -84,14 +74,14 @@ public class WorldObjectImpl<T extends WorldObjectCore> extends ComponentImpl im
         if (e.isCancelled())
             return;
         interactingPlayers.add(dbmPlayer);
-        worldObjectCore.startInteraction(dbmPlayer, type);
+        getCore().startInteraction(dbmPlayer, type);
         dbmPlayer.getTrial().runEvent(new WorldObjectInteractionStartedImpl(dbmPlayer, this, type));
     }
 
     @Override
     public void stopInteraction(DbmPlayer dbmPlayer) {
         interactingPlayers.remove(dbmPlayer);
-        worldObjectCore.stopInteraction(dbmPlayer);
+        getCore().stopInteraction(dbmPlayer);
         dbmPlayer.getTrial().runEvent(new WorldObjectInteractionStoppedImpl(dbmPlayer, this));
     }
 

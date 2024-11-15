@@ -17,17 +17,20 @@ public class BalancedLandingImpl implements BalancedLanding {
     @Inject
     private Perk<BalancedLanding> perk;
 
+    @Inject
     private double boost = 0.5;
+
+    @Inject
     private float staggerPercentage = 0.75f;
+
+    @Inject
     private long seconds = 3;
+
+    @Inject
     private long exhausted = 40;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        boost = ((Number) perk.getConfig().get("boost")).doubleValue();
-        seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        exhausted = ((Number) perk.getConfig().get("exhausted")).longValue();
-        staggerPercentage = ((Number) perk.getConfig().get("staggerPercentage")).floatValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.READY);
     }
 

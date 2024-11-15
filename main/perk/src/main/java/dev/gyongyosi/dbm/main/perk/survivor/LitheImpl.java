@@ -16,15 +16,17 @@ public class LitheImpl implements Lithe {
     @Inject
     private Perk<Lithe> perk;
 
+    @Inject
     private double boost = 0.5;
+
+    @Inject
     private long seconds = 3;
+
+    @Inject
     private long exhausted = 40;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        boost = ((Number) perk.getConfig().get("boost")).doubleValue();
-        seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        exhausted = ((Number) perk.getConfig().get("exhausted")).longValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.READY);
     }
 

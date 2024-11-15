@@ -4,8 +4,6 @@ import dev.gyongyosi.dbm.api.reflect.Inject;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 public class ComponentInjector {
     private ComponentInjector() {
@@ -13,7 +11,7 @@ public class ComponentInjector {
     }
 
     public static void injectComponent(Object holder, Object injectable, InjectableTypeEnum injectableType) {
-        for (Field f : getAllFields(new ArrayList<>(), holder.getClass())) {
+        for (Field f : ReflectionHelper.getAllFields(new ArrayList<>(), holder.getClass())) {
             var injectAnnotation = f.getAnnotation(Inject.class);
             if (injectAnnotation == null)
                 continue;
@@ -31,15 +29,5 @@ public class ComponentInjector {
         } catch (IllegalAccessException e) {
             throw new IllegalStateException(e);
         }
-    }
-
-    private static List<Field> getAllFields(List<Field> fields, Class<?> type) {
-        fields.addAll(Arrays.asList(type.getDeclaredFields()));
-
-        if (type.getSuperclass() != null) {
-            getAllFields(fields, type.getSuperclass());
-        }
-
-        return fields;
     }
 }

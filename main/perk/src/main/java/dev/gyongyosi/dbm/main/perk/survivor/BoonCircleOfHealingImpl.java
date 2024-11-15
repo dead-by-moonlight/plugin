@@ -4,7 +4,6 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
 import dev.gyongyosi.dbm.api.event.global.TotemPerkAddedEvent;
 import dev.gyongyosi.dbm.api.event.global.TotemPerkRemovedEvent;
-import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealProgressEvent;
@@ -30,15 +29,11 @@ public class BoonCircleOfHealingImpl implements BoonCircleOfHealing {
     @Inject
     private Perk<BoonCircleOfHealing> perk;
 
+    @Inject
     private double percentage = 1;
 
     private Totem totem = null;
     private final Map<DbmPlayer, List<UUID>> auraMap = new HashMap<>();
-
-    @EventHandler
-    public void onStart(TrialStartedEvent e) {
-        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
-    }
 
     @EventHandler
     public void onAddTotem(TotemPerkAddedEvent e) {

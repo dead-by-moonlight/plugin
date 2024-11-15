@@ -16,15 +16,17 @@ public class SmashHitImpl implements SmashHit {
     @Inject
     private Perk<SmashHit> perk;
 
+    @Inject
     private double boost = 0.5;
+
+    @Inject
     private long seconds = 4;
+
+    @Inject
     private long exhausted = 20;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        boost = ((Number) perk.getConfig().get("boost")).doubleValue();
-        seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        exhausted = ((Number) perk.getConfig().get("exhausted")).longValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.READY);
     }
 

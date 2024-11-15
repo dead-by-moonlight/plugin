@@ -19,6 +19,8 @@ import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
+import java.util.Arrays;
+import java.util.List;
 import java.util.logging.Logger;
 
 public class ReflectionHelper {
@@ -27,6 +29,10 @@ public class ReflectionHelper {
     }
 
     public static InjectableTypeEnum getInjectableType(Field f) {
+        if (f.getType().isArray() || f.getType().isEnum() || f.getType().isRecord()) {
+            throw new IllegalArgumentException("Arrays, enums and records are not supported. " +
+                    "(" + f.getType().getName() + ")");
+        }
         if (f.getType().isAssignableFrom(Logger.class)) {
             return InjectableTypeEnum.LOGGER;
         } else if (f.getType().isAssignableFrom(Trial.class)) {
@@ -49,6 +55,9 @@ public class ReflectionHelper {
             return InjectableTypeEnum.STATUS_EFFECT;
         } else if (f.getType().isAssignableFrom(Totem.class)) {
             return InjectableTypeEnum.TOTEM;
+        } else if (f.getType().isAssignableFrom(String.class) || f.getType().isAssignableFrom(Number.class)
+                || f.getType().isAssignableFrom(Boolean.class) || f.getType().isPrimitive()) {
+            return InjectableTypeEnum.CONFIGURATION;
         } else throw new IllegalArgumentException("Unknown type: " + f.getType().getName());
     }
 
@@ -80,5 +89,15 @@ public class ReflectionHelper {
                  NoSuchMethodException e) {
             throw new IllegalStateException("Couldn't instantiate class '" + clazz.getSimpleName() + "'.", e);
         }
+    }
+
+    public static List<Field> getAllFields(List<Field> fields, Class<?> type) {
+        fields.addAll(Arrays.asList(type.getDeclaredFields()));
+
+        if (type.getSuperclass() != null) {
+            getAllFields(fields, type.getSuperclass());
+        }
+
+        return fields;
     }
 }

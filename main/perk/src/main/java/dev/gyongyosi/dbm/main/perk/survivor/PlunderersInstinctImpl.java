@@ -27,11 +27,11 @@ public class PlunderersInstinctImpl implements PlunderersInstinct {
     @Inject
     private Perk<PlunderersInstinct> perk;
 
+    @Inject
     private double range = 32;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        range = ((Number)perk.getConfig().get("selfRange")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 

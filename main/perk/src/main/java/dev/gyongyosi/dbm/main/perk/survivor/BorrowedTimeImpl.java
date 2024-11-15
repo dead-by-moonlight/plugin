@@ -17,7 +17,10 @@ import dev.gyongyosi.dbm.api.reflect.Inject;
 
 @SuppressWarnings("unused")
 public class BorrowedTimeImpl implements BorrowedTime {
+    @Inject
     private long enduranceSeconds = 10;
+
+    @Inject
     private long hasteSeconds = 10;
 
     @Inject
@@ -28,8 +31,6 @@ public class BorrowedTimeImpl implements BorrowedTime {
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        enduranceSeconds = ((Number) perk.getConfig().get("enduranceSeconds")).longValue();
-        hasteSeconds = ((Number) perk.getConfig().get("hasteSeconds")).longValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         toggleable = e.getTrial().createToggleable(5);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);

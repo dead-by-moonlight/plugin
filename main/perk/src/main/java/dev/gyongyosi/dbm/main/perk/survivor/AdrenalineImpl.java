@@ -18,17 +18,19 @@ public class AdrenalineImpl implements Adrenaline {
     @Inject
     private Perk<Adrenaline> perk;
 
+    @Inject
     private double boost = 0.5;
+
+    @Inject
     private long seconds = 3;
+
+    @Inject
     private long exhausted = 40;
 
     private Toggleable toggleable = null;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        boost = ((Number) perk.getConfig().get("boost")).doubleValue();
-        seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        exhausted = ((Number) perk.getConfig().get("exhausted")).longValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
         toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::onOff);

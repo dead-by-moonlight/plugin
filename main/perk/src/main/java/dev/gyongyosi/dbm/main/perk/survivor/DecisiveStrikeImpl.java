@@ -26,15 +26,18 @@ public class DecisiveStrikeImpl implements DecisiveStrike {
     @Inject
     private Perk<DecisiveStrike> perk;
 
+    @Inject
+    private int stunSeconds = 4;
+
+    @Inject
+    private long seconds = 60;
+
     private Toggleable toggleable = null;
 
-    private int stunSeconds = 4;
     private boolean disabled = false;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        stunSeconds = ((Number) perk.getConfig().get("stunSeconds")).intValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
         toggleable = e.getTrial().createToggleable(seconds * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.ON, () -> perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED));

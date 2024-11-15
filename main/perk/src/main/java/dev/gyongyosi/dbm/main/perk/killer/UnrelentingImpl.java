@@ -18,12 +18,12 @@ public class UnrelentingImpl implements Unrelenting {
     @Inject
     private Perk<Unrelenting> perk;
 
-    private double percentage = 0;
+    @Inject
+    private double percentage = 0.3;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
         perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
-        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
     }
 
     @EventHandler

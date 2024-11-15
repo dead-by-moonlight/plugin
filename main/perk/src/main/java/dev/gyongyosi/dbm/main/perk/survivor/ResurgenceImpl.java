@@ -16,11 +16,11 @@ public class ResurgenceImpl implements Resurgence {
     @Inject
     private Perk<Resurgence> perk;
 
+    @Inject
     private double percentage = 0.7;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 

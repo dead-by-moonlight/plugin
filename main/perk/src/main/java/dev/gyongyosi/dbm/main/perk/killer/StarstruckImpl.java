@@ -25,13 +25,16 @@ public class StarstruckImpl implements Starstruck {
     @Inject
     private Killer killer;
 
+    @Inject
     private long seconds = 30;
+
+    @Inject
+    private long cooldown = 60;
+
     private Toggleable toggleable = null;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        long cooldown = ((Number) perk.getConfig().get("cooldown")).longValue();
         toggleable = e.getTrial().createToggleable(cooldown * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.ON, () -> perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED));
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, () -> perk.getPerkItem().setStatus(PerkStatusEnum.READY));

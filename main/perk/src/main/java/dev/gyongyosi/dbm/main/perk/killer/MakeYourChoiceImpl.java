@@ -6,7 +6,6 @@ import dev.gyongyosi.dbm.api.event.player.survivor.HealFinishedEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.killer.MakeYourChoice;
-import dev.gyongyosi.dbm.api.game.perk.killer.RememberMe;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Killer;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
@@ -21,18 +20,21 @@ import dev.gyongyosi.dbm.api.reflect.Inject;
 public class MakeYourChoiceImpl implements MakeYourChoice {
 
     @Inject
-    private Perk<RememberMe> perk;
+    private Perk<MakeYourChoice> perk;
 
     private Toggleable toggleable = null;
 
-    private long exposedTime;
-    private double range;
+    @Inject
+    private long exposedTime = 60;
+
+    @Inject
+    private double range = 32;
+
+    @Inject
+    private long cooldown = 60;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        exposedTime = ((Number) perk.getConfig().get("exposedTime")).longValue();
-        range = ((Number) perk.getConfig().get("range")).doubleValue();
-        long cooldown = ((Number) perk.getConfig().get("cooldown")).longValue();
         toggleable = e.getTrial().createToggleable(cooldown * 20);
         toggleable.addRunnable(ToggleableEventTypeEnum.OFF, this::cooldownOff);
         perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);

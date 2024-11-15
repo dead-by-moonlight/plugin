@@ -4,7 +4,6 @@ import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
-import dev.gyongyosi.dbm.api.game.perk.PerkCore;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
 import dev.gyongyosi.dbm.api.game.perk.killer.OverwhelmingPresence;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
@@ -17,7 +16,7 @@ import dev.gyongyosi.dbm.api.reflect.Inject;
 @SuppressWarnings("unused")
 public class OverwhelmingPresenceImpl implements OverwhelmingPresence {
     @Inject
-    private Perk<PerkCore> perk;
+    private Perk<OverwhelmingPresence> perk;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {

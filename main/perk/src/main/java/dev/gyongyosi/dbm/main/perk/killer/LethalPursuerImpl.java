@@ -6,7 +6,6 @@ import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.modifiable.GetPlayerAuraVisibilityRemovalDelayEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
 import dev.gyongyosi.dbm.api.game.perk.PerkStatusEnum;
-import dev.gyongyosi.dbm.api.game.perk.killer.CorruptIntervention;
 import dev.gyongyosi.dbm.api.game.perk.killer.LethalPursuer;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
 import dev.gyongyosi.dbm.api.game.reason.AuraReason;
@@ -23,15 +22,16 @@ public class LethalPursuerImpl implements LethalPursuer {
     private final Map<UUID, Survivor> auras = new HashMap<>();
 
     @Inject
-    private Perk<CorruptIntervention> perk;
+    private Perk<LethalPursuer> perk;
 
+    @Inject
     private long seconds = 9;
+
+    @Inject
     private long delay = 2;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        seconds = ((Number) perk.getConfig().get("seconds")).longValue();
-        delay = ((Number) perk.getConfig().get("delay")).longValue();
         start();
     }
 

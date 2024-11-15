@@ -21,8 +21,18 @@ public class DistortionImpl implements Distortion {
     private Perk<Distortion> perk;
 
     private int maxTokens = 3;
+
+    @Inject
+    private long seconds = 10;
+
+    @Inject
     private int tokens = 3;
-    private long rechargeTicks = 600;
+
+    @Inject
+    private long rechargeSeconds = 30;
+
+    private long rechargeTicks = 30 * 20;
+
     private long ticks = 0;
 
     private Toggleable tokenToggleable = null;
@@ -30,10 +40,8 @@ public class DistortionImpl implements Distortion {
 
     @EventHandler
     public void onStart(WorldInitEvent e) {
-        tokens = ((Number)perk.getConfig().get("tokens")).intValue();
         maxTokens = tokens;
-        long seconds = ((Number)perk.getConfig().get("seconds")).longValue();
-        rechargeTicks = ((Number)perk.getConfig().get("rechargeSeconds")).longValue() * 20;
+        rechargeTicks = rechargeSeconds * 20;
         tokenToggleable = e.getTrial().createToggleable(seconds * 20);
         Toggleable rechargeTimer = e.getTrial().createToggleableTimer(0, 1);
         rechargeTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);

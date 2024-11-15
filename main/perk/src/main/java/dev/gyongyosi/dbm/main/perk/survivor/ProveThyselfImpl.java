@@ -17,11 +17,11 @@ public class ProveThyselfImpl implements ProveThyself {
     @Inject
     private Perk<ProveThyself> perk;
 
+    @Inject
     private double range = 4;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        range = ((Number) perk.getConfig().get("range")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
         perk.getDbmPlayer().getStatusEffectOfType(ProveThyselfEffect.class).ifPresent(StatusEffect::on);
         var toggleable = e.getTrial().createToggleableTimer(0, 5);

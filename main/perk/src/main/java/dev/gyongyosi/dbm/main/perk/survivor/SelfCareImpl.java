@@ -19,11 +19,11 @@ public class SelfCareImpl implements SelfCare {
     @Inject
     private Perk<SelfCare> perk;
 
+    @Inject
     private double percentage = 0.35;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        percentage = ((Number) perk.getConfig().get("percentage")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
     }
 

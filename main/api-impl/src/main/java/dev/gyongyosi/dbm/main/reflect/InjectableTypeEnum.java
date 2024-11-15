@@ -14,7 +14,8 @@ public enum InjectableTypeEnum {
     STATUS_EFFECT(EnumSet.of(ComponentTypeEnum.STATUS_EFFECT)),
     WORLD_OBJECT(EnumSet.of(ComponentTypeEnum.WORLD_OBJECT)),
     GAME_COMPONENT(EnumSet.of(ComponentTypeEnum.GAME_COMPONENT)),
-    TOTEM(EnumSet.of(ComponentTypeEnum.PERK))
+    TOTEM(EnumSet.of(ComponentTypeEnum.PERK)),
+    CONFIGURATION(EnumSet.of(ComponentTypeEnum.GAME_COMPONENT, ComponentTypeEnum.WORLD_OBJECT, ComponentTypeEnum.PERK, ComponentTypeEnum.ITEM, ComponentTypeEnum.STATUS_EFFECT)),
 
     ;
 

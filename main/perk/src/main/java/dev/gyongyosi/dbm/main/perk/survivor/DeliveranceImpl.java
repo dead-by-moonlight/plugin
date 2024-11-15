@@ -17,6 +17,7 @@ public class DeliveranceImpl implements Deliverance {
     @Inject
     private Perk<Deliverance> perk;
 
+    @Inject
     private long seconds = 60;
 
     private boolean active = false;
@@ -24,7 +25,6 @@ public class DeliveranceImpl implements Deliverance {
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
     }
 

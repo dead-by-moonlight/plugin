@@ -24,11 +24,11 @@ public class BondImpl implements Bond {
     @Inject
     private Perk<Bond> perk;
 
+    @Inject
     private double range = 36;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        range = ((Number) perk.getConfig().get("range")).doubleValue();
         perk.getPerkItem().setStatus(PerkStatusEnum.ENABLED);
     }
 

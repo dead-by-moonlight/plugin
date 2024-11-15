@@ -16,13 +16,15 @@ public class InsidiousImpl implements Insidious {
     @Inject
     private Perk<Insidious> perk;
 
+    @Inject
+    private long seconds = 2;
+
     private boolean enabled = false;
     private long requiredTicks = Long.MAX_VALUE;
     private long ticks = 0;
 
     @EventHandler
     public void onStart(TrialStartedEvent e) {
-        long seconds = ((Number) perk.getConfig().get("seconds")).longValue();
         requiredTicks = seconds * 20;
         Toggleable timer = e.getTrial().createToggleableTimer(0, 1);
         timer.addRunnable(ToggleableEventTypeEnum.TICK, this::onTick);

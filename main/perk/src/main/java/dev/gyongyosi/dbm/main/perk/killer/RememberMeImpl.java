@@ -2,7 +2,6 @@ package dev.gyongyosi.dbm.main.perk.killer;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
-import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetGateOpenProgressEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
@@ -14,14 +13,11 @@ public class RememberMeImpl implements RememberMe {
     @Inject
     private Perk<RememberMe> perk;
 
+    @Inject
     private int maxTokens = 4;
-    private int secondsPerToken = 6;
 
-    @EventHandler
-    public void onStart(TrialStartedEvent e) {
-        maxTokens = ((Number) perk.getConfig().get("maxTokens")).intValue();
-        secondsPerToken = ((Number) perk.getConfig().get("secondsPerToken")).intValue();
-    }
+    @Inject
+    private int secondsPerToken = 6;
 
     @EventHandler
     public void onHealthChange(HealthStateChangedEvent e) {

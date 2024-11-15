@@ -34,8 +34,10 @@ import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.api.location.Position;
+import dev.gyongyosi.dbm.api.reflect.Inject;
 import dev.gyongyosi.dbm.api.util.Pair;
 import dev.gyongyosi.dbm.main.AbstractApi;
+import dev.gyongyosi.dbm.main.ComponentImpl;
 import dev.gyongyosi.dbm.main.EventListenerManager;
 import dev.gyongyosi.dbm.main.event.EventListener;
 import dev.gyongyosi.dbm.main.event.global.EndgameCollapseEventImpl;
@@ -61,8 +63,10 @@ import dev.gyongyosi.dbm.main.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.main.onboarding.tip.TipCreator;
 import dev.gyongyosi.dbm.main.reflect.ComponentInjector;
 import dev.gyongyosi.dbm.main.reflect.InjectableTypeEnum;
+import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 import dev.gyongyosi.dbm.main.util.Cache;
 
+import java.lang.reflect.Field;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
@@ -950,10 +954,76 @@ public abstract class TrialImpl implements Trial {
             injectStatusEffects();
         }
 
+        private void injectConfigurations(ComponentImpl<?> component) {
+            final var configurationFields = getConfigurationFields(component.getCore().getClass());
+            final var config = ApiHolder.getApi().getConfigOfCore(component.getCore().getClass())
+                    .orElseThrow();
+            for (final var field : configurationFields) {
+                logger.info("Injecting field " + field.getName());
+                final String name = field.getName();
+                final var variable = config.get(name);
+                if (variable != null) {
+                    field.setAccessible(true);
+                    try {
+                        if (field.getType().isAssignableFrom(String.class)) {
+                            field.set(component.getCore(), variable.toString());
+                        } else if (field.getType().isAssignableFrom(Boolean.class)
+                                || (field.getType().isPrimitive() && field.getType().getSimpleName().equals("boolean"))) {
+                            field.set(component.getCore(), Boolean.parseBoolean(variable.toString()));
+                        } else if (field.getType().isAssignableFrom(Byte.class)
+                                || (field.getType().isPrimitive() && field.getType().getSimpleName().equals("byte"))) {
+                            field.set(component.getCore(), Byte.parseByte(variable.toString()));
+                        } else if (field.getType().isAssignableFrom(Short.class)
+                                || (field.getType().isPrimitive() && field.getType().getSimpleName().equals("short"))) {
+                            field.set(component.getCore(), Short.parseShort(variable.toString()));
+                        } else if (field.getType().isAssignableFrom(Integer.class)
+                                || (field.getType().isPrimitive() && field.getType().getSimpleName().equals("int"))) {
+                            field.set(component.getCore(), Integer.parseInt(variable.toString()));
+                        } else if (field.getType().isAssignableFrom(Long.class)
+                                || (field.getType().isPrimitive() && field.getType().getSimpleName().equals("long"))) {
+                            field.set(component.getCore(), Long.parseLong(variable.toString()));
+                        } else if (field.getType().isAssignableFrom(Float.class)
+                                || (field.getType().isPrimitive() && field.getType().getSimpleName().equals("float"))) {
+                            field.set(component.getCore(), Float.parseFloat(variable.toString()));
+                        } else if (field.getType().isAssignableFrom(Double.class)
+                                || (field.getType().isPrimitive() && field.getType().getSimpleName().equals("double"))) {
+                            field.set(component.getCore(), Double.parseDouble(variable.toString()));
+                        } else {
+                            logger.log(Level.SEVERE, "Configuration injection unsuccessful, field type '"
+                                    + field.getType().getSimpleName() + "' is not supported.");
+                        }
+                    } catch (IllegalAccessException e) {
+                        logger.log(Level.SEVERE, "Configuration injection unsuccessful, could not access " +
+                                "variable '" + field.getName() + "'.", e);
+                    } catch (NumberFormatException e) {
+                        logger.log(Level.SEVERE, "Configuration injection unsuccessful, type in configuration " +
+                                "does not match the type in Component for field '" + field.getName() + "'.", e);
+                    }
+                } else {
+                    logger.log(Level.WARNING, "Configuration injection unsuccessful, could not find variable '"
+                            + name + "' in the config of Component '" + component.getCore().getClass().getName() + "'.");
+                }
+            }
+        }
+
+        private List<Field> getConfigurationFields(Class<?> clazz) {
+            final var fields = new ArrayList<Field>();
+            for (final var field : ReflectionHelper.getAllFields(new ArrayList<>(), clazz)) {
+                logger.info("Checking field " + field.getName());
+                if (field.isAnnotationPresent(Inject.class)
+                        && ReflectionHelper.getInjectableType(field) == InjectableTypeEnum.CONFIGURATION) {
+                    fields.add(field);
+                }
+            }
+            return fields;
+        }
+
         void injectItem(ItemImpl<? extends ItemCore> item) {
             ComponentInjector.injectComponent(item.getCore(), ApiHolder.getApi().getExtensionOf(item.getCore().getClass()).map(Extension::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
             ComponentInjector.injectComponent(item.getCore(), TrialImpl.this, InjectableTypeEnum.GAME);
             ComponentInjector.injectComponent(item.getCore(), item, InjectableTypeEnum.ITEM);
+
+            injectConfigurations(item);
         }
 
         void injectTotems() {
@@ -968,6 +1038,8 @@ public abstract class TrialImpl implements Trial {
             for (var gc : gameComponents) {
                 ComponentInjector.injectComponent(gc.getCore(), ApiHolder.getApi().getExtensionOf(gc.getCore().getClass()).map(Extension::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
                 ComponentInjector.injectComponent(gc.getCore(), TrialImpl.this, InjectableTypeEnum.GAME);
+
+                injectConfigurations(gc);
             }
         }
 
@@ -976,6 +1048,8 @@ public abstract class TrialImpl implements Trial {
                 ComponentInjector.injectComponent(wo.getCore(), ApiHolder.getApi().getExtensionOf(wo.getCore().getClass()).map(Extension::getLogger).orElseThrow(), InjectableTypeEnum.LOGGER);
                 ComponentInjector.injectComponent(wo.getCore(), TrialImpl.this, InjectableTypeEnum.GAME);
                 ComponentInjector.injectComponent(wo.getCore(), wo, InjectableTypeEnum.WORLD_OBJECT);
+
+                injectConfigurations((ComponentImpl<?>) wo);
             }
         }
 
@@ -995,6 +1069,8 @@ public abstract class TrialImpl implements Trial {
         private void injectPerk(DbmPlayer player, Perk<? extends PerkCore> p) {
             injectPlayerOwned(p.getCore(), player);
             ComponentInjector.injectComponent(p.getCore(), p, InjectableTypeEnum.PERK);
+
+            injectConfigurations((ComponentImpl<?>) p);
         }
 
         private void injectTotems(Perk<? extends PerkCore> p) {
@@ -1037,6 +1113,8 @@ public abstract class TrialImpl implements Trial {
         private void injectStatusEffect(DbmPlayer player, StatusEffect<?> s) {
             injectPlayerOwned(s.getCore(), player);
             ComponentInjector.injectComponent(s.getCore(), s, InjectableTypeEnum.STATUS_EFFECT);
+
+            injectConfigurations((ComponentImpl<?>) s);
         }
 
         private void injectPlayerOwned(ComponentCore core, DbmPlayer player) {
