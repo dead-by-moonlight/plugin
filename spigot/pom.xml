@@ -12,6 +12,7 @@
     <artifactId>spigot</artifactId>
     <name>Spigot Plugin</name>
     <packaging>pom</packaging>
+    <version>2.0.1</version>
 
     <modules>
         <module>spigot-main-impl</module>
