@@ -10,8 +10,14 @@ import dev.gyongyosi.dbm.spigot.game.SpigotPlayArena;
 import dev.gyongyosi.dbm.spigot.util.SpigotWorldObjectRecord;
 import org.bukkit.Bukkit;
 import org.bukkit.WorldCreator;
+import org.yaml.snakeyaml.LoaderOptions;
+import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.constructor.SafeConstructor;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.Instant;
 import java.util.*;
 
@@ -67,18 +73,22 @@ public final class ArenaLoader {
 
     private static void addArena(File f) {
         if (f.getName().endsWith(".yml")) {
-            ArenaFileConfiguration arenaFileConfiguration = ArenaFileConfiguration.loadConfiguration(f);
-            final var worldName = arenaFileConfiguration.getString("worldname");
-            if (worldName == null) {
-                plugin.getLogger().severe("Arena '" + f.getName() + "' could not be loaded due to invalid configuration. Error: worldname is null.");
-                return;
+            Yaml yaml = new Yaml(new SafeConstructor(new LoaderOptions()));
+            try (InputStream input = new FileInputStream(f)) {
+                Map<String, Object> yamlData = yaml.load(input);
+                if (yamlData.get("worldname") == null) {
+                    plugin.getLogger().severe("Arena '" + f.getName() + "' could not be loaded due to invalid configuration. Error: worldname is null.");
+                    return;
+                }
+                final var worldName = yamlData.get("worldname").toString();
+                if (Bukkit.getServer().getWorld(worldName) == null) {
+                    // World was not loaded in by Spigot
+                    WorldCreator.name(worldName).createWorld();
+                }
+            } catch (IOException e) {
+                throw new RuntimeException(e);
             }
-            if (Bukkit.getServer().getWorld(worldName) == null){
-                // World was not loaded in by Spigot
-                WorldCreator.name(worldName).createWorld();
-                arenaFileConfiguration = ArenaFileConfiguration.loadConfiguration(f);
-
-            }
+            final ArenaFileConfiguration arenaFileConfiguration = ArenaFileConfiguration.loadConfiguration(f);
             if (!Objects.equals(arenaFileConfiguration.getString("name"), f.getName().substring(0, f.getName().length() - 4))) {
                 plugin.getLogger().severe("Arena '" + f.getName() + "' could not be loaded due to invalid configuration. Error: The Arena name and file name do not match!");
                 return;
