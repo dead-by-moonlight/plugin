@@ -3,6 +3,8 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 import dev.gyongyosi.dbm.api.event.ConspicuousEvent;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealFinishedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.ProtectionHitEvent;
@@ -48,8 +50,9 @@ public class WeAreGonnaLiveForeverImpl implements WeAreGonnaLiveForever {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onHeal(GetHealProgressEvent e) {
-        if (e.getDbmPlayer().equals(perk.getDbmPlayer()) && e.getHealed().getHealth().getState() == HealthStateEnum.DYING) {
+        if (e.getHealed().getHealth().getState() == HealthStateEnum.DYING) {
             e.addOperation(MathOperationEnum.MULTIPLY, 1 + percentage);
         }
     }
@@ -62,15 +65,15 @@ public class WeAreGonnaLiveForeverImpl implements WeAreGonnaLiveForever {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onProtection(ProtectionHitEvent e) {
-        if (e.getDbmPlayer().equals(perk.getDbmPlayer())) {
-            setTokens(tokens + 1);
-        }
+        setTokens(tokens + 1);
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onStunRescue(StunnedKillerEvent e) {
-        if (e.getDbmPlayer().equals(perk.getDbmPlayer()) && e.isCarryingSurvivorRescued()) {
+        if (e.isCarryingSurvivorRescued()) {
             setTokens(tokens + 1);
         }
     }

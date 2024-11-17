@@ -54,11 +54,6 @@ public class AddAuraReasonEventImpl extends CancellableEventImpl implements AddA
     }
 
     @Override
-    public DbmPlayer getPlayer() {
-        return player;
-    }
-
-    @Override
     public WorldObjectCore getWorldObject() {
         return worldObjectCore;
     }
@@ -66,5 +61,10 @@ public class AddAuraReasonEventImpl extends CancellableEventImpl implements AddA
     @Override
     public Hook getHook() {
         return hook;
+    }
+
+    @Override
+    public DbmPlayer getDbmPlayer() {
+        return player;
     }
 }

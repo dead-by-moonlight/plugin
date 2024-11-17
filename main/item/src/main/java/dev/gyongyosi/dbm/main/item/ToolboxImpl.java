@@ -2,6 +2,8 @@ package dev.gyongyosi.dbm.main.item;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.SkillCheckInitEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetItemUsageEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairProgressEvent;
@@ -17,25 +19,25 @@ public class ToolboxImpl implements Toolbox {
     private Item<Toolbox> item;
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onRepair(GetRepairProgressEvent event) {
         var holder = item.getHolder();
         if (holder.isEmpty())
             return;
         var survivor = holder.get();
-        if (event.getDbmPlayer().equals(survivor)) {
-            var modifier = (Number) item.getValues().get("modifier");
-            event.addOperation(MathOperationEnum.MULTIPLY, modifier.doubleValue());
-            item.decreaseDurability(event);
-        }
+        var modifier = (Number) item.getValues().get("modifier");
+        event.addOperation(MathOperationEnum.MULTIPLY, modifier.doubleValue());
+        item.decreaseDurability(event);
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onSkillCheck(SkillCheckInitEvent event) {
         var holder = item.getHolder();
         if (holder.isEmpty())
             return;
         var survivor = holder.get();
-        if (event.getDbmPlayer().equals(survivor) && item.getRarity() == RarityEnum.COMMON && event.getReason().isRepairing() && survivor.isItemInHands()) {
+        if (item.getRarity() == RarityEnum.COMMON && event.getReason().isRepairing() && survivor.isItemInHands()) {
             event.getSkillCheck().setGoodSize(event.getSkillCheck().getGoodSize() - 1);
         }
     }

@@ -3,6 +3,7 @@ package dev.gyongyosi.dbm.main;
 import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.event.Event;
 import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
 import dev.gyongyosi.dbm.api.game.ComponentCore;
 import dev.gyongyosi.dbm.main.event.EventListener;
 
@@ -41,11 +42,14 @@ public class EventListenerManager {
                 Class<?> param = method.getParameterTypes()[0];
                 if (Event.class.isAssignableFrom(param)) {
                     Class<? extends Event> event = param.asSubclass(Event.class);
-                    if (!method.isAnnotationPresent(EventHandler.class))
+                    if (method.isAnnotationPresent(EventHandler.class)) {
+                        listeners.add(new EventListener(logger, event, clazz, method,
+                                method.getAnnotation(EventHandler.class), method.getAnnotation(EventFilter.class)));
+                    }
+                    else {
                         logger.warning("It seems " + clazz.getName() + " is trying to handle " + event.getName() + ", " +
                                 "but it didn't have the @EventHander annotation on it, so it was skipped.");
-                    else
-                        listeners.add(new EventListener(logger, event, clazz, method, method.getAnnotation(EventHandler.class)));
+                    }
                 }
             }
         }

@@ -1,7 +1,9 @@
 package dev.gyongyosi.dbm.main.statuseffect.killer;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
-import dev.gyongyosi.dbm.api.event.aura.AddAuraReasonEvent;
+import dev.gyongyosi.dbm.api.event.aura.AddReasonEvent;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.player.killer.modifiableevent.GetKillerTerrorRadiusEvent;
 import dev.gyongyosi.dbm.api.game.player.Killer;
 import dev.gyongyosi.dbm.api.game.statuseffect.StatusEffect;
@@ -24,8 +26,9 @@ public class UndetectableImpl implements Undetectable {
     }
 
     @EventHandler
-    public void addAuraReason(AddAuraReasonEvent e) {
-        if (statusEffect.isActive() && killer.equals(e.getPlayer()) && !e.getWatcher().equals(killer))
+    @EventFilter(target = TargetEnum.THIS)
+    public void addAuraReason(AddReasonEvent e) {
+        if (statusEffect.isActive() && !e.getWatcher().equals(killer))
             e.setCancelled(true);
     }
 }

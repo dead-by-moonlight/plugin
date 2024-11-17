@@ -57,7 +57,7 @@ public class TestTrial extends TrialImpl {
 
     @Override
     protected PlayArena createArena() throws InvalidArenaException {
-        return new TestArena(LOGGER, 1);
+        return new TestArena(LOGGER, getSurvivors().size());
     }
 
     @Override

@@ -1,6 +1,8 @@
 package dev.gyongyosi.dbm.main.statuseffect.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.CanBeHealedEvent;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
@@ -20,8 +22,9 @@ public class BrokenImpl implements Broken {
     private StatusEffect<Broken> statusEffect;
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void getHeal(CanBeHealedEvent event) {
-        if (event.getDbmPlayer().equals(survivor) && survivor.getHealth().getState() == HealthStateEnum.INJURED && statusEffect.isActive()) {
+        if (survivor.getHealth().getState() == HealthStateEnum.INJURED && statusEffect.isActive()) {
             event.setCancelled(true);
             event.getHealer().sendMessage(LanguageManager.getInstance().getString(StatusEffectLanguageTextEnum.STATUS_EFFECTS_BROKEN_HEALER_MESSAGE));
         }

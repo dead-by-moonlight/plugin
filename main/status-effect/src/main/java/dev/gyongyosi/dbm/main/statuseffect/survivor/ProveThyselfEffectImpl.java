@@ -3,6 +3,8 @@ package dev.gyongyosi.dbm.main.statuseffect.survivor;
 import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetRepairProgressEvent;
 import dev.gyongyosi.dbm.api.game.perk.survivor.ProveThyself;
@@ -39,8 +41,9 @@ public class ProveThyselfEffectImpl implements ProveThyselfEffect {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onRepair(GetRepairProgressEvent event) {
-        if (statusEffect.isActive() && survivor.equals(event.getDbmPlayer()))
+        if (statusEffect.isActive())
             event.addOperation(MathOperationEnum.MULTIPLY, 1 + getPercentage());
     }
 

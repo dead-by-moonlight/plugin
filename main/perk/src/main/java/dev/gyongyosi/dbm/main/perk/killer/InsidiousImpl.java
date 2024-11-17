@@ -1,6 +1,8 @@
 package dev.gyongyosi.dbm.main.perk.killer;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.PlayerMoveEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
@@ -44,8 +46,9 @@ public class InsidiousImpl implements Insidious {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onMove(PlayerMoveEvent e) {
-        if (e.getDbmPlayer().equals(perk.getDbmPlayer()) && e.getTo().distance(e.getFrom()) > 0.0001) {
+        if (e.getTo().distance(e.getFrom()) > 0.0001) {
             ticks = 0;
             enabled = false;
             setUndetectableEffect(false);

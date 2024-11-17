@@ -1,19 +1,19 @@
 package dev.gyongyosi.dbm.spigot.game.aura;
 
-import dev.gyongyosi.dbm.api.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.main.game.HookImpl;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
+import dev.gyongyosi.dbm.main.game.worldobject.WorldObjectImpl;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
-import dev.gyongyosi.dbm.spigot.game.aura.packet.entitymetadata.LegacyMetadataHandler;
-import dev.gyongyosi.dbm.spigot.game.aura.packet.entitymetadata.NewMetadataHandler;
-import dev.gyongyosi.dbm.spigot.game.aura.packet.entitymetadata.NewMetadataWriter;
 import dev.gyongyosi.dbm.spigot.game.aura.packet.createentity.LegacyCreateEntityWriter;
 import dev.gyongyosi.dbm.spigot.game.aura.packet.createentity.NewCreateEntityWriter;
 import dev.gyongyosi.dbm.spigot.game.aura.packet.destroyentity.ArrayRemoveEntityWriter;
 import dev.gyongyosi.dbm.spigot.game.aura.packet.destroyentity.IntRemoveEntityWriter;
 import dev.gyongyosi.dbm.spigot.game.aura.packet.destroyentity.ListRemoveEntityWriter;
+import dev.gyongyosi.dbm.spigot.game.aura.packet.entitymetadata.LegacyMetadataHandler;
 import dev.gyongyosi.dbm.spigot.game.aura.packet.entitymetadata.LegacyMetadataWriter;
+import dev.gyongyosi.dbm.spigot.game.aura.packet.entitymetadata.NewMetadataHandler;
+import dev.gyongyosi.dbm.spigot.game.aura.packet.entitymetadata.NewMetadataWriter;
 
 public class AuraFactory {
     private static AuraFactory instance;
@@ -52,8 +52,8 @@ public class AuraFactory {
         }
     }
 
-    public ObjectSpigotAura instantiateObjectSpigotAura(WorldObjectCore worldObjectCore, Position auraPosition) {
-        ObjectSpigotAuraBuilder builder = new ObjectSpigotAuraBuilder(worldObjectCore);
+    public ObjectSpigotAura instantiateObjectSpigotAura(WorldObjectImpl<?> worldObject, Position auraPosition) {
+        ObjectSpigotAuraBuilder builder = new ObjectSpigotAuraBuilder(worldObject);
         return createAura(builder, auraPosition);
     }
 

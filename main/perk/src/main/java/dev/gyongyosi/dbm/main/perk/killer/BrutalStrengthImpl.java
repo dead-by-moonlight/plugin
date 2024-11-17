@@ -2,6 +2,8 @@ package dev.gyongyosi.dbm.main.perk.killer;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.killer.modifiableevent.GetAxeEfficiencyEvent;
 import dev.gyongyosi.dbm.api.event.player.killer.modifiableevent.GetKickProgressEvent;
@@ -27,9 +29,8 @@ public class BrutalStrengthImpl implements BrutalStrength {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onKick(GetKickProgressEvent e) {
-        if (e.getDbmPlayer().equals(perk.getDbmPlayer())) {
-            e.addOperation(MathOperationEnum.MULTIPLY, 0.75);
-        }
+        e.addOperation(MathOperationEnum.MULTIPLY, 0.75);
     }
 }

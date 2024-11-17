@@ -1,7 +1,9 @@
 package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
-import dev.gyongyosi.dbm.api.event.aura.AddAuraReasonEvent;
+import dev.gyongyosi.dbm.api.event.aura.AddReasonEvent;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.WorldInitEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetScratchMarkDurationEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
@@ -72,8 +74,9 @@ public class DistortionImpl implements Distortion {
     }
 
     @EventHandler
-    public void onAura(AddAuraReasonEvent e) {
-        if (perk.getDbmPlayer().equals(e.getPlayer()) && (!(perk.getDbmPlayer() instanceof Survivor s) || s.getHealth().getState() != HealthStateEnum.DYING)) {
+    @EventFilter(target = TargetEnum.THIS)
+    public void onAura(AddReasonEvent e) {
+        if (!(perk.getDbmPlayer() instanceof Survivor s) || s.getHealth().getState() != HealthStateEnum.DYING) {
             if (!tokenToggleable.isOn() && tokens > 0) {
                 e.setCancelled(true);
                 setTokens(tokens - 1);

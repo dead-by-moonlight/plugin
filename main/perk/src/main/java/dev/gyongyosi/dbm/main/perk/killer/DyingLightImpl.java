@@ -2,6 +2,8 @@ package dev.gyongyosi.dbm.main.perk.killer;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.ObsessionChangedEvent;
@@ -49,8 +51,9 @@ public class DyingLightImpl implements DyingLight {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.NOT_OBSESSION)
     public void onRepair(GetRepairProgressEvent e) {
-        if (!e.getDbmPlayer().equals(e.getTrial().getObsession()) && perk.getPerkItem().getStatus() == PerkStatusEnum.ENABLED) {
+        if (perk.getPerkItem().getStatus() == PerkStatusEnum.ENABLED) {
             e.addOperation(MathOperationEnum.DIVIDE, 1 + (tokens * percentage));
         }
     }

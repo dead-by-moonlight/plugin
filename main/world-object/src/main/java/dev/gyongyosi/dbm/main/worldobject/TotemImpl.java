@@ -2,6 +2,8 @@ package dev.gyongyosi.dbm.main.worldobject;
 
 import dev.gyongyosi.dbm.api.config.PerkConfig;
 import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.WorldInitEvent;
 import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
 import dev.gyongyosi.dbm.api.event.player.both.modifiable.GetTotemProgressEvent;
@@ -150,10 +152,11 @@ public class TotemImpl implements Totem {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void canInteract(CanInteractWithWorldObjectEvent e) {
-        if (e.getWorldObject().equals(worldObject) && (!worldObject.getInteractingPlayers().isEmpty() || isCleansed() ||
+        if (!worldObject.getInteractingPlayers().isEmpty() || isCleansed() ||
                 (isBoon() && e.getDbmPlayer() instanceof Survivor) ||
-                (!isBoon() && e.getDbmPlayer() instanceof Killer)))
+                (!isBoon() && e.getDbmPlayer() instanceof Killer))
             e.setCancelled(true);
     }
 

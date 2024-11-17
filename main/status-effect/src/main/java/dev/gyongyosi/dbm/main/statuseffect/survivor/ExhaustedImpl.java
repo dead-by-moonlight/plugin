@@ -1,6 +1,8 @@
 package dev.gyongyosi.dbm.main.statuseffect.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.Survivor;
@@ -23,8 +25,9 @@ public class ExhaustedImpl implements Exhausted {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onHook(HealthStateChangedEvent event){
-        if (effect.isActive() && event.getDbmPlayer().equals(survivor) && event.getTo() == HealthStateEnum.ON_HOOK){
+        if (effect.isActive() && event.getTo() == HealthStateEnum.ON_HOOK){
             effect.off();
         }
     }

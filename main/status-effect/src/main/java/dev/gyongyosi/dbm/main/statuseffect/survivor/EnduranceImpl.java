@@ -2,6 +2,8 @@ package dev.gyongyosi.dbm.main.statuseffect.survivor;
 
 import dev.gyongyosi.dbm.api.event.ConspicuousEvent;
 import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.DamageToStateEvent;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.PointCategoryEnum;
@@ -22,8 +24,9 @@ public class EnduranceImpl implements Endurance {
     private Survivor survivor;
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onDamage(DamageToStateEvent e) {
-        if (e.getDbmPlayer().equals(survivor) && effect.isActive() && survivor.getHealth().getState() != HealthStateEnum.DEEP_WOUND) {
+        if (effect.isActive() && survivor.getHealth().getState() != HealthStateEnum.DEEP_WOUND) {
             e.setTo(HealthStateEnum.DEEP_WOUND);
             effect.off();
             if (e.getFrom() == HealthStateEnum.INJURED)

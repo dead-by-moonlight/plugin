@@ -4,9 +4,9 @@ import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.PacketContainer;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
-import dev.gyongyosi.dbm.api.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.main.game.HookImpl;
+import dev.gyongyosi.dbm.main.game.worldobject.WorldObjectImpl;
 import dev.gyongyosi.dbm.main.util.Cache;
 import dev.gyongyosi.dbm.spigot.game.aura.packet.createentity.CreateEntityWriter;
 import dev.gyongyosi.dbm.spigot.game.aura.packet.destroyentity.RemoveEntityWriter;
@@ -27,8 +27,8 @@ public class ObjectSpigotAura extends AbstractSpigotAura {
     private final EntityType entityType;
     private boolean created = false;
 
-    ObjectSpigotAura(WorldObjectCore worldObjectCore, Position auraPosition, CreateEntityWriter createEntityWriter, MetadataWriter metadataWriter, RemoveEntityWriter removeEntityWriter, EntityType entityType) {
-        super(worldObjectCore);
+    ObjectSpigotAura(WorldObjectImpl<?> worldObject, Position auraPosition, CreateEntityWriter createEntityWriter, MetadataWriter metadataWriter, RemoveEntityWriter removeEntityWriter, EntityType entityType) {
+        super(worldObject);
         this.entityId = new Random().nextInt();
         this.auraPosition = auraPosition;
         this.createEntityWriter = createEntityWriter;

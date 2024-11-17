@@ -2,6 +2,8 @@ package dev.gyongyosi.dbm.main.statuseffect.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetScratchMarkDurationEvent;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
@@ -55,8 +57,9 @@ public class HaemorrhageImpl implements Haemorrhage {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void scratchMark(GetScratchMarkDurationEvent event){
-        if (effect.isActive() && event.getDbmPlayer().equals(effect.getDbmPlayer())){
+        if (effect.isActive()){
             event.addOperation(MathOperationEnum.ADD, 50);
         }
     }

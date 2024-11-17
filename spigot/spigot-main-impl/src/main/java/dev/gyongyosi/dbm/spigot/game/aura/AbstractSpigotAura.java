@@ -5,9 +5,9 @@ import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.PacketContainer;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
-import dev.gyongyosi.dbm.api.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.main.game.AuraImpl;
 import dev.gyongyosi.dbm.main.game.HookImpl;
+import dev.gyongyosi.dbm.main.game.worldobject.WorldObjectImpl;
 import org.bukkit.Bukkit;
 
 public abstract class AbstractSpigotAura extends AuraImpl {
@@ -16,7 +16,7 @@ public abstract class AbstractSpigotAura extends AuraImpl {
         super(owner);
     }
 
-    protected AbstractSpigotAura(WorldObjectCore owner) {
+    protected AbstractSpigotAura(WorldObjectImpl<?> owner) {
         super(owner);
     }
 

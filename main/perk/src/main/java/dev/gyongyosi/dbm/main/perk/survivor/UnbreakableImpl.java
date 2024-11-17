@@ -2,6 +2,8 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealFinishedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealProgressEvent;
@@ -32,20 +34,23 @@ public class UnbreakableImpl implements Unbreakable {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onHeal(GetHealProgressEvent e) {
-        if (e.getDbmPlayer().equals(survivor) && survivor.getHealth().getState() == HealthStateEnum.DYING && e.getHealed().equals(survivor))
+        if (survivor.getHealth().getState() == HealthStateEnum.DYING && e.getHealed().equals(survivor))
             e.addOperation(MathOperationEnum.MULTIPLY, 1 + percentage);
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onRecover(GetRecoverMaxPercentageEvent e) {
-        if (e.getDbmPlayer().equals(survivor) && used == 0)
+        if (used == 0)
             e.addOperation(MathOperationEnum.MULTIPLY, 1.053);
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onHealFinished(HealFinishedEvent e) {
-        if (e.getDbmPlayer().equals(survivor) && e.getBeforeState() == HealthStateEnum.DYING && e.getHealers().contains(survivor)) {
+        if (e.getBeforeState() == HealthStateEnum.DYING && e.getHealers().contains(survivor)) {
             used++;
             perk.getPerkItem().setStatus(PerkStatusEnum.DISABLED);
         }

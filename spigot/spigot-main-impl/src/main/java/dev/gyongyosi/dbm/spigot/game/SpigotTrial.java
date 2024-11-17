@@ -180,10 +180,10 @@ public class SpigotTrial extends TrialImpl {
     }
 
     private ItemStack[] makePlayerInventory(boolean isKiller) {
-        ItemStack team = new ItemStack(Material.TRAPPED_CHEST);
-        var im = Objects.requireNonNull(team.getItemMeta());
+        ItemStack teamItem = new ItemStack(Material.TRAPPED_CHEST);
+        var im = Objects.requireNonNull(teamItem.getItemMeta());
         im.setDisplayName(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_CHANGETEAM));
-        team.setItemMeta(im);
+        teamItem.setItemMeta(im);
         ItemStack perkList = new ItemStack(Material.CHEST);
         im = perkList.getItemMeta();
         assert im != null;
@@ -193,7 +193,7 @@ public class SpigotTrial extends TrialImpl {
         im = Objects.requireNonNull(emptySlot.getItemMeta());
         im.setDisplayName(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_EMPTYSLOT));
         emptySlot.setItemMeta(im);
-        return new ItemStack[]{team, getBook(isKiller), perkList, null, null, null, null, new ItemStack(Material.AIR), new ItemStack(Material.AIR)};
+        return new ItemStack[]{teamItem, getBook(isKiller), perkList, null, null, null, null, new ItemStack(Material.AIR), new ItemStack(Material.AIR)};
     }
 
     private ItemStack getBook(boolean isKiller) {
@@ -428,7 +428,7 @@ public class SpigotTrial extends TrialImpl {
     private void worldObjectInit(WorldObjectImpl<?> worldObjectImpl) {
         BlockCoordinate bc = worldObjectImpl.getBlockCoordinate();
         Position auraPosition = new Position(bc.getWorldName(), bc.getX().doubleValue() + 0.5, bc.getY().doubleValue(), bc.getZ().doubleValue() + 0.5, 0, 0);
-        worldObjectImpl.setAura(AuraFactory.getInstance().instantiateObjectSpigotAura(worldObjectImpl.getCore(), auraPosition));
+        worldObjectImpl.setAura(AuraFactory.getInstance().instantiateObjectSpigotAura(worldObjectImpl, auraPosition));
     }
 
     @Override

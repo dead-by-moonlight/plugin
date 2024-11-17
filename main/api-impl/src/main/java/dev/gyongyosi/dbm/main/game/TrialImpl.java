@@ -1,6 +1,7 @@
 package dev.gyongyosi.dbm.main.game;
 
 import dev.gyongyosi.dbm.api.ApiHolder;
+import dev.gyongyosi.dbm.api.Component;
 import dev.gyongyosi.dbm.api.config.GameComponentConfig;
 import dev.gyongyosi.dbm.api.config.ItemConfig;
 import dev.gyongyosi.dbm.api.config.StatusEffectConfig;
@@ -12,7 +13,6 @@ import dev.gyongyosi.dbm.api.game.Arena;
 import dev.gyongyosi.dbm.api.game.ComponentCore;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.TrialStartTypeEnum;
-import dev.gyongyosi.dbm.api.game.gamecomponent.GameComponent;
 import dev.gyongyosi.dbm.api.game.gamecomponent.GameComponentCore;
 import dev.gyongyosi.dbm.api.game.item.Item;
 import dev.gyongyosi.dbm.api.game.item.ItemCore;
@@ -69,6 +69,7 @@ import dev.gyongyosi.dbm.main.util.Cache;
 import java.lang.reflect.Field;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -142,7 +143,7 @@ public abstract class TrialImpl implements Trial {
             for (EventListener listener : eventListeners) {
                 if (listener.getEvent().isAssignableFrom(event.getClass()) &&
                         (!(event instanceof Cancellable c) || (!c.isCancelled() || listener.getAnnotation().ignoreCancelled()))) {
-                    getComponentsOfType(listener.getClazz()).forEach(core -> listener.execute(core, event));
+                    getComponentsOfType(listener.getClazz()).forEach(pair -> listener.execute(pair, event));
                 }
             }
             runningEvents.remove(event);
@@ -152,55 +153,47 @@ public abstract class TrialImpl implements Trial {
     }
 
     @SuppressWarnings("unchecked")
-    private <T extends ComponentCore> List<T> getComponentsOfType(Class<T> clazz) {
-        List<T> components = new ArrayList<>();
-        gameComponents.stream()
-                .map(GameComponent::getCore)
-                .filter(c -> clazz.isAssignableFrom(c.getClass()))
-                .map(c -> (T) c)
-                .forEach(components::add);
+    private <T extends ComponentCore> List<Pair<Object, T>> getComponentsOfType(Class<T> clazz) {
+        final List<Pair<Object, T>> components = new ArrayList<>();
+        final Collection<ComponentImpl<? extends ComponentCore>> gcList = new ArrayList<>(gameComponents);
+        addCores(clazz, o -> this, gcList, components);
 
-        arena.getWorldObjectList().stream()
-                .map(WorldObject::getCore)
-                .filter(c -> clazz.isAssignableFrom(c.getClass()))
-                .map(c -> (T) c)
-                .forEach(components::add);
+        addCores(clazz, wo -> wo, arena.getWorldObjectList(), components);
 
-        getSurvivors().stream()
-                .map(Survivor::getStatusEffects)
-                .flatMap(Collection::stream)
-                .map(StatusEffect::getCore)
-                .filter(c -> clazz.isAssignableFrom(c.getClass()))
-                .map(c -> (T) c)
-                .forEach(components::add);
+        for (final var s : getSurvivors()) {
+            addCores(clazz, se -> s, s.getStatusEffects(), components);
+            addCores(clazz, p -> s, s.getPerks(), components);
+        }
 
-        getSurvivors().stream()
-                .map(Survivor::getPerks)
-                .flatMap(Collection::stream)
-                .map(Perk::getCore)
-                .filter(c -> clazz.isAssignableFrom(c.getClass()))
-                .map(c -> (T) c)
-                .forEach(components::add);
+        final var optK = getKiller();
+        if (optK.isPresent()) {
+            final var killer = optK.get();
+            addCores(clazz, se -> killer, killer.getStatusEffects(), components);
+            addCores(clazz, p -> killer, killer.getPerks(), components);
+        }
 
-        getKiller().ifPresent(k -> k.getStatusEffects().stream()
-                .map(StatusEffect::getCore)
-                .filter(c -> clazz.isAssignableFrom(c.getClass()))
-                .map(c -> (T) c)
-                .forEach(components::add));
+        for (final var item : items) {
+            if (item.getHolder().isPresent()) {
+                final var holder = item.getHolder().get();
+                if (holder.isItemInHands() && item.isUsable() && clazz.isAssignableFrom(item.getCore().getClass())) {
+                    components.add(new Pair<>(holder, (T) item.getCore()));
+                }
+            }
+        }
 
-        getKiller().ifPresent(k -> k.getPerks().stream()
-                .map(Perk::getCore)
-                .filter(c -> clazz.isAssignableFrom(c.getClass()))
-                .map(c -> (T) c)
-                .forEach(components::add));
-
-        items.stream()
-                .filter(item -> item.getHolder().isPresent() && item.getHolder().get().isItemInHands() && item.isUsable())
-                .map(Item::getCore)
-                .filter(c -> clazz.isAssignableFrom(c.getClass()))
-                .map(c -> (T) c)
-                .forEach(components::add);
         return components;
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T extends ComponentCore, U extends Component<?>> void addCores(Class<T> clazz,
+                                                                         Function<U, Object> getOwner,
+                                                                         Collection<U> list,
+                                                                         List<Pair<Object, T>> components) {
+        for (final var c : list) {
+            if (clazz.isAssignableFrom(c.getCore().getClass())) {
+                components.add(new Pair<>(getOwner.apply(c), (T) c.getCore()));
+            }
+        }
     }
 
     @Override
@@ -548,7 +541,7 @@ public abstract class TrialImpl implements Trial {
         } else if (pallets.stream().anyMatch(killerImpl::isInTerrorRadius)) {
             survivorImpl.addPoints(PointCategoryEnum.BOLDNESS, 200, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_PALLETDROP), true);
         }
-        killerImpl.alert(new AlertReasonBuilder().setBlock(pallets.get(0)).setPalletDrop().setDbmPlayer(survivorImpl).build(), pallets.get(0).toPosition());
+        killerImpl.alert(new AlertReasonBuilder().setBlock(pallets.getFirst()).setPalletDrop().setDbmPlayer(survivorImpl).build(), pallets.getFirst().toPosition());
         runEvent(new PalletDropEventImpl(survivorImpl, pallets));
     }
 
@@ -655,7 +648,7 @@ public abstract class TrialImpl implements Trial {
         inventoryTimer.on();
         var survSpawns = new ArrayList<>(arena.getSurvivorSpawnpointList());
         for (SurvivorImpl s : survivorImplSet) {
-            s.teleport(survSpawns.remove(0).toPosition());
+            s.teleport(survSpawns.removeFirst().toPosition());
             try {
                 setGameBaseInventory(s);
             } catch (ImplementationException e) {
@@ -959,7 +952,6 @@ public abstract class TrialImpl implements Trial {
             final var config = ApiHolder.getApi().getConfigOfCore(component.getCore().getClass())
                     .orElseThrow();
             for (final var field : configurationFields) {
-                logger.info("Injecting field " + field.getName());
                 final String name = field.getName();
                 final var variable = config.get(name);
                 if (variable != null) {
@@ -1009,7 +1001,6 @@ public abstract class TrialImpl implements Trial {
         private List<Field> getConfigurationFields(Class<?> clazz) {
             final var fields = new ArrayList<Field>();
             for (final var field : ReflectionHelper.getAllFields(new ArrayList<>(), clazz)) {
-                logger.info("Checking field " + field.getName());
                 if (field.isAnnotationPresent(Inject.class)
                         && ReflectionHelper.getInjectableType(field) == InjectableTypeEnum.CONFIGURATION) {
                     fields.add(field);

@@ -1,6 +1,8 @@
 package dev.gyongyosi.dbm.main.worldobject;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
 import dev.gyongyosi.dbm.api.game.GeneratingArena;
@@ -107,11 +109,11 @@ public abstract class GeneratorImpl implements Generator {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     @SuppressWarnings("unused")
     public void canInteract(CanInteractWithWorldObjectEvent e) {
-        if (e.getWorldObject().equals(worldObject)
-                && ((e.getDbmPlayer() instanceof Survivor s && !canSurvivorInteract(s))
-                || (e.getDbmPlayer() instanceof Killer k && (!canKillerInteract(k))))) {
+        if ((e.getDbmPlayer() instanceof Survivor s && !canSurvivorInteract(s))
+                || (e.getDbmPlayer() instanceof Killer k && (!canKillerInteract(k)))) {
             e.setCancelled(true);
         }
     }

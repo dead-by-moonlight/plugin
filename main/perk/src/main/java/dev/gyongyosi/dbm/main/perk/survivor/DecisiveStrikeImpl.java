@@ -2,6 +2,8 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.ConspicuousEvent;
 import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.ExitGatesPoweredEvent;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
@@ -45,15 +47,17 @@ public class DecisiveStrikeImpl implements DecisiveStrike {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onUnhook(HookRescueEvent e) {
-        if (e.getDbmPlayer().equals(perk.getDbmPlayer()) && !disabled) {
+        if (!disabled) {
             toggleable.on();
         }
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onPickUp(HealthStateChangedEvent e) {
-        if (e.getDbmPlayer().equals(perk.getDbmPlayer()) && toggleable.isOn()) {
+        if (toggleable.isOn()) {
             activate();
         }
     }

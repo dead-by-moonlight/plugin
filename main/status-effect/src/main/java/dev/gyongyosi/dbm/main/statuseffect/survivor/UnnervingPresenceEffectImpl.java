@@ -3,6 +3,8 @@ package dev.gyongyosi.dbm.main.statuseffect.survivor;
 import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.SkillCheckInitEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetSkillCheckChanceEvent;
@@ -27,15 +29,17 @@ public class UnnervingPresenceEffectImpl implements UnnervingPresenceEffect {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onSkillCheck(GetSkillCheckChanceEvent e) {
-        if (effect.isActive() && e.getDbmPlayer().equals(effect.getDbmPlayer())) {
+        if (effect.isActive()) {
             e.addOperation(MathOperationEnum.MULTIPLY, 1 + oddPercentage);
         }
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void skillCheck(SkillCheckInitEvent e) {
-        if (effect.isActive() && e.getDbmPlayer().equals(effect.getDbmPlayer())) {
+        if (effect.isActive()) {
             e.getSkillCheck().setGoodSize((int)Math.round(e.getSkillCheck().getGoodSize() * zonePercentage));
         }
     }

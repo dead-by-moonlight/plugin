@@ -1,7 +1,7 @@
 package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
-import dev.gyongyosi.dbm.api.event.aura.AddAuraReasonEvent;
+import dev.gyongyosi.dbm.api.event.aura.AddReasonEvent;
 import dev.gyongyosi.dbm.api.event.global.TotemPerkAddedEvent;
 import dev.gyongyosi.dbm.api.event.global.TotemPerkRemovedEvent;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
@@ -78,8 +78,8 @@ public class BoonShadowStepImpl implements BoonShadowStep {
     }
 
     @EventHandler
-    public void onAura(AddAuraReasonEvent e) {
-        if (totem != null && e.getPlayer() != null && (inRangePlayers.contains(e.getPlayer()) || playersLinger.containsKey(e.getPlayer()))) {
+    public void onAura(AddReasonEvent e) {
+        if (totem != null && e.getDbmPlayer() != null && (inRangePlayers.contains(e.getDbmPlayer()) || playersLinger.containsKey(e.getDbmPlayer()))) {
             e.setCancelled(true);
         }
     }

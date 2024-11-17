@@ -2,6 +2,8 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.SafeHookRescueEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetAttemptChanceEvent;
@@ -37,8 +39,9 @@ public class DeliveranceImpl implements Deliverance {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onGetChange(GetAttemptChanceEvent e) {
-        if (e.getDbmPlayer().equals(perk.getDbmPlayer()) && active) {
+        if (active) {
             e.addOperation(MathOperationEnum.ADD, 100);
             active = false;
             used = true;

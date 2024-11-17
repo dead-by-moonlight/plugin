@@ -2,6 +2,8 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetScratchMarkDurationEvent;
 import dev.gyongyosi.dbm.api.game.perk.Perk;
@@ -24,8 +26,8 @@ public class LightweightImpl implements Lightweight {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onScratch(GetScratchMarkDurationEvent event){
-        if (event.getDbmPlayer().equals(perk.getDbmPlayer()))
-            event.addOperation(MathOperationEnum.SUBTRACT, (seconds * 20));
+        event.addOperation(MathOperationEnum.SUBTRACT, (seconds * 20));
     }
 }

@@ -2,6 +2,8 @@ package dev.gyongyosi.dbm.main.item;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.player.survivor.ItemAboutToBreakEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealProgressEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetItemUsageEvent;
@@ -22,18 +24,17 @@ public class MedkitImpl implements Medkit {
     private Logger logger;
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onHeal(GetHealProgressEvent event) {
         var optHolder = item.getHolder();
         if (optHolder.isEmpty())
             return;
         var survivor = optHolder.get();
-        if (event.getDbmPlayer().equals(survivor)) {
-            var modifier = (Number) item.getValues().get("modifier");
-            if (event.getHealed().getHealth().getState() == HealthStateEnum.INJURED ||
-                    (event.getHealed().getHealth().getState() == HealthStateEnum.DYING && !event.isSelfHeal())) {
-                event.addOperation(MathOperationEnum.MULTIPLY, modifier.doubleValue());
-                item.decreaseDurability(event);
-            }
+        var modifier = (Number) item.getValues().get("modifier");
+        if (event.getHealed().getHealth().getState() == HealthStateEnum.INJURED ||
+                (event.getHealed().getHealth().getState() == HealthStateEnum.DYING && !event.isSelfHeal())) {
+            event.addOperation(MathOperationEnum.MULTIPLY, modifier.doubleValue());
+            item.decreaseDurability(event);
         }
     }
 

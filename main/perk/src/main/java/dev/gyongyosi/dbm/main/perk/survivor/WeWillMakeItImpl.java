@@ -2,6 +2,8 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealFinishedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.modifiableevent.GetHealProgressEvent;
@@ -43,8 +45,9 @@ public class WeWillMakeItImpl implements WeWillMakeIt {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onHeal(GetHealProgressEvent e) {
-        if (toggleable != null && toggleable.isOn() && e.getDbmPlayer().equals(perk.getDbmPlayer()) && !e.getHealed().equals(perk.getDbmPlayer())) {
+        if (toggleable != null && toggleable.isOn() && !e.getHealed().equals(perk.getDbmPlayer())) {
             e.addOperation(MathOperationEnum.MULTIPLY, 1 + percentage);
         }
     }

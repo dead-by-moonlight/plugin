@@ -1,6 +1,8 @@
 package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.VaultEvent;
 import dev.gyongyosi.dbm.api.event.statuseffect.StatusEffectEvent;
@@ -31,16 +33,16 @@ public class LitheImpl implements Lithe {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onVault(VaultEvent e) {
-        if (e.getDbmPlayer().equals(perk.getDbmPlayer()) && e.isFast()) {
+        if (e.isFast()) {
             ExhaustedUtil.usedExhaustionPerk(perk.getDbmPlayer(), boost, seconds, exhausted);
         }
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onExhaustion(StatusEffectEvent e) {
-        if (e.getDbmPlayer().equals(perk.getDbmPlayer())) {
-            perk.getPerkItem().setStatus(e.isTurnedOn() ? PerkStatusEnum.DISABLED : PerkStatusEnum.READY);
-        }
+        perk.getPerkItem().setStatus(e.isTurnedOn() ? PerkStatusEnum.DISABLED : PerkStatusEnum.READY);
     }
 }

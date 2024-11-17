@@ -29,6 +29,7 @@ import dev.gyongyosi.dbm.spigot.integration.BStatsIntegration;
 import dev.gyongyosi.dbm.spigot.language.LanguageHelper;
 import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
 import dev.gyongyosi.dbm.spigot.sign.Sign;
+import dev.gyongyosi.dbm.spigot.sign.SignManager;
 import dev.gyongyosi.dbm.spigot.util.SpigotBlockCoordinate;
 import dev.gyongyosi.dbm.spigot.util.SpigotWorldObjectRecord;
 import net.milkbowl.vault.economy.Economy;
@@ -178,7 +179,7 @@ public class DbmPlugin extends JavaPlugin {
         getCommand("dbm").setExecutor(manager);
         getCommand("dbm").setTabCompleter(manager);
         getLogger().info("Initializing signs");
-        dev.gyongyosi.dbm.spigot.sign.SignManager.getInstance(this);
+        SignManager.getInstance(this);
         getLogger().info("Initializing DbM event listeners");
         EventListenerManager.initializeEventListeners(getLogger(), (AbstractApi) ApiHolder.getApi());
         getLogger().info("Initialization was completed successfully, the API is now finalized");

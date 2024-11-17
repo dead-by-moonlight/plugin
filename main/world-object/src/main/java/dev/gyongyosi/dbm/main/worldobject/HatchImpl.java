@@ -1,6 +1,8 @@
 package dev.gyongyosi.dbm.main.worldobject;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
@@ -66,10 +68,10 @@ public abstract class HatchImpl implements Hatch {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     @SuppressWarnings("unused")
     public void canInteract(CanInteractWithWorldObjectEvent e) {
-        if (e.getWorldObject().equals(worldObject)
-                && (!isOpen() || !(e.getDbmPlayer() instanceof Killer)))
+        if (!isOpen() || !(e.getDbmPlayer() instanceof Killer))
             e.setCancelled(true);
     }
 

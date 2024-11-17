@@ -1,6 +1,8 @@
 package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.FallSlowEvent;
 import dev.gyongyosi.dbm.api.event.statuseffect.StatusEffectEvent;
@@ -35,20 +37,18 @@ public class BalancedLandingImpl implements BalancedLanding {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onFall(FallSlowEvent e) {
-        if (e.getDbmPlayer().equals(perk.getDbmPlayer())) {
-            var optE = e.getDbmPlayer().getStatusEffectOfType(Exhausted.class);
-            if (optE.isPresent() && !optE.get().isActive()) {
-                e.setDuration(Math.round(e.getDuration() * staggerPercentage));
-            }
-            ExhaustedUtil.usedExhaustionPerk(perk.getDbmPlayer(), boost, seconds, exhausted);
+        var optE = perk.getDbmPlayer().getStatusEffectOfType(Exhausted.class);
+        if (optE.isPresent() && !optE.get().isActive()) {
+            e.setDuration(Math.round(e.getDuration() * staggerPercentage));
         }
+        ExhaustedUtil.usedExhaustionPerk(perk.getDbmPlayer(), boost, seconds, exhausted);
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onExhaustion(StatusEffectEvent e) {
-        if (e.getDbmPlayer().equals(perk.getDbmPlayer())) {
-            perk.getPerkItem().setStatus(e.isTurnedOn() ? PerkStatusEnum.DISABLED : PerkStatusEnum.READY);
-        }
+        perk.getPerkItem().setStatus(e.isTurnedOn() ? PerkStatusEnum.DISABLED : PerkStatusEnum.READY);
     }
 }

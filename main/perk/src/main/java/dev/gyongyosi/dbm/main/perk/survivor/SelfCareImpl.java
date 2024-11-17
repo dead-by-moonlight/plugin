@@ -2,6 +2,8 @@ package dev.gyongyosi.dbm.main.perk.survivor;
 
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.MathOperationEnum;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.CanSelfHealEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
@@ -38,14 +40,15 @@ public class SelfCareImpl implements SelfCare {
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onSelfHeal(CanSelfHealEvent e) {
-        if (e.getDbmPlayer().equals(perk.getDbmPlayer()))
-            e.setCanSelfHeal(true);
+        e.setCanSelfHeal(true);
     }
 
     @EventHandler
+    @EventFilter(target = TargetEnum.THIS)
     public void onHeal(GetHealProgressEvent e) {
-        if (e.getDbmPlayer().equals(perk.getDbmPlayer()) && e.isSelfHeal()) {
+        if (e.isSelfHeal()) {
             if (e.getDbmPlayer() instanceof Survivor s) {
                 var optItem = s.getItem();
                 if (optItem.isPresent()) {

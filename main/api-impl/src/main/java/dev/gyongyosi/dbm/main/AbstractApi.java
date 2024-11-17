@@ -3,6 +3,12 @@ package dev.gyongyosi.dbm.main;
 import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
 import dev.gyongyosi.dbm.api.Version;
 import dev.gyongyosi.dbm.api.config.*;
+import dev.gyongyosi.dbm.api.event.Event;
+import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.PlayerEvent;
+import dev.gyongyosi.dbm.api.event.WorldObjectEvent;
+import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.extension.Extension;
 import dev.gyongyosi.dbm.api.game.ComponentCore;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
@@ -18,6 +24,7 @@ import dev.gyongyosi.dbm.main.reflect.InjectableTypeEnum;
 import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -192,7 +199,7 @@ public abstract class AbstractApi implements DeadByMoonlightApi {
                 throw new IllegalStateException(coreClazz.getName() + " is already registered.");
             }
             coreClazz.getConstructor();
-            checkAnnotations(config, coreClazz);
+            checkAnnotations(owner.getLogger(), config, coreClazz);
             analyze(coreClazz);
             var list = REGISTERED_COMPONENTS.computeIfAbsent(owner, k -> new ConcurrentLinkedQueue<>());
             list.add(coreClazz);
@@ -207,7 +214,7 @@ public abstract class AbstractApi implements DeadByMoonlightApi {
         }
     }
 
-    private void checkAnnotations(ComponentConfig config, Class<?> clazz) throws AnnotationException {
+    private void checkAnnotations(Logger logger, ComponentConfig config, Class<?> clazz) throws AnnotationException {
         for (Field f : clazz.getDeclaredFields()) {
             var injectAnnotation = f.getAnnotation(Inject.class);
             if (injectAnnotation == null)
@@ -222,6 +229,27 @@ public abstract class AbstractApi implements DeadByMoonlightApi {
             }
             if (!injectableType.getInjectable().contains(componentTypeEnum))
                 throw new AnnotationException(injectableType + " is not allowed in class type of " + componentTypeEnum);
+        }
+
+        for (Method m : clazz.getMethods()) {
+            if (m.getParameterCount() == 1) {
+                final var paramClass = m.getParameterTypes()[0];
+                if (Event.class.isAssignableFrom(paramClass)) {
+                    final var handlerAnnotation = m.getAnnotation(EventHandler.class);
+                    if (handlerAnnotation == null) {
+                        logger.warning("Method '" + m.getName() + "' seems like an event handler method, but it "
+                        + "does not have the @dev.gyongyosi.dbm.api.event.EventHandler annotation, therefore it will not handle the Event.");
+                    } else {
+                        final var filterAnnotation = m.getAnnotation(EventFilter.class);
+                        if (filterAnnotation != null && filterAnnotation.target() != TargetEnum.ALL
+                                && !PlayerEvent.class.isAssignableFrom(paramClass)
+                                && !WorldObjectEvent.class.isAssignableFrom(paramClass)) {
+                            throw new AnnotationException("Method '" + m.getName() + "': Event '"
+                                    + paramClass.getName() + "' has no target, therefore you cannot filter by target.");
+                        }
+                    }
+                }
+            }
         }
     }
 

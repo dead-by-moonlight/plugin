@@ -1,13 +1,18 @@
 package dev.gyongyosi.dbm.main.game;
 
+import dev.gyongyosi.dbm.api.event.aura.AddAuraReasonEvent;
+import dev.gyongyosi.dbm.api.event.aura.AddReasonEvent;
 import dev.gyongyosi.dbm.api.game.Aura;
 import dev.gyongyosi.dbm.api.game.Hook;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.reason.AuraReason;
 import dev.gyongyosi.dbm.api.game.toggleable.ToggleableEventTypeEnum;
+import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.main.event.aura.AddAuraReasonEventImpl;
+import dev.gyongyosi.dbm.main.event.aura.AddReasonEventImpl;
 import dev.gyongyosi.dbm.main.event.player.both.modifiableevent.GetPlayerAuraVisibilityRemovalDelayEventImpl;
+import dev.gyongyosi.dbm.main.game.worldobject.WorldObjectImpl;
 
 import java.util.*;
 
@@ -17,7 +22,7 @@ public abstract class AuraImpl implements Aura {
 
     private final Set<DbmPlayer> playersWhoCanSeeSet = new HashSet<>();
     private final DbmPlayer ownerPlayer;
-    private final WorldObjectCore ownerObject;
+    private final WorldObject<WorldObjectCore> ownerObject;
     private final Hook ownerHook;
     private final UUID uuid = UUID.randomUUID();
 
@@ -27,9 +32,10 @@ public abstract class AuraImpl implements Aura {
         this.ownerHook = null;
     }
 
-    protected AuraImpl(WorldObjectCore owner) {
+    @SuppressWarnings("unchecked")
+    protected AuraImpl(WorldObjectImpl<?> owner) {
         this.ownerPlayer = null;
-        this.ownerObject = owner;
+        this.ownerObject = (WorldObject<WorldObjectCore>) owner;
         this.ownerHook = null;
     }
 
@@ -48,17 +54,30 @@ public abstract class AuraImpl implements Aura {
         if (list == null)
             list = new ArrayList<>();
 
-        AddAuraReasonEventImpl event;
+        AddAuraReasonEvent event;
         if (ownerPlayer != null)
             event = new AddAuraReasonEventImpl(this, reason, ownerPlayer);
         else if (ownerObject != null)
-            event = new AddAuraReasonEventImpl(this, reason, ownerObject);
+            event = new AddAuraReasonEventImpl(this, reason, ownerObject.getCore());
         else if (ownerHook != null)
             event = new AddAuraReasonEventImpl(this, reason, ownerHook);
         else
             throw new IllegalStateException("Nothing owns this Aura.");
 
         player.getTrial().runEvent(event);
+
+        AddReasonEvent event2;
+        if (ownerPlayer != null)
+            event2 = new AddReasonEventImpl(this, reason, ownerPlayer);
+        else if (ownerObject != null)
+            event2 = new AddReasonEventImpl(this, reason, ownerObject);
+        else if (ownerHook != null)
+            event2 = new AddReasonEventImpl(this, reason, ownerHook);
+        else
+            throw new IllegalStateException("Nothing owns this Aura.");
+
+        player.getTrial().runEvent(event2);
+
         if (event.isCancelled())
             return Optional.empty();
 

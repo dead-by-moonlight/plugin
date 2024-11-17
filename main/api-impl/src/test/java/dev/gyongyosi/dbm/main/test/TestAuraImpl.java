@@ -1,8 +1,8 @@
 package dev.gyongyosi.dbm.main.test;
 
 import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
-import dev.gyongyosi.dbm.api.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.main.game.AuraImpl;
+import dev.gyongyosi.dbm.main.game.worldobject.WorldObjectImpl;
 
 public class TestAuraImpl extends AuraImpl {
 
@@ -10,7 +10,7 @@ public class TestAuraImpl extends AuraImpl {
         super(owner);
     }
 
-    public TestAuraImpl(WorldObjectCore owner) {
+    public TestAuraImpl(WorldObjectImpl<?> owner) {
         super(owner);
     }
 
