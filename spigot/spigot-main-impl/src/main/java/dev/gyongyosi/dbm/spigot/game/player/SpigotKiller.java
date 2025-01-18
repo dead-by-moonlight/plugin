@@ -38,11 +38,13 @@ public class SpigotKiller extends KillerImpl {
             "This should cut through any wooden barrier."
             """;
     private static final int ALERT_RANGE = 5;
+    private final DbmPlugin plugin;
     private final String displayName;
     private final PlayerInventory inventory;
 
     public SpigotKiller(DbmPlugin dbmPlugin, UUID uuid, Trial trial) {
         super(dbmPlugin.getLogger(), uuid, trial, SettingsLoader.getOnboardingStatus().isAdvisorEnabled());
+        this.plugin = dbmPlugin;
         setMenuManager(new SpigotMenuManager(this));
         Player player = Objects.requireNonNull(Bukkit.getPlayer(getId()));
         this.displayName = player.getDisplayName();
@@ -83,7 +85,7 @@ public class SpigotKiller extends KillerImpl {
 
     @Override
     public void setSpeedBoost(double v) {
-        PlayerUtil.setBoost(this, v);
+        PlayerUtil.setBoost(plugin, this, v);
     }
 
     @Override

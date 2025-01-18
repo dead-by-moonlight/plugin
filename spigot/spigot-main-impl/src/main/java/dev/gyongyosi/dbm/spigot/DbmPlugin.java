@@ -66,8 +66,11 @@ public class DbmPlugin extends JavaPlugin {
     private static final String KILLER_AXE_ID = "killer-axe";
     private static final String KILLER_WEAPON_ID = "killer-weapon";
     private static final String SURVIVOR_MELON_ID = "survivor-melon";
+    private static final String SPEED_BOOTS_ID = "speed-boots";
     private NamespacedKey axeKey = null;
     private NamespacedKey melonKey = null;
+    private NamespacedKey weaponKey = null;
+    private NamespacedKey speedBootsKey = null;
     private static final int EXIT_GATE_MAX_LENGTH = 16;
     private boolean error = false;
     private Economy econ = null;
@@ -398,10 +401,17 @@ public class DbmPlugin extends JavaPlugin {
     }
 
     public NamespacedKey getWeaponKey() {
-        if (melonKey == null) {
-            melonKey = new NamespacedKey(this, KILLER_WEAPON_ID);
+        if (weaponKey == null) {
+            weaponKey = new NamespacedKey(this, KILLER_WEAPON_ID);
         }
-        return melonKey;
+        return weaponKey;
+    }
+
+    public NamespacedKey getSpeedBootsKey() {
+        if (speedBootsKey == null) {
+            speedBootsKey = new NamespacedKey(this, SPEED_BOOTS_ID);
+        }
+        return speedBootsKey;
     }
 
     public Economy getEconomy() {

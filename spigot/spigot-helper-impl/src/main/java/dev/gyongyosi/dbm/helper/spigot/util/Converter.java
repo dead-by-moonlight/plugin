@@ -55,9 +55,9 @@ public class Converter implements SpigotConverter {
 
     private static final Map<SoundEffectTypeEnum, Supplier<Sound>> SOUND_TYPE_TO_SOUND = new EnumMap<>(SoundEffectTypeEnum.class);
     private static final Map<SoundEffectTypeEnum, Sound> SOUND_MAP = new EnumMap<>(SoundEffectTypeEnum.class);
-    private static final Set<Sound> CHEST_SEARCH_SOUNDS = EnumSet.of(Sound.BLOCK_GRASS_HIT, Sound.BLOCK_GRAVEL_HIT,
+    private static final Set<Sound> CHEST_SEARCH_SOUNDS = Set.of(Sound.BLOCK_GRASS_HIT, Sound.BLOCK_GRAVEL_HIT,
             Sound.BLOCK_METAL_HIT, Sound.BLOCK_SAND_HIT, Sound.BLOCK_STONE_HIT, Sound.BLOCK_WOOD_HIT, Sound.BLOCK_MUD_HIT);
-    private static final Set<Sound> GENERATOR_SOUNDS = EnumSet.of(Sound.BLOCK_PISTON_CONTRACT, Sound.BLOCK_PISTON_EXTEND);
+    private static final Set<Sound> GENERATOR_SOUNDS = Set.of(Sound.BLOCK_PISTON_CONTRACT, Sound.BLOCK_PISTON_EXTEND);
 
     static {
         MENU_ITEM_TO_MATERIAL.put(MenuItemTypeEnum.TRASH, () -> TRASH_MATERIALS.stream().skip(ThreadLocalRandom.current().nextInt(TRASH_MATERIALS.size())).findFirst().orElseThrow());

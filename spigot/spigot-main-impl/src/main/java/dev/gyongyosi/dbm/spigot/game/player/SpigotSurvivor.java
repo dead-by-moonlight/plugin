@@ -132,7 +132,7 @@ public class SpigotSurvivor extends SurvivorImpl {
 
     @Override
     public void setSpeedBoost(double v) {
-        PlayerUtil.setBoost(this, v);
+        PlayerUtil.setBoost(plugin, this, v);
     }
 
     @Override
