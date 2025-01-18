@@ -87,7 +87,8 @@ public class TotemImpl implements Totem {
         if (!perks.isEmpty() && perks.stream().allMatch(p -> p.getConfig().isBoonPerk() || p.getConfig().getHexTotemAmount() > 0) && !isCleansed()) {
             if (!this.perks.isEmpty())
                 setDull();
-            removeOtherBoonTotems(perks);
+            if (perks.stream().map(Perk::getConfig).anyMatch(PerkConfig::isBoonPerk))
+                removeOtherBoonTotems(perks);
             this.perks = perks;
             this.perks.forEach(p -> {
                 TotemPerkAddedEventImpl e = new TotemPerkAddedEventImpl(trial, p, worldObject);
