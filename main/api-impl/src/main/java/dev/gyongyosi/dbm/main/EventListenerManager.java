@@ -9,13 +9,13 @@ import dev.gyongyosi.dbm.main.event.EventListener;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 
 public class EventListenerManager {
-    private static final Map<Class<? extends ComponentCore>, List<EventListener>> listeners = new HashMap<>();
+    private static final Map<Class<? extends ComponentCore>, List<EventListener>> listeners = new ConcurrentHashMap<>();
     private static final List<Thread> THREADS = new ArrayList<>();
 
     private EventListenerManager() {}

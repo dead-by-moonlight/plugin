@@ -12,6 +12,7 @@ import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
 import dev.gyongyosi.dbm.main.game.PlayArena;
 import dev.gyongyosi.dbm.main.game.TrialImpl;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
+import dev.gyongyosi.dbm.main.test.scoreboard.TestScoreboardManager;
 
 import java.util.Map;
 import java.util.Optional;
@@ -21,13 +22,13 @@ public class TestTrial extends TrialImpl {
     private static final Logger LOGGER = Logger.getLogger(TestTrial.class.getName());
 
     public TestTrial() {
-        super(LOGGER, Map.of("spawnpoints.lobby", new BlockCoordinate("test", 0, 0, 0, 0, 0, 0, null), "players.maximumSurvivors", 4), false);
+        super(LOGGER, Map.of("spawnpoints.lobby", new BlockCoordinate("test", 0, 0, 0, 0, 0, 0, null), "players.maximumSurvivors", 4), false, new TestScoreboardManager());
         setLobbyManager(new TestLobbyManager());
         setVaultManager(new TestVaultManager());
     }
 
     public TestTrial(Map<String, Object> arenaConfiguration) {
-        super(LOGGER, arenaConfiguration, false);
+        super(LOGGER, arenaConfiguration, false, new TestScoreboardManager());
     }
 
     @Override
@@ -47,11 +48,6 @@ public class TestTrial extends TrialImpl {
 
     @Override
     protected void playSound(SoundSource soundSource) {
-
-    }
-
-    @Override
-    protected void refreshLobbySidebar() {
 
     }
 

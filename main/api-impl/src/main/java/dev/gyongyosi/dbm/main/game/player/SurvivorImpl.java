@@ -43,6 +43,8 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
 
     private SkillCheckImpl skillCheckImpl;
 
+    private String activity;
+
     protected SurvivorImpl(Logger logger, UUID uuid, Trial trial, boolean advisorEnabled) {
         super(logger, uuid, trial, advisorEnabled);
     }
@@ -218,6 +220,18 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
         GetScratchMarkDurationEventImpl event = new GetScratchMarkDurationEventImpl(this);
         getTrial().runEvent(event);
         scratchMarkDuration = event.isCancelled() ? 0 : (int) Math.max(Math.round(event.calculateResult()), 0);
+    }
+
+    @Override
+    public void setActivity(String activity) {
+        if (this.activity == null || !this.activity.equals(activity)) {
+            this.activity = activity;
+            getTrial().updateObjectives();
+        }
+    }
+
+    public String getActivity() {
+        return activity;
     }
 
     public int getScratchMarkDuration() {

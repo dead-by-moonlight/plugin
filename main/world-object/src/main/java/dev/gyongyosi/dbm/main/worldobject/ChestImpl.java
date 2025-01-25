@@ -3,7 +3,7 @@ package dev.gyongyosi.dbm.main.worldobject;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.filter.EventFilter;
 import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
-import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
+import dev.gyongyosi.dbm.api.event.global.WorldInitEvent;
 import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
 import dev.gyongyosi.dbm.api.game.Trial;
 import dev.gyongyosi.dbm.api.game.item.Item;
@@ -80,7 +80,7 @@ public class ChestImpl implements Chest {
     }
 
     @EventHandler
-    public void onStart(TrialStartedEvent e) {
+    public void onStart(WorldInitEvent e) {
         menu = worldObject.createMenu(MENU_SIZE, LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.CHEST_DISPLAY_NAME));
         menu.setMenuClickHandler(this::onClick);
         menuProcess = worldObject.createMenuProcess(menu);
@@ -108,6 +108,9 @@ public class ChestImpl implements Chest {
             timer.on();
             openSound.on();
             searchSound.on();
+            if (player instanceof Survivor s) {
+                s.setActivity("\uD83D\uDCE6");
+            }
         }
     }
 
@@ -117,6 +120,9 @@ public class ChestImpl implements Chest {
         timer.off();
         closeSound.on();
         searchSound.off();
+        if (player instanceof Survivor s) {
+            s.setActivity(null);
+        }
     }
 
     private void search() {

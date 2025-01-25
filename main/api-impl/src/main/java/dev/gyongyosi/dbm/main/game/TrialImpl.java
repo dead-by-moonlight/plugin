@@ -43,7 +43,6 @@ import dev.gyongyosi.dbm.main.event.EventListener;
 import dev.gyongyosi.dbm.main.event.global.EndgameCollapseEventImpl;
 import dev.gyongyosi.dbm.main.event.global.TrialFinishedEventImpl;
 import dev.gyongyosi.dbm.main.event.global.TrialStartedEventImpl;
-import dev.gyongyosi.dbm.main.event.global.WorldInitEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.HealthStateChangedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.ObsessionChangedEventImpl;
 import dev.gyongyosi.dbm.main.event.player.survivor.PalletDropEventImpl;
@@ -58,6 +57,7 @@ import dev.gyongyosi.dbm.main.game.gamecomponent.GameComponentImpl;
 import dev.gyongyosi.dbm.main.game.player.DbmPlayerImpl;
 import dev.gyongyosi.dbm.main.game.player.KillerImpl;
 import dev.gyongyosi.dbm.main.game.player.SurvivorImpl;
+import dev.gyongyosi.dbm.main.game.scoreboard.ScoreboardManager;
 import dev.gyongyosi.dbm.main.game.statuseffect.StatusEffectImpl;
 import dev.gyongyosi.dbm.main.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.main.onboarding.tip.TipCreator;
@@ -88,6 +88,7 @@ public abstract class TrialImpl implements Trial {
     private final List<EventListener> eventListeners = new ArrayList<>();
     private final List<Item<? extends ItemCore>> items = new ArrayList<>();
     private final Map<UUID, String> objectivesMap = new HashMap<>();
+    protected final ScoreboardManager scoreboardManager;
     protected final List<Toggleable> toggleableList = new ArrayList<>();
     protected final List<SoundSourceImpl> soundSourceList = new ArrayList<>();
     private final InjectHelper injectHelper = new InjectHelper();
@@ -103,12 +104,14 @@ public abstract class TrialImpl implements Trial {
     protected boolean endGame = false;
     private Survivor obsession = null;
 
-    protected TrialImpl(Logger logger, Map<String, Object> arenaConfiguration, boolean tipsEnabled) {
+    protected TrialImpl(Logger logger, Map<String, Object> arenaConfiguration, boolean tipsEnabled, ScoreboardManager scoreboardManager) {
         this.logger = logger;
         this.arenaConfiguration = arenaConfiguration;
         this.tipsEnabled = tipsEnabled;
+        this.scoreboardManager = scoreboardManager;
         this.lobbyCoordinate = (BlockCoordinate) arenaConfiguration.get("spawnpoints.lobby");
         this.maxPlayerAmount = (int) arenaConfiguration.get("players.maximumSurvivors") + 1;
+        scoreboardManager.initScoreboard(this);
     }
 
     protected void setVaultManager(VaultManager vaultManager) {
@@ -406,7 +409,7 @@ public abstract class TrialImpl implements Trial {
 
     protected abstract void playSound(SoundSource soundSource);
 
-    protected Set<String> getObjectivesSet() {
+    public Set<String> getObjectivesSet() {
         return new HashSet<>(objectivesMap.values());
     }
 
@@ -492,7 +495,7 @@ public abstract class TrialImpl implements Trial {
         ((AuraImpl) survivorImpl.getAura()).clear();
         survivorImpl.cleanUp();
         Cache.removePlayerCache(survivorImpl.getId());
-        refreshLobbySidebar();
+        updateObjectivesDisplay();
         return r;
     }
 
@@ -522,7 +525,7 @@ public abstract class TrialImpl implements Trial {
         }
         Cache.removePlayerCache(killerImpl.getId());
         ((AuraImpl) killerImpl.getAura()).clear();
-        refreshLobbySidebar();
+        updateObjectivesDisplay();
         tryEnd(false);
         return true;
     }
@@ -556,10 +559,8 @@ public abstract class TrialImpl implements Trial {
 
     public void readyChanged() {
         lobbyManager.controlLobbyCountdown();
-        refreshLobbySidebar();
+        updateObjectivesDisplay();
     }
-
-    protected abstract void refreshLobbySidebar();
 
     public void start(TrialStartTypeEnum startType) {
         try {
@@ -586,6 +587,25 @@ public abstract class TrialImpl implements Trial {
                 }
                 if (obsession == null && !shuffledSurvivors.isEmpty()) {
                     setObsession(shuffledSurvivors.getFirst());
+                }
+                var survSpawns = new ArrayList<>(arena.getSurvivorSpawnpointList());
+                for (SurvivorImpl s : survivorImplSet) {
+                    s.teleport(survSpawns.removeFirst().toPosition());
+                    try {
+                        setGameBaseInventory(s);
+                    } catch (ImplementationException e) {
+                        logger.log(Level.WARNING, "There was an error while trying to set the game inventory of a Survivor.", e);
+                        s.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
+                    }
+                }
+                if (killerImpl != null) {
+                    killerImpl.teleport(arena.getKillerSpawnpoint().toPosition());
+                    try {
+                        setGameBaseInventory(killerImpl);
+                    } catch (ImplementationException e) {
+                        logger.log(Level.WARNING, "There was an error while trying to set the game inventory of the Killer.", e);
+                        killerImpl.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
+                    }
                 }
                 runEvent(new TrialStartedEventImpl(this, startType));
                 getSurvivors().forEach(s -> s.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_ANNOUNCE_BEGUN_TITLE), LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_ANNOUNCE_BEGUN_SUBTITLE_SURVIVOR), 5, 40, 5));
@@ -617,14 +637,11 @@ public abstract class TrialImpl implements Trial {
         if (survivor == obsession)
             return;
         Survivor oldObsession = this.obsession;
-        if (oldObsession != null)
-            oldObsession.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_OBSESSION_CHANGED));
         this.obsession = survivor;
-        this.obsession.sendMessage(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_NOTIFY_OBSESSION_BECOME));
-        announce(LanguageManager.getInstance().getString(LanguageTextEnum.SURVIVOR_ANNOUNCE_OBSESSION, survivor.getDisplayName()));
         if (oldObsession != null) {
             runEvent(new ObsessionChangedEventImpl(survivor, oldObsession));
         }
+        scoreboardManager.updateObjectives();
     }
 
     protected abstract PlayArena createArena() throws InvalidArenaException;
@@ -644,27 +661,7 @@ public abstract class TrialImpl implements Trial {
         instantiateGameComponents();
         setupListeners();
         injectHelper.injectObjects();
-        runEvent(new WorldInitEventImpl(this));
         inventoryTimer.on();
-        var survSpawns = new ArrayList<>(arena.getSurvivorSpawnpointList());
-        for (SurvivorImpl s : survivorImplSet) {
-            s.teleport(survSpawns.removeFirst().toPosition());
-            try {
-                setGameBaseInventory(s);
-            } catch (ImplementationException e) {
-                logger.log(Level.WARNING, "There was an error while trying to set the game inventory of a Survivor.", e);
-                s.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
-            }
-        }
-        if (killerImpl != null) {
-            killerImpl.teleport(arena.getKillerSpawnpoint().toPosition());
-            try {
-                setGameBaseInventory(killerImpl);
-            } catch (ImplementationException e) {
-                logger.log(Level.WARNING, "There was an error while trying to set the game inventory of the Killer.", e);
-                killerImpl.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
-            }
-        }
     }
 
     private void instantiateStatusEffects() {
@@ -860,7 +857,7 @@ public abstract class TrialImpl implements Trial {
 
     protected abstract int getMinimumSurvivorAmount();
 
-    protected long getRemainingCountdown() {
+    public long getRemainingCountdown() {
         return lobbyManager.remaining;
     }
 
@@ -929,7 +926,7 @@ public abstract class TrialImpl implements Trial {
                     start(TrialStartTypeEnum.NORMAL);
                 lobbyTimer.off();
             }
-            refreshLobbySidebar();
+            updateObjectivesDisplay();
         }
 
         private boolean isEveryoneReady() {

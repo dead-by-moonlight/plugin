@@ -127,9 +127,6 @@ public enum LanguageTextEnum implements LanguageRecord {
     SURVIVOR_ANNOUNCE_ESCAPED("core.survivor.announce.escaped", "%s has successfully escaped!"),
     SURVIVOR_ANNOUNCE_BLED_OUT("core.survivor.announce.bled", "%s has bled out!"),
     //#endregion
-    //#region Obsession
-    SURVIVOR_ANNOUNCE_OBSESSION("core.survivor.announce.obsession", "%s has become the Obsession!"),
-    //#endregion
 
     //#endregion
 
@@ -156,9 +153,6 @@ public enum LanguageTextEnum implements LanguageRecord {
     SURVIVOR_NOTIFY_WIGGLED("core.survivor.notify.wiggled", "§aYou wiggled free!"),
     SURVIVOR_NOTIFY_UNHOOKED("core.survivor.notify.unhooked", "§aYou successfully rescued yourself from the Hook!"),
     SURVIVOR_NOTIFY_ATTEMPTFAIL("core.survivor.notify.attemptFail", "§fAttempt unsuccessful. You are now closer to death."),
-
-    SURVIVOR_NOTIFY_OBSESSION_BECOME("core.survivor.notify.obsession.become", "§eYou have become the Killer's Obsession!"),
-    SURVIVOR_NOTIFY_OBSESSION_CHANGED("core.survivor.notify.obsession.changed", "§aYou are no longer the Killer's Obsession!"),
     //#endregion
 
     //#region Recovery Melon

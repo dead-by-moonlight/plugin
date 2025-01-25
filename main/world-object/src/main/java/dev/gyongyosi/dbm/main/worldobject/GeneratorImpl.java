@@ -3,7 +3,7 @@ package dev.gyongyosi.dbm.main.worldobject;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.filter.EventFilter;
 import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
-import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
+import dev.gyongyosi.dbm.api.event.global.WorldInitEvent;
 import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
 import dev.gyongyosi.dbm.api.game.GeneratingArena;
 import dev.gyongyosi.dbm.api.game.Trial;
@@ -38,7 +38,6 @@ import dev.gyongyosi.dbm.main.event.player.survivor.modifiableevent.GetSkillChec
 import dev.gyongyosi.dbm.main.exception.ImplementationException;
 import dev.gyongyosi.dbm.main.exception.message.ErrorMessageEnum;
 import dev.gyongyosi.dbm.main.game.ExitGateImpl;
-import dev.gyongyosi.dbm.main.game.menu.MenuImpl;
 import dev.gyongyosi.dbm.main.game.menu.MenuItemImpl;
 import dev.gyongyosi.dbm.main.language.LanguageTextEnum;
 import dev.gyongyosi.dbm.main.language.WorldObjectLanguageTextEnum;
@@ -71,8 +70,8 @@ public abstract class GeneratorImpl implements Generator {
     @SuppressWarnings("unused")
     private Logger logger;
 
-    private Menu repairMenu = null;
-    private Menu kickMenu = null;
+    private Menu repairMenu;
+    private Menu kickMenu;
     protected double progress = 0;
     protected double kickProgress = 0;
     private boolean isBlocked = false;
@@ -89,7 +88,9 @@ public abstract class GeneratorImpl implements Generator {
 
     @EventHandler
     @SuppressWarnings("unused")
-    public void gameStarted(TrialStartedEvent e) {
+    public void gameStarted(WorldInitEvent e) {
+        repairMenu = worldObject.createMenu(SIZE.getSize(), LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.GENERATOR_DISPLAY_NAME));
+        kickMenu = worldObject.createMenu(SIZE.getSize(), LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.GENERATOR_KICK));
         var objectiveId = OBJECTIVE_UUIDS.get(e.getTrial());
         var repairAmount = (int) e.getTrial().getArena().getWorldObjectsOfType(Generator.class).stream().findFirst().orElseThrow().getGlobalConfigMap().get("repairAmount");
         if (objectiveId == null) {
@@ -97,8 +98,6 @@ public abstract class GeneratorImpl implements Generator {
             OBJECTIVE_UUIDS.put(e.getTrial(), objectiveId);
         }
         e.getTrial().updateObjective(objectiveId, LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_SCOREBOARD_GENERATOR) + ": " + repairAmount);
-        repairMenu = new MenuImpl(SIZE.getSize(), LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.GENERATOR_DISPLAY_NAME));
-        kickMenu = new MenuImpl(SIZE.getSize(), LanguageManager.getInstance().getString(WorldObjectLanguageTextEnum.GENERATOR_KICK));
         Killer k = trial.getKiller().orElse(null);
         if (k != null) {
             var aura = new AuraReasonBuilder().setDbmPlayer(k).setVisibility(true).build();
@@ -139,6 +138,7 @@ public abstract class GeneratorImpl implements Generator {
                     repairSoundMap.put(player, repairSound);
                 }
                 repairSound.on();
+                s.setActivity("\uD83D\uDD27");
             }
             case Killer k -> {
                 // Start kicking
@@ -170,8 +170,9 @@ public abstract class GeneratorImpl implements Generator {
             player.getMenuManager().removeProcess(menuProcess);
         else
             logger.warning("Player has no menu process: " + player.getDisplayName());
-        if (player instanceof Survivor && timer != null) {
+        if (player instanceof Survivor s && timer != null) {
             repairSoundMap.get(player).off();
+            s.setActivity(null);
         } else if (player instanceof Killer && timer != null) {
             kickProgress = 0;
         }

@@ -3,7 +3,7 @@ package dev.gyongyosi.dbm.main.worldobject;
 import dev.gyongyosi.dbm.api.event.EventHandler;
 import dev.gyongyosi.dbm.api.event.filter.EventFilter;
 import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
-import dev.gyongyosi.dbm.api.event.global.TrialStartedEvent;
+import dev.gyongyosi.dbm.api.event.global.WorldInitEvent;
 import dev.gyongyosi.dbm.api.event.player.both.CanInteractWithWorldObjectEvent;
 import dev.gyongyosi.dbm.api.event.player.survivor.HealthStateChangedEvent;
 import dev.gyongyosi.dbm.api.game.Trial;
@@ -77,7 +77,7 @@ public abstract class HatchImpl implements Hatch {
 
     @EventHandler
     @SuppressWarnings("unused")
-    public void onStart(TrialStartedEvent e) {
+    public void onStart(WorldInitEvent e) {
         var objectiveId = OBJECTIVE_UUIDS.get(e.getTrial());
         if (objectiveId == null) {
             objectiveId = e.getTrial().createObjective("...");

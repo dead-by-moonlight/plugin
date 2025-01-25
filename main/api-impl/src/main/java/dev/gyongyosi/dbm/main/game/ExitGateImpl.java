@@ -119,6 +119,7 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
             }
             s.getMenuManager().addProcess(menuProcess);
             timer.on();
+            s.setActivity("\uD83C\uDF9A");
         } else if (isPowered && !isOpen && dbmPlayer instanceof Killer k && !k.getTrial().isEndgame()) {
             if (trial == null) {
                 trial = k.getTrial();
@@ -131,9 +132,12 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
         GetGateOpenProgressEventImpl event = new GetGateOpenProgressEventImpl(interactingSurvivor, this);
         trial.runEvent(event);
         double result = event.calculateResult();
-        progress += result;
-        interactingSurvivor.addPoints(PointCategoryEnum.OBJECTIVES, result * 62.5, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_UNLOCKING), false);
-        if (progress > MAX_EXIT_PROGRESS) {
+        // TODO: Modify the other point calculations like this
+        final double oldProgress = progress;
+        progress = Math.min(progress + result, MAX_EXIT_PROGRESS);
+        final double points = (progress - oldProgress) * 15.625;
+        interactingSurvivor.addPoints(PointCategoryEnum.OBJECTIVES, points, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_UNLOCKING), false);
+        if (progress >= MAX_EXIT_PROGRESS) {
             setOpen(true);
         } else {
             updateMenu();
@@ -146,6 +150,9 @@ public abstract class ExitGateImpl implements ExitGate, Interactable {
             interactingSurvivor.getMenuManager().removeProcess(menuProcess);
             interactingSurvivor = null;
             timer.off();
+            if (dbmPlayer instanceof Survivor s) {
+                s.setActivity(null);
+            }
         }
     }
 

@@ -174,6 +174,7 @@ public class TotemImpl implements Totem {
                 s.getMenuManager().addProcess(cleanseProcess);
                 activeProcess = cleanseProcess;
             }
+            s.setActivity("☠");
         } else if (player instanceof Killer k) {
             k.getMenuManager().addProcess(snuffProcess);
             activeProcess = snuffProcess;
@@ -194,6 +195,9 @@ public class TotemImpl implements Totem {
             snuffMenu.clear();
         }
         activeProcess = null;
+        if (player instanceof Survivor s) {
+            s.setActivity(null);
+        }
     }
 
     private void onInteraction() {

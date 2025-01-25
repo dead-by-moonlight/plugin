@@ -672,7 +672,6 @@ core:
       healthy: '%s is now Healthy!'
       hooked: '%s has been hooked!'
       injured: '%s is now Injured!'
-      obsession: '%s has become the Obsession!'
       sacrificed: '%s has been sacrificed!'
     died:
       subtitle: §cYou have died!
@@ -704,9 +703,6 @@ core:
       injured:
         subtitle: §fFind someone to heal you!
         title: §cYou are injured!
-      obsession:
-        become: §eYou have become the Killer's Obsession!
-        changed: §aYou are no longer the Killer's Obsession!
       picked:
         subtitle: §fHold the SNEAK key to wiggle!
         title: §eThe Killer has picked you up!

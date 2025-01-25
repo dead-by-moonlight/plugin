@@ -410,11 +410,13 @@ public abstract class HealManager {
         private final Set<SurvivorImpl> healerSet = new HashSet<>();
 
         public void add(SurvivorImpl healer) {
+            healer.setActivity("❤");
             healerSet.add(healer);
         }
 
         public void remove(SurvivorImpl healer) {
             healerSet.remove(healer);
+            healer.setActivity(null);
         }
 
         public boolean contains(SurvivorImpl survivorImpl) {
