@@ -45,6 +45,7 @@ public enum OnboardingLanguageTextEnum implements LanguageRecord {
     The Killer can initiate Lunge Attack with the right mouse button. During Lunge Attack, the Killer has increased movement speed.
     Survivors can stun the Killer by closing fence gates (dropping Pallets). If the Killer was carrying a Survivor while they were stunned, the Survivor escapes from the Killer's grasp!
     There is always one Survivor who is the Killer's Obsession (marked by a knife on the scoreboard). The Obsession is selected randomly at the beginning of the Trial, but can change via Perks.
+    Survivors suffering from the Oblivious Status Effect cannot sense the Killer's Terror Radius.
     """),
     ONBOARDING_TIP_PREFIX("core.onboarding.tip.prefix", "§e[§aTip§e]§f"),
     ;
