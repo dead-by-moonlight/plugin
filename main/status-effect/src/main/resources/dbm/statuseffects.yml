@@ -27,6 +27,10 @@ mangled:
   classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.MangledImpl
   playerTypes:
     - SURVIVOR
+oblivious:
+  classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.ObliviousImpl
+  playerTypes:
+    - SURVIVOR
 overwhelmingPresence:
   classpath: dev.gyongyosi.dbm.main.statuseffect.survivor.OverwhelmingPresenceEffectImpl
   playerTypes:

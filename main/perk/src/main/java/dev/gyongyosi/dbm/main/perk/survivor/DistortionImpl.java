@@ -22,6 +22,9 @@ public class DistortionImpl implements Distortion {
     @Inject
     private Perk<Distortion> perk;
 
+    @Inject
+    private Survivor survivor;
+
     private int maxTokens = 3;
 
     @Inject
@@ -54,7 +57,7 @@ public class DistortionImpl implements Distortion {
     }
 
     private void onTick() {
-        if (killer != null && tokens < maxTokens && killer.isInTerrorRadius(perk.getDbmPlayer().getLocation())) {
+        if (killer != null && tokens < maxTokens && killer.isInTerrorRadius(survivor)) {
             ticks++;
             if (ticks == rechargeTicks) {
                 setTokens(tokens + 1);

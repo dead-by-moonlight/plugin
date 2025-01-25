@@ -70,8 +70,7 @@ public class SpigotSurvivor extends SurvivorImpl {
             updateHealthBar(p, getHealth().getHealProgress(), getHealth().getMaxHealProgress());
         else if (EnumSet.of(HealthStateEnum.HEALTHY, HealthStateEnum.ESCAPED).contains(getHealth().getState()))
             updateHealthBar(p, 1, 1);
-        if (getTrial().getKiller().isPresent())
-            updateXpBar(p);
+        updateXpBar(p);
         p.setLevel(((SpigotHealth)getHealth()).getHookCount());
     }
 
@@ -88,7 +87,7 @@ public class SpigotSurvivor extends SurvivorImpl {
         if (optionalKiller.isPresent()) {
             Killer killer = optionalKiller.get();
             float distance = (float) getLocation().distance(killer.getLocation());
-            GetKillerTerrorRadiusEventImpl event = new GetKillerTerrorRadiusEventImpl(killer);
+            GetKillerTerrorRadiusEventImpl event = new GetKillerTerrorRadiusEventImpl(this);
             getTrial().runEvent(event);
             double terrorRadius = event.calculateResult();
             if (distance <= terrorRadius) {

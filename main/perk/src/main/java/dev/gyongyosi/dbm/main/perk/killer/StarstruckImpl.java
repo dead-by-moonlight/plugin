@@ -60,7 +60,7 @@ public class StarstruckImpl implements Starstruck {
     }
 
     private void processPlayer(DbmPlayer player, Position position) {
-        if (killer.isInTerrorRadius(position) && player instanceof Survivor s && s.getHealth().getState().isInGame()) {
+        if (player instanceof Survivor s && killer.isInTerrorRadius(s) && s.getHealth().getState().isInGame()) {
             player.getStatusEffectOfType(Exposed.class).ifPresent(ex -> ex.on(seconds * 20));
         }
     }

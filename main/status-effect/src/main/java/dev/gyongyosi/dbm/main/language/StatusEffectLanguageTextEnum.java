@@ -92,6 +92,16 @@ public enum StatusEffectLanguageTextEnum implements LanguageRecord {
     STATUS_EFFECTS_MANGLED_NOTIFICATION_OFF("statuseffects.mangled.notification.off", "§aThe serious damage seems to have healed. You are no longer Mangled!"),
     //#endregion
 
+    //#region Oblivious
+    STATUS_EFFECTS_OBLIVIOUS_DISPLAY_NAME("statuseffects.oblivious.displayName", "Oblivious"),
+    STATUS_EFFECTS_OBLIVIOUS_DESCRIPTION("statuseffects.oblivious.description", """
+            §fSurvivor suffering from Oblivious
+            §fare unable to perceive the
+            §fKiller's Terror Radius."""),
+    STATUS_EFFECTS_OBLIVIOUS_NOTIFICATION_ON("statuseffects.oblivious.notification.on", "§cYou can no longer sense the Killer. You have become Oblivious!"),
+    STATUS_EFFECTS_OBLIVIOUS_NOTIFICATION_OFF("statuseffects.oblivious.notification.off", "§aYou are no longer Oblivious!"),
+    //#endregion
+
     //#region Overwhelming Presence
     STATUS_EFFECTS_OVERWHELMING_PRESENCE_DISPLAY_NAME("statuseffects.overwhelmingPresence.displayName", "Overwhelming Presence"),
     STATUS_EFFECTS_OVERWHELMING_PRESENCE_DESCRIPTION("statuseffects.overwhelmingPresence.description", """

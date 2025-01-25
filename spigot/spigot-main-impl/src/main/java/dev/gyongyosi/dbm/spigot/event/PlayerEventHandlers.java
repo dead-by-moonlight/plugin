@@ -121,7 +121,7 @@ public final class PlayerEventHandlers implements Listener {
                 player.getTrial().runEvent(new VaultEventImpl(player, p.isSprinting(), vaultCoordinate));
                 if (player instanceof SurvivorImpl s) {
                     s.vaultBlock(vaultCoordinate, !CoreGameRule.getPalletMaterials().containsValue(vaultB.getType()));
-                    if (game.getKiller().isPresent() && game.getKiller().get().isInTerrorRadius(SpigotConverter.getInstance().toPosition(p.getLocation())) && p.isSprinting())
+                    if (killer.isPresent() && killer.get().isInTerrorRadius(s) && p.isSprinting())
                         s.addPoints(PointCategoryEnum.BOLDNESS, 100, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_VAULT), true);
                 }
             }

@@ -1822,6 +1822,15 @@ statuseffects:
   notification:
     'off': '%s is no longer active!'
     'on': '%s is active!'
+  oblivious:
+    description: |-
+      §fSurvivor suffering from Oblivious
+      §fare unable to perceive the
+      §fKiller's Terror Radius.
+    displayName: Oblivious
+    notification:
+      'off': §aYou are no longer Oblivious!
+      'on': §cYou can no longer sense the Killer. You have become Oblivious!
   overwhelmingPresence:
     description: |-
       §fThe Status Effect of §eOverwhelming Presence Perk§f.

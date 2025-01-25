@@ -36,7 +36,7 @@ public class UnnervingPresenceImpl implements UnnervingPresence {
             if (player.equals(perk.getDbmPlayer())) {
                 player.getTrial().getSurvivors().forEach(this::processPlayer);
             } else if (perk.getDbmPlayer() instanceof Killer k) {
-                if (k.isInTerrorRadius(player.getLocation()))
+                if (k.isInTerrorRadius(s))
                     player.getStatusEffectOfType(UnnervingPresenceEffect.class).ifPresent(StatusEffect::on);
                 else
                     player.getStatusEffectOfType(UnnervingPresenceEffect.class).ifPresent(StatusEffect::off);

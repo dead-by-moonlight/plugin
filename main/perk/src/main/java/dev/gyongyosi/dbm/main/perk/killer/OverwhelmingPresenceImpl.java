@@ -33,7 +33,7 @@ public class OverwhelmingPresenceImpl implements OverwhelmingPresence {
             if (player.equals(perk.getDbmPlayer())) {
                 player.getTrial().getSurvivors().forEach(this::processPlayer);
             } else if (perk.getDbmPlayer() instanceof Killer k) {
-                if (k.isInTerrorRadius(player.getLocation()))
+                if (k.isInTerrorRadius(s))
                     player.getStatusEffectOfType(OverwhelmingPresenceEffect.class).ifPresent(StatusEffect::on);
                 else
                     player.getStatusEffectOfType(OverwhelmingPresenceEffect.class).ifPresent(StatusEffect::off);

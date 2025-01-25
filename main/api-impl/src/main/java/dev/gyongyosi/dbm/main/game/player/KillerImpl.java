@@ -54,6 +54,13 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
         return (position.distance(getLocation()) <= event.calculateResult());
     }
 
+    @Override
+    public boolean isInTerrorRadius(Survivor survivor) {
+        GetKillerTerrorRadiusEventImpl event = new GetKillerTerrorRadiusEventImpl(survivor);
+        getTrial().runEvent(event);
+        return (survivor.getLocation().distance(getLocation()) <= event.calculateResult());
+    }
+
     public boolean isAttackCooldown() {
         return basicAttackTimer != null && basicAttackTimer.isOn();
     }
