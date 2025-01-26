@@ -17,6 +17,6 @@ class EnabledTip implements Tip{
 
     @Override
     public void sendTip(DbmPlayer player) {
-        player.sendMessage(LanguageManager.getInstance().getString(OnboardingLanguageTextEnum.ONBOARDING_TIP_PREFIX) + " : " + tip);
+        player.sendMessage(LanguageManager.getInstance().getString(OnboardingLanguageTextEnum.ONBOARDING_TIP_PREFIX) + tip);
     }
 }

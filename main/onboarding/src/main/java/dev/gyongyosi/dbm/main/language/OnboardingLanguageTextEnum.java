@@ -5,7 +5,7 @@ import dev.gyongyosi.dbm.api.language.LanguageRecord;
 public enum OnboardingLanguageTextEnum implements LanguageRecord {
     ONBOARDING_ADVISOR_MISSEDQUICKATTACK("core.onboarding.advisor.missedQuickAttack", "The Lunge Attack has bigger range. Before hitting a Survivor, press the right mouse button to start a Lunge Attack."),
     ONBOARDING_ADVISOR_MISSEDSKILLCHECK("core.onboarding.advisor.missedSkillCheck", "For a successful Skill Check, you must wait for the cursor (black wool) to be in either the Great Skill Check area (light green wool) or the Good Skill Check area (green wool), and then click the middle (red) wool."),
-    ONBOARDING_ADVISOR_PREFIX("core.onboarding.advisor.prefix", "§e[§aAdvice§e]§f"),
+    ONBOARDING_ADVISOR_PREFIX("core.onboarding.advisor.prefix", "§4Advice §7>> §f"),
 
     ONBOARDING_TIP_TIPS("core.onboarding.tip.tips", """
     If you can develop a Bukkit plugin, you can also add your own Perks (and other stuff) into DbM using its API.
@@ -47,7 +47,7 @@ public enum OnboardingLanguageTextEnum implements LanguageRecord {
     There is always one Survivor who is the Killer's Obsession (marked by a knife on the scoreboard). The Obsession is selected randomly at the beginning of the Trial, but can change via Perks.
     Survivors suffering from the Oblivious Status Effect cannot sense the Killer's Terror Radius.
     """),
-    ONBOARDING_TIP_PREFIX("core.onboarding.tip.prefix", "§e[§aTip§e]§f"),
+    ONBOARDING_TIP_PREFIX("core.onboarding.tip.prefix", "§4Tip §7>> §f"),
     ;
 
     private final String path;

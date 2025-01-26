@@ -11,6 +11,6 @@ public class MissedQuickAttackAdvice extends AbstractAdvice{
 
     @Override
     protected void advise() {
-        player.sendMessage(LanguageManager.getInstance().getString(OnboardingLanguageTextEnum.ONBOARDING_ADVISOR_PREFIX) + " : " + LanguageManager.getInstance().getString(OnboardingLanguageTextEnum.ONBOARDING_ADVISOR_MISSEDQUICKATTACK));
+        player.sendMessage(LanguageManager.getInstance().getString(OnboardingLanguageTextEnum.ONBOARDING_ADVISOR_PREFIX) + LanguageManager.getInstance().getString(OnboardingLanguageTextEnum.ONBOARDING_ADVISOR_MISSEDQUICKATTACK));
     }
 }

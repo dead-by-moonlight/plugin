@@ -11,6 +11,6 @@ public class MissedSkillCheckAdvice extends AbstractAdvice {
 
     @Override
     protected void advise() {
-        player.sendMessage(LanguageManager.getInstance().getString(OnboardingLanguageTextEnum.ONBOARDING_ADVISOR_PREFIX) + " : " + LanguageManager.getInstance().getString(OnboardingLanguageTextEnum.ONBOARDING_ADVISOR_MISSEDSKILLCHECK));
+        player.sendMessage(LanguageManager.getInstance().getString(OnboardingLanguageTextEnum.ONBOARDING_ADVISOR_PREFIX) + LanguageManager.getInstance().getString(OnboardingLanguageTextEnum.ONBOARDING_ADVISOR_MISSEDSKILLCHECK));
     }
 }

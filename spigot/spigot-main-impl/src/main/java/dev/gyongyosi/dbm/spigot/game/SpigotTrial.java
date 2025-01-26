@@ -75,6 +75,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class SpigotTrial extends TrialImpl {
+    private static final String ANNOUNCE_PREFIX = "§4Dead by Moonlight §7>> §f";
     public static final float KILLER_LUNGE_MOVEMENT_SPEED = 0.43125f;
     public static final float KILLER_MOVEMENT_SPEED = 0.2875f;
     public static final float NORMAL_MOVEMENT_SPEED = 0.2f;
@@ -103,12 +104,12 @@ public class SpigotTrial extends TrialImpl {
 
     @Override
     public void announce(Message message) {
-        playerMap.keySet().forEach(p -> Objects.requireNonNull(Bukkit.getPlayer(p)).sendMessage(ChatColor.YELLOW + "[" + ChatColor.GREEN + "Dead by Moonlight" + ChatColor.YELLOW + "]" + ChatColor.WHITE + " : " + SpigotConverter.getInstance().toString(message)));
+        playerMap.keySet().forEach(p -> Objects.requireNonNull(Bukkit.getPlayer(p)).sendMessage(ANNOUNCE_PREFIX + SpigotConverter.getInstance().toString(message)));
     }
 
     @Override
     public void announce(String message) {
-        playerMap.keySet().forEach(p -> Objects.requireNonNull(Bukkit.getPlayer(p)).sendMessage(ChatColor.YELLOW + "[" + ChatColor.GREEN + "Dead by Moonlight" + ChatColor.YELLOW + "]" + ChatColor.WHITE + " : " + message));
+        playerMap.keySet().forEach(p -> Objects.requireNonNull(Bukkit.getPlayer(p)).sendMessage(ANNOUNCE_PREFIX + message));
     }
 
     @Override

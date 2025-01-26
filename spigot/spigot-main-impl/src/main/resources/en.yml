@@ -132,9 +132,9 @@ core:
         (black wool) to be in either the Great Skill Check area (light green wool)
         or the Good Skill Check area (green wool), and then click the middle (red)
         wool.
-      prefix: §e[§aAdvice§e]§f
+      prefix: §4Advice §7>> §f
     tip:
-      prefix: §e[§aTip§e]§f
+      prefix: §4Tip §7>> §f
       tips: |
         If you can develop a Bukkit plugin, you can also add your own Perks (and other stuff) into DbM using its API.
         The Entity is an almighty malevolent being, travelling through the cosmos and slowly consuming worlds.
