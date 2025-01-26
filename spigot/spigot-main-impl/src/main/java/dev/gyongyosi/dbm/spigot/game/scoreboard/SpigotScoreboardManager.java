@@ -3,9 +3,11 @@ package dev.gyongyosi.dbm.spigot.game.scoreboard;
 import dev.gyongyosi.dbm.main.game.TrialImpl;
 import dev.gyongyosi.dbm.main.game.scoreboard.ScoreboardManager;
 import dev.gyongyosi.dbm.main.game.scoreboard.TeamTypeEnum;
-import org.bukkit.Bukkit;
 
-import java.util.*;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 public class SpigotScoreboardManager implements ScoreboardManager {
     private final Map<TeamTypeEnum, SpigotTeam> teams = new EnumMap<>(TeamTypeEnum.class);
@@ -19,10 +21,6 @@ public class SpigotScoreboardManager implements ScoreboardManager {
 
     @Override
     public void setScoreboard(TeamTypeEnum team, List<UUID> playerIds) {
-        playerIds.stream()
-                .map(Bukkit::getPlayer)
-                .filter(Objects::nonNull)
-                .forEach(p -> p.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard()));
         teams.get(team).setPlayers(playerIds);
     }
 

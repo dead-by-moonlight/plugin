@@ -38,11 +38,16 @@ abstract class SpigotTeam {
     }
 
     public void setPlayers(List<UUID> playerIds) {
+        this.playerIds.stream()
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .forEach(p -> p.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard()));
         this.playerIds.clear();
         this.playerIds.addAll(playerIds);
-        this.playerIds.stream().map(Bukkit::getPlayer).filter(Objects::nonNull).forEach(p -> {
-            p.setScoreboard(scoreboard);
-        });
+        this.playerIds.stream()
+                .map(Bukkit::getPlayer)
+                .filter(Objects::nonNull)
+                .forEach(p -> p.setScoreboard(scoreboard));
         updateObjectives();
     }
 
