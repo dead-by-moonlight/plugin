@@ -73,6 +73,7 @@ public class Converter implements SpigotConverter {
         SOUND_MAP.put(SoundEffectTypeEnum.GENERATOR_SKILL_CHECK_FAIL, Sound.ENTITY_GENERIC_EXPLODE);
         SOUND_MAP.put(SoundEffectTypeEnum.TOTEM_CLEANSE, Sound.ENTITY_GENERIC_EXPLODE);
         SOUND_MAP.put(SoundEffectTypeEnum.TOTEM_BLESS, Sound.ENTITY_LIGHTNING_BOLT_THUNDER);
+        SOUND_MAP.put(SoundEffectTypeEnum.HATCH, Sound.ENTITY_GUARDIAN_AMBIENT);
     }
 
     @Override

@@ -11,6 +11,7 @@ import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.HealthStateEnum;
 import dev.gyongyosi.dbm.api.game.player.InteractionType;
 import dev.gyongyosi.dbm.api.game.player.Killer;
+import dev.gyongyosi.dbm.api.game.sound.SoundEffectTypeEnum;
 import dev.gyongyosi.dbm.api.game.worldobject.Hatch;
 import dev.gyongyosi.dbm.api.game.worldobject.WorldObject;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
@@ -22,6 +23,7 @@ import java.util.*;
 
 public abstract class HatchImpl implements Hatch {
     private static final Map<Trial, UUID> OBJECTIVE_UUIDS = new HashMap<>();
+    private static final int SOUND_RANGE = 20;
 
     private boolean open = false;
     private boolean shown = false;
@@ -88,6 +90,10 @@ public abstract class HatchImpl implements Hatch {
         materials.add(trial.getArena().getMaterial(worldObject.getBlockCoordinate().addY(-2)));
         hide();
         shown = false;
+
+        if (trial.getSurvivors().size() == 1) {
+            setOpen(true);
+        }
     }
 
     @EventHandler
@@ -110,6 +116,10 @@ public abstract class HatchImpl implements Hatch {
 
     protected void show() {
         shown = true;
+        List<DbmPlayer> players = new ArrayList<>(trial.getSurvivors());
+        trial.getKiller().ifPresent(players::add);
+        final var sound = trial.createSoundSource(SoundEffectTypeEnum.HATCH, players, worldObject.getBlockCoordinate().toPosition(), SOUND_RANGE, 1, 20);
+        sound.on();
     }
 
     protected abstract void open();
