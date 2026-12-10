@@ -3,10 +3,10 @@ package dev.gyongyosi.dbm.spigot.game;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.helper.spigot.util.SpigotConverter;
 import dev.gyongyosi.dbm.main.game.ExitGateImpl;
-import dev.gyongyosi.dbm.spigot.util.BlockBackup;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
 import org.bukkit.block.data.type.Switch;
 
 import java.util.ArrayList;
@@ -14,17 +14,22 @@ import java.util.List;
 import java.util.Objects;
 
 public class SpigotExitGate extends ExitGateImpl {
-    private List<dev.gyongyosi.dbm.spigot.util.BlockBackup> gateBlockBackupList;
+    private final SpigotTrial trial;
+    private List<BlockState> gateBlockBackupList;
     private final List<BlockCoordinate> gateBlockCoordinateList;
 
-    public SpigotExitGate(BlockCoordinate lever, BlockCoordinate bottomLeft, BlockCoordinate topRight) {
+    public SpigotExitGate(SpigotTrial trial, BlockCoordinate lever, BlockCoordinate bottomLeft, BlockCoordinate topRight) {
         super(lever, bottomLeft, topRight);
+        this.trial = trial;
         this.gateBlockCoordinateList = SpigotExitGate.getInBetween(bottomLeft, topRight);
     }
 
     @Override
     protected void openGate() {
-        gateBlockBackupList = gateBlockCoordinateList.stream().map(SpigotConverter.getInstance()::getBlock).map(dev.gyongyosi.dbm.spigot.util.BlockBackup::new).toList();
+        gateBlockBackupList = gateBlockCoordinateList.stream()
+                .map(SpigotConverter.getInstance()::getBlock)
+                .map(trial::rememberBlock)
+                .toList();
         gateBlockCoordinateList.forEach(bc -> SpigotConverter.getInstance().placeBlock(bc, Material.AIR));
         var block = SpigotConverter.getInstance().getBlock(lever);
         var blockData = (Switch) block.getBlockData();
@@ -34,7 +39,7 @@ public class SpigotExitGate extends ExitGateImpl {
 
     @Override
     protected void closeGate() {
-        gateBlockBackupList.forEach(BlockBackup::restore);
+        gateBlockBackupList.forEach(state -> state.update(true, false));
         var block = SpigotConverter.getInstance().getBlock(lever);
         var blockData = (Switch) block.getBlockData();
         blockData.setPowered(false);

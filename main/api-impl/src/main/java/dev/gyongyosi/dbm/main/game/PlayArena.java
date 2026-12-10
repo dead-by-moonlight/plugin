@@ -378,5 +378,5 @@ public abstract class PlayArena implements Arena {
 
     public abstract void placeBlocks();
 
-    public abstract void removeBlocks();
+    public void removeBlocks() {}
 }

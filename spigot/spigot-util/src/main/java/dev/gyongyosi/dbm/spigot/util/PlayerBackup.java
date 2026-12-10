@@ -6,6 +6,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.scoreboard.Scoreboard;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -22,6 +23,8 @@ public class PlayerBackup {
     private final int foodLevel;
     private final float saturation;
     private final Collection<PotionEffect> activePotionEffects;
+    private final Scoreboard scoreboard;
+    private final float walkSpeed;
 
     public PlayerBackup(UUID uuid) {
         this.uuid = uuid;
@@ -38,6 +41,8 @@ public class PlayerBackup {
         foodLevel = p.getFoodLevel();
         saturation = p.getSaturation();
         activePotionEffects = new ArrayList<>(p.getActivePotionEffects());
+        scoreboard = p.getScoreboard();
+        walkSpeed = p.getWalkSpeed();
     }
 
     public void restore() {
@@ -46,6 +51,8 @@ public class PlayerBackup {
             player.teleport(location);
             player.getInventory().setContents(itemStacks);
             player.setGameMode(gameMode);
+            player.setScoreboard(scoreboard);
+            player.setWalkSpeed(walkSpeed);
             player.setExp(xp);
             player.setLevel(level);
             player.setHealth(health);

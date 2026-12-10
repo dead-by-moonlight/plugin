@@ -48,7 +48,7 @@ public class TestSurvivor extends SurvivorImpl {
 
     @Override
     public boolean teleport(Position position) {
-        return false;
+        return true;
     }
 
     @Override

@@ -48,12 +48,12 @@ import dev.gyongyosi.dbm.spigot.game.player.SpigotSurvivor;
 import dev.gyongyosi.dbm.spigot.game.scoreboard.SpigotScoreboardManager;
 import dev.gyongyosi.dbm.spigot.integration.VaultIntegration;
 import dev.gyongyosi.dbm.spigot.language.SpigotLanguageTextEnum;
-import dev.gyongyosi.dbm.spigot.util.BlockBackup;
 import dev.gyongyosi.dbm.spigot.util.PlayerBackup;
 import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.*;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarFlag;
 import org.bukkit.boss.BarStyle;
@@ -69,6 +69,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.*;
@@ -81,12 +82,11 @@ public class SpigotTrial extends TrialImpl {
     public static final float NORMAL_MOVEMENT_SPEED = 0.2f;
 
     private final DbmPlugin dbmPlugin;
-    private final List<PlayerBackup> playerBackupList = new ArrayList<>();
+    private final Map<UUID, PlayerBackup> playerBackups = new HashMap<>();
     private final Map<UUID, DbmPlayerImpl> playerMap = new HashMap<>();
-    private final Stack<BlockBackup> toRestoreStack = new Stack<>();
     private final Map<MenuImpl, Inventory> inventoryMap = new HashMap<>();
+    private final Set<BukkitRunnable> pendingSkillCheckResults = new HashSet<>();
     private final int entityViewDistance;
-    private BukkitTask toggleableTask;
 
     private static final int MAX_ENDGAME_COLLAPSE_PROGRESS = 120;
     private Toggleable endgameCollapseTimer;
@@ -96,10 +96,10 @@ public class SpigotTrial extends TrialImpl {
     public SpigotTrial(DbmPlugin dbmPlugin, Map<String, Object> arenaConfiguration) {
         super(dbmPlugin.getLogger(), arenaConfiguration, SettingsLoader.getOnboardingStatus().areTipsEnabled(), new SpigotScoreboardManager());
         this.dbmPlugin = Objects.requireNonNull(dbmPlugin);
-        setLobbyManager(new SpigotLobbyManager());
         setVaultManager(new SpigotVaultManager());
         YamlConfiguration config = Bukkit.spigot().getConfig();
         entityViewDistance = config.getInt("world-settings.default.entity-tracking-range.other");
+        setLobbyManager(new SpigotLobbyManager());
     }
 
     @Override
@@ -116,7 +116,7 @@ public class SpigotTrial extends TrialImpl {
     public Optional<SkillCheck> createSkillCheck(Survivor survivor, SkillCheckReason reason, int goodSize, SkillCheckSpeedEnum speed) {
         if (goodSize > 16)
             throw new IllegalArgumentException("Good size cannot be greater than 16");
-        SpigotSkillCheck sc = new SpigotSkillCheck(dbmPlugin, survivor.getId(), goodSize, speed, createToggleableTimer(0, speed.getDelay()));
+        SpigotSkillCheck sc = new SpigotSkillCheck(this, survivor.getId(), goodSize, speed, createToggleableTimer(0, speed.getDelay()));
         SkillCheckInitEventImpl e = new SkillCheckInitEventImpl(survivor, reason, sc);
         runEvent(e);
         if (e.isCancelled())
@@ -124,9 +124,24 @@ public class SpigotTrial extends TrialImpl {
         return Optional.of(sc);
     }
 
+    void scheduleSkillCheckResult(Runnable result) {
+        if (!getInProgress()) {
+            return;
+        }
+        var task = new BukkitRunnable() {
+            @Override
+            public void run() {
+                pendingSkillCheckResults.remove(this);
+                result.run();
+            }
+        };
+        task.runTaskLater(dbmPlugin, 3);
+        pendingSkillCheckResults.add(task);
+    }
+
     public void joinGame(Player player) {
-        if (!contains(player.getUniqueId()) && !getInProgress() && dbmPlugin.getGame(player.getUniqueId()).isEmpty() && !isFull()) {
-            playerBackupList.add(new PlayerBackup(player.getUniqueId()));
+        if (!contains(player.getUniqueId()) && isLobbyOpen() && dbmPlugin.getGame(player.getUniqueId()).isEmpty() && !isFull()) {
+            playerBackups.put(player.getUniqueId(), new PlayerBackup(player.getUniqueId()));
             player.teleport(SpigotConverter.getInstance().toLocation(getLobbyCoordinate()).setDirection(player.getLocation().getDirection()));
             player.setGameMode(GameMode.SURVIVAL);
             player.setExp(0);
@@ -152,7 +167,7 @@ public class SpigotTrial extends TrialImpl {
             player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_JOIN_TIP));
             player.sendMessage("\n§d=====================================================");
             scoreboardManager.updateTeams(getPlayerNames());
-        } else if (getInProgress())
+        } else if (!isLobbyOpen())
             player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_INPROGRESS));
         else if (contains(player.getUniqueId()))
             player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_INGAME));
@@ -252,26 +267,17 @@ public class SpigotTrial extends TrialImpl {
                 player.sendMessage("There was an error while leaving the game.");
         }
 
-        player.setWalkSpeed(NORMAL_MOVEMENT_SPEED);
-        PlayerBackup e = null;
-        for (PlayerBackup pb : playerBackupList) {
-            if (pb.uuid.equals(player.getUniqueId())) {
-                e = pb;
-                break;
+        playerMap.remove(player.getUniqueId());
+        var backup = playerBackups.remove(player.getUniqueId());
+        try {
+            rejoinPlayersToScoreboard(getInProgress() ? TeamTypeEnum.SURVIVOR : TeamTypeEnum.LOBBY);
+            scoreboardManager.updateTeams(getPlayerNames());
+        } finally {
+            if (backup != null) {
+                backup.restore();
             }
         }
-        if (e == null)
-            throw new IllegalStateException();
-        playerBackupList.remove(e);
-        e.restore();
         player.sendMessage(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_LEFT));
-        playerMap.remove(player.getUniqueId());
-        if (getInProgress()) {
-            rejoinPlayersToScoreboard(TeamTypeEnum.SURVIVOR);
-        } else {
-            rejoinPlayersToScoreboard(TeamTypeEnum.LOBBY);
-        }
-        scoreboardManager.updateTeams(getPlayerNames());
     }
 
     private void clearAurasFromPlayer(Player player) {
@@ -312,7 +318,8 @@ public class SpigotTrial extends TrialImpl {
     protected void finishStartArena() {
         arena.getWorldObjectList().stream().map(w -> (WorldObjectImpl<?>) w).forEach(this::worldObjectInit);
         arena.getHookList().forEach(this::initHookAura);
-        toggleableTask = Bukkit.getScheduler().runTaskTimer(dbmPlugin, this::tick, 0, 1);
+        var tickTask = Bukkit.getScheduler().runTaskTimer(dbmPlugin, this::tick, 0, 1);
+        onMatchCleanup(tickTask::cancel);
         getSpigotSurvivors().forEach(this::updateObjectAuras);
         getSpigotKiller().ifPresent(this::updateObjectAuras);
         rejoinPlayersToScoreboard(TeamTypeEnum.SURVIVOR);
@@ -350,6 +357,7 @@ public class SpigotTrial extends TrialImpl {
     @Override
     protected void showEndgameCollapse() throws ImplementationException {
         endgameCollapseBar = Bukkit.createBossBar(LanguageManager.getInstance().getString(SpigotLanguageTextEnum.PLAYERS_ENDGAME), BarColor.RED, BarStyle.SOLID, BarFlag.DARKEN_SKY);
+        onMatchCleanup(endgameCollapseBar::removeAll);
         ImplementationException e = null;
         for (var s : getSurvivorImpls()) {
             var player = Bukkit.getPlayer(s.getId());
@@ -400,53 +408,61 @@ public class SpigotTrial extends TrialImpl {
         var h = (HookImpl) hook;
         var playerPos = h.getPlayerPosition();
         var auraPos = new Position(playerPos.getWorldName(), playerPos.getX().doubleValue(), playerPos.getY().doubleValue() + 1.5, playerPos.getZ().doubleValue(), playerPos.getYaw(), playerPos.getPitch());
-        h.setAura(AuraFactory.getInstance().instantiateObjectSpigotAura(h, auraPos));
+        var aura = AuraFactory.getInstance().instantiateObjectSpigotAura(h, auraPos);
+        ownMatchAura(aura);
+        h.setAura(aura);
     }
 
     private void worldObjectInit(WorldObjectImpl<?> worldObjectImpl) {
         BlockCoordinate bc = worldObjectImpl.getBlockCoordinate();
         Position auraPosition = new Position(bc.getWorldName(), bc.getX().doubleValue() + 0.5, bc.getY().doubleValue(), bc.getZ().doubleValue() + 0.5, 0, 0);
-        worldObjectImpl.setAura(AuraFactory.getInstance().instantiateObjectSpigotAura(worldObjectImpl, auraPosition));
+        var aura = AuraFactory.getInstance().instantiateObjectSpigotAura(worldObjectImpl, auraPosition);
+        ownMatchAura(aura);
+        worldObjectImpl.setAura(aura);
+    }
+
+    private void ownMatchAura(ObjectSpigotAura aura) {
+        onMatchAuraCleanup(aura);
+        onMatchCleanup(aura::cleanUp);
     }
 
     @Override
-    public void cleanUp() {
-        toggleableTask.cancel();
-        arena.getWorldObjectList().stream().map(WorldObject::getAura).map(a -> (ObjectSpigotAura) a).forEach(ObjectSpigotAura::cleanUp);
-        arena.getHookList().stream().map(Hook::getAura).map(a -> (ObjectSpigotAura) a).forEach(ObjectSpigotAura::cleanUp);
+    protected void cleanUp() {
+        pendingSkillCheckResults.forEach(task -> attemptCleanup("cancel a skill check result", task::cancel));
+        pendingSkillCheckResults.clear();
         inventoryMap.clear();
-        while (!toRestoreStack.isEmpty()) {
-            var b = toRestoreStack.pop();
-            b.restore();
-        }
-        if (endgameCollapseBar != null) {
-            endgameCollapseBar.removeAll();
-            endgameCollapseBar = null;
-            endGame = false;
-        }
+        endgameCollapseBar = null;
+        endgameCollapseTimer = null;
         endgameCollapseProgress = MAX_ENDGAME_COLLAPSE_PROGRESS;
-        getSpigotSurvivors().stream()
-                .map(DbmPlayer::getId)
-                .map(Bukkit::getPlayer)
-                .filter(Objects::nonNull)
-                .forEach(p -> {
-                    p.setGameMode(GameMode.SURVIVAL);
-                    p.removePotionEffect(PotionEffectType.SLOWNESS);
-                    p.removePotionEffect(PotionEffectType.BLINDNESS);
-                    p.removePotionEffect(PotionEffectType.DOLPHINS_GRACE);
-                });
-        getSpigotKiller().stream()
-                .map(DbmPlayer::getId)
-                .map(Bukkit::getPlayer)
-                .filter(Objects::nonNull)
-                .forEach(p -> {
-                    p.setGameMode(GameMode.SURVIVAL);
-                    p.removePotionEffect(PotionEffectType.SLOWNESS);
-                    p.removePotionEffect(PotionEffectType.BLINDNESS);
-                    p.removePotionEffect(PotionEffectType.DOLPHINS_GRACE);
-                });
+        for (UUID id : List.copyOf(playerMap.keySet())) {
+            var player = Bukkit.getPlayer(id);
+            if (player != null) {
+                attemptCleanup("restore the player game mode", () -> player.setGameMode(GameMode.SURVIVAL));
+                for (var effect : List.of(PotionEffectType.SLOWNESS, PotionEffectType.BLINDNESS, PotionEffectType.DOLPHINS_GRACE)) {
+                    attemptCleanup("clear a match potion effect", () -> player.removePotionEffect(effect));
+                }
+            }
+        }
         rejoinPlayersToScoreboard(TeamTypeEnum.LOBBY);
+    }
+
+    @Override
+    protected void awardMatchRewards() {
         VaultIntegration.addBalance(dbmPlugin, this);
+    }
+
+    @Override
+    protected void disposePlatform() {
+        for (TeamTypeEnum team : TeamTypeEnum.values()) {
+            attemptCleanup("detach players from the " + team + " scoreboard",
+                    () -> scoreboardManager.setScoreboard(team, List.of()));
+        }
+        for (var backup : playerBackups.values()) {
+            attemptCleanup("restore player " + backup.uuid, backup::restore);
+        }
+        playerBackups.clear();
+        playerMap.clear();
+        scoreboardManager.updateTeams(List.of());
     }
 
     @Override
@@ -554,7 +570,8 @@ public class SpigotTrial extends TrialImpl {
             pi.setItem(slot++, SpigotConverter.getInstance().toItemStack(p.getPerkItem()));
         }
         for (int i = slot; i < 7; i++) {
-            if (Objects.requireNonNull(pi.getItem(i)).getType() == Material.BOOK) {
+            var item = pi.getItem(i);
+            if (item != null && item.getType() == Material.BOOK) {
                 pi.setItem(i, null);
             }
         }
@@ -623,8 +640,13 @@ public class SpigotTrial extends TrialImpl {
     }
 
     public void addRecoverBlock(Block block) {
-        BlockBackup bp = new BlockBackup(block);
-        toRestoreStack.push(bp);
+        rememberBlock(block);
+    }
+
+    BlockState rememberBlock(Block block) {
+        var originalState = block.getState();
+        onMatchCleanup(() -> originalState.update(true, false));
+        return originalState;
     }
 
     public Inventory getInventory(MenuImpl menuImpl) {
@@ -672,12 +694,22 @@ public class SpigotTrial extends TrialImpl {
     }
 
     private class SpigotLobbyManager extends LobbyManager {
+        private final BukkitTask task;
         private final List<Runnable> runnables = new ArrayList<>();
         private boolean isOn = false;
 
         public SpigotLobbyManager() {
-            // TODO: Remove this timer on Arena removal
-            Bukkit.getScheduler().runTaskTimer(dbmPlugin, this::tick, 0, 20);
+            task = Bukkit.getScheduler().runTaskTimer(dbmPlugin, this::tick, 0, 20);
+        }
+
+        @Override
+        protected void dispose() {
+            try {
+                super.dispose();
+            } finally {
+                runnables.clear();
+                task.cancel();
+            }
         }
 
         private void tick() {
@@ -687,6 +719,7 @@ public class SpigotTrial extends TrialImpl {
 
         @Override
         protected Toggleable createTimer() {
+            runnables.clear();
             return new Toggleable() {
 
                 @Override

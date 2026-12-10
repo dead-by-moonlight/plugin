@@ -46,7 +46,7 @@ public class TestKiller extends KillerImpl {
 
     @Override
     public boolean teleport(Position position) {
-        return false;
+        return true;
     }
 
     @Override

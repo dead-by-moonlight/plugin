@@ -1,6 +1,5 @@
 package dev.gyongyosi.dbm.spigot.game;
 
-import dev.gyongyosi.dbm.api.game.ExitGate;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.helper.spigot.util.SpigotConverter;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
@@ -17,28 +16,23 @@ public class SpigotPlayArena extends PlayArena {
     private final SpigotTrial trial;
 
     public SpigotPlayArena(DbmPlugin dbmPlugin, Map<String, Object> map, int survivorCount, SpigotTrial trial) throws InvalidArenaException {
-        super(dbmPlugin.getLogger(), map, survivorCount, placeExitLevers(dbmPlugin, map));
+        super(dbmPlugin.getLogger(), map, survivorCount, placeExitLevers(dbmPlugin, map, trial));
         this.trial = trial;
     }
 
     @Override
     public void placeBlocks() {
-        getWorldObjectList().forEach(w -> SpigotConverter.getInstance().placeBlock(w.getBlockCoordinate(), Material.getMaterial(w.getConfig().getMaterial())));
+        getWorldObjectList().forEach(w -> setMaterial(w.getBlockCoordinate(), w.getConfig().getMaterial()));
     }
 
-    @Override
-    public void removeBlocks() {
-        getWorldObjectList().forEach(w -> SpigotConverter.getInstance().placeBlock(w.getBlockCoordinate(), Material.AIR));
-        getExitGateList().stream().map(ExitGate::getLever).forEach(b -> SpigotConverter.getInstance().placeBlock(b, Material.AIR));
-    }
-
-    private static List<ExitGateImpl> placeExitLevers(DbmPlugin dbmPlugin, Map<String, Object> map) {
+    private static List<ExitGateImpl> placeExitLevers(DbmPlugin dbmPlugin, Map<String, Object> map, SpigotTrial trial) {
         List<ExitGateImpl> exitGateImplList = new ArrayList<>();
         if (map.get("spawnpoints.lever") != null) {
             for (BlockCoordinate coordinate : (List<BlockCoordinate>) map.get("spawnpoints.lever")) {
+                trial.rememberBlock(SpigotConverter.getInstance().getBlock(coordinate));
                 SpigotConverter.getInstance().placeBlock(coordinate, Material.LEVER);
                 var bounds = dbmPlugin.getBlocksInExitGateFromLever(SpigotConverter.getInstance().toLocation(coordinate).getBlock()).orElseThrow();
-                ExitGateImpl gate = new SpigotExitGate(coordinate, SpigotConverter.getInstance().toBlockCoordinate(bounds[0].getBlock()), SpigotConverter.getInstance().toBlockCoordinate(bounds[1].getBlock()));
+                ExitGateImpl gate = new SpigotExitGate(trial, coordinate, SpigotConverter.getInstance().toBlockCoordinate(bounds[0].getBlock()), SpigotConverter.getInstance().toBlockCoordinate(bounds[1].getBlock()));
                 exitGateImplList.add(gate);
             }
         }
@@ -55,7 +49,7 @@ public class SpigotPlayArena extends PlayArena {
         var m = Material.getMaterial(material);
         if (m == null)
             throw new IllegalArgumentException("Material '" + material + "' does not exist.");
-        trial.addRecoverBlock(SpigotConverter.getInstance().getBlock(blockCoordinate));
+        trial.rememberBlock(SpigotConverter.getInstance().getBlock(blockCoordinate));
         SpigotConverter.getInstance().placeBlock(blockCoordinate, m);
     }
 }

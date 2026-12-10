@@ -298,6 +298,11 @@ public abstract class KillerImpl extends DbmPlayerImpl implements Killer {
     @Override
     public void cleanUp() {
         super.cleanUp();
+        basicAttackTimer = null;
+        lungeAttackTimer = null;
+        lungeSuccessful = false;
+        carryingSurvivorImpl = null;
+        hookAuras.clear();
         alertMap.clear();
     }
 }

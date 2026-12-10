@@ -87,6 +87,7 @@ public abstract class TrialImpl implements Trial {
     private final Set<SurvivorImpl> survivorImplSet = new HashSet<>();
     private final Set<Event> runningEvents = new HashSet<>();
     private List<EventListenerGroup> eventListenerGroups = List.of();
+    private final Deque<Runnable> matchCleanup = new ArrayDeque<>();
     private final List<Item<? extends ItemCore>> items = new ArrayList<>();
     private final Map<UUID, String> objectivesMap = new HashMap<>();
     protected final ScoreboardManager scoreboardManager;
@@ -98,12 +99,18 @@ public abstract class TrialImpl implements Trial {
     private KillerImpl killerImpl;
     private LobbyManager lobbyManager = null;
     protected PlayArena arena;
-    private boolean inProgress = false;
+    private State state = State.LOBBY;
+    private boolean disposeRequested;
+    private Boolean pendingEnd;
     private VaultManager vaultManager;
     private Toggleable inventoryTimer;
     private int survivorsQuit = 0;
     protected boolean endGame = false;
     private Survivor obsession = null;
+
+    private enum State {
+        LOBBY, STARTING, RUNNING, ENDING, RESETTING, DISPOSED
+    }
 
     protected TrialImpl(Logger logger, Map<String, Object> arenaConfiguration, boolean tipsEnabled, ScoreboardManager scoreboardManager) {
         this.logger = logger;
@@ -135,7 +142,7 @@ public abstract class TrialImpl implements Trial {
     @Override
     public final void runEvent(Event event) {
         try {
-            if (!inProgress)
+            if (!getInProgress())
                 return;
             if (runningEvents.contains(event)) {
                 throw new IllegalStateException("You cannot run an event that is already running.");
@@ -158,7 +165,11 @@ public abstract class TrialImpl implements Trial {
 
     @Override
     public final boolean getInProgress() {
-        return inProgress;
+        return arena != null && (state == State.STARTING || state == State.RUNNING || state == State.ENDING);
+    }
+
+    protected final boolean isLobbyOpen() {
+        return state == State.LOBBY && !disposeRequested;
     }
 
     @Override
@@ -437,6 +448,9 @@ public abstract class TrialImpl implements Trial {
     }
 
     protected final boolean joinGame(SurvivorImpl survivorImpl) {
+        if (!isLobbyOpen()) {
+            return false;
+        }
         Cache.addPlayerCache(survivorImpl.getId(), survivorImpl);
         try {
             setLobbyInventory(survivorImpl);
@@ -464,7 +478,7 @@ public abstract class TrialImpl implements Trial {
     }
 
     protected final boolean joinGame(KillerImpl killerImpl) {
-        if (getKiller().isPresent())
+        if (!isLobbyOpen() || getKiller().isPresent())
             return false;
         this.killerImpl = killerImpl;
         Cache.addPlayerCache(killerImpl.getId(), killerImpl);
@@ -522,63 +536,88 @@ public abstract class TrialImpl implements Trial {
     }
 
     public void readyChanged() {
-        lobbyManager.controlLobbyCountdown();
-        updateObjectivesDisplay();
+        if (isLobbyOpen()) {
+            lobbyManager.controlLobbyCountdown();
+            updateObjectivesDisplay();
+        }
     }
 
     public void start(TrialStartTypeEnum startType) {
-        try {
-            if (startType == TrialStartTypeEnum.ADMIN || startType == TrialStartTypeEnum.NORMAL) {
-                this.inventoryTimer = createToggleableTimer(0, 1);
-                this.inventoryTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::updateMenus, Integer.MAX_VALUE);
-                this.inventoryTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::updatePerkItems, Integer.MAX_VALUE - 1);
-                setArena(createArena());
-                arena.placeBlocks();
-                createHexTotems();
-                injectHelper.injectTotems();
-                finishStartArena();
-                sendTips();
-                var shuffledSurvivors = new ArrayList<>(survivorImplSet);
-                Collections.shuffle(shuffledSurvivors);
-                for (var s : shuffledSurvivors) {
-                    var e = new GetInitialObsessionChanceEventImpl(s);
-                    runEvent(e);
-                    var percent = ThreadLocalRandom.current().nextDouble();
-                    if (percent <= e.calculateResult()) {
-                        setObsession(s);
-                        break;
-                    }
-                }
-                if (obsession == null && !shuffledSurvivors.isEmpty()) {
-                    setObsession(shuffledSurvivors.getFirst());
-                }
-                var survSpawns = new ArrayList<>(arena.getSurvivorSpawnpointList());
-                for (SurvivorImpl s : survivorImplSet) {
-                    s.teleport(survSpawns.removeFirst().toPosition());
-                    try {
-                        setGameBaseInventory(s);
-                    } catch (ImplementationException e) {
-                        logger.log(Level.WARNING, "There was an error while trying to set the game inventory of a Survivor.", e);
-                        s.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
-                    }
-                }
-                if (killerImpl != null) {
-                    killerImpl.teleport(arena.getKillerSpawnpoint().toPosition());
-                    try {
-                        setGameBaseInventory(killerImpl);
-                    } catch (ImplementationException e) {
-                        logger.log(Level.WARNING, "There was an error while trying to set the game inventory of the Killer.", e);
-                        killerImpl.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
-                    }
-                }
-                runEvent(new TrialStartedEventImpl(this, startType));
-                getSurvivors().forEach(s -> s.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_ANNOUNCE_BEGUN_TITLE), LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_ANNOUNCE_BEGUN_SUBTITLE_SURVIVOR), 5, 40, 5));
-                getKiller().ifPresent(k -> k.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_ANNOUNCE_BEGUN_TITLE), LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_ANNOUNCE_BEGUN_SUBTITLE_KILLER), 5, 40, 5));
-            } else
-                throw new IllegalStateException("StartType unknown: " + startType);
-        } catch (InvalidArenaException e) {
-            throw new RuntimeException(e);
+        if (startType != TrialStartTypeEnum.ADMIN && startType != TrialStartTypeEnum.NORMAL) {
+            throw new IllegalStateException("StartType unknown: " + startType);
         }
+        if (!isLobbyOpen()) {
+            throw new IllegalStateException("The trial cannot start outside the lobby.");
+        }
+        state = State.STARTING;
+        try {
+            lobbyManager.off();
+            var inventoryTimer = createToggleableTimer(0, 1);
+            inventoryTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::updateMenus, Integer.MAX_VALUE);
+            inventoryTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::updatePerkItems, Integer.MAX_VALUE - 1);
+            prepareArena(createArena());
+            onMatchCleanup(arena::removeBlocks);
+            arena.placeBlocks();
+            createHexTotems();
+            injectHelper.injectTotems();
+            inventoryTimer.on();
+            finishStartArena();
+            if (disposeRequested) {
+                return;
+            }
+            sendTips();
+            selectInitialObsession();
+            var survivorSpawns = new ArrayDeque<>(arena.getSurvivorSpawnpointList());
+            for (SurvivorImpl survivor : List.copyOf(getSurvivorImpls())) {
+                preparePlayer(survivor, survivorSpawns.removeFirst().toPosition());
+            }
+            if (killerImpl != null) {
+                preparePlayer(killerImpl, arena.getKillerSpawnpoint().toPosition());
+            }
+            if (disposeRequested) {
+                return;
+            }
+            runEvent(new TrialStartedEventImpl(this, startType));
+            state = State.RUNNING;
+        } catch (InvalidArenaException | ImplementationException e) {
+            throw new IllegalStateException("Could not start trial " + getArenaName(), e);
+        } finally {
+            if (state == State.STARTING) {
+                releaseMatch();
+            }
+        }
+        if (disposeRequested || pendingEnd != null) {
+            var forceful = disposeRequested || Boolean.TRUE.equals(pendingEnd);
+            pendingEnd = null;
+            tryEnd(forceful);
+        }
+        if (state == State.RUNNING) {
+            getSurvivors().forEach(s -> s.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_ANNOUNCE_BEGUN_TITLE), LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_ANNOUNCE_BEGUN_SUBTITLE_SURVIVOR), 5, 40, 5));
+            getKiller().ifPresent(k -> k.sendTitle(LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_ANNOUNCE_BEGUN_TITLE), LanguageManager.getInstance().getString(LanguageTextEnum.PLAYERS_ANNOUNCE_BEGUN_SUBTITLE_KILLER), 5, 40, 5));
+        }
+    }
+
+    private void selectInitialObsession() {
+        var shuffledSurvivors = new ArrayList<>(survivorImplSet);
+        Collections.shuffle(shuffledSurvivors);
+        for (var survivor : shuffledSurvivors) {
+            var event = new GetInitialObsessionChanceEventImpl(survivor);
+            runEvent(event);
+            if (ThreadLocalRandom.current().nextDouble() <= event.calculateResult()) {
+                setObsession(survivor);
+                return;
+            }
+        }
+        if (obsession == null && !shuffledSurvivors.isEmpty()) {
+            setObsession(shuffledSurvivors.getFirst());
+        }
+    }
+
+    private void preparePlayer(DbmPlayerImpl player, Position spawn) throws ImplementationException {
+        if (!player.teleport(spawn)) {
+            throw new ImplementationException("Could not teleport " + player.getId() + " to their trial spawn.");
+        }
+        setGameBaseInventory(player);
     }
 
     private void sendTips() {
@@ -612,12 +651,8 @@ public abstract class TrialImpl implements Trial {
 
     protected abstract void finishStartArena();
 
-    protected final void setArena(PlayArena playArena) {
-        if (inProgress)
-            throw new IllegalStateException("The Game has already started.");
-        inProgress = true;
+    private void prepareArena(PlayArena playArena) {
         arena = playArena;
-        lobbyManager.controlLobbyCountdown();
         if (!arena.isFairWorldObjectGeneration()) {
             announce(LanguageManager.getInstance().getString(LanguageTextEnum.ARENAERROR_FAIRWORLDOBJECT));
         }
@@ -625,7 +660,6 @@ public abstract class TrialImpl implements Trial {
         instantiateGameComponents();
         setupListeners();
         injectHelper.injectObjects();
-        inventoryTimer.on();
     }
 
     private void instantiateStatusEffects() {
@@ -709,9 +743,43 @@ public abstract class TrialImpl implements Trial {
     }
 
     public final void tryEnd(boolean forceful) {
-        if (killerImpl == null || !areThereLivingSurvivors() || forceful) {
+        if (state != State.RUNNING && state != State.STARTING) {
+            return;
+        }
+        if (killerImpl != null && areThereLivingSurvivors() && !forceful) {
+            return;
+        }
+        if (state == State.STARTING) {
+            pendingEnd = forceful || Boolean.TRUE.equals(pendingEnd);
+            return;
+        }
+        state = State.ENDING;
+        try {
             runEvent(new TrialFinishedEventImpl(this, forceful));
-            end();
+            arena.getWorldObjectsOfType(Totem.class).forEach(t ->
+                    attemptCleanup("reset a totem", () -> t.getCore().setDull()));
+            attemptCleanup("award match rewards", this::awardMatchRewards);
+            getKiller().ifPresent(killer -> {
+                killer.addPoints(PointCategoryEnum.BRUTALITY, 625D * survivorsQuit, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_QUITTER), true);
+                if (getSurvivorsWithState(HealthStateEnum.ESCAPED).isEmpty()) {
+                    killer.addPoints(PointCategoryEnum.DEVIOUSNESS, 2500, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_NO_ONE_ESCAPED), true);
+                }
+            });
+            announcePoints();
+        } finally {
+            releaseMatch();
+        }
+    }
+
+    public final void dispose() {
+        if (disposeRequested) {
+            return;
+        }
+        disposeRequested = true;
+        if (state == State.RUNNING) {
+            tryEnd(true);
+        } else if (state == State.LOBBY) {
+            disposeLobby();
         }
     }
 
@@ -727,61 +795,109 @@ public abstract class TrialImpl implements Trial {
 
     protected abstract void handleAddSpectator(Survivor survivor) throws ImplementationException;
 
-    private void end() {
-        if (inProgress) {
-            arena.getWorldObjectsOfType(Totem.class).forEach(t -> t.getCore().setDull());
-            cleanUp();
-            var optK = getKiller();
-            if (optK.isPresent()) {
-                Killer killer = optK.get();
-                killer.addPoints(PointCategoryEnum.BRUTALITY, 625D * survivorsQuit, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_QUITTER), true);
-                if (getSurvivorsWithState(HealthStateEnum.ESCAPED).isEmpty())
-                    killer.addPoints(PointCategoryEnum.DEVIOUSNESS, 2500, LanguageManager.getInstance().getString(LanguageTextEnum.POINTS_NO_ONE_ESCAPED), true);
-            }
-            announcePoints();
-            inProgress = false;
-            toggleableList.stream().filter(Toggleable::isOn).forEach(Toggleable::off);
-            toggleableList.clear();
-            soundSourceList.stream().filter(SoundSource::isOn).forEach(SoundSource::off);
-            soundSourceList.clear();
-            gameComponents.clear();
+    protected final void onMatchCleanup(Runnable release) {
+        if (state != State.STARTING && state != State.RUNNING && state != State.ENDING) {
+            throw new IllegalStateException("No match owns this resource.");
+        }
+        matchCleanup.push(release);
+    }
+
+    protected final void onMatchAuraCleanup(AuraImpl aura) {
+        onMatchCleanup(aura::clear);
+    }
+
+    private void releaseMatch() {
+        state = State.RESETTING;
+        try {
+            stopTimersAndSounds();
             if (arena != null) {
-                arena.getExitGateList().forEach(g -> g.setOpen(false));
-                arena.getWorldObjectList().stream().map(WorldObject::getAura).map(a -> (AuraImpl) a).forEach(AuraImpl::clear);
-                arena.removeBlocks();
+                arena.getExitGateList().forEach(gate -> attemptCleanup("close an exit gate", () -> gate.setOpen(false)));
             }
+            while (!matchCleanup.isEmpty()) {
+                attemptCleanup("release a match resource", matchCleanup.pop());
+            }
+            attemptCleanup("reset the platform match state", this::cleanUp);
             arena = null;
-            getSurvivorImpls().forEach(s -> s.getMenuManager().removeAllProcesses());
-            getSurvivorImpls().stream()
-                    .map(SurvivorImpl::getAura)
-                    .map(a -> (AuraImpl) a)
-                    .forEach(AuraImpl::clear);
-            getSurvivorImpls().forEach(s -> s.teleport(getLobbyCoordinate().toPosition()));
-            getSurvivorImpls().forEach(s -> {
-                try {
-                    setLobbyInventory(s);
-                } catch (ImplementationException e) {
-                    logger.log(Level.WARNING, "There was an error while trying to set the lobby inventory of a Survivor.", e);
-                    s.sendMessage(ErrorMessageEnum.BUKKIT_SIDE_ERROR.getMessage());
-                }
-            });
-            getKillerImpl().ifPresent(k -> k.getMenuManager().removeAllProcesses());
-            getKillerImpl().ifPresent(k -> ((AuraImpl) k.getAura()).clear());
-            getKillerImpl().ifPresent(k -> k.teleport(getLobbyCoordinate().toPosition()));
-            getKillerImpl().ifPresent(k -> {
-                try {
-                    setLobbyInventory(k);
-                } catch (ImplementationException e) {
-                    logger.log(Level.WARNING, "There was an error while trying to set the lobby inventory of the Killer.", e);
-                }
-            });
-            getSurvivorImpls().forEach(DbmPlayerImpl::cleanUp);
-            getKillerImpl().ifPresent(DbmPlayerImpl::cleanUp);
-            vaultManager.clear();
-            lobbyManager.createTimer();
+            gameComponents.clear();
+            eventListenerGroups = List.of();
             items.clear();
+            objectivesMap.clear();
+            obsession = null;
+            survivorsQuit = 0;
+            endGame = false;
+            pendingEnd = null;
+            attemptCleanup("reset the lobby countdown", lobbyManager::resetTimer);
+            if (!disposeRequested) {
+                List.copyOf(getSurvivorImpls()).forEach(this::returnToLobby);
+                getKillerImpl().ifPresent(this::returnToLobby);
+                attemptCleanup("reset the vault manager", vaultManager::clear);
+                attemptCleanup("refresh the lobby objectives", this::updateObjectivesDisplay);
+            }
+        } finally {
+            state = State.LOBBY;
+            if (disposeRequested) {
+                disposeLobby();
+            }
         }
     }
+
+    private void stopTimersAndSounds() {
+        List.copyOf(toggleableList).stream().filter(Toggleable::isOn)
+                .forEach(timer -> attemptCleanup("stop a trial timer", timer::off));
+        toggleableList.clear();
+        List.copyOf(soundSourceList).stream().filter(SoundSource::isOn)
+                .forEach(source -> attemptCleanup("stop a trial sound", source::off));
+        soundSourceList.clear();
+    }
+
+    private void returnToLobby(DbmPlayerImpl player) {
+        clearPlayerResources(player);
+        attemptCleanup("reset player " + player.getId(), player::cleanUp);
+        attemptCleanup("reset player readiness", () -> player.setReady(false));
+        attemptCleanup("teleport player to the lobby", () -> player.teleport(getLobbyCoordinate().toPosition()));
+        try {
+            setLobbyInventory(player);
+        } catch (ImplementationException | RuntimeException e) {
+            logger.log(Level.WARNING, "Could not restore the lobby inventory for " + player.getId(), e);
+        }
+    }
+
+    private void clearPlayerResources(DbmPlayerImpl player) {
+        attemptCleanup("clear player menus", () -> player.getMenuManager().removeAllProcesses());
+        if (player.getAura() instanceof AuraImpl aura) {
+            attemptCleanup("clear player aura", aura::clear);
+        }
+    }
+
+    private void disposeLobby() {
+        state = State.DISPOSED;
+        attemptCleanup("dispose the lobby countdown", lobbyManager::dispose);
+        List.copyOf(getSurvivorImpls()).forEach(this::releasePlayer);
+        survivorImplSet.clear();
+        getKillerImpl().ifPresent(this::releasePlayer);
+        killerImpl = null;
+        stopTimersAndSounds();
+        attemptCleanup("dispose the platform lobby", this::disposePlatform);
+    }
+
+    private void releasePlayer(DbmPlayerImpl player) {
+        clearPlayerResources(player);
+        if (Cache.getPlayer(player.getId()).orElse(null) == player) {
+            Cache.removePlayerCache(player.getId());
+        }
+    }
+
+    protected final void attemptCleanup(String operation, Runnable action) {
+        try {
+            action.run();
+        } catch (RuntimeException e) {
+            logger.log(Level.WARNING, "Could not " + operation + " in trial " + getArenaName(), e);
+        }
+    }
+
+    protected void awardMatchRewards() {}
+
+    protected void disposePlatform() {}
 
     protected abstract void announcePoints();
 
@@ -859,12 +975,11 @@ public abstract class TrialImpl implements Trial {
                 this.lobbyTimer = createTimer();
                 this.lobbyTimer.addRunnable(ToggleableEventTypeEnum.TICK, this::tick);
             }
-            if (getInProgress())
-                lobbyManager.off();
-            else if (hasReady() && playerCountRequirementFulfilled())
-                lobbyManager.on();
-            else
-                lobbyManager.off();
+            if (hasReady() && playerCountRequirementFulfilled()) {
+                on();
+            } else {
+                off();
+            }
         }
 
         void on() {
@@ -872,8 +987,19 @@ public abstract class TrialImpl implements Trial {
         }
 
         void off() {
-            lobbyTimer.off();
+            if (lobbyTimer != null && lobbyTimer.isOn()) {
+                lobbyTimer.off();
+            }
             reset();
+        }
+
+        private void resetTimer() {
+            off();
+            lobbyTimer = null;
+        }
+
+        protected void dispose() {
+            resetTimer();
         }
 
         void reset() {
@@ -882,13 +1008,16 @@ public abstract class TrialImpl implements Trial {
 
         private void tick() {
             remaining--;
-            if (isEveryoneReady()) {
-                start(TrialStartTypeEnum.NORMAL);
-                lobbyTimer.off();
-            } else if (remaining == 0) {
-                if (hasReady())
-                    start(TrialStartTypeEnum.NORMAL);
-                lobbyTimer.off();
+            if (isEveryoneReady() || remaining == 0) {
+                boolean ready = hasReady();
+                off();
+                if (ready) {
+                    try {
+                        start(TrialStartTypeEnum.NORMAL);
+                    } catch (RuntimeException e) {
+                        logger.log(Level.WARNING, "Could not start trial " + getArenaName(), e);
+                    }
+                }
             }
             updateObjectivesDisplay();
         }

@@ -54,6 +54,22 @@ public abstract class SurvivorImpl extends DbmPlayerImpl implements Survivor {
     }
 
     @Override
+    public void cleanUp() {
+        super.cleanUp();
+        if (item instanceof ItemImpl<?> heldItem) {
+            heldItem.setHolder(null);
+        }
+        item = null;
+        resetSkillCheck();
+        sprinting = false;
+        scratchMarkDuration = -1;
+        vaultedBlock = null;
+        vaultedCount = 0;
+        metWith.clear();
+        activity = null;
+    }
+
+    @Override
     public boolean isSprinting() {
         return sprinting;
     }

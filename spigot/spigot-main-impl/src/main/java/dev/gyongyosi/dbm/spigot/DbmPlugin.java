@@ -4,7 +4,6 @@ import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.Version;
 import dev.gyongyosi.dbm.api.extension.Extension;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
-import dev.gyongyosi.dbm.api.game.player.DbmPlayer;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayerTypeEnum;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
@@ -209,9 +208,13 @@ public class DbmPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        trialList.forEach(this::removeTrial);
+        var trials = List.copyOf(trialList);
+        trialList.clear();
+        trials.forEach(this::disposeTrial);
         creationSessionList.forEach(this::removeCreationSession);
-        ((AbstractApi)ApiHolder.getApi()).getPerkCache().flush();
+        if (ApiHolder.getApi() instanceof AbstractApi api) {
+            api.getPerkCache().flush();
+        }
     }
 
     private void auraInit() {
@@ -230,21 +233,18 @@ public class DbmPlugin extends JavaPlugin {
         trialList.add(g);
     }
 
-    private void removeTrial(SpigotTrial t) {
-        t.tryEnd(true);
-        List<Player> players = new ArrayList<>(t.getSpigotSurvivors().stream()
-                .map(DbmPlayer::getId)
-                .map(Bukkit::getPlayer)
-                .filter(Objects::nonNull)
-                .toList());
-        t.getSpigotKiller().map(DbmPlayer::getId).map(Bukkit::getPlayer).ifPresent(players::add);
-        players.forEach(t::leaveGame);
+    private void disposeTrial(SpigotTrial trial) {
+        try {
+            trial.dispose();
+        } catch (RuntimeException e) {
+            getLogger().log(Level.WARNING, "Could not dispose trial " + trial.getArenaName(), e);
+        }
     }
 
     public void removeGame(String arenaName) {
-        trialList.stream().filter(g -> g.getArenaName().equals(arenaName))
-                .forEach(this::removeTrial);
-        trialList.removeIf(g -> g.getArenaName().equals(arenaName));
+        var removed = trialList.stream().filter(trial -> trial.getArenaName().equals(arenaName)).toList();
+        trialList.removeAll(removed);
+        removed.forEach(this::disposeTrial);
     }
 
     private void removeCreationSession(CreationSession c) {
