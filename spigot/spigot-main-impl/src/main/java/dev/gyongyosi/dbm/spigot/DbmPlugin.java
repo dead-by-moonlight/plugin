@@ -208,12 +208,19 @@ public class DbmPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        var trials = List.copyOf(trialList);
-        trialList.clear();
-        trials.forEach(this::disposeTrial);
-        creationSessionList.forEach(this::removeCreationSession);
-        if (ApiHolder.getApi() instanceof AbstractApi api) {
-            api.getPerkCache().flush();
+        try {
+            var trials = List.copyOf(trialList);
+            trialList.clear();
+            trials.forEach(this::disposeTrial);
+            creationSessionList.forEach(this::removeCreationSession);
+        } finally {
+            if (ApiHolder.getApi() instanceof AbstractApi api) {
+                try {
+                    api.getPerkCache().close();
+                } catch (RuntimeException e) {
+                    getLogger().log(Level.SEVERE, "Could not save the perk cache during shutdown.", e);
+                }
+            }
         }
     }
 
