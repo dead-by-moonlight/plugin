@@ -71,7 +71,8 @@ public class HexNOEDImpl implements HexNOED {
         }
     }
 
-    @EventHandler(ignoreCancelled = true, priority = Integer.MAX_VALUE)
+    // Reveal the perk only after earlier hit handlers have had a chance to cancel.
+    @EventHandler(ignoreCancelled = true, priority = Integer.MIN_VALUE)
     public void onAboutToHit(KillerAboutToHitEvent e) {
         if (!e.isCancelled() && perk.getPerkItem().getStatus() == PerkStatusEnum.ENABLED && !revealed) {
             e.getTrial().getSurvivors().stream()

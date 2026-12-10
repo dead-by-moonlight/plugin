@@ -99,6 +99,6 @@ public class EventListener implements Comparable<EventListener> {
 
     @Override
     public int compareTo(EventListener o) {
-        return annotation.priority() - o.annotation.priority();
+        return Integer.compare(o.annotation.priority(), annotation.priority());
     }
 }

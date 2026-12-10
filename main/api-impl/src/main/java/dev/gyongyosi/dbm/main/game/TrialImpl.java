@@ -69,11 +69,12 @@ import dev.gyongyosi.dbm.main.util.Cache;
 import java.lang.reflect.Field;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public abstract class TrialImpl implements Trial {
     private static final Set<Class<? extends PlayerEvent>> ALLOWED_PLAYER_NOT_IN_GAME_EVENTS = Set.of(HealthStateChangedEventImpl.class);
@@ -85,7 +86,7 @@ public abstract class TrialImpl implements Trial {
     private final Set<GameComponentImpl<? extends GameComponentCore>> gameComponents = new HashSet<>();
     private final Set<SurvivorImpl> survivorImplSet = new HashSet<>();
     private final Set<Event> runningEvents = new HashSet<>();
-    private final List<EventListener> eventListeners = new ArrayList<>();
+    private List<EventListenerGroup> eventListenerGroups = List.of();
     private final List<Item<? extends ItemCore>> items = new ArrayList<>();
     private final Map<UUID, String> objectivesMap = new HashMap<>();
     protected final ScoreboardManager scoreboardManager;
@@ -143,59 +144,15 @@ public abstract class TrialImpl implements Trial {
                 throw new SurvivorNotInTrialException();
             }
             runningEvents.add(event);
-            for (EventListener listener : eventListeners) {
-                if (listener.getEvent().isAssignableFrom(event.getClass()) &&
-                        (!(event instanceof Cancellable c) || (!c.isCancelled() || listener.getAnnotation().ignoreCancelled()))) {
-                    getComponentsOfType(listener.getClazz()).forEach(pair -> listener.execute(pair, event));
+            try {
+                for (EventListenerGroup group : eventListenerGroups) {
+                    group.dispatch(event);
                 }
+            } finally {
+                runningEvents.remove(event);
             }
-            runningEvents.remove(event);
         } catch (SurvivorNotInTrialException e) {
             logger.log(Level.WARNING, "Event " + event.getClass().getName() + " is about a Survivor who is not in the Trial anymore, skipping running the event.", e);
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    private <T extends ComponentCore> List<Pair<Object, T>> getComponentsOfType(Class<T> clazz) {
-        final List<Pair<Object, T>> components = new ArrayList<>();
-        final Collection<ComponentImpl<? extends ComponentCore>> gcList = new ArrayList<>(gameComponents);
-        addCores(clazz, o -> this, gcList, components);
-
-        addCores(clazz, wo -> wo, arena.getWorldObjectList(), components);
-
-        for (final var s : getSurvivors()) {
-            addCores(clazz, se -> s, s.getStatusEffects(), components);
-            addCores(clazz, p -> s, s.getPerks(), components);
-        }
-
-        final var optK = getKiller();
-        if (optK.isPresent()) {
-            final var killer = optK.get();
-            addCores(clazz, se -> killer, killer.getStatusEffects(), components);
-            addCores(clazz, p -> killer, killer.getPerks(), components);
-        }
-
-        for (final var item : items) {
-            if (item.getHolder().isPresent()) {
-                final var holder = item.getHolder().get();
-                if (holder.isItemInHands() && item.isUsable() && clazz.isAssignableFrom(item.getCore().getClass())) {
-                    components.add(new Pair<>(holder, (T) item.getCore()));
-                }
-            }
-        }
-
-        return components;
-    }
-
-    @SuppressWarnings("unchecked")
-    private <T extends ComponentCore, U extends Component<?>> void addCores(Class<T> clazz,
-                                                                         Function<U, Object> getOwner,
-                                                                         Collection<U> list,
-                                                                         List<Pair<Object, T>> components) {
-        for (final var c : list) {
-            if (clazz.isAssignableFrom(c.getCore().getClass())) {
-                components.add(new Pair<>(getOwner.apply(c), (T) c.getCore()));
-            }
         }
     }
 
@@ -414,61 +371,68 @@ public abstract class TrialImpl implements Trial {
     }
 
     private void setupListeners() {
-        eventListeners.clear();
-        Set<Class<? extends ComponentCore>> loadedClasses = new HashSet<>();
-        List<EventListener> gameObjListeners = new ArrayList<>();
-        for (var g : gameComponents) {
-            if (loadedClasses.contains(g.getCore().getClass()))
-                continue;
-            gameObjListeners.addAll(EventListenerManager.getListeners(g.getCore().getClass()));
-            loadedClasses.add(g.getCore().getClass());
-        }
-        Collections.sort(gameObjListeners);
-        eventListeners.addAll(gameObjListeners);
-
-        List<EventListener> worldObjectListeners = new ArrayList<>();
-        for (var w : arena.getWorldObjectList()) {
-            if (loadedClasses.contains(w.getCore().getClass()))
-                continue;
-            worldObjectListeners.addAll(EventListenerManager.getListeners(w.getCore().getClass()));
-            loadedClasses.add(w.getCore().getClass());
-        }
-        Collections.sort(worldObjectListeners);
-        eventListeners.addAll(worldObjectListeners);
-
-        List<EventListener> playerListeners = new ArrayList<>();
-        for (SurvivorImpl s : survivorImplSet) {
-            addPlayerListeners(s, playerListeners, loadedClasses);
-        }
-        if (killerImpl != null) {
-            addPlayerListeners(killerImpl, playerListeners, loadedClasses);
-        }
-        Collections.sort(playerListeners);
-        eventListeners.addAll(playerListeners);
-
-        List<EventListener> itemListeners = new ArrayList<>();
-        for (var itemCoreClass : ApiHolder.getApi().getComponentsOfType(ItemCore.class)) {
-            if (loadedClasses.contains(itemCoreClass))
-                continue;
-            itemListeners.addAll(EventListenerManager.getListeners(itemCoreClass));
-            loadedClasses.add(itemCoreClass);
-        }
-        Collections.sort(itemListeners);
-        eventListeners.addAll(itemListeners);
+        eventListenerGroups = List.of(
+                new EventListenerGroup(() -> targetsOf(this, gameComponents)),
+                new EventListenerGroup(() -> arena.getWorldObjectList().stream()
+                        .map(object -> new Pair<>(object, object.getCore()))),
+                new EventListenerGroup(() -> survivorImplSet.stream()
+                        .flatMap(survivor -> targetsOf(survivor, survivor.getStatusEffects()))),
+                new EventListenerGroup(() -> survivorImplSet.stream()
+                        .flatMap(survivor -> targetsOf(survivor, survivor.getPerks()))),
+                new EventListenerGroup(() -> getKiller().stream()
+                        .flatMap(killer -> targetsOf(killer, killer.getStatusEffects()))),
+                new EventListenerGroup(() -> getKiller().stream()
+                        .flatMap(killer -> targetsOf(killer, killer.getPerks()))),
+                new EventListenerGroup(this::itemTargets, orderedListeners(
+                        ApiHolder.getApi().getComponentsOfType(ItemCore.class).stream()))
+        );
     }
 
-    private void addPlayerListeners(DbmPlayerImpl dbmPlayerImpl, List<EventListener> playerListeners, Set<Class<? extends ComponentCore>> loadedClasses) {
-        for (var se : dbmPlayerImpl.getStatusEffects()) {
-            if (loadedClasses.contains(se.getCore().getClass()))
-                continue;
-            playerListeners.addAll(EventListenerManager.getListeners(se.getCore().getClass()));
-            loadedClasses.add(se.getCore().getClass());
+    private static Stream<Pair<Object, ? extends ComponentCore>> targetsOf(
+            Object owner, Collection<? extends Component<?>> components) {
+        return components.stream().map(component -> new Pair<>(owner, component.getCore()));
+    }
+
+    private Stream<Pair<Object, ? extends ComponentCore>> itemTargets() {
+        return items.stream().filter(Item::isUsable)
+                .flatMap(item -> item.getHolder().stream()
+                        .filter(Survivor::isItemInHands)
+                        .map(holder -> new Pair<>(holder, item.getCore())));
+    }
+
+    private static List<EventListener> orderedListeners(Stream<? extends Class<? extends ComponentCore>> coreClasses) {
+        return coreClasses.distinct()
+                .flatMap(coreClass -> EventListenerManager.getListeners(coreClass).stream())
+                .sorted()
+                .toList();
+    }
+
+    private record EventListenerGroup(Supplier<Stream<Pair<Object, ? extends ComponentCore>>> targets,
+                                      List<EventListener> listeners) {
+        private EventListenerGroup(Supplier<Stream<Pair<Object, ? extends ComponentCore>>> targets) {
+            this(targets, orderedListeners(targets.get().map(target -> target.second().getClass())));
         }
-        for (Perk<?> p : dbmPlayerImpl.getPerks()) {
-            if (loadedClasses.contains(p.getCore().getClass()))
-                continue;
-            playerListeners.addAll(EventListenerManager.getListeners(p.getCore().getClass()));
-            loadedClasses.add(p.getCore().getClass());
+
+        private void dispatch(Event event) {
+            for (EventListener listener : listeners) {
+                if (!listener.getEvent().isInstance(event) || !canRun(listener, event)) {
+                    continue;
+                }
+                var matchingTargets = targets.get()
+                        .filter(target -> target.second().getClass() == listener.getClazz())
+                        .toList();
+                for (var target : matchingTargets) {
+                    if (canRun(listener, event)) {
+                        listener.execute(target, event);
+                    }
+                }
+            }
+        }
+
+        private static boolean canRun(EventListener listener, Event event) {
+            return !(event instanceof Cancellable cancellable)
+                    || !cancellable.isCancelled()
+                    || listener.getAnnotation().ignoreCancelled();
         }
     }
 
