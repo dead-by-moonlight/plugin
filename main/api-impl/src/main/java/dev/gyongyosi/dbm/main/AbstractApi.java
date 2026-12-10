@@ -3,181 +3,277 @@ package dev.gyongyosi.dbm.main;
 import dev.gyongyosi.dbm.api.DeadByMoonlightApi;
 import dev.gyongyosi.dbm.api.Version;
 import dev.gyongyosi.dbm.api.config.*;
-import dev.gyongyosi.dbm.api.event.Event;
-import dev.gyongyosi.dbm.api.event.EventHandler;
-import dev.gyongyosi.dbm.api.event.PlayerEvent;
-import dev.gyongyosi.dbm.api.event.WorldObjectEvent;
-import dev.gyongyosi.dbm.api.event.filter.EventFilter;
-import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.extension.Extension;
 import dev.gyongyosi.dbm.api.game.ComponentCore;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
-import dev.gyongyosi.dbm.api.language.LanguageManager;
+import dev.gyongyosi.dbm.api.language.LanguageFile;
 import dev.gyongyosi.dbm.api.reflect.Inject;
+import dev.gyongyosi.dbm.main.event.EventListener;
 import dev.gyongyosi.dbm.main.exception.AnnotationException;
-import dev.gyongyosi.dbm.main.exception.ConstructorException;
-import dev.gyongyosi.dbm.main.exception.InterfaceImplementationException;
 import dev.gyongyosi.dbm.main.game.player.PerkCache;
 import dev.gyongyosi.dbm.main.language.LanguageManagerImpl;
-import dev.gyongyosi.dbm.main.reflect.ComponentTypeEnum;
 import dev.gyongyosi.dbm.main.reflect.InjectableTypeEnum;
 import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public abstract class AbstractApi implements DeadByMoonlightApi {
-    protected static final LanguageManagerImpl LANGUAGE_MANAGER = new LanguageManagerImpl();
-    protected static final Set<Class<? extends ComponentConfig>> AVAILABLE_CONFIG_CLASSES = Set.of(PerkConfig.class, ItemConfig.class, GameComponentConfig.class, WorldObjectConfig.class, StatusEffectConfig.class);
-    protected static final Set<Extension> REGISTERED_EXTENSION = new HashSet<>();
-    private static final Map<Extension, Queue<Class<? extends ComponentCore>>> REGISTERED_COMPONENTS = new ConcurrentHashMap<>();
-    private static final Map<Class<? extends ComponentCore>, Extension> COMPONENT_EXTENSION_MAP = new ConcurrentHashMap<>();
-    private static final Map<Class<? extends ComponentCore>, ComponentConfig> COMPONENT_CONFIGS = new ConcurrentHashMap<>();
-    private static final Map<Class<? extends ComponentConfig>, String> NAME_MAP = new HashMap<>();
-    private static final Map<Class<? extends PerkCore>, List<Field>> PERK_TOTEM_MAP = new ConcurrentHashMap<>();
+    private static final List<Class<? extends ComponentConfig>> CONFIG_TYPES =
+            List.of(PerkConfig.class, ItemConfig.class, GameComponentConfig.class,
+                    WorldObjectConfig.class, StatusEffectConfig.class);
 
-    private static final String EMPTY_CONSTRUCTOR_WAS_NOT_FOUND = "'s empty constructor was not found.";
-    protected boolean finalized = false;
+    private final Object registrationLock = new Object();
+    private final List<Extension> pendingExtensions = new ArrayList<>();
+    private boolean acceptingRegistrations = true;
+    private volatile Registry registry = new Registry(List.of(), Map.of(), List.of(), Map.of());
+
+    private final LanguageManagerImpl languageManager = new LanguageManagerImpl(() -> registry.languageFiles());
     private final Version apiVersion;
     private final PerkCache perkCache;
+    private final boolean parallel;
 
-    static {
-        NAME_MAP.put(PerkConfig.class, "Perks");
-        NAME_MAP.put(ItemConfig.class, "Items");
-        NAME_MAP.put(GameComponentConfig.class, "Game Components");
-        NAME_MAP.put(WorldObjectConfig.class, "World Objects");
-        NAME_MAP.put(StatusEffectConfig.class, "Status Effects");
-    }
-
-    protected AbstractApi(Version apiVersion, PerkCache perkCache) {
+    protected AbstractApi(Version apiVersion, PerkCache perkCache, boolean parallel) {
         this.apiVersion = apiVersion;
         this.perkCache = perkCache;
+        this.parallel = parallel;
     }
-
-    public abstract void setFinalized();
 
     @Override
-    public LanguageManager getLanguageManager() {
-        return LANGUAGE_MANAGER;
+    public final void registerExtension(Extension extension) {
+        synchronized (registrationLock) {
+            if (!acceptingRegistrations) {
+                throw new IllegalStateException("Dead by Moonlight API has been finalized, "
+                        + "try calling this method sooner in the initialization process.");
+            }
+            if (pendingExtensions.contains(extension) || registry.extensions().contains(extension)) {
+                throw new IllegalArgumentException("This ComponentOwner has already been registered.");
+            }
+            pendingExtensions.add(extension);
+        }
+
+        Logger logger;
+        List<RegistrationFailure> failures;
+        try {
+            logger = extension.getLogger();
+            var languageFiles = collectLanguageFiles(extension);
+            var results = validate(extension, logger);
+            failures = publish(extension, results, languageFiles);
+        } finally {
+            synchronized (registrationLock) {
+                pendingExtensions.removeIf(pending -> pending == extension);
+                registrationLock.notifyAll();
+            }
+        }
+        for (var failure : failures) {
+            logger.log(Level.SEVERE, "Could not register " + failure.config().getConfigName(), failure.cause());
+        }
     }
 
-    protected  <T extends ComponentConfig> void loadComponentsOfType(Extension extension, Class<T> clazz) {
-        final var errorMsg = "There was an error while trying to load '%s'.";
-        List<String> loaded = new ArrayList<>();
-        List<String> notLoaded = new ArrayList<>();
-        List<T> configs = extension.getConfigsOfType(clazz);
-        if (configs != null) {
-            for (T c : configs) {
-                if (c.isEnabled()) {
-                    try {
-                        addComponent(extension, c);
-                        loaded.add(c.getDisplayName());
-                    } catch (Exception e) {
-                        extension.getLogger().log(Level.SEVERE, String.format(errorMsg, c.getConfigName()), e);
-                        try {
-                            var field = clazz.getSuperclass().getDeclaredField("isLoaded");
-                            field.setAccessible(true);
-                            field.set(c, false);
-                        } catch (IllegalAccessException | NoSuchFieldException ex) {
-                            throw new IllegalStateException(ex);
-                        } finally {
-                            notLoaded.add(c.getDisplayName());
-                        }
-                    }
+    public final void setFinalized() {
+        boolean interrupted = false;
+        synchronized (registrationLock) {
+            acceptingRegistrations = false;
+            while (!pendingExtensions.isEmpty()) {
+                try {
+                    registrationLock.wait();
+                } catch (InterruptedException e) {
+                    interrupted = true;
                 }
             }
         }
-        logLoaded(extension.getLogger(), clazz, loaded);
-        logNotLoaded(extension.getLogger(), clazz, notLoaded);
-    }
-
-    private void logLoaded(Logger logger, Class<? extends ComponentConfig> clazz, List<String> loaded) {
-        String objectClass = NAME_MAP.get(clazz);
-        if (loaded.isEmpty()) {
-            logger.log(Level.INFO, "No {0} were loaded.", objectClass);
-        } else {
-            StringBuilder msg = new StringBuilder(objectClass + " successfully loaded: ");
-            for (var c : loaded)
-                msg.append(c).append(", ");
-            logger.log(Level.INFO, "{0}", msg.substring(0, msg.length() - 2));
+        if (interrupted) {
+            Thread.currentThread().interrupt();
         }
     }
 
-    private void logNotLoaded(Logger logger, Class<? extends ComponentConfig> clazz, List<String> notLoaded) {
-        if (notLoaded.isEmpty()) {
-            return;
+    private static Map<Locale, List<LanguageFile>> collectLanguageFiles(Extension extension) {
+        var filesByLocale = new LinkedHashMap<Locale, List<LanguageFile>>();
+        var files = extension.getLanguageFileList();
+        if (files != null) {
+            for (var file : List.copyOf(files)) {
+                filesByLocale.computeIfAbsent(file.getLanguage(), locale -> new ArrayList<>()).add(file);
+            }
         }
-        String objectClass = NAME_MAP.get(clazz);
-        StringBuilder msg = new StringBuilder(objectClass + " loading failed: ");
-        for (var c : notLoaded)
-            msg.append(c).append(", ");
-        logger.log(Level.WARNING, "{0}", msg.substring(0, msg.length() - 2));
+        return filesByLocale;
+    }
+
+    private List<ValidationResult> validate(Extension extension, Logger logger) {
+        var configsByType = new ArrayList<List<? extends ComponentConfig>>();
+        for (var type : CONFIG_TYPES) {
+            var configs = extension.getConfigsOfType(type);
+            configsByType.add(configs == null ? List.of() : List.copyOf(configs));
+        }
+        if (!parallel) {
+            return configsByType.stream().flatMap(configs -> configs.stream().map(config -> validate(config, logger))).toList();
+        }
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var tasks = configsByType.stream()
+                    .map(configs -> CompletableFuture.supplyAsync(
+                            () -> configs.stream().map(config -> validate(config, logger)).toList(), executor))
+                    .toList();
+            return tasks.stream().flatMap(task -> task.join().stream()).toList();
+        }
+    }
+
+    private static ValidationResult validate(ComponentConfig config, Logger logger) {
+        try {
+            if (!config.isEnabled()) {
+                return new ValidationResult(config, null, null);
+            }
+            var coreClass = Class.forName(config.getClassPath(), false, AbstractApi.class.getClassLoader())
+                    .asSubclass(config.getCoreType());
+            coreClass.getConstructor();
+            var totemFields = new ArrayList<Field>();
+            for (var field : coreClass.getDeclaredFields()) {
+                if (!field.isAnnotationPresent(Inject.class)) {
+                    continue;
+                }
+                var injectableType = ReflectionHelper.getInjectableType(field);
+                if (!injectableType.getInjectable().contains(ReflectionHelper.getTypeFromConfig(config.getClass()))) {
+                    throw new AnnotationException(injectableType + " is not allowed in " + config.getConfigName());
+                }
+                if (injectableType == InjectableTypeEnum.TOTEM) {
+                    totemFields.add(field);
+                }
+            }
+            var handlers = EventListenerManager.inspect(logger, coreClass);
+            return new ValidationResult(config,
+                    new ComponentMetadata(coreClass, List.copyOf(totemFields), handlers), null);
+        } catch (Exception | LinkageError e) {
+            return new ValidationResult(config, null, e);
+        }
+    }
+
+    private List<RegistrationFailure> publish(Extension extension, List<ValidationResult> results,
+                                               Map<Locale, List<LanguageFile>> languageFiles) {
+        var failures = new ArrayList<RegistrationFailure>();
+        synchronized (registrationLock) {
+            var components = new LinkedHashMap<>(registry.components());
+            var configs = new ArrayList<>(registry.configs());
+            for (var result : results) {
+                var metadata = result.metadata();
+                var failure = result.failure();
+                if (metadata != null) {
+                    var existing = components.putIfAbsent(metadata.coreClass(),
+                            new RegisteredComponent(extension, result.config(), metadata));
+                    if (existing != null) {
+                        failure = new IllegalStateException(metadata.coreClass().getName() + " is already registered.");
+                    }
+                }
+                if (failure == null) {
+                    configs.add(result.config());
+                } else {
+                    configs.add(disabledCopy(result.config()));
+                    failures.add(new RegistrationFailure(result.config(), failure));
+                }
+            }
+            var extensions = new ArrayList<>(registry.extensions());
+            extensions.add(extension);
+            var files = new LinkedHashMap<>(registry.languageFiles());
+            languageFiles.forEach((locale, additions) -> {
+                var combined = new ArrayList<>(files.getOrDefault(locale, List.of()));
+                combined.addAll(additions);
+                files.put(locale, List.copyOf(combined));
+            });
+            registry = new Registry(List.copyOf(extensions), Collections.unmodifiableMap(components),
+                    List.copyOf(configs), Collections.unmodifiableMap(files));
+        }
+        return failures;
+    }
+
+    // Keep diagnostics disabled without mutating a config another API instance might accept.
+    private static ComponentConfig disabledCopy(ComponentConfig config) {
+        try {
+            var configMap = ComponentConfig.class.getDeclaredField("configMap");
+            configMap.setAccessible(true);
+            var name = config.getConfigName();
+            var copy = config.getClass().getConstructor(String.class, Map.class)
+                    .newInstance(name.substring(name.indexOf('.') + 1), configMap.get(config));
+            var isLoaded = ComponentConfig.class.getDeclaredField("isLoaded");
+            isLoaded.setAccessible(true);
+            isLoaded.set(copy, false);
+            return copy;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not retain disabled configuration " + config.getConfigName(), e);
+        }
+    }
+
+    @Override
+    public final LanguageManagerImpl getLanguageManager() {
+        return languageManager;
+    }
+
+    private Optional<RegisteredComponent> findComponent(Class<? extends ComponentCore> coreClass) {
+        var components = registry.components();
+        var exact = components.get(coreClass);
+        if (exact != null) {
+            return Optional.of(exact);
+        }
+        return components.entrySet().stream()
+                .filter(entry -> coreClass.isAssignableFrom(entry.getKey()))
+                .map(Map.Entry::getValue)
+                .findFirst();
     }
 
     @Override
     public Optional<Extension> getExtensionOf(Class<? extends ComponentCore> coreClass) {
-        var owner = COMPONENT_EXTENSION_MAP.get(coreClass);
-        if (owner != null)
-            return Optional.of(owner);
-        var implementation = COMPONENT_EXTENSION_MAP.keySet().stream()
-                .filter(coreClass::isAssignableFrom)
-                .findFirst();
-        return implementation.map(COMPONENT_EXTENSION_MAP::get);
+        return findComponent(coreClass).map(RegisteredComponent::owner);
     }
 
     @Override
     public Optional<ComponentConfig> getConfigOfCore(Class<? extends ComponentCore> coreClass) {
-        var c = COMPONENT_CONFIGS.get(coreClass);
-        if (c != null)
-            return Optional.of(c);
-        var implementation = COMPONENT_CONFIGS.keySet().stream()
-                .filter(coreClass::isAssignableFrom)
-                .findFirst();
-        return implementation.map(COMPONENT_CONFIGS::get);
+        return findComponent(coreClass).map(RegisteredComponent::config);
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public List<Class<ComponentCore>> getComponents() {
-        List<Class<ComponentCore>> result = new ArrayList<>();
-        for (var owner : REGISTERED_EXTENSION) {
-            var components = REGISTERED_COMPONENTS.get(owner);
-            if (components != null) {
-                for (var component : components) {
-                    result.add((Class<ComponentCore>) component);
-                }
-            }
-        }
-        return result;
+        return getComponentsOfType(ComponentCore.class);
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public <T extends ComponentCore> List<Class<T>> getComponentsOfType(Class<T> clazz) {
-        List<Class<T>> result = new ArrayList<>();
-        for (var owner : REGISTERED_EXTENSION) {
-            var components = REGISTERED_COMPONENTS.get(owner);
-            if (components != null) {
-                components.stream().filter(clazz::isAssignableFrom)
-                        .map(c -> (Class<T>)c)
-                        .forEach(result::add);
+    public <T extends ComponentCore> List<Class<T>> getComponentsOfType(Class<T> type) {
+        var result = new ArrayList<Class<T>>();
+        for (var coreClass : registry.components().keySet()) {
+            if (type.isAssignableFrom(coreClass)) {
+                result.add((Class<T>) coreClass);
             }
         }
         return result;
     }
 
     @Override
-    public <T extends ComponentConfig> List<T> getConfigsOfType(Class<T> clazz) {
-        List<T> result = new ArrayList<>();
-        for (var owner : REGISTERED_EXTENSION) {
-            result.addAll(owner.getConfigsOfType(clazz));
+    public <T extends ComponentConfig> List<T> getConfigsOfType(Class<T> type) {
+        var result = new ArrayList<T>();
+        for (var config : registry.configs()) {
+            if (type.isInstance(config)) {
+                result.add(type.cast(config));
+            }
         }
         return result;
+    }
+
+    public <T extends ComponentConfig> List<T> getRegisteredConfigsOfType(Class<T> type) {
+        return registry.components().values().stream()
+                .map(RegisteredComponent::config)
+                .filter(type::isInstance)
+                .map(type::cast)
+                .toList();
+    }
+
+    public List<Field> getTotemFields(Class<? extends PerkCore> coreClass) {
+        var component = registry.components().get(coreClass);
+        return component == null ? List.of() : component.metadata().totemFields();
+    }
+
+    public List<EventListener> getListeners(Class<? extends ComponentCore> coreClass) {
+        var component = registry.components().get(coreClass);
+        return component == null ? List.of() : component.metadata().listeners();
     }
 
     @Override
@@ -185,108 +281,20 @@ public abstract class AbstractApi implements DeadByMoonlightApi {
         return apiVersion;
     }
 
-    public List<Field> getTotemFields(Class<? extends PerkCore> clazz) {
-        if (PERK_TOTEM_MAP.containsKey(clazz))
-            return new ArrayList<>(PERK_TOTEM_MAP.get(clazz));
-        else return List.of();
-    }
-
-    private <T extends ComponentConfig> void addComponent(Extension owner, T config) throws ConstructorException,
-            AnnotationException, InterfaceImplementationException {
-        try {
-            var coreClazz = getClassForName(config.getClassPath(), config.getCoreType());
-            if (getComponentsOfType(config.getCoreType()).contains(coreClazz)) {
-                throw new IllegalStateException(coreClazz.getName() + " is already registered.");
-            }
-            coreClazz.getConstructor();
-            checkAnnotations(owner.getLogger(), config, coreClazz);
-            analyze(coreClazz);
-            var list = REGISTERED_COMPONENTS.computeIfAbsent(owner, k -> new ConcurrentLinkedQueue<>());
-            list.add(coreClazz);
-            COMPONENT_EXTENSION_MAP.put(coreClazz, owner);
-            COMPONENT_CONFIGS.put(coreClazz, config);
-        } catch (NoSuchMethodException e) {
-            throw new ConstructorException(config.getClassPath() + EMPTY_CONSTRUCTOR_WAS_NOT_FOUND, e);
-        } catch (ClassNotFoundException e) {
-            throw new IllegalStateException(e);
-        } catch (ClassCastException e) {
-            throw new InterfaceImplementationException(config.getClassPath() + " does not implement the required Core interface.", e);
-        }
-    }
-
-    private void checkAnnotations(Logger logger, ComponentConfig config, Class<?> clazz) throws AnnotationException {
-        for (Field f : clazz.getDeclaredFields()) {
-            var injectAnnotation = f.getAnnotation(Inject.class);
-            if (injectAnnotation == null)
-                continue;
-
-            var injectableType = ReflectionHelper.getInjectableType(f);
-            ComponentTypeEnum componentTypeEnum;
-            try {
-                componentTypeEnum = ReflectionHelper.getTypeFromConfig(config.getClass());
-            } catch (Exception e) {
-                throw new AnnotationException("Could not determine component type.", e);
-            }
-            if (!injectableType.getInjectable().contains(componentTypeEnum))
-                throw new AnnotationException(injectableType + " is not allowed in class type of " + componentTypeEnum);
-        }
-
-        for (Method m : clazz.getMethods()) {
-            if (m.getParameterCount() == 1) {
-                final var paramClass = m.getParameterTypes()[0];
-                if (Event.class.isAssignableFrom(paramClass)) {
-                    final var handlerAnnotation = m.getAnnotation(EventHandler.class);
-                    if (handlerAnnotation == null) {
-                        logger.warning("Method '" + m.getName() + "' seems like an event handler method, but it "
-                        + "does not have the @dev.gyongyosi.dbm.api.event.EventHandler annotation, therefore it will not handle the Event.");
-                    } else {
-                        final var filterAnnotation = m.getAnnotation(EventFilter.class);
-                        if (filterAnnotation != null && filterAnnotation.target() != TargetEnum.ALL
-                                && !PlayerEvent.class.isAssignableFrom(paramClass)
-                                && !WorldObjectEvent.class.isAssignableFrom(paramClass)) {
-                            throw new AnnotationException("Method '" + m.getName() + "': Event '"
-                                    + paramClass.getName() + "' has no target, therefore you cannot filter by target.");
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    @SuppressWarnings("unchecked")
-    private void analyze(Class<?> clazz) {
-        if (PerkCore.class.isAssignableFrom(clazz)) {
-            analyzePerk((Class<? extends PerkCore>) clazz);
-        }
-    }
-
-    private void analyzePerk(Class<? extends PerkCore> clazz) {
-        List<Field> totemFields = new ArrayList<>();
-        for (Field f : clazz.getDeclaredFields()) {
-            var injectAnnotation = f.getAnnotation(Inject.class);
-            if (injectAnnotation == null)
-                continue;
-
-            var injectableType = ReflectionHelper.getInjectableType(f);
-            if (injectableType == InjectableTypeEnum.TOTEM)
-                totemFields.add(f);
-        }
-        if (!totemFields.isEmpty())
-            PERK_TOTEM_MAP.put(clazz, totemFields);
-    }
-
-    @SuppressWarnings("unchecked")
-    private <T> Class<T> getClassForName(String className, Class<T> type) throws ClassNotFoundException {
-        Class<?> rawClass = Class.forName(className);
-
-        if (!type.isAssignableFrom(rawClass)) {
-            throw new ClassCastException("Cannot cast " + rawClass.getName() + " to " + type.getName());
-        }
-
-        return (Class<T>) rawClass;
-    }
-
     public PerkCache getPerkCache() {
         return perkCache;
     }
+
+    private record Registry(List<Extension> extensions,
+                            Map<Class<? extends ComponentCore>, RegisteredComponent> components,
+                            List<ComponentConfig> configs, Map<Locale, List<LanguageFile>> languageFiles) {}
+
+    private record RegisteredComponent(Extension owner, ComponentConfig config, ComponentMetadata metadata) {}
+
+    private record ComponentMetadata(Class<? extends ComponentCore> coreClass, List<Field> totemFields,
+                                     List<EventListener> listeners) {}
+
+    private record ValidationResult(ComponentConfig config, ComponentMetadata metadata, Throwable failure) {}
+
+    private record RegistrationFailure(ComponentConfig config, Throwable cause) {}
 }

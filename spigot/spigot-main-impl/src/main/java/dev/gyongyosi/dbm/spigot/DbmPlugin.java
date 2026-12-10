@@ -12,7 +12,6 @@ import dev.gyongyosi.dbm.helper.spigot.SpigotHelper;
 import dev.gyongyosi.dbm.helper.spigot.SpigotHelperInstanceImpl;
 import dev.gyongyosi.dbm.helper.spigot.util.SpigotConverter;
 import dev.gyongyosi.dbm.main.AbstractApi;
-import dev.gyongyosi.dbm.main.EventListenerManager;
 import dev.gyongyosi.dbm.main.game.perk.PerkImpl;
 import dev.gyongyosi.dbm.main.reflect.ReflectionHelper;
 import dev.gyongyosi.dbm.main.util.Cache;
@@ -117,8 +116,6 @@ public class DbmPlugin extends JavaPlugin {
         injectHelper();
         getLogger().info("Loading settings");
         SettingsLoader.loadSettings(this);
-        getLogger().info("Initializing languages");
-        langInit();
         getLogger().info("Injecting API");
         try {
             var f = ApiHolder.class.getDeclaredField("deadByMoonlightApi");
@@ -127,7 +124,10 @@ public class DbmPlugin extends JavaPlugin {
         } catch (Exception e) {
             getLogger().log(Level.SEVERE, "Failed to inject API.", e);
             error = true;
+            return;
         }
+        getLogger().info("Initializing languages");
+        langInit();
         getLogger().info("Registering Components");
         Extension extension = SpigotHelper.getInstance().getExtension(this);
         try {
@@ -183,7 +183,7 @@ public class DbmPlugin extends JavaPlugin {
         getLogger().info("Initializing signs");
         SignManager.getInstance(this);
         getLogger().info("Initializing DbM event listeners");
-        EventListenerManager.initializeEventListeners(getLogger(), (AbstractApi) ApiHolder.getApi());
+        ((AbstractApi) ApiHolder.getApi()).setFinalized();
         getLogger().info("Initialization was completed successfully, the API is now finalized");
         getLogger().info("Initializing Arenas");
         dev.gyongyosi.dbm.spigot.ArenaLoader.initialize(this);

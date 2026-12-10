@@ -1,5 +1,6 @@
 package dev.gyongyosi.dbm.spigot.language;
 
+import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.main.language.LanguageManagerImpl;
 import dev.gyongyosi.dbm.spigot.DbmPlugin;
 import org.bukkit.configuration.MemoryConfiguration;
@@ -118,8 +119,9 @@ public class LanguageHelper {
             secondary = ENGLISH;
         }
 
-        LanguageManagerImpl.setPrimary(new Locale.Builder().setLanguage(primary).build());
-        LanguageManagerImpl.setSecondary(new Locale.Builder().setLanguage(secondary).build());
+        ((LanguageManagerImpl) LanguageManager.getInstance()).setLocales(
+                new Locale.Builder().setLanguage(primary).build(),
+                new Locale.Builder().setLanguage(secondary).build());
         try {
             lang.save(file);
         } catch (IOException e) {

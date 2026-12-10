@@ -19,10 +19,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 public class SpigotHelperInstanceImpl implements SpigotHelperInstance {
-    private static final Map<JavaPlugin, Extension> EXTENSION_MAP = new HashMap<>();
+    private final Map<JavaPlugin, Extension> extensions = new ConcurrentHashMap<>();
     private static final Map<Class<? extends ComponentConfig>, Set<String>> NOT_EXPORTED_PATHS = new HashMap<>();
     private static final String CLASSPATH = "classpath";
     private static final SpigotConverter CONVERTER = new Converter();
@@ -36,10 +37,10 @@ public class SpigotHelperInstanceImpl implements SpigotHelperInstance {
 
     @Override
     public Extension getExtension(JavaPlugin plugin) {
-        Extension o = EXTENSION_MAP.get(plugin);
-        if (o != null)
-            return o;
+        return extensions.computeIfAbsent(plugin, this::loadExtension);
+    }
 
+    private Extension loadExtension(JavaPlugin plugin) {
         List<LanguageFile> list = new ArrayList<>();
 
         File folder = new File(plugin.getDataFolder(), "language");
@@ -54,7 +55,7 @@ public class SpigotHelperInstanceImpl implements SpigotHelperInstance {
             }
         }
 
-        o = new ExtensionBuilder(plugin.getLogger())
+        return new ExtensionBuilder(plugin.getLogger())
                 .addLanguageFiles(list)
                 .setConfig(PerkConfig.class, getConfig(plugin, "dbm/perks.yml", PerkConfig.class))
                 .setConfig(ItemConfig.class, getConfig(plugin, "dbm/items.yml", ItemConfig.class))
@@ -62,8 +63,6 @@ public class SpigotHelperInstanceImpl implements SpigotHelperInstance {
                 .setConfig(WorldObjectConfig.class, getConfig(plugin, "dbm/worldobjects.yml", WorldObjectConfig.class))
                 .setConfig(StatusEffectConfig.class, getConfig(plugin, "dbm/statuseffects.yml", StatusEffectConfig.class))
                 .build();
-        EXTENSION_MAP.put(plugin, o);
-        return o;
     }
 
     private Map<String, Object> getConfig(JavaPlugin plugin, String path, Class<? extends ComponentConfig> clazz) {

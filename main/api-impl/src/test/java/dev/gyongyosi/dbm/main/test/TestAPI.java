@@ -12,23 +12,18 @@ import dev.gyongyosi.dbm.api.game.item.RarityEnum;
 import dev.gyongyosi.dbm.api.game.perk.PerkCore;
 import dev.gyongyosi.dbm.api.game.player.DbmPlayerTypeEnum;
 import dev.gyongyosi.dbm.api.util.NestedLinkedHashMap;
-import dev.gyongyosi.dbm.main.EventListenerManager;
 import dev.gyongyosi.dbm.main.SingleThreadApi;
 import dev.gyongyosi.dbm.main.game.EventDispatchTest.DispatchGameComponent;
 import dev.gyongyosi.dbm.main.game.EventDispatchTest.DispatchPerk;
 import dev.gyongyosi.dbm.main.game.EventDispatchTest.DispatchStatusEffect;
-import dev.gyongyosi.dbm.main.language.LanguageManagerImpl;
 import dev.gyongyosi.dbm.main.test.gamecomponent.TestGameComponentCore;
 import dev.gyongyosi.dbm.main.test.item.TestItemCoreOne;
 import dev.gyongyosi.dbm.main.test.perk.TestPerk;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.logging.Logger;
 
 public class TestAPI {
-
-    private static boolean initialized = false;
 
     private static final Logger LOGGER = Logger.getLogger(TestAPI.class.getName());
 
@@ -41,10 +36,6 @@ public class TestAPI {
     }
 
     public static void registerTestComponents() {
-        if (initialized) return;
-        LanguageManagerImpl.setPrimary(Locale.ENGLISH);
-        LanguageManagerImpl.setSecondary(Locale.ENGLISH);
-        initialized = true;
         var items = new NestedLinkedHashMap();
         for (var itemClass : ITEM_CORES) {
             var cName = itemClass.getSimpleName();
@@ -67,10 +58,11 @@ public class TestAPI {
         var statusEffects = new NestedLinkedHashMap();
         statusEffects.put("dispatch.classpath", DispatchStatusEffect.class.getName());
         statusEffects.put("dispatch.playerTypes", List.of(DbmPlayerTypeEnum.KILLER, DbmPlayerTypeEnum.SURVIVOR));
+        var api = new SingleThreadApi(null, new TestPerkCache());
         try {
             var f = ApiHolder.class.getDeclaredField("deadByMoonlightApi");
             f.setAccessible(true);
-            f.set(null, new SingleThreadApi(null, new TestPerkCache()));
+            f.set(null, api);
         } catch (NoSuchFieldException | IllegalAccessException e) {
             throw new RuntimeException(e);
         }
@@ -80,7 +72,7 @@ public class TestAPI {
                 .setConfig(PerkConfig.class, perks)
                 .setConfig(StatusEffectConfig.class, statusEffects)
                 .build();
-        ApiHolder.getApi().registerExtension(extension);
-        EventListenerManager.initializeEventListeners(LOGGER, (SingleThreadApi)ApiHolder.getApi());
+        api.registerExtension(extension);
+        api.setFinalized();
     }
 }

@@ -38,7 +38,6 @@ import dev.gyongyosi.dbm.api.reflect.Inject;
 import dev.gyongyosi.dbm.api.util.Pair;
 import dev.gyongyosi.dbm.main.AbstractApi;
 import dev.gyongyosi.dbm.main.ComponentImpl;
-import dev.gyongyosi.dbm.main.EventListenerManager;
 import dev.gyongyosi.dbm.main.event.EventListener;
 import dev.gyongyosi.dbm.main.event.global.EndgameCollapseEventImpl;
 import dev.gyongyosi.dbm.main.event.global.TrialFinishedEventImpl;
@@ -382,20 +381,21 @@ public abstract class TrialImpl implements Trial {
     }
 
     private void setupListeners() {
+        var api = (AbstractApi) ApiHolder.getApi();
         eventListenerGroups = List.of(
-                new EventListenerGroup(() -> targetsOf(this, gameComponents)),
-                new EventListenerGroup(() -> arena.getWorldObjectList().stream()
+                new EventListenerGroup(api, () -> targetsOf(this, gameComponents)),
+                new EventListenerGroup(api, () -> arena.getWorldObjectList().stream()
                         .map(object -> new Pair<>(object, object.getCore()))),
-                new EventListenerGroup(() -> survivorImplSet.stream()
+                new EventListenerGroup(api, () -> survivorImplSet.stream()
                         .flatMap(survivor -> targetsOf(survivor, survivor.getStatusEffects()))),
-                new EventListenerGroup(() -> survivorImplSet.stream()
+                new EventListenerGroup(api, () -> survivorImplSet.stream()
                         .flatMap(survivor -> targetsOf(survivor, survivor.getPerks()))),
-                new EventListenerGroup(() -> getKiller().stream()
+                new EventListenerGroup(api, () -> getKiller().stream()
                         .flatMap(killer -> targetsOf(killer, killer.getStatusEffects()))),
-                new EventListenerGroup(() -> getKiller().stream()
+                new EventListenerGroup(api, () -> getKiller().stream()
                         .flatMap(killer -> targetsOf(killer, killer.getPerks()))),
-                new EventListenerGroup(this::itemTargets, orderedListeners(
-                        ApiHolder.getApi().getComponentsOfType(ItemCore.class).stream()))
+                new EventListenerGroup(this::itemTargets, orderedListeners(api,
+                        api.getComponentsOfType(ItemCore.class).stream()))
         );
     }
 
@@ -411,17 +411,18 @@ public abstract class TrialImpl implements Trial {
                         .map(holder -> new Pair<>(holder, item.getCore())));
     }
 
-    private static List<EventListener> orderedListeners(Stream<? extends Class<? extends ComponentCore>> coreClasses) {
+    private static List<EventListener> orderedListeners(AbstractApi api,
+                                                        Stream<? extends Class<? extends ComponentCore>> coreClasses) {
         return coreClasses.distinct()
-                .flatMap(coreClass -> EventListenerManager.getListeners(coreClass).stream())
+                .flatMap(coreClass -> api.getListeners(coreClass).stream())
                 .sorted()
                 .toList();
     }
 
     private record EventListenerGroup(Supplier<Stream<Pair<Object, ? extends ComponentCore>>> targets,
                                       List<EventListener> listeners) {
-        private EventListenerGroup(Supplier<Stream<Pair<Object, ? extends ComponentCore>>> targets) {
-            this(targets, orderedListeners(targets.get().map(target -> target.second().getClass())));
+        private EventListenerGroup(AbstractApi api, Supplier<Stream<Pair<Object, ? extends ComponentCore>>> targets) {
+            this(targets, orderedListeners(api, targets.get().map(target -> target.second().getClass())));
         }
 
         private void dispatch(Event event) {
@@ -675,7 +676,7 @@ public abstract class TrialImpl implements Trial {
     }
 
     private void instantiateStatusEffect(DbmPlayerImpl player, Predicate<StatusEffectConfig> predicate) {
-        ApiHolder.getApi().getConfigsOfType(StatusEffectConfig.class).stream()
+        ((AbstractApi) ApiHolder.getApi()).getRegisteredConfigsOfType(StatusEffectConfig.class).stream()
                 .filter(predicate)
                 .map(config -> {
                     try {
@@ -694,7 +695,7 @@ public abstract class TrialImpl implements Trial {
     }
 
     private void instantiateGameComponents() {
-        for (var config : ApiHolder.getApi().getConfigsOfType(GameComponentConfig.class)) {
+        for (var config : ((AbstractApi) ApiHolder.getApi()).getRegisteredConfigsOfType(GameComponentConfig.class)) {
             try {
                 var clazz = getClassForName(config.getClassPath(), GameComponentCore.class);
                 gameComponents.add(new GameComponentImpl<>(clazz));

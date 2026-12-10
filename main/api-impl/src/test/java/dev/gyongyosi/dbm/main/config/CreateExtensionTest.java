@@ -8,7 +8,6 @@ import dev.gyongyosi.dbm.api.game.worldobject.WorldObjectCore;
 import dev.gyongyosi.dbm.api.language.LanguageFile;
 import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.main.SingleThreadApi;
-import dev.gyongyosi.dbm.main.language.LanguageManagerImpl;
 import dev.gyongyosi.dbm.main.test.TestPerkCache;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -33,8 +32,6 @@ class CreateExtensionTest {
                 "generator.defaultArenaGlobalConfigs.repairAmount", 5
         );
         Extension e = new ExtensionBuilder(logger).addLanguageFile(lf).setConfig(WorldObjectConfig.class, woMap).build();
-        LanguageManagerImpl.setPrimary(Locale.ENGLISH);
-        LanguageManagerImpl.setSecondary(Locale.ENGLISH);
         var field = ApiHolder.class.getDeclaredField("deadByMoonlightApi");
         field.setAccessible(true);
         field.set(null, new SingleThreadApi(null, new TestPerkCache()));

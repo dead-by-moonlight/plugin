@@ -14,6 +14,7 @@ import dev.gyongyosi.dbm.api.language.LanguageManager;
 import dev.gyongyosi.dbm.api.location.BlockCoordinate;
 import dev.gyongyosi.dbm.api.location.Position;
 import dev.gyongyosi.dbm.api.util.Pair;
+import dev.gyongyosi.dbm.main.AbstractApi;
 import dev.gyongyosi.dbm.main.exception.InvalidArenaException;
 import dev.gyongyosi.dbm.main.game.worldobject.WorldObjectImpl;
 import dev.gyongyosi.dbm.main.language.LanguageTextEnum;
@@ -182,7 +183,7 @@ public abstract class PlayArena implements Arena {
         Map<WorldObjectConfig, Stack<WorldObjectRecord>> selectedWorldObjects = new HashMap<>();
 
         List<Pair<WorldObjectConfig, List<WorldObjectRecord>>> worldObjectsInConfig = new ArrayList<>();
-        ApiHolder.getApi().getConfigsOfType(WorldObjectConfig.class).stream()
+        ((AbstractApi) ApiHolder.getApi()).getRegisteredConfigsOfType(WorldObjectConfig.class).stream()
                 .map(c -> getAllRecords(c, settings))
                 .filter(Objects::nonNull)
                 .forEach(worldObjectsInConfig::add);

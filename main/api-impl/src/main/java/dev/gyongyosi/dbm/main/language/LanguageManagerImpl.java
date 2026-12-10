@@ -5,17 +5,25 @@ import dev.gyongyosi.dbm.api.language.LanguageManager;
 
 import java.text.DecimalFormat;
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class LanguageManagerImpl implements LanguageManager {
-    private static final Map<Locale, List<LanguageFile>> LANGUAGE_FILES = new HashMap<>();
-    private static Locale primary;
-    private static Locale secondary;
+    private final Supplier<Map<Locale, List<LanguageFile>>> languageFiles;
+    private volatile Locales locales = new Locales(Locale.ENGLISH, Locale.ENGLISH);
+
+    public LanguageManagerImpl(Supplier<Map<Locale, List<LanguageFile>>> languageFiles) {
+        this.languageFiles = languageFiles;
+    }
+
+    private record Locales(Locale primary, Locale secondary) {}
 
     @Override
     public Optional<String> getString(String path) {
-        var primaryFiles = LANGUAGE_FILES.get(primary);
+        var files = languageFiles.get();
+        var current = locales;
+        var primaryFiles = files.get(current.primary());
         if (primaryFiles != null) {
             for (LanguageFile lf : primaryFiles) {
                 var optS = lf.getString(path);
@@ -25,7 +33,7 @@ public class LanguageManagerImpl implements LanguageManager {
             }
         }
 
-        var secondaryFiles = LANGUAGE_FILES.get(secondary);
+        var secondaryFiles = files.get(current.secondary());
         if (secondaryFiles != null) {
             for (LanguageFile lf : secondaryFiles) {
                 var optS = lf.getString(path);
@@ -164,20 +172,7 @@ public class LanguageManagerImpl implements LanguageManager {
         return 0;
     }
 
-    public static void setPrimary(Locale locale) {
-        primary = locale;
-    }
-
-    public static void setSecondary(Locale locale) {
-        secondary = locale;
-    }
-
-    public void addLanguageFile(LanguageFile languageFile) {
-        var list = LANGUAGE_FILES.get(languageFile.getLanguage());
-        if (list == null) {
-            list = new ArrayList<>();
-        }
-        list.add(languageFile);
-        LANGUAGE_FILES.put(languageFile.getLanguage(), list);
+    public void setLocales(Locale primary, Locale secondary) {
+        locales = new Locales(Objects.requireNonNull(primary), Objects.requireNonNull(secondary));
     }
 }

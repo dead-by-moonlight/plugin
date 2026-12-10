@@ -1,62 +1,45 @@
 package dev.gyongyosi.dbm.main;
 
-import dev.gyongyosi.dbm.api.ApiHolder;
 import dev.gyongyosi.dbm.api.event.Event;
 import dev.gyongyosi.dbm.api.event.EventHandler;
+import dev.gyongyosi.dbm.api.event.PlayerEvent;
+import dev.gyongyosi.dbm.api.event.WorldObjectEvent;
 import dev.gyongyosi.dbm.api.event.filter.EventFilter;
+import dev.gyongyosi.dbm.api.event.filter.TargetEnum;
 import dev.gyongyosi.dbm.api.game.ComponentCore;
 import dev.gyongyosi.dbm.main.event.EventListener;
+import dev.gyongyosi.dbm.main.exception.AnnotationException;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 
-public class EventListenerManager {
-    private static final Map<Class<? extends ComponentCore>, List<EventListener>> listeners = new ConcurrentHashMap<>();
-    private static final List<Thread> THREADS = new ArrayList<>();
-
+final class EventListenerManager {
     private EventListenerManager() {}
 
-    public static void initializeEventListeners(Logger logger, AbstractApi api) {
-        api.setFinalized();
-        ApiHolder.getApi().getComponents().stream()
-                .map(c -> Thread.startVirtualThread(() -> listeners.put(c, getEventListeners(logger, c))))
-                .forEach(THREADS::add);
-
-        for (var t : THREADS) {
-            try {
-                t.join();
-            } catch (InterruptedException e) {
-                t.interrupt();
+    static List<EventListener> inspect(Logger logger, Class<? extends ComponentCore> coreClass)
+            throws AnnotationException {
+        var listeners = new ArrayList<EventListener>();
+        for (var method : coreClass.getMethods()) {
+            if (method.getParameterCount() != 1 || !Event.class.isAssignableFrom(method.getParameterTypes()[0])) {
+                continue;
             }
-        }
-    }
-
-    private static List<EventListener> getEventListeners(Logger logger, Class<? extends ComponentCore> clazz) {
-        List<EventListener> listeners = new ArrayList<>();
-        for (Method method : clazz.getMethods()) {
-            if (method.getParameterCount() == 1) {
-                Class<?> param = method.getParameterTypes()[0];
-                if (Event.class.isAssignableFrom(param)) {
-                    Class<? extends Event> event = param.asSubclass(Event.class);
-                    if (method.isAnnotationPresent(EventHandler.class)) {
-                        listeners.add(new EventListener(logger, event, clazz, method,
-                                method.getAnnotation(EventHandler.class), method.getAnnotation(EventFilter.class)));
-                    }
-                    else {
-                        logger.warning("It seems " + clazz.getName() + " is trying to handle " + event.getName() + ", " +
-                                "but it didn't have the @EventHander annotation on it, so it was skipped.");
-                    }
-                }
+            var eventType = method.getParameterTypes()[0].asSubclass(Event.class);
+            var handler = method.getAnnotation(EventHandler.class);
+            if (handler == null) {
+                logger.warning("Method '" + method.getName() + "' on " + coreClass.getName()
+                        + " accepts an event but has no @EventHandler annotation.");
+                continue;
             }
+            var filter = method.getAnnotation(EventFilter.class);
+            if (filter != null && filter.target() != TargetEnum.ALL
+                    && !PlayerEvent.class.isAssignableFrom(eventType)
+                    && !WorldObjectEvent.class.isAssignableFrom(eventType)) {
+                throw new AnnotationException("Method '" + method.getName() + "': Event '"
+                        + eventType.getName() + "' has no target to filter.");
+            }
+            listeners.add(new EventListener(logger, eventType, coreClass, method, handler, filter));
         }
-        return listeners;
-    }
-
-    public static List<EventListener> getListeners(Class<? extends ComponentCore> clazz) {
-        return listeners.getOrDefault(clazz, new ArrayList<>());
+        return List.copyOf(listeners);
     }
 }
