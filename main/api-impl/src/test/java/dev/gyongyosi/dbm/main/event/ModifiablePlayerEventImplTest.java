@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
-class ModifiablePlayerEventTestImpl {
+class ModifiablePlayerEventImplTest {
 
     @Test
     void addTest() {

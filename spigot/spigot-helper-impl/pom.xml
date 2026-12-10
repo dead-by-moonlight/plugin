@@ -22,13 +22,7 @@
         <dependency>
             <groupId>dev.gyongyosi.dbm</groupId>
             <artifactId>spigot-helper</artifactId>
-            <version>1.0-SNAPSHOT</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>dev.gyongyosi.dbm</groupId>
-                    <artifactId>api</artifactId>
-                </exclusion>
-            </exclusions>
+            <version>1.0</version>
         </dependency>
         <dependency>
             <groupId>dev.gyongyosi.dbm</groupId>
